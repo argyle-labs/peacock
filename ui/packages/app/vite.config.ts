@@ -21,6 +21,7 @@ export default defineConfig({
     // Matches DEV_UPSTREAM in src/main.rs.
     proxy: {
       '/api': { target: 'http://127.0.0.1:12000', changeOrigin: false, ws: true },
+      '/docs.json': { target: 'http://127.0.0.1:12000', changeOrigin: false },
     },
     // Pre-transform critical first-paint modules on dev server boot so the
     // browser doesn't pay per-module transform latency on a cold reload.

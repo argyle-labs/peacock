@@ -11,8 +11,8 @@
  * makes every API change a reviewable diff and lets CI gate client staleness
  * without needing an orca binary.
  *
- * `orca openapi emit` is byte-identical to GET /api/openapi.json but needs no
- * server boot. Keys are sorted and re-indented here so an unrelated change in
+ * `orca openapi emit` is byte-identical to GET /docs.json but needs no server
+ * boot or auth. Keys are sorted and re-indented here so an unrelated change in
  * orca's serialization order can't produce a phantom diff.
  */
 import { execFileSync } from 'node:child_process';

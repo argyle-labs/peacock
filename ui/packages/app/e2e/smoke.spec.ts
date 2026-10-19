@@ -32,12 +32,23 @@ test.describe('Brain App — Smoke Tests', () => {
     expect(typeof body).toMatch(/object/);
   });
 
-  test('API returns 200 for /api/openapi.json', async ({ request }) => {
-    const response = await request.get('/api/openapi.json');
+  test('/docs.json returns the OpenAPI spec when authenticated', async ({ request }) => {
+    const token = process.env.ORCA_TOKEN;
+    test.skip(!token, 'ORCA_TOKEN not set');
+    const response = await request.get('/docs.json', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     expect(response.status()).toBe(200);
     const spec = await response.json();
     expect(spec).toHaveProperty('openapi');
     expect(spec).toHaveProperty('paths');
+  });
+
+  test('/docs.json returns 401 without auth', async ({ playwright, baseURL }) => {
+    const anon = await playwright.request.newContext({ baseURL });
+    const response = await anon.get('/docs.json');
+    expect(response.status()).toBe(401);
+    await anon.dispose();
   });
 
   test('test runner API endpoint exists', async ({ request }) => {
