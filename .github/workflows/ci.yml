@@ -30,7 +30,7 @@ jobs:
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
       - name: Vite build
-        uses: argyle-labs/.github/.github/actions/job-vite-build@main
+        uses: argyle-labs/.github/.github/actions/job-vite-build@v1
         # ui/ is an npm-workspaces root; scripts delegate to packages/app.
         with:
           command: npm run build
@@ -45,7 +45,7 @@ jobs:
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
       - name: Build
-        uses: argyle-labs/.github/.github/actions/job-rust-build@main
+        uses: argyle-labs/.github/.github/actions/job-rust-build@v1
         with:
           ui: 'true'
           sccache-endpoint: ${{ vars.SCCACHE_ENDPOINT }}
@@ -62,7 +62,7 @@ jobs:
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
       - name: Test
-        uses: argyle-labs/.github/.github/actions/job-rust-test@main
+        uses: argyle-labs/.github/.github/actions/job-rust-test@v1
         with:
           ui: 'true'
           sccache-endpoint: ${{ vars.SCCACHE_ENDPOINT }}
@@ -78,7 +78,7 @@ jobs:
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
       - name: Vite test
-        uses: argyle-labs/.github/.github/actions/job-vite-test@main
+        uses: argyle-labs/.github/.github/actions/job-vite-test@v1
         with:
           test-command: npm run test:run
           check-command: npm run check
@@ -96,7 +96,7 @@ jobs:
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
       - name: Lint
-        uses: argyle-labs/.github/.github/actions/job-rust-lint@main
+        uses: argyle-labs/.github/.github/actions/job-rust-lint@v1
         with:
           ui: 'true'
           sccache-endpoint: ${{ vars.SCCACHE_ENDPOINT }}
@@ -113,7 +113,7 @@ jobs:
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
       - name: Doctests
-        uses: argyle-labs/.github/.github/actions/job-rust-doctest@main
+        uses: argyle-labs/.github/.github/actions/job-rust-doctest@v1
         with:
           ui: 'true'
           sccache-endpoint: ${{ vars.SCCACHE_ENDPOINT }}
