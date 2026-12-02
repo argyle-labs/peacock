@@ -21,14 +21,8 @@ path = "src/main.rs"
 # features (the latter gates `serve()`) — never the `full` default that pulls
 # containers(bollard)/graphql/openapi(progenitor) into the artifact.
 #
-# All three orca crates track orca `main` via the public GitHub git source; the
-# committed Cargo.lock pins the resolved commit and CI builds `--locked`.
-# `contract` + `derive` are needed directly because the
-# `#[orca_tool]` surface and the typed `contract::web::{WebRequest,WebResponse}`
-# request/response types are referenced in plugin source.
-plugin-toolkit = { version = ">=0.2.1-rc.47", registry = "gitea", package = "orca-plugin-toolkit", default-features = false, features = ["tools", "db"] }
-contract = { version = ">=0.2.1-rc.47", registry = "gitea", package = "orca-contract", default-features = false }
-derive = { version = ">=0.2.1-rc.47", registry = "gitea", package = "orca-derive" }
+# `contract` and `derive` are reached through the toolkit's re-exports.
+plugin-toolkit = { version = ">=0.2.5-rc.2", registry = "gitea", package = "orca-plugin-toolkit", default-features = false, features = ["tools", "db"] }
 
 anyhow = "1"
 base64 = "0.22"
