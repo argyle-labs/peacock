@@ -17,7 +17,7 @@ An independent adversarial review of docs/models/*. These items are open until t
 9. DECIDED (2026-12-03): on grant revocation the server re-checks grants and closes affected push subscriptions immediately; the client shows "access changed" and refetches what it can still see. No stale data keeps flowing. (Original: push needs rules for grant revocation mid-subscription, backpressure, and who authorizes relayed data.)
 10. DECIDED (2026-12-03): on instance failure the client reconnects through orca.scottkey.me to the next instance, resubscribes and refetches. In-flight actions show "outcome unknown — checking" and resolve from the job record. Jobs and locks live in replicated state, never on one instance. (Original: failover: rediscovering a node, resubscribing, and where locks and jobs live.)
 11. DECIDED (2026-12-03): anyone holding the action's grant may apply a plan. A plan expires after about 15 minutes or as soon as the targeted state changes, and must then be re-planned. Risky plans need a second approver per the approval-gate story. Every plan, approval and apply is audited and linked to its rollback. (Original: plans: expiry, who may confirm, audit, and the link to remediation approvals and rollback.)
-12. UI-only previews break parity with CLI and MCP for high-risk actions.
+12. DECIDED (2026-12-03): the preview is the server's dry-run plan object. The UI renders it, the CLI prints it and MCP returns it. A high-risk apply on every surface requires a planId, so no surface can skip the preview. (Original: UI-only previews break parity with CLI and MCP for high-risk actions.)
 13. No model yet for:
     - notifications;
     - remediation policy;

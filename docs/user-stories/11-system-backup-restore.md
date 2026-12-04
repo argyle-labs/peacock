@@ -25,6 +25,7 @@ from it, so that I can recover a system without hand steps.
 - [ ] "Verify" runs a check and updates the checksum status.
 - [ ] Restore shows a dry-run plan (what is overwritten, downtime, target) and goes through the approval gate.
 - [ ] Restore can target this system or a different one where the server allows it.
+- [ ] The UI renders the server's plan object as-is; the same plan is what CLI and MCP show, and a high-risk apply without a planId is refused by the server.
 - [ ] Restore scope is whole system here; single-service and single-file restore are flow `data-04`.
 - [ ] Restore needs step-up (high risk) and resolves an interrupted job from its job record after failover.
 - [ ] Result shows success or failure with reason.
@@ -50,6 +51,6 @@ from it, so that I can recover a system without hand steps.
 
 - `backup.list` filter by system id (whole-system backups as opposed to per-service).
 - Whole-system backup (VM/LXC image, host config) as a backup kind.
-- `backup.restore` dry-run plan and cross-target restore.
+- `backup.restore` dry-run plan object, `planId` required on apply on every surface, and cross-target restore.
 - Overdue / last-result fields per system.
 - Push event: `backup.progress` / `backup.changed`.

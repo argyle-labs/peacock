@@ -12,3 +12,7 @@ Recorded from the 2026-11-26 interview.
 - A plan expires after about 15 minutes, or as soon as the targeted state changes; it must then be re-planned.
 - Risky plans need a second approver, per the approval-gate story (02).
 - Every plan, approval and apply is audited and linked to its rollback.
+
+## One preview on every surface (decided 2026-12-03)
+- The preview is the server's dry-run plan object. The UI renders it, the CLI prints it and MCP returns it.
+- A high-risk apply requires a planId on every surface (UI, CLI, MCP, API), so no surface can skip the preview.

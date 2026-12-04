@@ -26,6 +26,7 @@ and risk first, so that I can change a system's state without surprises.
 - [ ] The gateway or the orca serving this session is flagged as such and requires explicit confirmation.
 - [ ] Sleep shows what keeps the system awake (busy reason) and is unavailable when the server refuses.
 - [ ] Wake shows pending until the system reports up, by push.
+- [ ] The UI renders the server's plan object as-is; the same plan is what CLI and MCP show, and a high-risk apply without a planId is refused by the server.
 - [ ] Any holder of the action's grant may confirm a plan, not only the person who requested it.
 - [ ] A plan shows its expiry (about 15 minutes); an expired plan cannot be confirmed and offers re-plan.
 - [ ] A risky plan needs a second approver through the approval gate (story 02) before it runs.
@@ -59,6 +60,7 @@ and risk first, so that I can change a system's state without surprises.
 - `system.restart` (reboot host/VM/LXC/container) with dry-run plan.
 - `system.stop` / `system.start` mapped to sleep / wake, including wake-on-LAN.
 - Uniform plan object (`planId`, steps, risk, approval required, expiry, rollback link) returned by every dry-run.
+- High-risk applies of `system.update` / restart / stop / start require `planId` on every surface.
 - Audit records linking plan, approval, apply and rollback.
 - Deferred-action queue: "apply when awake" for update/other verbs.
 - Blast-radius field in plans (dependent guests and workloads).

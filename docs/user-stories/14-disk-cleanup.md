@@ -26,6 +26,7 @@ work in progress.
 - [ ] A locked folder is never in the delete list; removing the lock is a separate intent.
 - [ ] Expired locks disappear by push.
 - [ ] Run cleanup is tied to the dry-run id. If state changed, the server refuses and returns a fresh dry run with the reason.
+- [ ] The UI renders the server's plan object as-is; the same plan is what CLI and MCP show, and a high-risk cleanup without a planId is refused by the server.
 - [ ] Locks are held in replicated state and survive failover of the orca serving the screen.
 - [ ] Result shows freed space and per-item failures.
 - [ ] Automatic cleanups (threshold triggered) appear in history with what they removed.
@@ -53,7 +54,7 @@ work in progress.
 
 - `storage.quota.list` / `enforce` / `config` in the committed openapi.
 - `storage.lock.list` / `create` / `delete` with holder, reason, expiry (PR #1252 not on this binary).
-- Dry-run id so apply runs exactly the previewed set.
+- `storage.quota.enforce` dry run returning a plan object, with `planId` required on a high-risk apply on every surface, so apply runs exactly the previewed set.
 - Skipped-item reasons in the dry-run result.
 - Cleanup history per system.
 - Push events: `storage.quota.changed`, `storage.lock.changed`.
