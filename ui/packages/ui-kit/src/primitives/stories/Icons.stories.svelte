@@ -27,7 +27,7 @@
     <div
       style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:1rem;"
     >
-      {#each ICONS as { name, component: C }}
+      {#each ICONS as { name, component: C } (name)}
         <div
           style="display:flex; flex-direction:column; align-items:center; gap:0.5rem; padding:1rem; border:1px solid var(--color-border); border-radius:6px; color:var(--color-text);"
         >

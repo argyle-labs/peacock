@@ -16,6 +16,7 @@
   import { relTime, fmtUptime, fmtMb, fmtGb } from '$lib/utils/format';
   import { tableColumns, type Column } from '$lib/pages/descriptor';
   import { candidateSpecs, offerSpecs, staleReasonLabels } from '$lib/pages/systemsCellSpecs';
+  import { newestPerId } from '$lib/pages/newestPerId';
   import type {
     MeshInstance,
     MeshCandidate,
@@ -264,18 +265,13 @@
   // never jump between polls.
   const unifiedRows = $derived.by((): UnifiedRow[] => {
     const memberIds = new Set(members.map(memberId));
-    const staleById = new Map<string, MeshStaleRow>();
-    for (const s of stale) {
-      if (memberIds.has(s.id)) continue;
-      const prev = staleById.get(s.id);
-      if (!prev || (s.last_seen_at ?? 0) > (prev.last_seen_at ?? 0)) staleById.set(s.id, s);
-    }
+    const unmatchedStale = newestPerId(stale.filter(s => !memberIds.has(s.id)));
     const memberRows: UnifiedRow[] = members.map(m => ({
       kind: 'member',
       key: `member:${memberId(m)}`,
       m,
     }));
-    const staleRows: UnifiedRow[] = [...staleById.values()].map(s => ({
+    const staleRows: UnifiedRow[] = unmatchedStale.map(s => ({
       kind: 'stale',
       key: `stale:${s.id}`,
       s,
@@ -360,20 +356,18 @@
           {/if}
         </button>
       {/snippet}
-      {#snippet children()}
-        <div class="route-list">
-          {#if routes.length === 0}
-            <p class="dim route-note">No LAN addresses reported</p>
-          {:else}
-            {#each routes as route (route.value)}
-              <div class="route-row">
-                <span class="dim">{route.label}</span>
-                <span class="mono">{route.value}</span>
-              </div>
-            {/each}
-          {/if}
-        </div>
-      {/snippet}
+      <div class="route-list">
+        {#if routes.length === 0}
+          <p class="dim route-note">No LAN addresses reported</p>
+        {:else}
+          {#each routes as route (route.value)}
+            <div class="route-row">
+              <span class="dim">{route.label}</span>
+              <span class="mono">{route.value}</span>
+            </div>
+          {/each}
+        {/if}
+      </div>
     </Popover>
   {/if}
 {/snippet}

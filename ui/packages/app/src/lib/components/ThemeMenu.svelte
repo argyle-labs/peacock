@@ -34,66 +34,64 @@
     </button>
   {/snippet}
 
-  {#snippet children()}
-    <div class="menu">
-      <div class="section">
-        <div class="label">Palette</div>
-        <div class="palette-list">
-          {#each PALETTES as p (p.id)}
-            <button
-              class="palette-item {palette === p.id ? 'active' : ''}"
-              data-theme={p.id}
-              data-mode={mode}
-              onclick={() => setPalette(p.id as Palette)}
-              aria-pressed={palette === p.id}
-            >
-              <span class="swatch-lg"></span>
-              <span class="palette-label">{p.label}</span>
-              {#if palette === p.id}
-                <span class="check"><CheckIcon /></span>
-              {/if}
-            </button>
-          {/each}
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="label">Mode</div>
-        <div class="seg">
-          {#each ['dark', 'light'] as m (m)}
-            <button
-              class="seg-btn {mode === m ? 'active' : ''}"
-              onclick={() => setMode(m as Mode)}
-              aria-pressed={mode === m}
-            >
-              {#if m === 'dark'}<MoonIcon />{:else}<SunIcon />{/if}
-              {m}
-            </button>
-          {/each}
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="section">
-        <div class="label">Font size</div>
-        <div class="seg">
-          {#each FONT_SIZES as f (f.id)}
-            <button
-              class="seg-btn {fontSize === f.id ? 'active' : ''}"
-              onclick={() => setFontSize(f.id as FontSize)}
-              aria-pressed={fontSize === f.id}
-              style="font-size: {f.px}px"
-            >
-              {f.symbol}
-            </button>
-          {/each}
-        </div>
+  <div class="menu">
+    <div class="section">
+      <div class="label">Palette</div>
+      <div class="palette-list">
+        {#each PALETTES as p (p.id)}
+          <button
+            class="palette-item {palette === p.id ? 'active' : ''}"
+            data-theme={p.id}
+            data-mode={mode}
+            onclick={() => setPalette(p.id as Palette)}
+            aria-pressed={palette === p.id}
+          >
+            <span class="swatch-lg"></span>
+            <span class="palette-label">{p.label}</span>
+            {#if palette === p.id}
+              <span class="check"><CheckIcon /></span>
+            {/if}
+          </button>
+        {/each}
       </div>
     </div>
-  {/snippet}
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="label">Mode</div>
+      <div class="seg">
+        {#each ['dark', 'light'] as m (m)}
+          <button
+            class="seg-btn {mode === m ? 'active' : ''}"
+            onclick={() => setMode(m as Mode)}
+            aria-pressed={mode === m}
+          >
+            {#if m === 'dark'}<MoonIcon />{:else}<SunIcon />{/if}
+            {m}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="label">Font size</div>
+      <div class="seg">
+        {#each FONT_SIZES as f (f.id)}
+          <button
+            class="seg-btn {fontSize === f.id ? 'active' : ''}"
+            onclick={() => setFontSize(f.id as FontSize)}
+            aria-pressed={fontSize === f.id}
+            style="font-size: {f.px}px"
+          >
+            {f.symbol}
+          </button>
+        {/each}
+      </div>
+    </div>
+  </div>
 </Popover>
 
 <style>

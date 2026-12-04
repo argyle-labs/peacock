@@ -16,27 +16,12 @@
  * orca's serialization order can't produce a phantom diff.
  */
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const ORCA = process.env.ORCA_BIN ?? 'orca';
+const SPEC_FILE = process.env.ORCA_SPEC_FILE;
 
-let raw;
-try {
-  raw = execFileSync(ORCA, ['openapi', 'emit'], {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    // jemalloc chatters on stderr; let it through to the terminal, not stdout.
-    stdio: ['ignore', 'pipe', 'inherit'],
-  });
-} catch (err) {
-  console.error(
-    `\n  Could not run \`${ORCA} openapi emit\`.\n` +
-      `  Install orca, or set ORCA_BIN to its path.\n` +
-      `  (Spec emission needs the orca binary; regenerating the client from the\n` +
-      `   already-committed ui/openapi.json does not — use \`npm run gen:client\`.)\n`
-  );
-  throw err;
-}
+const raw = SPEC_FILE ? readFileSync(SPEC_FILE, 'utf8') : emitFromBinary();
 
 const spec = JSON.parse(raw);
 writeFileSync('openapi.json', JSON.stringify(spec, sortedReplacer, 2) + '\n');
@@ -49,4 +34,23 @@ console.log(`openapi.json  ${spec.info?.version ?? '?'}  ${paths} paths, ${schem
 function sortedReplacer(_key, value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
   return Object.fromEntries(Object.keys(value).sort().map((k) => [k, value[k]]));
+}
+
+function emitFromBinary() {
+  try {
+    return execFileSync(ORCA, ['openapi', 'emit'], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      // jemalloc chatters on stderr; let it through to the terminal, not stdout.
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+  } catch (err) {
+    console.error(
+      `\n  Could not run \`${ORCA} openapi emit\`.\n` +
+        `  Install orca, set ORCA_BIN to its path, or set ORCA_SPEC_FILE to a spec file.\n` +
+        `  (Spec emission needs the orca binary; regenerating the client from the\n` +
+        `   already-committed ui/openapi.json does not — use \`npm run gen:client\`.)\n`
+    );
+    throw err;
+  }
 }

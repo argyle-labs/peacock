@@ -3,6 +3,7 @@
 // "who am I" result so the UI can branch on signed-in state.
 
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 import {
   authChangePassword,
   authMe,
@@ -75,5 +76,5 @@ export async function changePassword(
 export async function signOut(): Promise<void> {
   await authSignout();
   state = { kind: 'anonymous' };
-  await goto('/signin');
+  await goto(resolve('/signin'));
 }

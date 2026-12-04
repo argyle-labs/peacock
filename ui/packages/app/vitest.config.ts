@@ -11,6 +11,7 @@ export default defineConfig({
       $lib: '/src/lib',
       '$app/environment': '/src/mocks/app-environment.ts',
       '$app/navigation': '/src/mocks/app-navigation.ts',
+      '$app/paths': '/src/mocks/app-paths.ts',
     },
   },
   test: {

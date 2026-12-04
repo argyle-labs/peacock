@@ -1,12 +1,15 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
+  import type { RouteId } from '$app/types';
+
   interface Props {
-    href?: string;
+    href?: RouteId;
     label?: string;
   }
   let { href = '/', label = 'orca' }: Props = $props();
 </script>
 
-<a class="brand" {href}>{label}</a>
+<a class="brand" href={resolve(href)}>{label}</a>
 
 <style>
   .brand {

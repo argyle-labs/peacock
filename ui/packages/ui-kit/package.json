@@ -10,7 +10,6 @@
   },
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "typecheck": "tsc --noEmit",
     "test:run": "vitest run --reporter=verbose --project=unit",
     "test:storybook": "vitest run --reporter=verbose --project=storybook",
     "storybook": "storybook dev -p 6006 --host 127.0.0.1 --no-open",

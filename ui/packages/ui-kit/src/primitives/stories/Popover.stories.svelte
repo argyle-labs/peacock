@@ -22,12 +22,10 @@
         {#snippet trigger()}
           <Button onclick={() => (openStart = !openStart)}>Open popover</Button>
         {/snippet}
-        {#snippet children()}
-          <div style="padding:0.75rem;">
-            <p style="margin:0 0 0.5rem;">Popover content.</p>
-            <Button size="sm" onclick={() => (openStart = false)}>Close</Button>
-          </div>
-        {/snippet}
+        <div style="padding:0.75rem;">
+          <p style="margin:0 0 0.5rem;">Popover content.</p>
+          <Button size="sm" onclick={() => (openStart = false)}>Close</Button>
+        </div>
       </Popover>
     </div>
   {/snippet}
@@ -40,9 +38,7 @@
         {#snippet trigger()}
           <Button onclick={() => (openEnd = !openEnd)}>Right-aligned</Button>
         {/snippet}
-        {#snippet children()}
-          <div style="padding:0.75rem;">Aligned to the trigger's right edge.</div>
-        {/snippet}
+        <div style="padding:0.75rem;">Aligned to the trigger's right edge.</div>
       </Popover>
     </div>
   {/snippet}

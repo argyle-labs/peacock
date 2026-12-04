@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { changePassword } from '$lib/stores/session.svelte';
   import { notifications } from '$lib/stores/notifications';
 
@@ -24,7 +25,7 @@
     try {
       await changePassword(current, next);
       notifications.success('password changed');
-      await goto('/');
+      await goto(resolve('/'));
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : 'change failed';
     } finally {
@@ -52,7 +53,7 @@
       <p class="error">{errorMsg}</p>
     {/if}
     <div class="row">
-      <button type="button" class="cancel" onclick={() => goto('/')}> Cancel </button>
+      <button type="button" class="cancel" onclick={() => goto(resolve('/'))}> Cancel </button>
       <button type="submit" disabled={submitting}>
         {submitting ? 'Saving…' : 'Save'}
       </button>

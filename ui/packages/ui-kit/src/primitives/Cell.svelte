@@ -17,7 +17,7 @@
    */
   import type { CellSpec } from '../types';
   import { resolvePath } from '../types';
-  import { loggedPaths } from './cellPathErrorLog';
+  import { logPathErrorOnce } from './cellPathErrorLog';
   import { relTime, fmtUptime } from '../utils/format';
   import StatusDot from './StatusDot.svelte';
   import Badge from './Badge.svelte';
@@ -26,10 +26,11 @@
 
   function resolve(field: string) {
     const result = resolvePath(row, field);
-    if (!result.ok && import.meta.env.DEV && !loggedPaths.has(field)) {
-      loggedPaths.add(field);
-      // eslint-disable-next-line no-console -- deliberate dev-only diagnostic, see module docblock
-      console.error(`[Cell] non-navigable field "${field}" — check the row shape/CellSpec`);
+    if (!result.ok && import.meta.env.DEV) {
+      logPathErrorOnce(
+        field,
+        `[Cell] non-navigable field "${field}" — check the row shape/CellSpec`,
+      );
     }
     return result;
   }

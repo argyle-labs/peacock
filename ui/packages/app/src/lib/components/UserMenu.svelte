@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import type { MeOk } from '$lib/client/types.gen';
   import { signOut } from '$lib/stores/session.svelte';
 
@@ -20,7 +21,7 @@
 
   async function onChangePassword() {
     open = false;
-    await goto('/account/password');
+    await goto(resolve('/account/password'));
   }
 
   async function onSignOut() {

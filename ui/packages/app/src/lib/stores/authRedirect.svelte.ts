@@ -1,4 +1,5 @@
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 import { sessionSnapshot, signupStatus } from '$lib/stores/session.svelte';
 
 const PUBLIC_ROUTES = ['/signin', '/signup'];
@@ -15,12 +16,12 @@ export function applyAuthRedirect(pathname: string) {
     void (async () => {
       const status = await signupStatus();
       const target = status?.allowed && status.reason === 'first_user' ? '/signup' : '/signin';
-      await goto(target);
+      await goto(resolve(target));
     })();
     return;
   }
 
   if (session.kind === 'signed-in' && onPublicRoute) {
-    void goto('/');
+    void goto(resolve('/'));
   }
 }
