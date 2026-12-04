@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { check, formatManifest, hashOf } from './design-boards.mjs';
+
+const board = '<span id="sign-in"></span>';
+const dark = '<dc-import name="SignIn" theme="dark"></dc-import>';
+const story = 'Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)\n';
+const fixture = overrides => {
+  const boards = { 'SignIn.dc.html': board, 'SignInDark.dc.html': dark };
+  return {
+    boards,
+    stories: { 'docs/stories/accounts/sign-in.md': story },
+    readme: '`SignIn.dc.html`, `SignInDark.dc.html`',
+    manifest: formatManifest(Object.entries(boards).map(([name, text]) => [name, hashOf(text)])),
+    ...overrides,
+  };
+};
+
+test('a consistent board set passes', () => {
+  assert.deepEqual(check(fixture()), []);
+});
+
+test('a missing anchor fails', () => {
+  const stories = { 'docs/stories/accounts/sign-in.md': story.replace('#sign-in', '#sign-out') };
+  assert.match(check(fixture({ stories })).join('\n'), /no anchor #sign-out/);
+});
+
+test('a missing dark pair fails', () => {
+  const input = fixture();
+  delete input.boards['SignInDark.dc.html'];
+  assert.match(check(input).join('\n'), /missing dark pair SignInDark/);
+});
+
+test('a changed board fails until accepted', () => {
+  const input = fixture();
+  input.boards['SignIn.dc.html'] += '<p>changed</p>';
+  assert.match(check(input).join('\n'), /SignIn.dc.html: this board changed/);
+});
