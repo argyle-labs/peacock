@@ -21,6 +21,13 @@ export function parseArgs(argv) {
   };
 }
 
+// The value after `--<name>`, or undefined when it is absent or is itself a flag.
+export function optionValue(argv, name) {
+  const at = argv.indexOf(`--${name}`);
+  const value = at < 0 ? undefined : argv[at + 1];
+  return value && !value.startsWith('--') ? value : undefined;
+}
+
 export function captureFile(roots, platform, story, step, extension = 'png') {
   return roots
     .map(root => join(root, platform, story, `${step}.${extension}`))

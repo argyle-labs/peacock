@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { optionValue } from './captures.mjs';
 import { repoRoot } from './registry.mjs';
 
 export const caDir = join(repoRoot, '.journeys-ca');
@@ -85,8 +86,8 @@ export function exportCa(out, files = ensureDevCa()) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
-  const out = args[args.indexOf('--out') + 1];
-  if (!args.includes('--out') || !out) {
+  const out = optionValue(args, 'out');
+  if (!out) {
     console.error('usage: journeys:ca --out <path>');
     process.exit(2);
   }

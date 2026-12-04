@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { optionValue } from './captures.mjs';
 import { CANVAS } from './compare.mjs';
 
 const roleByClass = [
@@ -75,15 +76,13 @@ export function toStructure(root, deviceWidth = widestOf(root)) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
-  const outAt = args.indexOf('--out');
-  const input = args.find(
-    (arg, index) => !arg.startsWith('--') && (outAt < 0 || index !== outAt + 1),
-  );
-  if (!input || outAt < 0 || !args[outAt + 1]) {
+  const out = optionValue(args, 'out');
+  const input = args.find((arg, index) => !arg.startsWith('--') && args[index - 1] !== '--out');
+  if (!input || !out) {
     console.error('usage: journeys:hierarchy <maestro-hierarchy.json> --out <step>.json');
     process.exit(2);
   }
   const from = resolve(process.env.INIT_CWD ?? process.cwd(), input);
-  const to = resolve(process.env.INIT_CWD ?? process.cwd(), args[outAt + 1]);
+  const to = resolve(process.env.INIT_CWD ?? process.cwd(), out);
   writeFileSync(to, JSON.stringify(toStructure(JSON.parse(readFileSync(from, 'utf8'))), null, 2));
 }
