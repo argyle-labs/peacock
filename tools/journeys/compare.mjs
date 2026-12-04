@@ -142,3 +142,17 @@ export function compareStep(images, required, ignored = [], structures = {}) {
       structural.some(pair => pair.mismatches.length > 0),
   };
 }
+
+export function verdictOf(result) {
+  return result.failed ? 'FAIL' : 'PASS';
+}
+
+export function describe(result) {
+  return [
+    ...result.missing.map(name => `${name} missing`),
+    ...result.pairs.map(pair => `${pair.a} vs ${pair.b} ${(pair.ratio * 100).toFixed(2)}%`),
+    ...result.structural.flatMap(pair =>
+      pair.mismatches.map(mismatch => `${pair.a} vs ${pair.b}: ${mismatch}`),
+    ),
+  ].join(', ');
+}

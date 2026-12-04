@@ -1,11 +1,18 @@
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { captureFile, parseArgs } from './captures.mjs';
+import { captureFile, compareCaptures, parseArgs } from './captures.mjs';
+import { describe } from './compare.mjs';
 import { loadCoverage, loadSteps, repoRoot, requiredPlatforms } from './registry.mjs';
 
-export function approvalCopies({ story, steps, required, roots, destRoot }) {
-  return required.flatMap(platform =>
+// Approves a story only when every step passes the same comparison as
+// journeys:compare; otherwise returns the failing steps and copies nothing.
+export function approvalPlan({ story, steps, ignored = {}, required, roots, destRoot }) {
+  const failures = steps.flatMap(step => {
+    const result = compareCaptures({ roots, story, step, required, ignored: ignored[step] });
+    return result.failed ? [`${story} ${step}: ${describe(result)}`] : [];
+  });
+  const copies = required.flatMap(platform =>
     steps.map(step => ({
       platform,
       step,
@@ -13,6 +20,7 @@ export function approvalCopies({ story, steps, required, roots, destRoot }) {
       to: join(destRoot, platform, story, `${step}.png`),
     })),
   );
+  return { failures, copies: failures.length ? [] : copies };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -24,16 +32,17 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     );
     process.exit(2);
   }
-  const copies = approvalCopies({
+  const { failures, copies } = approvalPlan({
     story,
     steps: steps[story].steps,
+    ignored: steps[story].ignored,
     required: requiredPlatforms(loadCoverage()[story]),
     roots,
     destRoot: join(repoRoot, 'docs', 'screenshots'),
   });
-  const missing = copies.filter(copy => !copy.from);
-  if (missing.length) {
-    for (const copy of missing) console.error(`missing ${copy.platform}/${story}/${copy.step}.png`);
+  if (failures.length) {
+    for (const failure of failures) console.error(`FAIL ${failure}`);
+    console.error(`not approved: ${failures.length} step(s) fail journeys:compare`);
     process.exit(1);
   }
   for (const copy of copies) {
