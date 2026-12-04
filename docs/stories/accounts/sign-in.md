@@ -33,7 +33,7 @@ Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | in progress | [journey-sign-in.spec.ts](../../../ui/packages/app/e2e/journey-sign-in.spec.ts) | empty, wrong-password, signed-in |
+| Web | in progress | [journey-sign-in.spec.ts](../../../ui/packages/app/e2e/journey-sign-in.spec.ts) | [empty](../../screenshots/web-phone/accounts/sign-in/empty.png), [wrong-password](../../screenshots/web-phone/accounts/sign-in/wrong-password.png), [signed-in](../../screenshots/web-phone/accounts/sign-in/signed-in.png) |
 | iOS | pending | `argyle-labs/orca-ios` `sign-in.yaml` | empty, wrong-password, signed-in |
 | Android | pending | `argyle-labs/orca-android` `sign-in.yaml` | empty, wrong-password, signed-in |
 

@@ -76,7 +76,7 @@ Design: [Workloads](../../design/boards/Workloads.dc.html#see-systems)
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | in progress | [journey-see-systems.spec.ts](../../../ui/packages/app/e2e/journey-see-systems.spec.ts) | roster |
+| Web | in progress | [journey-see-systems.spec.ts](../../../ui/packages/app/e2e/journey-see-systems.spec.ts) | [roster](../../screenshots/web-phone/systems/see-systems/roster.png) |
 | iOS | pending | `argyle-labs/orca-ios` `see-systems.yaml` | roster |
 | Android | pending | `argyle-labs/orca-android` `see-systems.yaml` | roster |
 
