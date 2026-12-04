@@ -21,6 +21,7 @@ and logs, so that I can diagnose it without shelling in.
 
 - [ ] Header shows name, kind, state, version, uptime and parent (host or hypervisor).
 - [ ] Health section shows each check with status and reason from the server.
+- [ ] Alerts section lists this system's open alerts (same items as the inbox, story 05) and a subscribe control for channel delivery on this system.
 - [ ] Hardware section shows OS, CPU, memory and GPUs.
 - [ ] Interfaces section lists each interface with addresses and link state.
 - [ ] Workloads section lists services, containers and guests running here, each linking to its own detail.
@@ -61,6 +62,8 @@ and logs, so that I can diagnose it without shelling in.
 
 ## Missing in orca
 
+- Alert entity per resource (`system.alert.list`) filtered by read grant.
+- Alert subscriptions per resource, collection or area, driving channel delivery; default fleet-level subscription for admins.
 - `storage.lock.list` / `storage.lock.create` / `storage.lock.delete` (folder locks with holder, reason, mandatory expiry) — not in openapi or CLI.
 - Admin lock break as a dry-run plan, audited, notifying the holder.
 - `storage.quota.*` absent from committed openapi (CLI has `list`, `enforce`, `config`); regenerate spec.

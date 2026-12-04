@@ -19,7 +19,7 @@ An independent adversarial review of docs/models/*. These items are open until t
 11. DECIDED (2026-12-03): anyone holding the action's grant may apply a plan. A plan expires after about 15 minutes or as soon as the targeted state changes, and must then be re-planned. A risky plan is applied by the grant holder after the dry-run plan and step-up re-auth; revised 2026-12-03: no second approver at this time. Every plan, approval and apply is audited and linked to its rollback. (Original: plans: expiry, who may confirm, audit, and the link to remediation approvals and rollback.)
 12. DECIDED (2026-12-03): the preview is the server's dry-run plan object. The UI renders it, the CLI prints it and MCP returns it. A high-risk apply on every surface requires a planId, so no surface can skip the preview. (Original: UI-only previews break parity with CLI and MCP for high-risk actions.)
 13. No model yet for:
-    - notifications;
+    - notifications: DECIDED (2026-12-03), see models/push.md "Notifications": anyone with read on a resource sees its alerts in the inbox; alerts are pushed to channels only for people who subscribe per resource, collection or area; alerts for resources you can't read never reach you; admins get a default subscription to fleet-level alerts;
     - remediation policy;
     - offboarding;
     - locks: DECIDED (2026-12-03), see models/plans.md "Locks": anyone with read on a resource sees its locks (holder, reason, expiry); only admins can break someone else's lock, only via a plan (dry run first), audited, with the holder notified; every lock always expires;

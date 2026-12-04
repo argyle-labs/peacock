@@ -27,7 +27,7 @@ attention across the fleet.
 - [ ] A stale row shows when it was last seen and is never rendered as up.
 - [ ] Each row shows the orca version and a badge when an update is available.
 - [ ] Each row shows disk pressure (the worst volume) as a ProgressBar with the server-assigned tone.
-- [ ] Each row shows an alert count; clicking it opens the system's alerts in story 09.
+- [ ] Each row shows an alert count for alerts the operator can read (independent of channel subscriptions); clicking it opens the system's alerts in story 09.
 - [ ] Filters for kind, capability and collection narrow the list; active filters are shown as removable chips.
 - [ ] Filters are sent to the server; the client does not filter a full roster.
 - [ ] Systems the operator cannot view are absent; a "hidden" count appears only if the widget rule allows it. Controls without a grant are hidden or disabled per the widget rule.

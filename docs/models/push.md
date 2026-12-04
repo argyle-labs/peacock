@@ -22,3 +22,9 @@ Recorded from the 2026-11-26 interview.
 - The client reconnects through orca.scottkey.me to the next instance, resubscribes and refetches.
 - In-flight actions show "outcome unknown — checking" and resolve from the job record.
 - Jobs and locks live in replicated state, never on one instance.
+
+## Notifications (decided 2026-12-03)
+- Anyone with read on a resource sees its alerts in the inbox.
+- Alerts are pushed to typed channels (ntfy, email, others) only for people who subscribe, per resource, collection or area.
+- Alerts for a resource you can't read never reach you, in the inbox or on any channel.
+- Admins get a default subscription to fleet-level alerts.

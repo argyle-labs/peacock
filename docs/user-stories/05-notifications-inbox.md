@@ -26,6 +26,10 @@ approve proposed actions so that I handle each problem once.
 - [ ] A disconnected feed shows a Banner and the data as stale.
 - [ ] New notifications appear from a pushed event without refresh.
 - [ ] Bulk select supports resolving several items at once.
+- [ ] The inbox shows alerts for every resource the operator can read, subscribed or not.
+- [ ] Alerts for resources the operator can't read never appear.
+- [ ] Each alert offers subscribe or unsubscribe for its resource, collection or area; channel delivery (ntfy, email, ...) follows those subscriptions only.
+- [ ] An admin starts with a default subscription to fleet-level alerts, shown as such and removable.
 
 ## Primitives and patterns
 
