@@ -28,7 +28,7 @@ An independent adversarial review of docs/models/*. These items are open until t
     - access requests;
     - invites;
     - update policy.
-14. Per-user dashboards and "git wins": silent overwrites, and personal layouts end up in a shared repo.
+14. DECIDED (2026-12-03): git is the store for all dashboard layouts, personal and shared. Concurrent changes go through a merge step; nothing is silently overwritten, and conflicts surface to the user to resolve. Personal layouts live under `dashboards/users/<user-uuid>/`, shared ones under `dashboards/shared/`. See models/widgets.md. (Original: per-user dashboards and "git wins": silent overwrites, and personal layouts end up in a shared repo.)
 15. DECIDED (2026-12-03): one verb, `update`. There is no `upgrade`. Installing a newer version is `update` with a `version` (or channel-latest) field; config, placement and version changes are all `update`. (Original: `update` vs `upgrade` is confusing.)
 16. Missing verbs (repair, approve, rotate, report), and the behaviour of a grant on a verb that doesn't exist yet.
     - move/migrate: DECIDED (2026-12-03): moving or migrating a workload or VM is `update` changing its placement target. No new verb; the `update` grant covers it. It still produces a dry-run plan and is high-risk.
