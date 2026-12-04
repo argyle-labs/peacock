@@ -48,8 +48,8 @@ export default defineConfig({
   },
   optimizeDeps: {
     // The generated client is self-contained: openapi-ts emits its own fetch
-    // client under src/lib/client/client + core, and `zod` is its only external
-    // import. An older config pre-bundled '@hey-api/client-fetch', which the
+    // client under src/lib/client/client + core, with no external imports.
+    // An older config pre-bundled '@hey-api/client-fetch', which the
     // generator no longer emits and which is not installed — vite logged
     // "Failed to resolve dependency" on every dev start. `exclude` likewise
     // listed a '$lib/...' alias, which is not a package specifier and so never
