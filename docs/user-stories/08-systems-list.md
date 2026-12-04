@@ -1,6 +1,6 @@
 # 08 Systems list
 
-As an operator I can see every member and managed system in one list, with its
+As an operator I can see every member, managed system and service in one tree, with its
 state, version, disk pressure and alerts, so that I know at a glance what needs
 attention across the fleet.
 
@@ -20,7 +20,8 @@ attention across the fleet.
 ## Acceptance criteria
 
 - [ ] Rows cover hosts, VMs, LXCs, containers and hypervisors (the `systems` categories); workstations are `systems.host` rows with the `workstation` class, shown as a badge. Each row shows its kind.
-- [ ] VMs, LXCs and containers are nested under their parent host or hypervisor and can be collapsed.
+- [ ] VMs, LXCs, containers and services are nested in one tree under the system they run on and can be collapsed.
+- [ ] Saved views ("just hosts", "just workloads", "just services") switch the tree's filter; there is no separate Workloads or Services screen.
 - [ ] Each row shows one state from the server: up, asleep, busy, unreachable or stale; the UI does not derive it.
 - [ ] Asleep is shown distinctly from unreachable.
 - [ ] A stale row shows when it was last seen and is never rendered as up.
@@ -54,10 +55,6 @@ attention across the fleet.
 - SDK: entity cache keyed by system UUID, WS subscription scoped to the active filter.
 - UI: renders rows; forwards `filter(kind, capability, collection)` and `open(systemId)`.
 
-## Open (unresolved against existing docs)
-
-- flows `mesh-06` and `workloads-01` are separate Systems and Workloads screens; gap 17 says one "Systems" screen covers everything. The flows nav needs updating.
-
 ## Missing in orca
 
 - `system.list` filter args: kind, capability, collection.
@@ -66,5 +63,7 @@ attention across the fleet.
 - Per-row `update_available` without a separate dry-run per host.
 - Per-row disk pressure summary (worst volume + tone).
 - Per-row alert count and an alert entity (`system.alert.list`).
+- Service rows in the systems tree (one query returning systems and services with parent ids).
+- Saved views: list/create/update/delete for named filter sets.
 - Collections: `collection.list` / `collection.detail` (no collection noun exists).
 - Push event: `system.changed` (roster/state delta).

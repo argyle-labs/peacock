@@ -4,6 +4,8 @@ As an operator I can run, move, or scale to zero a workload or service on a
 chosen system, and set which systems act as runners, so that work lands where
 there is capacity.
 
+Workloads are rows in the one Systems tree (story 08) under the "just workloads" view; this story covers the actions on them, not a separate screen.
+
 ## Preconditions
 
 - Operator holds `systems.<kind>:create` / `:update` on the target and the workload's category grant. Scale to 0 is `:stop`; runner role is `systems.host:update`.

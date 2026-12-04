@@ -12,13 +12,15 @@ Intents use the orca operation names. Where no API exists yet, the name is a pla
 
 ---
 
-## workloads-01 Containers and VMs
+## workloads-01 Workloads view of Systems
+
+This is the Systems screen (mesh-06) with the "just workloads" saved view applied, not a separate screen. Rows stay in the one Systems tree, each under the system it runs on.
 
 ### 1a. Unified list (populated), phone
 
 ```text
 +--------------------------------------+
-| [=]  Containers & VMs          (2)!  |
+| [=]  Systems: workloads        (2)!  |
 | [/ Search or run...               ]  |
 +--------------------------------------+
 | Filter: [All v] [System v] [State v] |
@@ -46,13 +48,13 @@ Widgets: table with row actions (kind column = container | LXC | VM), filter for
 +------------+-----------------------------------------------------------------------------+
 | [<] Drawer | [/ Search or run...                                                     ]   |
 |  Search    +-----------------------------------------------------------------------------+
-|  Dashboards| Containers & VMs                    [All v] [System v] [State v] [Runtime v]|
+|  Dashboards| Systems  view: [Workloads v]        [All v] [System v] [State v] [Runtime v]|
 |  Topology  +-----------------------------------------------------------------------------+
-|  Systems   | [ ] Name      Kind       System  Runtime  State          CPU  Mem   Actions |
-| >Workloads | [ ] sonarr    container  baldur  docker   running 2d     3%   210M  [...]   |
-|  Services  | [ ] plex      container  mimir   docker   running 9h     41%  1.2G  [...]   |
-|  Storage   | [ ] jellyfin  container  thor    podman   exited (137)   -    -     [Start] |
-|  Jobs      | [ ] baldur    LXC        frigg   proxmox  running 14d    12%  4.1G  [...]   |
+| >Systems   | [ ] Name      Kind       System  Runtime  State          CPU  Mem   Actions |
+|  Jobs      | [ ] sonarr    container  baldur  docker   running 2d     3%   210M  [...]   |
+|  Files     | [ ] plex      container  mimir   docker   running 9h     41%  1.2G  [...]   |
+|            | [ ] jellyfin  container  thor    podman   exited (137)   -    -     [Start] |
+|            | [ ] baldur    LXC        frigg   proxmox  running 14d    12%  4.1G  [...]   |
 |  ...       | [ ] win-test  VM         frigg   proxmox  stopped        -    -     [Start] |
 |            +-----------------------------------------------------------------------------+
 |            | Selected: 0      [Start] [Stop] [Restart]                                    |
@@ -66,7 +68,7 @@ Widgets: table with row actions and bulk actions, filter form.
 ```text
 LOADING                       EMPTY
 +----------------------------+ +----------------------------+
-| [=] Containers & VMs       | | [=] Containers & VMs       |
+| [=] Systems: workloads     | | [=] Systems: workloads     |
 | [/ Search or run...     ]  | | [/ Search or run...     ]  |
 | ░░░░░░░░░░░░░░░░░░░░░░░░░  | |                            |
 | ░░░░░░░░░░░░░░░░░░░░░░░░░  | | No containers or VMs on    |
@@ -75,7 +77,7 @@ LOADING                       EMPTY
                                +----------------------------+
 ERROR                          OFFLINE / STALE
 +----------------------------+ +----------------------------+
-| [=] Containers & VMs       | | ! Offline. Last known      |
+| [=] Systems: workloads     | | ! Offline. Last known      |
 | Could not load workloads.  | |   state 14:02. Actions     |
 | baldur: request timed out  | |   disabled.                |
 | [Retry]                    | | o sonarr  running  (14:02) |
@@ -167,6 +169,8 @@ Widgets: terminal/VM console, action form.
 ---
 
 ## workloads-02 Services list and detail
+
+The list is the Systems screen with the "just services" saved view, grouped by generic; each service is also a row under its system in the main tree.
 
 ### 2a. List grouped by generic, phone
 

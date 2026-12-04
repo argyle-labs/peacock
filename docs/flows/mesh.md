@@ -14,8 +14,6 @@ Shared drawer (phone, open):
 |  Dashboards                          |
 |  Topology                            |
 |  Systems                             |
-|  Containers & VMs                    |
-|  Services                            |
 |  Schedules                           |
 |  Files                               |
 |  Remote access                       |
@@ -425,6 +423,8 @@ Intents: mesh remove impact preview (read); mesh remove (with step-up); job canc
 ---
 
 ## mesh-06 Systems list and detail
+
+One Systems screen (decided 2026-12-03). Hosts, VMs, LXCs, containers and services are rows in one tree, each service under the system it runs on. Filters and saved views ("just workloads", "just hosts") replace separate screens; workloads-01 and workloads-02 are views of this screen.
 
 ### 6a Phone, list
 
