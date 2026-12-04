@@ -169,15 +169,34 @@ jobs:
           asset_url() {
             node -e 'const [r] = JSON.parse(process.argv[1]); const a = r.assets.find(a => a.name === process.argv[2]); if (a) console.log(a.browser_download_url);' "$release" "$1"
           }
+          fetch() {
+            curl -fsSL -o "$RUNNER_TEMP/$1" "$(asset_url "$1")"
+          }
+          expected_hash() {
+            awk -v f="$2" '$2 == f || $2 == "*" f { print $1 }' "$RUNNER_TEMP/$1"
+          }
+          verify() {
+            local want
+            want=$(expected_hash "$1" "$2")
+            if [ -z "$want" ]; then
+              echo "::error::$1 has no checksum for $2" >&2
+              return 1
+            fi
+            echo "$want  $RUNNER_TEMP/$2" | sha256sum -c -
+          }
           spec_url=$(asset_url openapi.json)
-          if [ -n "$spec_url" ]; then
-            curl -fsSL -o "$RUNNER_TEMP/openapi.json" "$spec_url"
+          if [ -n "$spec_url" ] && [ -n "$(asset_url checksums.sha256)" ] \
+            && fetch checksums.sha256 && [ -n "$(expected_hash checksums.sha256 openapi.json)" ]; then
+            fetch openapi.json
+            verify checksums.sha256 openapi.json
             ORCA_SPEC_FILE="$RUNNER_TEMP/openapi.json" npm run gen:spec
           else
-            bin_url=$(asset_url orca-x86_64-unknown-linux-musl)
-            curl -fsSL -o "$RUNNER_TEMP/orca" "$bin_url"
-            chmod +x "$RUNNER_TEMP/orca"
-            ORCA_BIN="$RUNNER_TEMP/orca" npm run gen:spec
+            bin=orca-x86_64-unknown-linux-musl
+            fetch "$bin.sha256"
+            fetch "$bin"
+            verify "$bin.sha256" "$bin"
+            chmod +x "$RUNNER_TEMP/$bin"
+            ORCA_BIN="$RUNNER_TEMP/$bin" npm run gen:spec
           fi
       # Fails when the committed openapi.json or src/lib/client differs from
       # what released orca's spec generates.
