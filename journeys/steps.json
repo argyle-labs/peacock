@@ -1,1 +1,10 @@
-{}
+{
+  "accounts/sign-in": {
+    "flow": "sign-in",
+    "steps": [
+      "empty",
+      "wrong-password",
+      "signed-in"
+    ]
+  }
+}

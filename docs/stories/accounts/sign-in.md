@@ -33,11 +33,11 @@ Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | pending | none | none |
-| iOS | pending | `argyle-labs/orca-ios` `sign-in.yaml` | none |
-| Android | pending | `argyle-labs/orca-android` `sign-in.yaml` | none |
+| Web | in progress | [journey-sign-in.spec.ts](../../../ui/packages/app/e2e/journey-sign-in.spec.ts) | empty, wrong-password, signed-in |
+| iOS | pending | `argyle-labs/orca-ios` `sign-in.yaml` | empty, wrong-password, signed-in |
+| Android | pending | `argyle-labs/orca-android` `sign-in.yaml` | empty, wrong-password, signed-in |
 
-- Web screen: none
+- Web screen: [SignInScreen](../../../ui/packages/app/src/lib/screens/accounts/SignInScreen.svelte)
 - iOS and Android screen: `SignInScreen`
 
 <!-- end of generated section -->

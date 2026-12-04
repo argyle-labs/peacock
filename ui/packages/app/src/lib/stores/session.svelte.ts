@@ -43,7 +43,7 @@ export async function signupStatus(): Promise<SignupStatus | null> {
 }
 
 export async function signIn(username: string, password: string): Promise<void> {
-  const res = await authSignin({ body: { username, password } });
+  const res = await authSignin({ body: { username, password }, throwOnError: false });
   if (!res.response?.ok || !res.data) {
     const msg = (res.error as { error?: string } | undefined)?.error ?? 'sign-in failed';
     throw new Error(msg);

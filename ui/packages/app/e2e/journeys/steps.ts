@@ -4,5 +4,7 @@ import { test } from '@playwright/test';
 // usually because orca does not offer what it needs (see the story's
 // "Missing in orca"). It shows in the report instead of passing silently.
 export function notAsserted(criterion: number, reason = 'not yet asserted') {
-  test.info().annotations.push({ type: 'not asserted', description: `criterion ${criterion}: ${reason}` });
+  test
+    .info()
+    .annotations.push({ type: 'not asserted', description: `criterion ${criterion}: ${reason}` });
 }

@@ -2,7 +2,7 @@
   "accounts/sign-in": {
     "status": "in-progress",
     "web": {
-      "state": "pending",
+      "state": "spec",
       "journey": "ui/packages/app/e2e/journey-sign-in.spec.ts",
       "screen": "SignInScreen"
     },

@@ -24,7 +24,7 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 
 | Story | As a… | Web | iOS | Android |
 | --- | --- | --- | --- | --- |
-| [Sign in](accounts/sign-in.md) | operator | pending | pending | pending |
+| [Sign in](accounts/sign-in.md) | operator | in progress | pending | pending |
 
 ## Systems
 
