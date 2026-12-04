@@ -6,10 +6,12 @@ import {
   MASK,
   compareStep,
   compareStructure,
+  describe,
   diffImages,
   exceeds,
   normalise,
   pairsOf,
+  verdictOf,
 } from './compare.mjs';
 import { requiredPlatforms } from './registry.mjs';
 
@@ -76,4 +78,12 @@ it('fails a step when a required path has no capture', () => {
   });
   assert.deepEqual(result.missing, ['ios', 'ios structure']);
   assert.equal(result.failed, true);
+});
+
+it('reports a single-platform step as not compared', () => {
+  const result = compareStep({ 'web-phone': phone([1, 2, 3]) }, ['web-phone'], [], {
+    'web-phone': [],
+  });
+  assert.equal(verdictOf(result), 'SINGLE');
+  assert.equal(describe(result), 'single platform, not compared');
 });
