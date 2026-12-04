@@ -14,8 +14,8 @@ Drawer (phone, open)            Search-as-palette (phone)
 |  Search                              |  | Filters: [Plugins v] [Any state v]   |
 |  Dashboards                          |  |--------------------------------------|
 |  Topology                            |  | PLUGINS                              |
-|  Containers & VMs                    |  |  Jellyfin     media player  Install >|
-|  Services                            |  | ACTIONS                              |
+|  Systems                             |  |  Jellyfin     media player  Install >|
+|                                      |  | ACTIONS                              |
 | >Plugins                             |  |  Update Jellyfin on all machines    >|
 |  Jobs                                |  |  Switch Jellyfin channel            >|
 |  Notifications                       |  |                                      |

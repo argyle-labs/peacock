@@ -82,7 +82,7 @@ Shared states every flow needs, not repeated per flow: loading, empty, populated
 
 | Id | Flow | Screens / states | Traces to |
 | --- | --- | --- | --- |
-| workloads-01 | Containers and VMs. As a workload grant holder I can see containers and VMs on one screen and start, stop, restart them. | Unified list, detail, lifecycle actions, console widget. | I: Default screens; G: container lifecycle |
+| workloads-01 | Workloads view of Systems. As a workload grant holder I can filter the one Systems screen to just workloads (containers, VMs, LXCs, services) and start, stop, restart them. There is no separate Workloads screen. | Unified list, detail, lifecycle actions, console widget. | I: Default screens; G: container lifecycle |
 | workloads-02 | Services list and detail. As a services grant holder I can see services by generic category with health and connections. | List grouped by generic, detail, broken-connection state. | I: Default screens, Generics first; G: `service.*` |
 | workloads-03 | Create a service. As a services grant holder I can create a service, pick its deployment target from systems' capabilities, select mounts, and have orca build the storage chain and wire it to related services by generic role. | Generic/plugin pick, target pick with capability badges, mount selection, wiring preview, run as job. | I: Deployment target, Storage passthrough, Service wiring |
 | workloads-04 | Adopt an existing service. As a services grant holder I can adopt a running service into orca. | Discover, plan, apply, verify. | S07; G: adopt endpoints missing |

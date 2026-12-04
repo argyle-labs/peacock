@@ -47,12 +47,19 @@ The same composite ships in the app; stories are not a separate implementation.
 | # | Story | Status |
 | --- | --- | --- |
 | 01 | [Mount health](01-mount-health.md) | draft |
-| 02 | [Approval gate](02-approval-gate.md) | draft |
+| 02 | [Approval gate](02-approval-gate.md) | deferred: no second approver at this time |
 | 03 | [Tool actions and instance scope](03-tool-actions-instance-scope.md) | draft |
 | 04 | [Fleet update rollout](04-fleet-update-rollout.md) | draft |
 | 05 | [Notifications inbox](05-notifications-inbox.md) | draft |
 | 06 | [Topology and down propagation](06-topology-down-propagation.md) | draft |
 | 07 | [Service adopt wizard](07-service-adopt-wizard.md) | draft |
+| 08 | [Systems list](08-systems-list.md) | draft |
+| 09 | [System detail](09-system-detail.md) | draft |
+| 10 | [Lifecycle actions](10-lifecycle-actions.md) | draft |
+| 11 | [System backup and restore](11-system-backup-restore.md) | draft |
+| 12 | [Workloads](12-workloads.md) | draft |
+| 13 | [Workstation](13-workstation.md) | draft |
+| 14 | [Disk cleanup](14-disk-cleanup.md) | draft |
 
 ## Primitives gap
 
@@ -65,8 +72,8 @@ SectionHead, Modal, Drawer, Popover.
 | EmptyState | primitive | 01, 02, 03, 04, 05, 06, 07 |
 | Skeleton | primitive | 01, 02, 03, 04, 05, 06, 07 |
 | Banner (inline alert) | primitive | 01, 02, 04, 05, 06, 07 |
-| TextInput | primitive | 03, 07 |
-| Select | primitive | 03, 07 |
+| TextInput | primitive | 03, 07, 13, 14 |
+| Select | primitive | 03, 07, 08, 11, 12, 14 |
 | Checkbox | primitive | 03, 04, 05 |
 | Tabs | primitive | 03, 05 |
 | CodeBlock (monospace, diff) | primitive | 01, 02, 07 |
@@ -85,3 +92,12 @@ SectionHead, Modal, Drawer, Popover.
 | NotificationItem | pattern | 05 |
 | TopologyView | pattern | 06 |
 | WizardShell | pattern | 07 |
+| FilterChips | primitive | 08 |
+| TreeTable (nested rows) | primitive | 08 |
+| KeyValueList | primitive | 09 |
+| SystemRow | pattern | 08 |
+| SystemHeader | pattern | 09 |
+| DiskUsagePanel | pattern | 09, 14 |
+| LockList | pattern | 09, 14 |
+| ActionBar | pattern | 09, 10 |
+| TargetPicker | pattern | 12 |

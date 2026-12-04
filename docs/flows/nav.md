@@ -292,8 +292,7 @@ Lists the dashboards the user's grants allow: default dashboards, personal, shar
 │                           │░░░░░░░░░░│
 │ DEFAULT                   │░░░░░░░░░░│
 │  Topology                 │░░░░░░░░░░│
-│  Containers & VMs         │░░░░░░░░░░│
-│  Services                 │░░░░░░░░░░│
+│  Systems                  │░░░░░░░░░░│
 │  Media players            │░░░░░░░░░░│
 │  Plugins                  │░░░░░░░░░░│
 │  Jobs                     │░░░░░░░░░░│
@@ -742,7 +741,7 @@ Range limited by the metrics retention setting. Empty: `No data in this range.`
 
 ```text
 ┌──────────────────────────────────────┐
-│ Containers & VMs     ⌕ filter   [⇅]  │
+│ Systems: workloads   ⌕ filter   [⇅]  │
 │ Name      Machine   Status        ⋯  │
 │ plex      baldur    ● running     ⋯  │
 │ sonarr    baldur    ● running     ⋯  │

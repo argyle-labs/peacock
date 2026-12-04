@@ -18,9 +18,11 @@ Recorded from the 2026-11-26 interview. Orca core defines the catalog. Plugins d
 - `media`, `home`, `network`, `systems`, `backups`, `secrets`, `identity`, `notifications`, `security`, `dev`, `models`.
 
 ## Actions
-- Orca core defines one standard set of verbs shared by every category: `view`, `create`, `update`, `delete`, `start`, `stop`, `restart`, `backup`, `restore`, `upgrade`, `logs`, `exec`.
+- Orca core defines one standard set of verbs shared by every category: `view`, `create`, `update`, `delete`, `start`, `stop`, `restart`, `backup`, `restore`, `logs`, `exec`.
+- There is no `upgrade` verb (decided 2026-12-03). Installing a newer version is `update` with a `version` (or channel-latest) field; config, placement and version changes are all `update`.
 - A category or plugin implements only the verbs it needs. A verb that isn't implemented is not offered, and nothing shows it.
 - Categories add their own verbs only when no standard verb fits (e.g. `request`, `play`).
+- Moving or migrating a workload or VM is `update` changing its placement target (decided 2026-12-03). There is no move verb; it produces a dry-run plan and is high-risk.
 - `exec` is a last resort. An operation uses one of the other verbs unless none fits, and `exec` is used only when it is necessary.
 
 ## Risk
@@ -36,6 +38,7 @@ Recorded from the 2026-11-26 interview. Orca core defines the catalog. Plugins d
 
 ## Infrastructure
 - `systems` covers machines and runtimes: `systems.host`, `systems.vm`, `systems.lxc`, `systems.container`, `systems.hypervisor` (Proxmox).
+- A workstation is a `systems.host` with the `workstation` class (decided 2026-12-03). It has the same lifecycle and verbs as any host; the class turns on yield-to-user, idle sleep and wake rules, set by policy at fleet, then class, then member level. There is no separate workstation category.
 - Storage belongs to the system it is on: `systems.host.mount`, `systems.host.share`. There is no separate `storage` area.
 - Network services: `network.proxy` (Caddy), `network.dns`, `network.vpn`, `network.firewall`.
 

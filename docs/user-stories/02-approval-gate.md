@@ -1,5 +1,7 @@
 # 02 Approval gate
 
+> Status: deferred: no second approver at this time (decided 2026-12-03). A risky plan is applied by the grant holder after the dry-run plan and step-up re-auth. The super-admin approver and self-approval questions below are moot until second-person approval returns.
+
 As a super-admin I can approve or deny a high-risk action with the plan shown
 so that nothing destructive runs without informed consent.
 
