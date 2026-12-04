@@ -6,7 +6,7 @@ attention across the fleet.
 
 ## Preconditions
 
-- Operator holds `systems:view` (or a narrower `systems.<kind>:view`) at mesh, system or collection scope.
+- Operator holds `systems:view` (or a narrower `systems.<kind>:view`, e.g. `systems.host:view`) at mesh, system or collection scope.
 - Zero or more joined members and managed systems exist.
 
 ## Screen states
@@ -19,7 +19,7 @@ attention across the fleet.
 
 ## Acceptance criteria
 
-- [ ] Rows cover hosts, VMs, LXCs, containers, hypervisors and workstations; each shows its kind.
+- [ ] Rows cover hosts, VMs, LXCs, containers and hypervisors (the `systems` categories); workstations appear as hosts with a workstation badge. Each row shows its kind.
 - [ ] VMs, LXCs and containers are nested under their parent host or hypervisor and can be collapsed.
 - [ ] Each row shows one state from the server: up, asleep, busy, unreachable or stale; the UI does not derive it.
 - [ ] Asleep is shown distinctly from unreachable.
@@ -29,7 +29,8 @@ attention across the fleet.
 - [ ] Each row shows an alert count; clicking it opens the system's alerts in story 09.
 - [ ] Filters for kind, capability and collection narrow the list; active filters are shown as removable chips.
 - [ ] Filters are sent to the server; the client does not filter a full roster.
-- [ ] Rows the operator has no grant for are absent, not greyed out.
+- [ ] Systems the operator cannot view are absent; a "hidden" count appears only if the widget rule allows it. Controls without a grant are hidden or disabled per the widget rule.
+- [ ] When the connected orca fails, the list shows last-known values with actions disabled until it reconnects, resubscribes and refetches.
 - [ ] Row changes arrive by push without polling.
 - [ ] Selecting a row opens system detail (story 09).
 
@@ -52,6 +53,11 @@ attention across the fleet.
 - Server: state classification (up/asleep/busy/unreachable/stale), worst-volume pressure and tone, alert rollup, update availability, grant filtering, filter evaluation, nesting.
 - SDK: entity cache keyed by system UUID, WS subscription scoped to the active filter.
 - UI: renders rows; forwards `filter(kind, capability, collection)` and `open(systemId)`.
+
+## Open (unresolved against existing docs)
+
+- `categories.md` lists no `systems.workstation`; this story treats a workstation as a `systems.host` with a flag. Needs a decision.
+- flows `mesh-06` and `workloads-01` are separate Systems and Workloads screens; gap 17 says one "Systems" screen covers everything. The flows nav needs updating.
 
 ## Missing in orca
 

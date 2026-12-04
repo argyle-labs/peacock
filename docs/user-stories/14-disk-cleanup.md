@@ -6,7 +6,7 @@ work in progress.
 
 ## Preconditions
 
-- Operator holds `systems.<kind>:view` to see usage; `:delete` to run cleanup; `:update` to lock folders and edit policy.
+- Operator holds `systems.host:view` to see usage, `systems.host:delete` to run cleanup and `systems.host:update` to lock folders and edit policy.
 - Declared roots and path classes exist (or none, for empty).
 
 ## Screen states
@@ -25,7 +25,8 @@ work in progress.
 - [ ] Locking a folder asks for an expiry and reason; the lock appears with holder and expiry.
 - [ ] A locked folder is never in the delete list; removing the lock is a separate intent.
 - [ ] Expired locks disappear by push.
-- [ ] Run cleanup is tied to the dry-run id; a stale dry run disables it.
+- [ ] Run cleanup is tied to the dry-run id. If state changed, the server refuses and returns a fresh dry run with the reason.
+- [ ] Locks are held in replicated state and survive failover of the orca serving the screen.
 - [ ] Result shows freed space and per-item failures.
 - [ ] Automatic cleanups (threshold triggered) appear in history with what they removed.
 

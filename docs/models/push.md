@@ -17,3 +17,8 @@ Recorded from the 2026-11-26 interview.
 ## Grant revocation (decided 2026-12-03)
 - On grant revocation the server re-checks grants and closes affected subscriptions immediately.
 - The client shows "access changed" and refetches what it can still see. No stale data keeps flowing.
+
+## Instance failure (decided 2026-12-03)
+- The client reconnects through orca.scottkey.me to the next instance, resubscribes and refetches.
+- In-flight actions show "outcome unknown — checking" and resolve from the job record.
+- Jobs and locks live in replicated state, never on one instance.

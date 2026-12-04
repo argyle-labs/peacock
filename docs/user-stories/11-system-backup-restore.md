@@ -25,6 +25,8 @@ from it, so that I can recover a system without hand steps.
 - [ ] "Verify" runs a check and updates the checksum status.
 - [ ] Restore shows a dry-run plan (what is overwritten, downtime, target) and goes through the approval gate.
 - [ ] Restore can target this system or a different one where the server allows it.
+- [ ] Restore scope is whole system here; single-service and single-file restore are flow `data-04`.
+- [ ] Restore needs step-up (high risk) and resolves an interrupted job from its job record after failover.
 - [ ] Result shows success or failure with reason.
 
 ## Primitives and patterns

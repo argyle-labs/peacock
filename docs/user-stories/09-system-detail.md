@@ -27,9 +27,10 @@ and logs, so that I can diagnose it without shelling in.
 - [ ] Disk section shows each volume's usage against the free floor and each path class against its budget.
 - [ ] Disk section shows the cleanup policy (budgets, free floor, min age) read-only, with an edit action only when the operator holds the grant.
 - [ ] Disk section lists active folder locks with path, holder, reason and expiry.
+- [ ] Mounts and shares appear under the host (`systems.host.mount`, `systems.host.share`) and link to mount health (story 01).
 - [ ] History shows CPU, memory and disk charts over a selectable window.
 - [ ] Logs are paginated and only show lines the operator's grants allow; without `:logs` the section shows "no access", not an empty list.
-- [ ] Actions available (story 10, 11, 14) are those the server says this operator may run; unsupported verbs are absent.
+- [ ] Actions available (stories 10, 11, 14) are the standard verbs this system implements; a verb that isn't implemented is not shown, and a missing grant hides or disables the control per the widget rule.
 - [ ] A section that fails does not blank the other sections.
 - [ ] Live sections update by push; history and logs page by cursor.
 

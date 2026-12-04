@@ -5,7 +5,7 @@ and risk first, so that I can change a system's state without surprises.
 
 ## Preconditions
 
-- Operator holds the matching grant: `systems.<kind>:upgrade`, `:restart`, `:stop`/`:start` (sleep/wake).
+- Operator holds the matching standard-verb grant: `systems.<kind>:upgrade` (update), `:restart` (reboot), `:stop` / `:start` (sleep / wake).
 - Target system is visible in story 08.
 
 ## Screen states
@@ -18,16 +18,18 @@ and risk first, so that I can change a system's state without surprises.
 
 ## Acceptance criteria
 
-- [ ] Every action first shows a dry-run plan: steps, affected workloads, downtime estimate and risk.
-- [ ] Risk and approval requirement come from the server; high risk goes through the approval gate (story 02).
+- [ ] A high-risk action first requests a dry run and shows the plan (steps, affected workloads, downtime, risk); the operator confirms before it runs. Other actions execute directly (plans.md).
+- [ ] Risk is declared at action time by the server; high risk needs step-up and goes through the approval gate (story 02).
 - [ ] Update shows current and target version and uses the rollout view of story 04 for many systems.
 - [ ] Updating an asleep system shows "deferred until wake" with the option to wake first; the server decides.
 - [ ] Reboot of a host lists the guests and workloads that go down with it (story 06).
 - [ ] The gateway or the orca serving this session is flagged as such and requires explicit confirmation.
 - [ ] Sleep shows what keeps the system awake (busy reason) and is unavailable when the server refuses.
 - [ ] Wake shows pending until the system reports up, by push.
-- [ ] Apply sends one intent tied to the plan id; a stale plan disables apply.
+- [ ] Confirm sends one intent tied to the plan id. If state changed, the server refuses and returns a fresh plan with the reason; the UI shows both.
 - [ ] Result shows success or failure with reason and timestamp; the action appears in history.
+- [ ] If the connected orca fails mid-action, the action shows "outcome unknown — checking" and resolves from the job record after reconnect.
+- [ ] A system locked by another job shows "being changed by X" with a link to the job, and actions are disabled.
 
 ## Primitives and patterns
 
@@ -44,7 +46,7 @@ and risk first, so that I can change a system's state without surprises.
 
 ## Logic placement
 
-- Server: plan, risk, approval requirement, deferral, blast radius, gateway protection, execution.
+- Server: plan, risk (action time), approval requirement, deferral, blast radius, gateway protection, execution.
 - SDK: plan id tracking, pending state, event subscription.
 - UI: renders plan and result; forwards `preview(action, systemId)` and `apply(planId)`.
 

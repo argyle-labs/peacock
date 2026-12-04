@@ -92,3 +92,14 @@ SectionHead, Modal, Drawer, Popover.
 | NotificationItem | pattern | 05 |
 | TopologyView | pattern | 06 |
 | WizardShell | pattern | 07 |
+| FilterChips | primitive | 08 |
+| TreeTable (nested rows) | primitive | 08 |
+| KeyValueList | primitive | 09 |
+| TextInput | primitive | 13, 14 |
+| Select | primitive | 08, 11, 12, 14 |
+| SystemRow | pattern | 08 |
+| SystemHeader | pattern | 09 |
+| DiskUsagePanel | pattern | 09, 14 |
+| LockList | pattern | 09, 14 |
+| ActionBar | pattern | 09, 10 |
+| TargetPicker | pattern | 12 |

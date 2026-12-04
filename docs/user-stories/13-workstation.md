@@ -6,8 +6,8 @@ so that orca never gets in the way of someone using the machine.
 
 ## Preconditions
 
-- System kind is workstation.
-- Operator holds `systems.workstation:view`; changing settings needs `:update`, wake needs `:start`.
+- System is a `systems.host` flagged as a workstation (see story 08 open item).
+- Operator holds `systems.host:view`; changing settings needs `systems.host:update`, wake needs `systems.host:start`.
 
 ## Screen states
 
@@ -23,7 +23,7 @@ so that orca never gets in the way of someone using the machine.
 - [ ] While busy, a list shows what orca paused or deferred (updates, cleanup, builds, backups) and when each resumes.
 - [ ] Sleep-after-idle shows the current timeout; editing it sends one update intent.
 - [ ] An asleep workstation shows "Wake" and shows pending until it reports up.
-- [ ] Work queued for an asleep workstation shows "will run on wake".
+- [ ] Work the server queued for an asleep workstation shows "will run on wake". The client itself never queues actions while offline.
 - [ ] State changes arrive by push.
 
 ## Primitives and patterns
@@ -47,7 +47,7 @@ so that orca never gets in the way of someone using the machine.
 
 ## Missing in orca
 
-- Workstation kind on systems.
+- Workstation flag on `systems.host` (or a category decision).
 - Activity state (busy/quiet) with reason (orca #1264).
 - List of work paused or deferred because of activity, with resume condition.
 - Idle sleep policy get/set.
