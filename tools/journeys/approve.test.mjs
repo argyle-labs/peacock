@@ -60,7 +60,7 @@ it('refuses a step whose content differs across platforms', () => {
   capture(root, 'ios', { structure: [...signIn, { ...signIn[1], text: 'Forgot password' }] });
   const { failures, copies } = plan([root], ['web-phone', 'ios']);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /web-phone vs ios: action "forgot password" extra/);
+  assert.match(failures[0], /web-phone vs ios: "forgot password" extra/);
   assert.deepEqual(copies, []);
 });
 

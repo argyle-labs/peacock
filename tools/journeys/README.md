@@ -38,7 +38,7 @@ Only `must` anchors a step's content to its story: the cross-platform check prov
 For each step and each required platform:
 
 1. **Required content.** Every `must` text is the text of some element in the platform's structure JSON.
-2. **Same content across platforms.** Each structure is reduced to its texts and actions in order: `button`, `link`, `textbox`, `combobox`, `checkbox` and `switch` are actions, everything else is text. Layout is ignored. Texts that are the platform's chrome (nav bar titles, back buttons), listed per platform in `journeys/chrome.json`, are dropped; an entry is a text (any role) or `{ "role", "text" }` to drop only that role's element, so web's header link `orca` goes while a screen titled `orca` stays. Every pair of platforms must then match: same items, same order.
+2. **Same content across platforms.** Each structure is reduced to the texts of its elements (action labels included) in order. Roles and layout are ignored: Maestro's iOS hierarchy carries no element type, so an iOS button cannot be told from text. Texts that are the platform's chrome (nav bar titles, back buttons), listed per platform in `journeys/chrome.json`, are dropped; an entry is a text (any role) or `{ "role", "text" }` to drop only that role's element, so web's header link `orca` goes while a screen titled `orca` stays. Every pair of platforms must then match: same items, same order.
 3. **No regression.** The PNG is compared against that platform's approved `docs/screenshots/<platform>/<story>/<step>.png` with the platform's masks; more than 3% differing fails. A step with no baseline passes (`no baseline`) only while its platform has no approved step in that story and the story is not done; otherwise the baseline was deleted and the step fails until `npm run journeys:approve -- <story> --new` accepts it.
 
 Text matching is case-insensitive with whitespace collapsed. A story may add `aliases`, mapping a platform's wording to the story's (`{ "Log in": "Sign in" }`), when the platforms' conventions genuinely differ; a label that is simply wrong is fixed on the platform instead.
@@ -88,7 +88,7 @@ journey-captures/<platform>/<category>/<story>/<step>.json   (optional)
 
 - `<platform>` is `ios` or `android`, and `<category>/<story>` is the story id; for example `journey-captures/ios/systems/see-systems/roster.png` or `journey-captures/android/accounts/sign-in/wrong-password.png`.
 - The PNG is a full-screen portrait device screenshot with the aspect ratio of the 390 by 844 canvas, at any resolution (iPhone 15 at 3x is 1179 by 2556). iOS keeps its status bar and home indicator, masked at top 47 and bottom 34 canvas pixels; Android's system bars are `INSETS.android` in `compare.mjs`.
-- The JSON is required on every platform. It is an array of the visible elements in reading order: `{ "role", "text", "x", "y", "width", "height" }` in canvas points (390 wide). `role` is `button`, `link`, `heading`, `textbox`, `combobox`, `checkbox`, `switch`, `img`, `text` or an explicit role, and `text` is the accessibility label (a field's label or hint). Only `role` and `text` are compared.
+- The JSON is required on every platform. It is an array of the visible elements in reading order: `{ "role", "text", "x", "y", "width", "height" }` in canvas points (390 wide). `role` is `button`, `link`, `heading`, `textbox`, `combobox`, `checkbox`, `switch`, `img`, `text` or an explicit role, and `text` is the accessibility label (a field's label or hint, never what was typed). Only `text` and its order are compared.
 - Use light appearance and English.
 
 **Structure JSON**
@@ -97,17 +97,23 @@ Both apps dump Maestro's view hierarchy on each step's screen, right after `take
 
 ```sh
 # iOS (simulator booted, app on the step's screen)
-maestro --platform ios hierarchy > /tmp/<step>.hierarchy.json
+maestro --device <simulator-udid> hierarchy > /tmp/<step>.hierarchy.json
 npm --prefix <peacock>/ui run journeys:hierarchy -- /tmp/<step>.hierarchy.json \
   --out journey-captures/ios/<category>/<story>/<step>.json
 
 # Android (emulator running, app on the step's screen)
-maestro --platform android hierarchy > /tmp/<step>.hierarchy.json
+maestro --device emulator-5554 hierarchy > /tmp/<step>.hierarchy.json
 npm --prefix <peacock>/ui run journeys:hierarchy -- /tmp/<step>.hierarchy.json \
   --out journey-captures/android/<category>/<story>/<step>.json
 ```
 
-- On iOS the dump is XCUITest's accessibility snapshot (Maestro's XCTest driver); on Android it is `uiautomator dump` (Maestro's UiAutomator driver). The converter reads `accessibilityText`, `text` and `hintText` for the label, `class` (Android) or `elementType` (iOS) and `clickable` for the role, and `bounds` scaled from device pixels to the 390-point canvas. An action with no label of its own takes its children's text.
+- On iOS the dump is XCUITest's accessibility snapshot (Maestro's XCTest driver); on Android it is `uiautomator dump` (Maestro's UiAutomator driver). Real dumps of both are in `tools/journeys/fixtures/` and pinned by `hierarchy.test.mjs`.
+- What Maestro emits, and how the converter maps it:
+  - **Label:** `accessibilityText`, else `text`, else `hintText`. A field (Android `EditText`, or on iOS any element with a `hintText` placeholder) is labelled by `hintText` or `accessibilityText`, else by the first text inside it (Compose puts the label there), never by what was typed.
+  - **Role:** Android's `class` (`EditText` textbox, `Switch`/`ToggleButton` switch, `CheckBox`, `Button`, `Spinner`, `Image`) or `clickable="true"` (button). iOS has no class, element type or `clickable`, so iOS elements are `text` unless they are fields.
+  - **Grouping:** an action with exactly one text inside takes it as its label; a clickable row with several emits each. An iOS row whose label is its children's labels joined by `, ` (`frigg, unknown, 0.2.6-rc.3`) is emitted as the children, and a label repeated by a nested element is emitted once.
+  - **Dropped:** the application and window nodes (iOS labels its app node with the app name), Android's `com.android.systemui` status bar, iOS's status bar (anything ending above the 47-point mask), the on-screen keyboard (iOS `inputView`, Android input method) and everything below its top, and iOS scroll indicators (`Vertical scroll bar, 1 page`).
+  - **Order and bounds:** reading order (top, then left); `bounds` are scaled to the 390-point canvas from the widest window (iOS points, Android pixels).
 - Paths passed to `journeys:hierarchy` resolve from the directory the command is run in.
 - Name an element exactly as the story's acceptance criteria do, or add an alias in `journeys/steps.json`. Platform-only chrome goes in `journeys/chrome.json` under `ios` or `android`.
 

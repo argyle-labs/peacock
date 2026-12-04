@@ -1,36 +1,93 @@
 import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { it } from 'node:test';
 import { toStructure } from './hierarchy.mjs';
 
-const node = (attributes, children = [], extra = {}) => ({ attributes, children, ...extra });
+// Real `maestro hierarchy` dumps (Maestro 2.12.1) of orca-ios on an iPhone 17
+// Pro simulator and orca-android on the orca-android AVD at 1179x2556, both
+// against `npm run journeys:mock-server`.
+const dump = name =>
+  JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', `maestro-${name}.json`), 'utf8'));
+const read = structure => structure.map(({ role, text }) => `${role} ${text}`);
 
-it('converts a Maestro Android hierarchy to canvas-point structure', () => {
-  const root = node({ bounds: '[0,0][1080,2340]' }, [
-    node({
-      class: 'android.widget.TextView',
-      text: 'Sign in to orca',
-      bounds: '[60,400][1020,480]',
-    }),
-    node({ class: 'android.widget.EditText', hintText: 'Username', bounds: '[60,500][1020,600]' }),
-    node(
-      { bounds: '[60,700][1020,800]' },
-      [node({ text: 'Sign in', bounds: '[400,720][680,780]' })],
-      { clickable: true },
-    ),
+it('converts a real iOS dump, dropping the keyboard, status bar, scroll bars and typed text', () => {
+  const structure = toStructure(dump('ios-wrong-password'));
+  assert.deepEqual(read(structure), [
+    'text Sign In',
+    'textbox https://orca.example.com',
+    'text The address of your orca.',
+    'textbox Username',
+    'textbox Password',
+    'text invalid username or password',
+    'text Warning',
+    'text Sign In',
   ]);
-  assert.deepEqual(toStructure(root), [
-    { role: 'text', text: 'Sign in to orca', x: 22, y: 144, width: 347, height: 29 },
-    { role: 'textbox', text: 'Username', x: 22, y: 181, width: 347, height: 36 },
-    { role: 'button', text: 'Sign in', x: 22, y: 253, width: 347, height: 36 },
+  assert.deepEqual(structure[3], {
+    role: 'textbox',
+    text: 'Username',
+    x: 31,
+    y: 274,
+    width: 328,
+    height: 21,
+  });
+});
+
+it('emits each text of a real iOS row, not the row label that joins them', () => {
+  const texts = read(toStructure(dump('ios-roster')));
+  assert.deepEqual(texts.slice(0, 5), [
+    'text Sign Out',
+    'text Systems',
+    'text frigg',
+    'text unknown',
+    'text 0.2.6-rc.3',
+  ]);
+  assert.equal(texts.length, 15);
+});
+
+it('converts a real Android dump: field labels, a labelled button, no system UI', () => {
+  assert.deepEqual(read(toStructure(dump('android-wrong-password'))), [
+    'text Sign In',
+    'textbox Server',
+    'text The address of your orca.',
+    'textbox Username',
+    'textbox Password',
+    'text invalid username or password',
+    'button Sign In',
   ]);
 });
 
-it('converts a Maestro iOS hierarchy and skips hidden nodes', () => {
-  const root = node({ bounds: '[0,0][390,844]' }, [
-    node({ elementType: 'Button', accessibilityText: 'Sign In', bounds: '[32,367][358,397]' }),
-    node({ text: 'offscreen', bounds: '[0,0][0,0]' }),
+it('scales a real Android dump from its window width', () => {
+  const [signOut] = toStructure(dump('android-roster'));
+  assert.deepEqual(signOut, {
+    role: 'button',
+    text: 'Sign Out',
+    x: 308,
+    y: 56,
+    width: 78,
+    height: 48,
+  });
+});
+
+const node = (attributes, children = []) => ({ attributes, children });
+
+it('emits a clickable row with several texts as separate items', () => {
+  const root = node({}, [
+    node({ bounds: '[0,0][390,844]' }, [
+      node({ class: 'android.view.View', clickable: 'true', bounds: '[0,100][390,160]' }, [
+        node({ class: 'android.widget.TextView', text: 'thor', bounds: '[16,110][60,130]' }),
+        node({ class: 'android.widget.TextView', text: 'up', bounds: '[340,110][370,130]' }),
+      ]),
+    ]),
   ]);
-  assert.deepEqual(toStructure(root), [
-    { role: 'button', text: 'Sign In', x: 32, y: 367, width: 326, height: 30 },
+  assert.deepEqual(read(toStructure(root)), ['text thor', 'text up']);
+});
+
+it('maps a ToggleButton to a switch', () => {
+  const root = node({}, [
+    node({ bounds: '[0,0][390,844]' }, [
+      node({ class: 'android.widget.ToggleButton', text: 'Dark mode', bounds: '[0,100][390,140]' }),
+    ]),
   ]);
+  assert.deepEqual(read(toStructure(root)), ['switch Dark mode']);
 });

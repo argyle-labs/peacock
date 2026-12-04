@@ -82,19 +82,19 @@ it('compares content across platforms, not layout', () => {
 it('names text that is missing, extra or out of order on one platform', () => {
   const web = contentOf(signIn);
   assert.deepEqual(compareContent(web, contentOf(signIn.slice(0, 2))), [
-    'action "sign in" missing',
+    '"sign in" missing',
   ]);
-  assert.deepEqual(compareContent(contentOf(signIn.slice(0, 2)), web), ['action "sign in" extra']);
+  assert.deepEqual(compareContent(contentOf(signIn.slice(0, 2)), web), ['"sign in" extra']);
   assert.deepEqual(compareContent(web, contentOf([signIn[1], signIn[0], signIn[2]])), [
-    'order differs at 1: text "sign in to orca" vs action "username"',
+    'order differs at 1: "sign in to orca" vs "username"',
   ]);
 });
 
 it('counts a repeated item on either side', () => {
   const web = contentOf(signIn);
   const twice = contentOf([...signIn, signIn[2]]);
-  assert.deepEqual(compareContent(web, twice), ['action "sign in" extra']);
-  assert.deepEqual(compareContent(twice, web), ['action "sign in" missing']);
+  assert.deepEqual(compareContent(web, twice), ['"sign in" extra']);
+  assert.deepEqual(compareContent(twice, web), ['"sign in" missing']);
 });
 
 it('matches text case-insensitively and through the story aliases', () => {
@@ -180,5 +180,5 @@ it('fails a step with no required content or a required structure with no items'
 
 it('drops a role-scoped chrome entry only for that role', () => {
   const web = [el('link', 'orca'), el('heading', 'orca')];
-  assert.deepEqual(contentOf(web, {}, [{ role: 'link', text: 'orca' }]), ['text "orca"']);
+  assert.deepEqual(contentOf(web, {}, [{ role: 'link', text: 'orca' }]), ['"orca"']);
 });

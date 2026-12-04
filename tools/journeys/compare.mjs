@@ -86,8 +86,6 @@ export function diffImages(a, b) {
   return { ratio: compared === 0 ? 0 : differing / compared, image: { ...a, data } };
 }
 
-const ACTIONS = new Set(['button', 'link', 'textbox', 'combobox', 'checkbox', 'switch']);
-
 export const normaliseText = (text, aliases = {}) => {
   const lower = String(text ?? '')
     .replace(/\s+/g, ' ')
@@ -97,10 +95,12 @@ export const normaliseText = (text, aliases = {}) => {
   return canonical ? canonical[1].toLowerCase() : lower;
 };
 
-// The content a platform shows for a step: each text or action in order, with
-// layout dropped and the platform's own chrome (nav bar titles and the like)
-// removed. A chrome entry with a role drops only that role's element, so the
-// header's "orca" link goes while a screen titled "orca" stays.
+// The content a platform shows for a step: each text and action label in
+// order, with layout and the platform's own chrome (nav bar titles and the
+// like) dropped. Roles are not compared: Maestro's iOS hierarchy carries no
+// element type, so an iOS button is indistinguishable from text. A chrome
+// entry with a role drops only that role's element, so the header's "orca"
+// link goes while a screen titled "orca" stays.
 export function contentOf(structure, aliases = {}, chrome = []) {
   const ignored = chrome.map(entry => {
     const { text, role } = typeof entry === 'string' ? { text: entry } : entry;
@@ -111,7 +111,7 @@ export function contentOf(structure, aliases = {}, chrome = []) {
   return structure.flatMap(element => {
     const text = normaliseText(element.text, aliases);
     if (!text || isChrome(element, text)) return [];
-    return [`${ACTIONS.has(element.role) ? 'action' : 'text'} "${text}"`];
+    return [`"${text}"`];
   });
 }
 
