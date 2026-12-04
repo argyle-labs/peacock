@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { authChangePassword, authMe, authSignin, authSignup } from '$lib/client/sdk.gen';
+import { changePassword, signIn, signUp } from './session.svelte';
+
+vi.mock('$lib/client/sdk.gen', () => ({
+  authChangePassword: vi.fn(),
+  authMe: vi.fn(),
+  authSignin: vi.fn(),
+  authSignout: vi.fn(),
+  authSignup: vi.fn(),
+  authSignupStatus: vi.fn(),
+}));
+
+const refused = (error: string) => ({
+  data: undefined,
+  error: { error },
+  response: new Response(null, { status: 401 }),
+});
+
+beforeEach(() => {
+  vi.mocked(authMe).mockResolvedValue({
+    data: undefined,
+    error: undefined,
+    response: new Response(null, { status: 401 }),
+  } as never);
+});
+
+// The global client throws on non-2xx; each call opts out so the store can
+// surface the server's message instead of the thrown error body.
+describe('session store', () => {
+  it('signIn calls without throwing and surfaces the server error', async () => {
+    vi.mocked(authSignin).mockResolvedValue(refused('invalid username or password') as never);
+    await expect(signIn('operator', 'wrong')).rejects.toThrow('invalid username or password');
+    expect(vi.mocked(authSignin).mock.calls[0][0]).toMatchObject({ throwOnError: false });
+  });
+
+  it('signUp calls without throwing and surfaces the server error', async () => {
+    vi.mocked(authSignup).mockResolvedValue(refused('username taken') as never);
+    await expect(signUp('operator', 'secret')).rejects.toThrow('username taken');
+    expect(vi.mocked(authSignup).mock.calls[0][0]).toMatchObject({ throwOnError: false });
+  });
+
+  it('changePassword calls without throwing and surfaces the server error', async () => {
+    vi.mocked(authChangePassword).mockResolvedValue(refused('current password is wrong') as never);
+    await expect(changePassword('old', 'new')).rejects.toThrow('current password is wrong');
+    expect(vi.mocked(authChangePassword).mock.calls[0][0]).toMatchObject({ throwOnError: false });
+  });
+});
