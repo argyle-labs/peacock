@@ -38,8 +38,8 @@
 <Story name="Named ramp (all 14 palette/mode blocks)">
   {#snippet template()}
     <div style="display:flex; flex-direction:column; gap:1.5rem;">
-      {#each PALETTES as palette}
-        {#each MODES as mode}
+      {#each PALETTES as palette (palette)}
+        {#each MODES as mode (mode)}
           <div data-theme={palette} data-mode={mode}>
             <div
               style="padding:1rem; background:var(--color-bg); border:1px solid var(--color-border); border-radius:8px;"
@@ -48,7 +48,7 @@
                 {palette} / {mode}
               </h4>
               <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                {#each RAMP as token}
+                {#each RAMP as token (token)}
                   <ColorSwatch {token} />
                 {/each}
               </div>
@@ -64,8 +64,8 @@
 <Story name="Semantic tokens (all 14 palette/mode blocks)">
   {#snippet template()}
     <div style="display:flex; flex-direction:column; gap:1.5rem;">
-      {#each PALETTES as palette}
-        {#each MODES as mode}
+      {#each PALETTES as palette (palette)}
+        {#each MODES as mode (mode)}
           <div data-theme={palette} data-mode={mode}>
             <div
               style="padding:1rem; background:var(--color-bg); border:1px solid var(--color-border); border-radius:8px;"
@@ -74,7 +74,7 @@
                 {palette} / {mode}
               </h4>
               <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                {#each SEMANTIC as token}
+                {#each SEMANTIC as token (token)}
                   <ColorSwatch {token} />
                 {/each}
               </div>

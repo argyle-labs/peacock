@@ -7,9 +7,11 @@
  * be stubbed in nav without implying a working page.
  */
 
+import type { RouteId } from '$app/types';
+
 export interface NavItem {
   label: string;
-  href: string;
+  href: RouteId;
   icon: string;
   enabled?: boolean;
 }

@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "peacock frontend monorepo \u2014 @peacock/ui-kit (design system) + @peacock/app (operator UI).",
+  "description": "peacock frontend monorepo — @peacock/ui-kit (design system) + @peacock/app (operator UI).",
   "workspaces": [
     "packages/ui-kit",
     "packages/app"
@@ -41,6 +41,8 @@
     "@vitest/coverage-v8": "^4.1.9",
     "@vitest/ui": "^4.1.9",
     "eslint": "^10.5.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
     "jsdom": "^29.1.1",
     "prettier": "^3.8.4",
     "prettier-plugin-svelte": "^4.1.1",

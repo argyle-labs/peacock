@@ -20,7 +20,7 @@
 </script>
 
 <div class="segment" role="radiogroup" aria-label={ariaLabel}>
-  {#each items as it}
+  {#each items as it (it.value)}
     <button
       type="button"
       class="seg-btn"

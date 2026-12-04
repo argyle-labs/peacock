@@ -52,7 +52,7 @@
   {#snippet template()}
     <div style="width:560px;">
       <DataTable {columns} rows={[] as PeerRow[]} loading>
-        {#snippet row(_p)}<td></td>{/snippet}
+        {#snippet row()}<td></td>{/snippet}
       </DataTable>
     </div>
   {/snippet}
@@ -62,7 +62,7 @@
   {#snippet template()}
     <div style="width:560px;">
       <DataTable {columns} rows={[] as PeerRow[]} emptyText="No peers discovered">
-        {#snippet row(_p)}<td></td>{/snippet}
+        {#snippet row()}<td></td>{/snippet}
       </DataTable>
     </div>
   {/snippet}

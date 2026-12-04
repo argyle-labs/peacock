@@ -93,13 +93,13 @@
       class="link"
       href={d.publishUrl}
       target="_blank"
-      rel="noopener noreferrer"
+      rel="external noopener noreferrer"
       aria-label={`Publish ${d.repo} ${d.tag} in Gitea (opens in a new tab)`}>Publish in Gitea</a
     >{:else}<span class="dim">no link</span>{/if}
 {/snippet}
 
 {#snippet runRepoCell(r: ReleaseRun)}
-  {#if r.url}<a class="link" href={r.url} target="_blank" rel="noopener noreferrer"
+  {#if r.url}<a class="link" href={r.url} target="_blank" rel="external noopener noreferrer"
       >{r.repo} #{r.runId}</a
     >{:else}{r.repo} #{r.runId}{/if}
 {/snippet}
@@ -196,7 +196,7 @@
                 class="link"
                 href={r.failure?.url ?? r.url}
                 target="_blank"
-                rel="noopener noreferrer">{r.repo} #{r.runId}</a
+                rel="external noopener noreferrer">{r.repo} #{r.runId}</a
               >
               <span class="mono">{r.tag ?? '—'}</span>
               <span class="dim">{duration(r)}</span>

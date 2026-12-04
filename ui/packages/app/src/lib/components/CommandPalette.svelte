@@ -1,11 +1,13 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import type { RouteId } from '$app/types';
   import { tick } from 'svelte';
   import { pushOverlay } from '@peacock/ui-kit';
   import { NAV_SECTIONS } from '$lib/nav';
   import { isCommandPaletteOpen, closeCommandPalette } from '$lib/stores/commandPalette.svelte';
 
-  type Entry = { label: string; href: string; section: string; enabled: boolean };
+  type Entry = { label: string; href: RouteId; section: string; enabled: boolean };
 
   const open = $derived(isCommandPaletteOpen());
   const overlayToken = {};
@@ -82,7 +84,7 @@
   async function execute(entry: Entry) {
     closeCommandPalette();
     if (!entry.enabled) return;
-    await goto(entry.href);
+    await goto(resolve(entry.href));
   }
 
   function handleKey(e: KeyboardEvent) {

@@ -14,9 +14,7 @@
     {#snippet trigger()}
       <button type="button" onclick={() => (popoverOpen = !popoverOpen)}>open popover</button>
     {/snippet}
-    {#snippet children()}
-      <button type="button">inside popover</button>
-    {/snippet}
+    <button type="button">inside popover</button>
   </Popover>
   <button type="button">last in drawer</button>
 </Drawer>

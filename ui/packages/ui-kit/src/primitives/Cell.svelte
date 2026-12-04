@@ -28,7 +28,6 @@
     const result = resolvePath(row, field);
     if (!result.ok && import.meta.env.DEV && !loggedPaths.has(field)) {
       loggedPaths.add(field);
-      // eslint-disable-next-line no-console -- deliberate dev-only diagnostic, see module docblock
       console.error(`[Cell] non-navigable field "${field}" — check the row shape/CellSpec`);
     }
     return result;

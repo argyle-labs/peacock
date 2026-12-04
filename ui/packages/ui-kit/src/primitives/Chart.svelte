@@ -100,7 +100,7 @@
     preserveAspectRatio="none"
     style="color: {color};"
   >
-    {#each GRIDLINES as g}
+    {#each GRIDLINES as g (g)}
       <line
         x1="0"
         x2={width}
@@ -111,7 +111,7 @@
         opacity="0.15"
       />
     {/each}
-    {#each segs as s}
+    {#each segs as s (s.line)}
       <path d={s.area} fill="currentColor" opacity="0.18" />
       <path d={s.line} fill="none" stroke="currentColor" stroke-width="1.5" />
     {/each}

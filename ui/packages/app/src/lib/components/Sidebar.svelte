@@ -9,7 +9,8 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import { afterNavigate } from '$app/navigation';
-  import { onMount, tick } from 'svelte';
+  import { resolve } from '$app/paths';
+  import { onMount } from 'svelte';
   import { getSidebarOpen, isMobileViewport, closeSidebar } from '$lib/stores/sidebar.svelte';
   import { NAV_SECTIONS } from '$lib/nav';
 
@@ -90,7 +91,7 @@
                 <a
                   class="nav-item"
                   class:active={pathname === item.href}
-                  href={item.href}
+                  href={resolve(item.href)}
                   onclick={e => handleNav(item, e)}
                   data-sveltekit-noscroll
                 >

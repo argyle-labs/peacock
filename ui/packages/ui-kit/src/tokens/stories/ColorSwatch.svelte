@@ -4,11 +4,9 @@
       whatever [data-theme][data-mode] ancestor it's nested under). */
   let { token }: { token: string } = $props();
 
-  let el: HTMLElement | undefined;
   let resolved = $state('');
 
   function measure(node: HTMLElement) {
-    el = node;
     resolved = getComputedStyle(node).getPropertyValue(token).trim();
     return {
       destroy() {},

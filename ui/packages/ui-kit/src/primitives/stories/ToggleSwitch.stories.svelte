@@ -28,7 +28,7 @@
 </Story>
 
 <Story name="Disabled" args={{ disabled: true }}>
-  {#snippet template(args)}
+  {#snippet template()}
     <div style="display:flex; gap:0.75rem;">
       <ToggleSwitch checked={false} disabled onchange={() => {}} ariaLabel="off disabled" />
       <ToggleSwitch checked={true} disabled onchange={() => {}} ariaLabel="on disabled" />

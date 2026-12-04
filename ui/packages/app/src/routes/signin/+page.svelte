@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { signIn } from '$lib/stores/session.svelte';
 
   let username = $state('');
@@ -13,7 +14,7 @@
     errorMsg = null;
     try {
       await signIn(username, password);
-      await goto('/');
+      await goto(resolve('/'));
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : 'sign-in failed';
     } finally {
@@ -40,7 +41,7 @@
       {submitting ? 'Signing in…' : 'Sign in'}
     </button>
     <p class="hint">
-      No account? <a href="/signup">Create one</a>.
+      No account? <a href={resolve('/signup')}>Create one</a>.
     </p>
   </form>
 </div>

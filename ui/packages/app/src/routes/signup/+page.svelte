@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { signUp, signupStatus } from '$lib/stores/session.svelte';
 
   let username = $state('');
@@ -33,7 +34,7 @@
     errorMsg = null;
     try {
       await signUp(username, password);
-      await goto('/');
+      await goto(resolve('/'));
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : 'sign-up failed';
     } finally {
@@ -79,7 +80,7 @@
     </button>
     {#if reason !== 'first_user'}
       <p class="hint">
-        Already have an account? <a href="/signin">Sign in</a>.
+        Already have an account? <a href={resolve('/signin')}>Sign in</a>.
       </p>
     {/if}
   </form>
