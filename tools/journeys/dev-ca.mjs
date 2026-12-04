@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { optionValue } from './captures.mjs';
 import { repoRoot } from './registry.mjs';
 
 export const caDir = join(repoRoot, '.journeys-ca');
@@ -73,4 +75,21 @@ export function ensureDevCa() {
     'server.pem',
   );
   return files;
+}
+
+// Hands a native repo the CA certificate only; the CA key never leaves .journeys-ca.
+export function exportCa(out, files = ensureDevCa()) {
+  mkdirSync(dirname(out), { recursive: true });
+  copyFileSync(files.ca, out);
+  return out;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const args = process.argv.slice(2);
+  const out = optionValue(args, 'out');
+  if (!out) {
+    console.error('usage: journeys:ca --out <path>');
+    process.exit(2);
+  }
+  console.log(exportCa(resolve(process.env.INIT_CWD ?? process.cwd(), out)));
 }

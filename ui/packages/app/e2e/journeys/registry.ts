@@ -5,6 +5,8 @@ export { CANVAS, MASK, WEB_PHONE_VIEWPORT } from '../../../../../tools/journeys/
 export interface CaptureSteps {
   flow: string;
   steps: string[];
+  content: Record<string, { must: string[] }>;
+  aliases?: Record<string, string>;
   ignored?: Record<string, { top: number; height: number; left?: number; width?: number }[]>;
 }
 

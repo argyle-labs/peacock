@@ -39,12 +39,17 @@ export function check({ coverage, steps, stories, exists }) {
         problems.push(`${id}: ${platform} needs a flow and a screen`);
     }
     if (entry.web?.state === 'spec') {
-      if (!exists(entry.web.journey)) problems.push(`${id}: web journey ${entry.web.journey} is missing`);
+      if (!exists(entry.web.journey))
+        problems.push(`${id}: web journey ${entry.web.journey} is missing`);
       if (!steps[id]) problems.push(`${id}: web journey has no steps in journeys/steps.json`);
     }
   }
-  for (const id of Object.keys(steps)) {
+  for (const [id, entry] of Object.entries(steps)) {
     if (!coverage[id]) problems.push(`${id}: steps.json names a story with no coverage entry`);
+    for (const step of entry.steps) {
+      if (!entry.content?.[step]?.must?.length)
+        problems.push(`${id}: step ${step} declares no required content`);
+    }
   }
   return problems;
 }

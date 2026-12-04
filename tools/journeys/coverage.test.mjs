@@ -11,7 +11,7 @@ const entry = status => ({
 });
 const input = status => ({
   coverage: { 'accounts/sign-in': entry(status) },
-  steps: { 'accounts/sign-in': { steps: ['empty'] } },
+  steps: { 'accounts/sign-in': { steps: ['empty'], content: { empty: { must: ['Sign in'] } } } },
   stories: ['accounts/sign-in'],
   exists: () => true,
 });
@@ -30,4 +30,9 @@ it('fails a done story that still has a pending path', () => {
 it('fails a story with no coverage entry', () => {
   const missing = { ...input('in-progress'), stories: ['accounts/sign-in', 'systems/see-systems'] };
   assert.deepEqual(check(missing), ['systems/see-systems: no entry in coverage.json']);
+});
+
+it('fails a step that declares no required content', () => {
+  const bare = { ...input('in-progress'), steps: { 'accounts/sign-in': { steps: ['empty'] } } };
+  assert.deepEqual(check(bare), ['accounts/sign-in: step empty declares no required content']);
 });

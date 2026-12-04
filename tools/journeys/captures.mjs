@@ -14,7 +14,18 @@ export function parseArgs(argv) {
     else if (argv[i].startsWith('--captures=')) roots.push(argv[i].slice('--captures='.length));
     else rest.push(argv[i]);
   }
-  return { roots, story: rest.find(arg => !arg.startsWith('--')) };
+  return {
+    roots,
+    story: rest.find(arg => !arg.startsWith('--')),
+    allowNew: rest.includes('--new'),
+  };
+}
+
+// The value after `--<name>`, or undefined when it is absent or is itself a flag.
+export function optionValue(argv, name) {
+  const at = argv.indexOf(`--${name}`);
+  const value = at < 0 ? undefined : argv[at + 1];
+  return value && !value.startsWith('--') ? value : undefined;
 }
 
 export function captureFile(roots, platform, story, step, extension = 'png') {
@@ -23,7 +34,20 @@ export function captureFile(roots, platform, story, step, extension = 'png') {
     .find(file => existsSync(file));
 }
 
-export function compareCaptures({ roots, story, step, required, ignored }) {
+export const baselineRoot = join(repoRoot, 'docs', 'screenshots');
+
+export function compareCaptures({
+  roots,
+  story,
+  step,
+  required,
+  ignored,
+  content,
+  baselines = baselineRoot,
+  steps = [step],
+  done = false,
+  allowNew = false,
+}) {
   const read = file => (file ? decodePng(readFileSync(file)) : undefined);
   const readJson = file => (file ? JSON.parse(readFileSync(file, 'utf8')) : undefined);
   const images = Object.fromEntries(
@@ -35,5 +59,24 @@ export function compareCaptures({ roots, story, step, required, ignored }) {
       readJson(captureFile(roots, platform, story, step, 'json')),
     ]),
   );
-  return compareStep(images, required, ignored, structures);
+  const approved = Object.fromEntries(
+    platforms.map(platform => [platform, read(captureFile([baselines], platform, story, step))]),
+  );
+  // A platform that already has any approved step, or a done story, must have
+  // a baseline for every step; a missing one was deleted, not never approved.
+  const expectBaseline = allowNew
+    ? []
+    : platforms.filter(
+        platform =>
+          done || steps.some(sibling => captureFile([baselines], platform, story, sibling)),
+      );
+  return compareStep({
+    images,
+    structures,
+    baselines: approved,
+    expectBaseline,
+    required,
+    ignored,
+    content,
+  });
 }

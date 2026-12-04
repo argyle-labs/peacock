@@ -1,0 +1,11 @@
+{
+  "web-phone": [
+    { "role": "link", "text": "orca" },
+    { "role": "button", "text": "Theme settings" },
+    { "role": "button", "text": "Open sidebar" },
+    { "role": "button", "text": "Search ⌘K" },
+    { "role": "button", "text": "Close drawer" }
+  ],
+  "ios": ["Back"],
+  "android": ["Navigate up"]
+}

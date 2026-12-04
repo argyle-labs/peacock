@@ -86,24 +86,62 @@ export function diffImages(a, b) {
   return { ratio: compared === 0 ? 0 : differing / compared, image: { ...a, data } };
 }
 
-const keyOf = element => `${element.role} "${element.text}"`;
-const boundsOf = ({ x, y, width, height }) => `${x},${y} ${width}x${height}`;
+export const normaliseText = (text, aliases = {}) => {
+  const lower = String(text ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  const canonical = Object.entries(aliases).find(([variant]) => variant.toLowerCase() === lower);
+  return canonical ? canonical[1].toLowerCase() : lower;
+};
 
-export function compareStructure(a, b) {
-  const unmatched = [...b];
-  const mismatches = [];
-  for (const element of a) {
-    const index = unmatched.findIndex(other => keyOf(other) === keyOf(element));
-    if (index < 0) {
-      mismatches.push(`${keyOf(element)} missing`);
-      continue;
-    }
-    const [other] = unmatched.splice(index, 1);
-    if (boundsOf(element) !== boundsOf(other))
-      mismatches.push(`${keyOf(element)} at ${boundsOf(element)} vs ${boundsOf(other)}`);
-  }
-  for (const element of unmatched) mismatches.push(`${keyOf(element)} extra`);
-  return mismatches;
+// The content a platform shows for a step: each text and action label in
+// order, with layout and the platform's own chrome (nav bar titles and the
+// like) dropped. Roles are not compared: Maestro's iOS hierarchy carries no
+// element type, so an iOS button is indistinguishable from text. A chrome
+// entry with a role drops only that role's element, so the header's "orca"
+// link goes while a screen titled "orca" stays.
+export function contentOf(structure, aliases = {}, chrome = []) {
+  const ignored = chrome.map(entry => {
+    const { text, role } = typeof entry === 'string' ? { text: entry } : entry;
+    return { text: normaliseText(text, aliases), role };
+  });
+  const isChrome = (element, text) =>
+    ignored.some(entry => entry.text === text && (!entry.role || entry.role === element.role));
+  return structure.flatMap(element => {
+    const text = normaliseText(element.text, aliases);
+    if (!text || isChrome(element, text)) return [];
+    return [`"${text}"`];
+  });
+}
+
+const countsOf = items => {
+  const counts = new Map();
+  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return counts;
+};
+
+// Compared as multisets first, so a repeated item counts: two "Sign in"
+// buttons against one is a mismatch in either direction.
+export function compareContent(a, b) {
+  const inA = countsOf(a);
+  const inB = countsOf(b);
+  const mismatches = [
+    ...[...inA].flatMap(([item, count]) =>
+      Array(Math.max(0, count - (inB.get(item) ?? 0))).fill(`${item} missing`),
+    ),
+    ...[...inB].flatMap(([item, count]) =>
+      Array(Math.max(0, count - (inA.get(item) ?? 0))).fill(`${item} extra`),
+    ),
+  ];
+  if (mismatches.length) return mismatches;
+  const at = a.findIndex((item, index) => item !== b[index]);
+  return at < 0 ? [] : [`order differs at ${at + 1}: ${a[at]} vs ${b[at]}`];
+}
+
+export function missingContent(structure, must = [], aliases = {}) {
+  const texts = new Set(structure.map(element => normaliseText(element.text, aliases)));
+  return must.filter(text => !texts.has(normaliseText(text, aliases)));
 }
 
 export const exceeds = ratio => ratio > DIFF_THRESHOLD;
@@ -112,40 +150,65 @@ export function pairsOf(names) {
   return names.flatMap((first, index) => names.slice(index + 1).map(second => [first, second]));
 }
 
-// Web writes its structure on every capture, so it is required there; native
-// captures may omit it and are then compared pixel only.
-export function compareStep(images, required, ignored = [], structures = {}) {
-  const present = Object.keys(images).filter(name => images[name]);
+// Platforms are compared by content (required texts and actions, in order),
+// never by pixels; each platform's pixels are compared only against its own
+// approved baseline. A step with no baseline passes the pixel check only when
+// its platform is not in `expectBaseline`.
+export function compareStep({
+  images,
+  structures = {},
+  baselines = {},
+  expectBaseline = [],
+  required,
+  ignored = [],
+  content = {},
+}) {
+  const { must = [], aliases = {}, chrome = {} } = content;
   const missing = [
     ...required.filter(name => !images[name]),
-    ...required
-      .filter(name => name === 'web-phone' && !structures[name])
-      .map(name => `${name} structure`),
+    ...required.filter(name => !structures[name]).map(name => `${name} structure`),
+    ...required.filter(name => structures[name]?.length === 0).map(name => `${name} content`),
+    ...(must.length ? [] : ['required content (no must in journeys/steps.json)']),
   ];
-  const pixelOnly = required.filter(
-    name => name !== 'web-phone' && images[name] && !structures[name],
+  const withStructure = required.filter(name => structures[name]);
+  const lacking = withStructure.flatMap(name =>
+    missingContent(structures[name], must, aliases).map(text => `${name} lacks "${text}"`),
   );
-  const structural = pairsOf(required.filter(name => structures[name])).map(([a, b]) => ({
+  const contents = Object.fromEntries(
+    withStructure.map(name => [name, contentOf(structures[name], aliases, chrome[name])]),
+  );
+  const structural = pairsOf(withStructure).map(([a, b]) => ({
     a,
     b,
-    mismatches: compareStructure(structures[a], structures[b]),
+    mismatches: compareContent(contents[a], contents[b]),
   }));
+  const present = Object.keys(images).filter(name => images[name]);
   const normalised = Object.fromEntries(present.map(name => [name, normalise(images[name], name)]));
   for (const image of Object.values(normalised)) blank(image, ignored);
-  const pairs = pairsOf(present).map(([a, b]) => {
-    const { ratio, image } = diffImages(normalised[a], normalised[b]);
-    return { a, b, ratio, failed: exceeds(ratio), diff: image };
-  });
+  const unbaselined = present.filter(name => !baselines[name]);
+  const baselineMissing = unbaselined.filter(name => expectBaseline.includes(name));
+  const regressions = present
+    .filter(name => baselines[name])
+    .map(name => {
+      const baseline = normalise(baselines[name], name);
+      blank(baseline, ignored);
+      const { ratio, image } = diffImages(baseline, normalised[name]);
+      return { platform: name, ratio, failed: exceeds(ratio), diff: image };
+    });
   return {
     missing,
-    pixelOnly,
+    lacking,
+    unbaselined,
+    baselineMissing,
     single: present.length < 2,
-    pairs,
+    regressions,
     structural,
     normalised,
     failed:
       missing.length > 0 ||
-      pairs.some(pair => pair.failed) ||
+      lacking.length > 0 ||
+      baselineMissing.length > 0 ||
+      regressions.some(regression => regression.failed) ||
       structural.some(pair => pair.mismatches.length > 0),
   };
 }
@@ -159,9 +222,16 @@ export function verdictOf(result) {
 export function describe(result) {
   return [
     ...result.missing.map(name => `${name} missing`),
-    ...(result.single && !result.failed ? ['single platform, not compared'] : []),
-    ...result.pixelOnly.map(name => `${name} pixel only`),
-    ...result.pairs.map(pair => `${pair.a} vs ${pair.b} ${(pair.ratio * 100).toFixed(2)}%`),
+    ...result.lacking,
+    ...(result.single && !result.failed ? ['single platform, content not compared'] : []),
+    ...result.unbaselined.map(name =>
+      result.baselineMissing.includes(name)
+        ? `${name} baseline missing (approve --new to accept)`
+        : `${name} no baseline`,
+    ),
+    ...result.regressions.map(
+      regression => `${regression.platform} vs baseline ${(regression.ratio * 100).toFixed(2)}%`,
+    ),
     ...result.structural.flatMap(pair =>
       pair.mismatches.map(mismatch => `${pair.a} vs ${pair.b}: ${mismatch}`),
     ),
