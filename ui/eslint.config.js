@@ -26,5 +26,15 @@ export default tseslint.config(js.configs.recommended, ...tseslint.configs.recom
   // `npm run gen:client`) — never hand-edited, so linting them is noise. The
   // generator emits `any` in places we can't fix without changing upstream
   // config; the no-any rule applies to authored code only.
-  ignores: ['dist/**', 'node_modules/**', 'coverage/**', '**/*.gen.ts'],
+  ignores: [
+    'dist/**',
+    'storybook-dist/**',
+    '**/.svelte-kit/**',
+    '**/node_modules/**',
+    'coverage/**',
+    '**/*.gen.ts',
+  ],
+}, {
+  files: ['**/scripts/*.mjs'],
+  languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
 }, storybook.configs["flat/recommended"]);

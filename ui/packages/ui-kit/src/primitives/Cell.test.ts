@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/svelte';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Cell, { _resetPathErrorLogForTest } from './Cell.svelte';
+import Cell from './Cell.svelte';
+import { _resetPathErrorLogForTest } from './cellPathErrorLog';
 import type { CellSpec } from '../types';
 
 function renderCell(spec: CellSpec, row: unknown) {

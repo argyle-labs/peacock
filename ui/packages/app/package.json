@@ -9,6 +9,7 @@
     "build": "vite build && node -e \"require('fs').writeFileSync('../../dist/.gitkeep', '')\"",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "typecheck": "svelte-kit sync && tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run --reporter=verbose --project=unit",
     "test:e2e": "playwright test",
