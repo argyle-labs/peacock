@@ -166,6 +166,9 @@ jobs:
         run: |
           set -euo pipefail
           release=$(curl -fsSL 'https://gitea.scottkey.me/api/v1/repos/argyle-labs/orca/releases?limit=1')
+          tag=$(node -e 'console.log(JSON.parse(process.argv[1])[0].tag_name)' "$release")
+          echo "Checking peacock against orca $tag"
+          echo "::notice::OpenAPI drift is checked against orca $tag; a failure means peacock is behind orca $tag"
           asset_url() {
             node -e 'const [r] = JSON.parse(process.argv[1]); const a = r.assets.find(a => a.name === process.argv[2]); if (a) console.log(a.browser_download_url);' "$release" "$1"
           }
