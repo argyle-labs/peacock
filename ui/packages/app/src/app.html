@@ -27,7 +27,8 @@
           var m = localStorage.getItem('orca-mode');
           var f = localStorage.getItem('orca-font-size');
           root.setAttribute('data-theme', PALETTES.indexOf(p) >= 0 ? p : 'violet');
-          root.setAttribute('data-mode', m === 'light' || m === 'dark' ? m : 'dark');
+          var system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          root.setAttribute('data-mode', m === 'light' || m === 'dark' ? m : system);
           root.style.fontSize = (FONT_PX[f] || 15) + 'px';
         } catch (_) {
           /* localStorage blocked — fall through to CSS defaults */
