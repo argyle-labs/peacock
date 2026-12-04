@@ -21,6 +21,7 @@ so that orca never gets in the way of someone using the machine.
 
 - [ ] State shows busy or quiet with the server's reason (user active, gaming, on battery, ...).
 - [ ] While busy, a list shows what orca paused or deferred (updates, cleanup, builds, backups) and when each resumes.
+- [ ] By default idle sleep is proposed as a plan with a notification and a grant holder applies it; it happens automatically only when auto-repair is opted in by policy, shown with its source.
 - [ ] Sleep-after-idle shows the effective timeout and where it comes from (fleet, class or member policy); editing sets the member-level value with one update intent.
 - [ ] An asleep workstation shows "Wake" and shows pending until it reports up.
 - [ ] Work the server queued for an asleep workstation shows "will run on wake". The client itself never queues actions while offline.
@@ -47,6 +48,7 @@ so that orca never gets in the way of someone using the machine.
 
 ## Missing in orca
 
+- Remediation policy (ask vs auto-repair) resolved fleet → class → member with source; `system.remediation.get/set` is per host only.
 - `workstation` class on `systems.host`, and class-level policy (yield-to-user, idle sleep, wake) resolved fleet → class → member, with the effective value and its source.
 - Activity state (busy/quiet) with reason (orca #1264).
 - List of work paused or deferred because of activity, with resume condition.

@@ -27,3 +27,8 @@ Recorded from the 2026-11-26 interview.
 - Within the window, high-risk plans apply without a per-action prompt. Outside it, the first high-risk apply prompts for step-up.
 - The UI shows the elevated state, its remaining time, and a "drop elevation" control.
 - The plan still decides risk; elevation only removes the repeat prompt.
+
+## Remediation (decided 2026-12-03)
+- Everything asks by default: orca proposes a plan and notifies, and a grant holder applies it.
+- Auto-repair is opt-in, set by policy at fleet, then class, then member level.
+- This covers detected repairs and configured automation (e.g. disk cleanup, idle sleep).

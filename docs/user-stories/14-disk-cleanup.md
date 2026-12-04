@@ -32,7 +32,9 @@ work in progress.
 - [ ] While the session is elevated (recent-auth window) a high-risk apply runs without a prompt; outside it, the first high-risk apply prompts for step-up. The elevated state, remaining time and "drop elevation" are visible.
 - [ ] Locks are held in replicated state and survive failover of the orca serving the screen.
 - [ ] Result shows freed space and per-item failures.
-- [ ] Automatic cleanups (threshold triggered) appear in history with what they removed.
+- [ ] By default a threshold breach produces a proposed cleanup plan and a notification; a grant holder applies it.
+- [ ] Automatic cleanup runs only when auto-repair is opted in by policy; the screen shows the effective setting and its source (fleet, class or member).
+- [ ] Automatic cleanups appear in history with what they removed.
 
 ## Primitives and patterns
 
@@ -55,6 +57,7 @@ work in progress.
 
 ## Missing in orca
 
+- Remediation policy (ask vs auto-repair) resolved fleet → class → member with source; `system.remediation.get/set` is per host only.
 - Session elevation state (elevated, expires at) and a drop-elevation call; recent-auth window policy resolved fleet → class → member.
 - `storage.quota.list` / `enforce` / `config` in the committed openapi.
 - `storage.lock.list` / `create` / `delete` with holder, reason, mandatory expiry (PR #1252 not on this binary).

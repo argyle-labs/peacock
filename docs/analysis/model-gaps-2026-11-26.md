@@ -20,7 +20,7 @@ An independent adversarial review of docs/models/*. These items are open until t
 12. DECIDED (2026-12-03): the preview is the server's dry-run plan object. The UI renders it, the CLI prints it and MCP returns it. A high-risk apply on every surface requires a planId, so no surface can skip the preview. (Original: UI-only previews break parity with CLI and MCP for high-risk actions.)
 13. No model yet for:
     - notifications: DECIDED (2026-12-03), see models/push.md "Notifications": anyone with read on a resource sees its alerts in the inbox; alerts are pushed to channels only for people who subscribe per resource, collection or area; alerts for resources you can't read never reach you; admins get a default subscription to fleet-level alerts;
-    - remediation policy;
+    - remediation policy: DECIDED (2026-12-03), see models/plans.md "Remediation": everything asks by default (orca proposes a plan and notifies; a grant holder applies it); auto-repair is opt-in per policy fleet → class → member; covers detected repairs and configured automation such as disk cleanup and idle sleep;
     - offboarding;
     - locks: DECIDED (2026-12-03), see models/plans.md "Locks": anyone with read on a resource sees its locks (holder, reason, expiry); only admins can break someone else's lock, only via a plan (dry run first), audited, with the holder notified; every lock always expires;
     - audit scope;
