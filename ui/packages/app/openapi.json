@@ -6352,8 +6352,40 @@
       },
       "PowerConfig": {
         "properties": {
+          "modelPorts": {
+            "description": "Ports this system serves models on. Other members send model requests\nonly to these. Absent inherits the broader scope. Default: none.",
+            "items": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "sleepAfterIdleSecs": {
             "description": "Suspend this system once its user and orca have both been idle this\nlong. Absent inherits the broader scope; 0 never sleeps. Default: never.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "wakeFor": {
+            "description": "Work another member may wake this system for while it sleeps, e.g.\n`model`. Absent inherits the broader scope; empty wakes for nothing.\nDefault: nothing.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "wakeWaitSecs": {
+            "description": "How long this member waits for a system it woke to say it is awake.\nDefault: 90.",
             "format": "uint64",
             "minimum": 0,
             "type": [
@@ -10816,7 +10848,7 @@
       "name": ""
     },
     "title": "orca API",
-    "version": "0.2.6-rc.3"
+    "version": "0.2.6-rc.5"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
@@ -18049,7 +18081,7 @@
                     ]
                   },
                   "endpoint": {
-                    "description": "Required for lmstudio/ollama; rejected for anthropic/claude-code.",
+                    "description": "Required for lmstudio/ollama; rejected for anthropic/claude-code. A URL,\nor `member://<system-id>:<port>[/<path>]` for a server on a mesh member,\nwhich is woken for the request when its `wakeFor` policy allows `model`.",
                     "type": [
                       "string",
                       "null"
@@ -34233,7 +34265,7 @@
     },
     "/api/v1/system.power.config.upsert": {
       "post": {
-        "description": "Replace the power policy at one scope. Setting `sleepAfterIdleSecs` is the opt-in to automatic sleep: once the person at the machine and orca's own work have both been idle that long, the system tells the mesh it is going and suspends.",
+        "description": "Replace the power policy at one scope. Setting `sleepAfterIdleSecs` is the opt-in to automatic sleep: once the person at the machine and orca's own work have both been idle that long, the system tells the mesh it is going and suspends. `wakeFor` lets other members wake it for the named work and is announced with every sleep.",
         "operationId": "systemPowerConfigUpsert",
         "parameters": [
           {
@@ -34252,6 +34284,19 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "modelPorts": {
+                    "description": "Ports this system serves models on. Other members send model requests\nonly to these. Absent inherits the broader scope. Default: none.",
+                    "items": {
+                      "format": "uint16",
+                      "maximum": 65535,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
                   "scope": {
                     "description": "`fleet`, `class:<name>` or `member:<id>`; the most specific scope wins.\nDefaults to this member.",
                     "type": [
@@ -34261,6 +34306,25 @@
                   },
                   "sleepAfterIdleSecs": {
                     "description": "Suspend this system once its user and orca have both been idle this\nlong. Absent inherits the broader scope; 0 never sleeps. Default: never.",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "wakeFor": {
+                    "description": "Work another member may wake this system for while it sleeps, e.g.\n`model`. Absent inherits the broader scope; empty wakes for nothing.\nDefault: nothing.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "wakeWaitSecs": {
+                    "description": "How long this member waits for a system it woke to say it is awake.\nDefault: 90.",
                     "format": "uint64",
                     "minimum": 0,
                     "type": [
