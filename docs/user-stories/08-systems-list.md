@@ -19,7 +19,7 @@ attention across the fleet.
 
 ## Acceptance criteria
 
-- [ ] Rows cover hosts, VMs, LXCs, containers and hypervisors (the `systems` categories); workstations appear as hosts with a workstation badge. Each row shows its kind.
+- [ ] Rows cover hosts, VMs, LXCs, containers and hypervisors (the `systems` categories); workstations are `systems.host` rows with the `workstation` class, shown as a badge. Each row shows its kind.
 - [ ] VMs, LXCs and containers are nested under their parent host or hypervisor and can be collapsed.
 - [ ] Each row shows one state from the server: up, asleep, busy, unreachable or stale; the UI does not derive it.
 - [ ] Asleep is shown distinctly from unreachable.
@@ -56,7 +56,6 @@ attention across the fleet.
 
 ## Open (unresolved against existing docs)
 
-- `categories.md` lists no `systems.workstation`; this story treats a workstation as a `systems.host` with a flag. Needs a decision.
 - flows `mesh-06` and `workloads-01` are separate Systems and Workloads screens; gap 17 says one "Systems" screen covers everything. The flows nav needs updating.
 
 ## Missing in orca

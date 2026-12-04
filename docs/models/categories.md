@@ -36,6 +36,7 @@ Recorded from the 2026-11-26 interview. Orca core defines the catalog. Plugins d
 
 ## Infrastructure
 - `systems` covers machines and runtimes: `systems.host`, `systems.vm`, `systems.lxc`, `systems.container`, `systems.hypervisor` (Proxmox).
+- A workstation is a `systems.host` with the `workstation` class (decided 2026-12-03). It has the same lifecycle and verbs as any host; the class turns on yield-to-user, idle sleep and wake rules, set by policy at fleet, then class, then member level. There is no separate workstation category.
 - Storage belongs to the system it is on: `systems.host.mount`, `systems.host.share`. There is no separate `storage` area.
 - Network services: `network.proxy` (Caddy), `network.dns`, `network.vpn`, `network.firewall`.
 
