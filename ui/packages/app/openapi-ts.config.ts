@@ -1,6 +1,6 @@
 import { defineConfig } from '@hey-api/openapi-ts';
 
-// Generates the typed REST client + zod schemas the SvelteKit UI uses to talk
+// Generates the typed REST client the SvelteKit UI uses to talk
 // to orca's REST API.
 //
 // Input is the COMMITTED ./openapi.json, not a live daemon. Refresh it with
@@ -17,5 +17,5 @@ export default defineConfig({
     path: './src/lib/client',
     postProcess: ['prettier'],
   },
-  plugins: ['@hey-api/client-fetch', '@hey-api/typescript', '@hey-api/sdk', 'zod'],
+  plugins: ['@hey-api/client-fetch', '@hey-api/typescript', '@hey-api/sdk'],
 });
