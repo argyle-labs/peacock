@@ -31,28 +31,28 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | Files | Shows | Stories |
 | --- | --- | --- |
 | `FirstRun.dc.html`, `FirstRunDark.dc.html` | access · First run | none |
-| `SignIn.dc.html`, `SignInDark.dc.html` | access · Sign in + TOTP | none |
+| `SignIn.dc.html`, `SignInDark.dc.html` | access · Sign in + TOTP | [accounts/sign-in](../stories/accounts/sign-in.md) |
 | `Search.dc.html`, `SearchDark.dc.html` | nav · Search landing (phone) | none |
 | `Drawer.dc.html`, `DrawerDark.dc.html` | nav · Drawer menu | none |
 | `MyApps.dc.html`, `MyAppsDark.dc.html` | enduser · My apps + credentials | none |
 | `SecretReveal.dc.html`, `SecretRevealDark.dc.html` | data · Reveal secret (step-up) | none |
 | `Main.dc.html`, `MainDark.dc.html` | Desktop shell · Search landing | none |
-| `Notifications.dc.html`, `NotificationsDark.dc.html` | Notifications | none |
-| `Approval.dc.html`, `ApprovalDark.dc.html` | ops · Notification + approve fix | none |
+| `Notifications.dc.html`, `NotificationsDark.dc.html` | Notifications | [notifications/work-the-inbox](../stories/notifications/work-the-inbox.md) |
+| `Approval.dc.html`, `ApprovalDark.dc.html` | ops · Notification + approve fix | [notifications/approve-a-plan](../stories/notifications/approve-a-plan.md) |
 | `Jobs.dc.html`, `JobsDark.dc.html` | Jobs | none |
-| `Topology.dc.html`, `TopologyDark.dc.html` | mesh · Topology tree | none |
+| `Topology.dc.html`, `TopologyDark.dc.html` | mesh · Topology tree | [systems/check-mount-health](../stories/systems/check-mount-health.md) |
 | `HomeControl.dc.html`, `HomeControlDark.dc.html` | HomeControl | none |
-| `CreateService.dc.html`, `CreateServiceDark.dc.html` | workloads · Create service + mounts | none |
+| `CreateService.dc.html`, `CreateServiceDark.dc.html` | workloads · Create service + mounts | [services/adopt-a-service](../stories/services/adopt-a-service.md) |
 | `PluginInstall.dc.html`, `PluginInstallDark.dc.html` | plugins · Install plugin | none |
-| `TopologyGraph.dc.html`, `TopologyGraphDark.dc.html` | TopologyGraph | none |
-| `Workloads.dc.html`, `WorkloadsDark.dc.html` | Workloads | none |
-| `ServiceDetail.dc.html`, `ServiceDetailDark.dc.html` | ServiceDetail | none |
-| `SystemDetail.dc.html`, `SystemDetailDark.dc.html` | SystemDetail | none |
+| `TopologyGraph.dc.html`, `TopologyGraphDark.dc.html` | TopologyGraph | [fleet/see-topology](../stories/fleet/see-topology.md) |
+| `Workloads.dc.html`, `WorkloadsDark.dc.html` | Workloads | [services/place-workloads](../stories/services/place-workloads.md), [systems/see-systems](../stories/systems/see-systems.md) |
+| `ServiceDetail.dc.html`, `ServiceDetailDark.dc.html` | ServiceDetail | [tools/run-a-tool-action](../stories/tools/run-a-tool-action.md) |
+| `SystemDetail.dc.html`, `SystemDetailDark.dc.html` | SystemDetail | [systems/change-system-state](../stories/systems/change-system-state.md), [systems/clean-up-disk](../stories/systems/clean-up-disk.md), [systems/open-a-system](../stories/systems/open-a-system.md), [systems/watch-a-workstation](../stories/systems/watch-a-workstation.md) |
 | `DashboardEdit.dc.html`, `DashboardEditDark.dc.html` | DashboardEdit | none |
 | `Kiosk.dc.html`, `KioskDark.dc.html` | Kiosk | none |
 | `Plugins.dc.html`, `PluginsDark.dc.html` | Plugins | none |
-| `UpdatePolicy.dc.html`, `UpdatePolicyDark.dc.html` | UpdatePolicy | none |
-| `Backups.dc.html`, `BackupsDark.dc.html` | Backups | none |
+| `UpdatePolicy.dc.html`, `UpdatePolicyDark.dc.html` | UpdatePolicy | [fleet/roll-out-an-update](../stories/fleet/roll-out-an-update.md) |
+| `Backups.dc.html`, `BackupsDark.dc.html` | Backups | [systems/back-up-and-restore](../stories/systems/back-up-and-restore.md) |
 | `People.dc.html`, `PeopleDark.dc.html` | People | none |
 | `GrantEditor.dc.html`, `GrantEditorDark.dc.html` | GrantEditor | none |
 | `States.dc.html`, `StatesDark.dc.html` | Shared states, tokens, status badges | none |
