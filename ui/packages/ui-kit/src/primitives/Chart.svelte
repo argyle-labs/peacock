@@ -111,7 +111,7 @@
         opacity="0.15"
       />
     {/each}
-    {#each segs as s (s.line)}
+    {#each segs as s, i (i)}
       <path d={s.area} fill="currentColor" opacity="0.18" />
       <path d={s.line} fill="none" stroke="currentColor" stroke-width="1.5" />
     {/each}
