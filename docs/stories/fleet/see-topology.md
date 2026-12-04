@@ -1,7 +1,21 @@
-# 06 Topology and down propagation
+# See the topology
 
-As an operator I can see the topology and tell expected from unexpected down
-propagation so that I react only to real faults.
+As an operator, I want to see the topology and tell expected from unexpected down propagation so that I react only to real faults.
+
+Platforms: web, iOS, Android, TUI · Starts: signed in, a node is down
+
+Design: [TopologyGraph](../../design/boards/TopologyGraph.dc.html#see-topology)
+
+## Acceptance criteria
+
+1. Each node shows its state: up, down, or down-by-dependency.
+2. A node down because a dependency is down is marked "expected" and names the root cause.
+3. A node down with all dependencies up is marked "unexpected".
+4. Selecting a node shows its dependencies and dependents.
+5. Selecting a root cause highlights everything it takes down.
+6. The graph has a text/list alternative that is keyboard navigable.
+7. State changes arrive via pushed events without refresh.
+8. A stale source is shown as stale, not as up.
 
 ## Preconditions
 
@@ -15,17 +29,6 @@ propagation so that I react only to real faults.
 - populated: all nodes up.
 - error: topology request fails.
 - degraded: some nodes down; downstream nodes marked expected-down or unexpected-down.
-
-## Acceptance criteria
-
-- [ ] Each node shows its state: up, down, or down-by-dependency.
-- [ ] A node down because a dependency is down is marked "expected" and names the root cause.
-- [ ] A node down with all dependencies up is marked "unexpected".
-- [ ] Selecting a node shows its dependencies and dependents.
-- [ ] Selecting a root cause highlights everything it takes down.
-- [ ] The graph has a text/list alternative that is keyboard navigable.
-- [ ] State changes arrive via pushed events without refresh.
-- [ ] A stale source is shown as stale, not as up.
 
 ## Primitives and patterns
 

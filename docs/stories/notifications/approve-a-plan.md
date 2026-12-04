@@ -1,9 +1,29 @@
-# 02 Approval gate
+# Approve a plan
 
 > Status: deferred: no second approver at this time (decided 2026-12-03). A risky plan is applied by the grant holder after the dry-run plan and step-up re-auth. The super-admin approver and self-approval questions below are moot until second-person approval returns.
 
-As a super-admin I can approve or deny a high-risk action with the plan shown
-so that nothing destructive runs without informed consent.
+As a super-admin, I want to approve or deny a high-risk action with the plan shown so that nothing destructive runs without informed consent.
+
+Platforms: web, iOS, Android, TUI · Starts: signed in, a high-risk plan awaits approval
+
+Design: [Approval](../../design/boards/Approval.dc.html#approve-a-plan)
+
+## Acceptance criteria
+
+1. Each pending item shows requester, action, risk level and targets.
+2. The full plan is visible before the approve control is enabled.
+3. Approve and Deny are both present; Deny accepts an optional reason.
+4. A non-super-admin sees the plan read-only with no decision controls.
+5. Submitting a decision disables both controls and shows pending.
+6. A decision rejected by the server shows a Banner and re-enables the controls.
+7. An item decided elsewhere updates to its final state from a pushed event.
+8. A stale plan shows a warning and requires reload before approving.
+9. Each lifecycle state (pending, approved, denied, expired, executed) has a distinct label; decided requests are read-only.
+10. An expired or already-executed request shows no approve control and the server rejects any attempt.
+11. The bound plan/args summary is visible on every request; when the arguments changed, the mismatch state shows and Approve is not offered.
+12. A service token, unbound token or system caller sees Approve disabled with the reason, and the server refuses it at every risk level.
+13. With a step-up requirement the decision prompts for a second factor; with the `none` provider the view shows "second factor unavailable" and no Approve button.
+14. Open policy decision, self-approval (requester approves their own request), unresolved. If allowed: the requester sees normal controls, marked as their own request. If forbidden: the requester sees Approve disabled with the reason "requester cannot approve own request" and may still deny or cancel. Either way the server enforces it.
 
 ## Preconditions
 
@@ -28,23 +48,6 @@ so that nothing destructive runs without informed consent.
 - args mismatch: current arguments differ from the bound ones; approval shown as no longer applying, with the bound plan/args summary beside the current arguments.
 - approver ineligible: Approve disabled with the reason (e.g. service token, unbound, missing role).
 - second factor unavailable: step-up required but the provider is `none`; shows "second factor unavailable" in place of an Approve button.
-
-## Acceptance criteria
-
-- [ ] Each pending item shows requester, action, risk level and targets.
-- [ ] The full plan is visible before the approve control is enabled.
-- [ ] Approve and Deny are both present; Deny accepts an optional reason.
-- [ ] A non-super-admin sees the plan read-only with no decision controls.
-- [ ] Submitting a decision disables both controls and shows pending.
-- [ ] A decision rejected by the server shows a Banner and re-enables the controls.
-- [ ] An item decided elsewhere updates to its final state from a pushed event.
-- [ ] A stale plan shows a warning and requires reload before approving.
-- [ ] Each lifecycle state (pending, approved, denied, expired, executed) has a distinct label; decided requests are read-only.
-- [ ] An expired or already-executed request shows no approve control and the server rejects any attempt.
-- [ ] The bound plan/args summary is visible on every request; when the arguments changed, the mismatch state shows and Approve is not offered.
-- [ ] A service token, unbound token or system caller sees Approve disabled with the reason, and the server refuses it at every risk level.
-- [ ] With a step-up requirement the decision prompts for a second factor; with the `none` provider the view shows "second factor unavailable" and no Approve button.
-- [ ] Open policy decision, self-approval (requester approves their own request), unresolved. If allowed: the requester sees normal controls, marked as their own request. If forbidden: the requester sees Approve disabled with the reason "requester cannot approve own request" and may still deny or cancel. Either way the server enforces it.
 
 ## Primitives and patterns
 

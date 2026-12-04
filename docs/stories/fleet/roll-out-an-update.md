@@ -1,7 +1,21 @@
-# 04 Fleet update rollout
+# Roll out an update
 
-As an operator I can preview an update, apply it, and see the per-host result so
-that I know exactly which hosts changed and which failed.
+As an operator, I want to preview an update, apply it, and see the per-host result so that I know exactly which hosts changed and which failed.
+
+Platforms: web, iOS, Android, TUI · Starts: signed in, an update is available
+
+Design: [UpdatePolicy](../../design/boards/UpdatePolicy.dc.html#roll-out-an-update)
+
+## Acceptance criteria
+
+1. Preview lists each host with current and target version before anything runs.
+2. Apply is disabled until a preview exists and is not stale.
+3. While applying, each host shows its own progress state.
+4. After apply, each host shows success or failure with a reason.
+5. A failed host does not mark the rollout as fully successful.
+6. Hosts skipped by server policy show the skip reason.
+7. Progress updates arrive from pushed events without polling.
+8. A high-risk rollout goes through the approval gate ([approve-a-plan](../notifications/approve-a-plan.md)).
 
 ## Preconditions
 
@@ -15,17 +29,6 @@ that I know exactly which hosts changed and which failed.
 - populated: preview listing hosts and version changes.
 - error: preview or apply request fails.
 - degraded: apply in progress or finished with mixed per-host results.
-
-## Acceptance criteria
-
-- [ ] Preview lists each host with current and target version before anything runs.
-- [ ] Apply is disabled until a preview exists and is not stale.
-- [ ] While applying, each host shows its own progress state.
-- [ ] After apply, each host shows success or failure with a reason.
-- [ ] A failed host does not mark the rollout as fully successful.
-- [ ] Hosts skipped by server policy show the skip reason.
-- [ ] Progress updates arrive from pushed events without polling.
-- [ ] A high-risk rollout goes through the approval gate (story 02).
 
 ## Primitives and patterns
 

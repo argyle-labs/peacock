@@ -1,8 +1,28 @@
-# 08 Systems list
+# See every system
 
-As an operator I can see every member, managed system and service in one tree, with its
-state, version, disk pressure and alerts, so that I know at a glance what needs
-attention across the fleet.
+As an operator, I want to see every member, managed system and service in one tree, with its state, version, disk pressure and alerts so that I know at a glance what needs attention across the fleet.
+
+Platforms: web, iOS, Android, TUI · Starts: signed in, systems are joined
+
+Design: [Workloads](../../design/boards/Workloads.dc.html#see-systems)
+
+## Acceptance criteria
+
+1. Rows cover hosts, VMs, LXCs, containers and hypervisors (the `systems` categories); workstations are `systems.host` rows with the `workstation` class, shown as a badge. Each row shows its kind.
+2. VMs, LXCs, containers and services are nested in one tree under the system they run on and can be collapsed.
+3. Saved views ("just hosts", "just workloads", "just services") switch the tree's filter; there is no separate Workloads or Services screen.
+4. Each row shows one state from the server: up, asleep, busy, unreachable or stale; the UI does not derive it.
+5. Asleep is shown distinctly from unreachable.
+6. A stale row shows when it was last seen and is never rendered as up.
+7. Each row shows the orca version and a badge when an update is available.
+8. Each row shows disk pressure (the worst volume) as a ProgressBar with the server-assigned tone.
+9. Each row shows an alert count for alerts the operator can read (independent of channel subscriptions); clicking it opens the system's alerts in [open-a-system](open-a-system.md).
+10. Filters for kind, capability and collection narrow the list; active filters are shown as removable chips.
+11. Filters are sent to the server; the client does not filter a full roster.
+12. Systems the operator cannot view are absent; a "hidden" count appears only if the widget rule allows it. Controls without a grant are hidden or disabled per the widget rule.
+13. When the connected orca fails, the list shows last-known values with actions disabled until it reconnects, resubscribes and refetches.
+14. Row changes arrive by push without polling.
+15. Selecting a row opens system detail ([open-a-system](open-a-system.md)).
 
 ## Preconditions
 
@@ -16,24 +36,6 @@ attention across the fleet.
 - populated: every row has state, version, disk pressure and alert count.
 - error: roster request fails; Banner with retry.
 - degraded: some rows stale or unreachable; relayed rows from a failed-over orca show last-known values.
-
-## Acceptance criteria
-
-- [ ] Rows cover hosts, VMs, LXCs, containers and hypervisors (the `systems` categories); workstations are `systems.host` rows with the `workstation` class, shown as a badge. Each row shows its kind.
-- [ ] VMs, LXCs, containers and services are nested in one tree under the system they run on and can be collapsed.
-- [ ] Saved views ("just hosts", "just workloads", "just services") switch the tree's filter; there is no separate Workloads or Services screen.
-- [ ] Each row shows one state from the server: up, asleep, busy, unreachable or stale; the UI does not derive it.
-- [ ] Asleep is shown distinctly from unreachable.
-- [ ] A stale row shows when it was last seen and is never rendered as up.
-- [ ] Each row shows the orca version and a badge when an update is available.
-- [ ] Each row shows disk pressure (the worst volume) as a ProgressBar with the server-assigned tone.
-- [ ] Each row shows an alert count for alerts the operator can read (independent of channel subscriptions); clicking it opens the system's alerts in story 09.
-- [ ] Filters for kind, capability and collection narrow the list; active filters are shown as removable chips.
-- [ ] Filters are sent to the server; the client does not filter a full roster.
-- [ ] Systems the operator cannot view are absent; a "hidden" count appears only if the widget rule allows it. Controls without a grant are hidden or disabled per the widget rule.
-- [ ] When the connected orca fails, the list shows last-known values with actions disabled until it reconnects, resubscribes and refetches.
-- [ ] Row changes arrive by push without polling.
-- [ ] Selecting a row opens system detail (story 09).
 
 ## Primitives and patterns
 

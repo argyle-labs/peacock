@@ -1,8 +1,29 @@
-# 09 System detail
+# Open a system
 
-As an operator I can open one system and see its health, hardware, interfaces,
-workloads, disk usage with cleanup policy and folder locks, and recent history
-and logs, so that I can diagnose it without shelling in.
+As an operator, I want to open one system and see its health, hardware, interfaces, workloads, disk usage with cleanup policy and folder locks, and recent history and logs so that I can diagnose it without shelling in.
+
+Platforms: web, iOS, Android, TUI · Starts: signed in, on the systems list
+
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
+
+## Acceptance criteria
+
+1. Header shows name, kind, state, version, uptime and parent (host or hypervisor).
+2. Health section shows each check with status and reason from the server.
+3. Alerts section lists this system's open alerts (same items as the inbox, [work-the-inbox](../notifications/work-the-inbox.md)) and a subscribe control for channel delivery on this system.
+4. Hardware section shows OS, CPU, memory and GPUs.
+5. Interfaces section lists each interface with addresses and link state.
+6. Workloads section lists services, containers and guests running here, each linking to its own detail.
+7. Disk section shows each volume's usage against the free floor and each path class against its budget.
+8. Disk section shows the cleanup policy (budgets, free floor, min age) read-only, with an edit action only when the operator holds the grant.
+9. Disk section lists active folder locks with path, holder, reason and expiry to anyone with read on the system.
+10. Only an admin sees "break lock" on someone else's lock; it opens a plan first ([change-system-state](change-system-state.md) flow).
+11. Mounts and shares appear under the host (`systems.host.mount`, `systems.host.share`) and link to mount health ([check-mount-health](check-mount-health.md)).
+12. History shows CPU, memory and disk charts over a selectable window.
+13. Logs are paginated and only show lines the operator's grants allow; without `:logs` the section shows "no access", not an empty list.
+14. Actions available ([change-system-state](change-system-state.md), [back-up-and-restore](back-up-and-restore.md), [clean-up-disk](clean-up-disk.md)) are the standard verbs this system implements; a verb that isn't implemented is not shown, and a missing grant hides or disables the control per the widget rule.
+15. A section that fails does not blank the other sections.
+16. Live sections update by push; history and logs page by cursor.
 
 ## Preconditions
 
@@ -16,25 +37,6 @@ and logs, so that I can diagnose it without shelling in.
 - populated: all sections filled.
 - error: system unreachable or the detail call fails; Banner with retry and last-known values.
 - degraded: some sections unavailable (e.g. no GPU info, logs denied); each shows its own reason.
-
-## Acceptance criteria
-
-- [ ] Header shows name, kind, state, version, uptime and parent (host or hypervisor).
-- [ ] Health section shows each check with status and reason from the server.
-- [ ] Alerts section lists this system's open alerts (same items as the inbox, story 05) and a subscribe control for channel delivery on this system.
-- [ ] Hardware section shows OS, CPU, memory and GPUs.
-- [ ] Interfaces section lists each interface with addresses and link state.
-- [ ] Workloads section lists services, containers and guests running here, each linking to its own detail.
-- [ ] Disk section shows each volume's usage against the free floor and each path class against its budget.
-- [ ] Disk section shows the cleanup policy (budgets, free floor, min age) read-only, with an edit action only when the operator holds the grant.
-- [ ] Disk section lists active folder locks with path, holder, reason and expiry to anyone with read on the system.
-- [ ] Only an admin sees "break lock" on someone else's lock; it opens a plan first (story 10 flow).
-- [ ] Mounts and shares appear under the host (`systems.host.mount`, `systems.host.share`) and link to mount health (story 01).
-- [ ] History shows CPU, memory and disk charts over a selectable window.
-- [ ] Logs are paginated and only show lines the operator's grants allow; without `:logs` the section shows "no access", not an empty list.
-- [ ] Actions available (stories 10, 11, 14) are the standard verbs this system implements; a verb that isn't implemented is not shown, and a missing grant hides or disables the control per the widget rule.
-- [ ] A section that fails does not blank the other sections.
-- [ ] Live sections update by push; history and logs page by cursor.
 
 ## Primitives and patterns
 

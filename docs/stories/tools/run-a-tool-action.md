@@ -1,10 +1,24 @@
-# 03 Tool actions and instance scope
+# Run a tool action
 
-As an operator I can list tools, open one, and run an action on all instances or
-exactly one so that I can act on radarr without touching radarr4k by accident.
+As an operator, I want to list tools, open one, and run an action on all instances or exactly one so that I can act on radarr without touching radarr4k by accident.
 
-Example: `add` targets exactly one instance; `search` fans out to all and
-reports per instance.
+Platforms: web, iOS, Android, TUI · Starts: signed in, a tool with several instances is registered
+
+Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#run-a-tool-action)
+
+## Acceptance criteria
+
+1. The tool list shows each tool by name and opens detail by id (equivalent to `orca tool --id <toolId>`).
+2. Detail lists actions with a form generated from the action's parameter schema.
+3. Each action's instance cardinality (single or fan-out) is read from its action schema; the UI never hardcodes it.
+4. An action marked single-instance (`add`) requires choosing exactly one instance and cannot run without it.
+5. The server rejects an `add` that names no instance or more than one; the UI shows that error and never guesses a default instance.
+6. An action marked fan-out (`search`) defaults to all instances and may be narrowed to one.
+7. After a fan-out run, results are listed per instance with success or error each.
+8. One failing instance does not hide the others' results.
+9. High-risk actions show the risk badge and route to the approval gate ([approve-a-plan](../notifications/approve-a-plan.md)).
+10. Invalid parameters are flagged before submit using schema validation.
+11. Unreachable instances are shown disabled in the scope picker.
 
 ## Preconditions
 
@@ -19,20 +33,6 @@ reports per instance.
 - populated: tool detail with actions and instances.
 - error: list, detail or run request fails.
 - degraded: some instances unreachable; a fan-out run has mixed per-instance results.
-
-## Acceptance criteria
-
-- [ ] The tool list shows each tool by name and opens detail by id (equivalent to `orca tool --id <toolId>`).
-- [ ] Detail lists actions with a form generated from the action's parameter schema.
-- [ ] Each action's instance cardinality (single or fan-out) is read from its action schema; the UI never hardcodes it.
-- [ ] An action marked single-instance (`add`) requires choosing exactly one instance and cannot run without it.
-- [ ] The server rejects an `add` that names no instance or more than one; the UI shows that error and never guesses a default instance.
-- [ ] An action marked fan-out (`search`) defaults to all instances and may be narrowed to one.
-- [ ] After a fan-out run, results are listed per instance with success or error each.
-- [ ] One failing instance does not hide the others' results.
-- [ ] High-risk actions show the risk badge and route to the approval gate (story 02).
-- [ ] Invalid parameters are flagged before submit using schema validation.
-- [ ] Unreachable instances are shown disabled in the scope picker.
 
 ## Primitives and patterns
 

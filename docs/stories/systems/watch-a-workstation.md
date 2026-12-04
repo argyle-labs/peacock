@@ -1,8 +1,20 @@
-# 13 Workstation
+# Watch a workstation
 
-As an operator I can see whether a workstation is busy or quiet and why, what
-orca paused because of it, its sleep-after-idle setting, and wake it on demand,
-so that orca never gets in the way of someone using the machine.
+As an operator, I want to see whether a workstation is busy or quiet and why, what orca paused because of it, its sleep-after-idle setting, and wake it on demand so that orca never gets in the way of someone using the machine.
+
+Platforms: web, iOS, Android, TUI · Starts: signed in, a workstation is joined
+
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#watch-a-workstation)
+
+## Acceptance criteria
+
+1. State shows busy or quiet with the server's reason (user active, gaming, on battery, ...).
+2. While busy, a list shows what orca paused or deferred (updates, cleanup, builds, backups) and when each resumes.
+3. By default idle sleep is proposed as a plan with a notification and a grant holder applies it; it happens automatically only when auto-repair is opted in by policy, shown with its source.
+4. Sleep-after-idle shows the effective timeout and where it comes from (fleet, class or member policy); editing sets the member-level value with one update intent.
+5. An asleep workstation shows "Wake" and shows pending until it reports up.
+6. Work the server queued for an asleep workstation shows "will run on wake". The client itself never queues actions while offline.
+7. State changes arrive by push.
 
 ## Preconditions
 
@@ -16,16 +28,6 @@ so that orca never gets in the way of someone using the machine.
 - populated: state busy or quiet with reason, paused work, idle settings.
 - error: request fails; Banner.
 - degraded: asleep (wake available) or unreachable.
-
-## Acceptance criteria
-
-- [ ] State shows busy or quiet with the server's reason (user active, gaming, on battery, ...).
-- [ ] While busy, a list shows what orca paused or deferred (updates, cleanup, builds, backups) and when each resumes.
-- [ ] By default idle sleep is proposed as a plan with a notification and a grant holder applies it; it happens automatically only when auto-repair is opted in by policy, shown with its source.
-- [ ] Sleep-after-idle shows the effective timeout and where it comes from (fleet, class or member policy); editing sets the member-level value with one update intent.
-- [ ] An asleep workstation shows "Wake" and shows pending until it reports up.
-- [ ] Work the server queued for an asleep workstation shows "will run on wake". The client itself never queues actions while offline.
-- [ ] State changes arrive by push.
 
 ## Primitives and patterns
 

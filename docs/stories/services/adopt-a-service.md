@@ -1,8 +1,28 @@
-# 07 Service adopt wizard
+# Adopt a service
 
-As an operator I can adopt an existing service through discover, plan, backup,
-apply and verify so that orca manages it without breaking it, and a failed
-adopt restores the service from backup.
+As an operator, I want to adopt an existing service through discover, plan, backup, apply and verify so that orca manages it without breaking it, and a failed adopt restores the service from backup.
+
+Platforms: web, iOS, Android, TUI · Starts: signed in, a host runs an unmanaged service
+
+Design: [CreateService](../../design/boards/CreateService.dc.html#adopt-a-service)
+
+## Acceptance criteria
+
+1. Steps appear in order: discover, plan, backup, apply, verify, with the current step marked.
+2. Discover lists candidates; one must be chosen to continue.
+3. Plan shows exactly what will change before apply is enabled.
+4. Parameters are collected through a schema form and validated before plan.
+5. The plan lists what will be backed up.
+6. Apply cannot start until the backup is confirmed.
+7. A high-risk plan (for example one that edits the fleet reverse proxy) requires approval before apply, through the approval gate ([[approve-a-plan](../notifications/approve-a-plan.md)](02-approval-gate.md)); the full plan is shown while awaiting approval.
+8. A failed or partial apply triggers automatic rollback: the service is restored from the backup.
+9. A failed verify triggers rollback.
+10. A rolled back result shows the reason and the failing step.
+11. A rollback failure shows what is left in place and that operator action is needed.
+12. Apply cannot run twice for the same plan.
+13. Verify reports per-check pass or fail.
+14. A failed step offers retry and does not advance.
+15. Leaving mid-wizard does not apply anything not yet confirmed.
 
 ## Preconditions
 
@@ -22,24 +42,6 @@ adopt restores the service from backup.
 - rolling back: restore from backup in progress after a failed or partial apply.
 - rolled back: service restored; shows the reason and the failing step.
 - rollback failed: needs operator action; shows what is left in place.
-
-## Acceptance criteria
-
-- [ ] Steps appear in order: discover, plan, backup, apply, verify, with the current step marked.
-- [ ] Discover lists candidates; one must be chosen to continue.
-- [ ] Plan shows exactly what will change before apply is enabled.
-- [ ] Parameters are collected through a schema form and validated before plan.
-- [ ] The plan lists what will be backed up.
-- [ ] Apply cannot start until the backup is confirmed.
-- [ ] A high-risk plan (for example one that edits the fleet reverse proxy) requires approval before apply, through the approval gate ([story 02](02-approval-gate.md)); the full plan is shown while awaiting approval.
-- [ ] A failed or partial apply triggers automatic rollback: the service is restored from the backup.
-- [ ] A failed verify triggers rollback.
-- [ ] A rolled back result shows the reason and the failing step.
-- [ ] A rollback failure shows what is left in place and that operator action is needed.
-- [ ] Apply cannot run twice for the same plan.
-- [ ] Verify reports per-check pass or fail.
-- [ ] A failed step offers retry and does not advance.
-- [ ] Leaving mid-wizard does not apply anything not yet confirmed.
 
 ## Primitives and patterns
 

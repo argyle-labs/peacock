@@ -2,7 +2,7 @@
 
 Every user flow orca must support, as rendered by peacock (web first, then TUI, iOS, Android). Peacock is a UI only: every flow runs the same orca operation the CLI and MCP run, and every screen is an orca JSON dashboard or widget that each UI renders its own way.
 
-Sources: `I:` = `docs/analysis/interview-2026-11-26.md` (overrides everything); `G:` = `docs/analysis/story-gaps.md`; `S0N` = `docs/user-stories/0N-*.md`. "Grant holder" means whoever holds the grant for that action; the super grant holds all grants.
+Sources: `I:` = `docs/analysis/interview-2026-11-26.md` (overrides everything); `G:` = `docs/analysis/story-gaps.md`; `S0N` = story 0N in the old numbering, now under `docs/stories/<category>/` (see `docs/stories/README.md`). "Grant holder" means whoever holds the grant for that action; the super grant holds all grants.
 
 Shared states every flow needs, not repeated per flow: loading, empty, populated, error, permission-denied (403, control hidden or disabled per widget rule), session expired (401, input preserved), offline (last known state, controls disabled, no queued actions), "being edited by X" lock, step-up re-auth prompt where a plugin marks the action high-risk.
 
