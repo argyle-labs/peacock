@@ -27,6 +27,7 @@ and risk first, so that I can change a system's state without surprises.
 - [ ] Sleep shows what keeps the system awake (busy reason) and is unavailable when the server refuses.
 - [ ] Wake shows pending until the system reports up, by push.
 - [ ] The UI renders the server's plan object as-is; the same plan is what CLI and MCP show, and a high-risk apply without a planId is refused by the server.
+- [ ] While the session is elevated (recent-auth window) a high-risk apply runs without a prompt; outside it, the first high-risk apply prompts for step-up. The elevated state, remaining time and "drop elevation" are visible.
 - [ ] Any holder of the action's grant may confirm a plan, not only the person who requested it.
 - [ ] A plan shows its expiry (about 15 minutes); an expired plan cannot be confirmed and offers re-plan.
 - [ ] A risky plan is applied by the grant holder after the plan and step-up re-auth; there is no second-person approval.
@@ -58,6 +59,7 @@ and risk first, so that I can change a system's state without surprises.
 
 ## Missing in orca
 
+- Session elevation state (elevated, expires at) and a drop-elevation call; recent-auth window policy resolved fleet → class → member.
 - `system.restart` (reboot host/VM/LXC/container) with dry-run plan.
 - `system.stop` / `system.start` mapped to sleep / wake, including wake-on-LAN.
 - Uniform plan object (`planId`, steps, risk, approval required, expiry, rollback link) returned by every dry-run.

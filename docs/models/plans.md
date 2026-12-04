@@ -21,3 +21,9 @@ Recorded from the 2026-11-26 interview.
 - Anyone with read on a resource sees its locks: holder, reason and expiry.
 - Only an admin can break someone else's lock, and only through a plan (dry run first). The break is audited and the holder is notified.
 - Every lock expires; there are no permanent locks.
+
+## Recent-auth window (decided 2026-12-03)
+- A step-up re-auth keeps the session elevated for a window: default 15 minutes, set by orca policy at fleet, then class, then member level.
+- Within the window, high-risk plans apply without a per-action prompt. Outside it, the first high-risk apply prompts for step-up.
+- The UI shows the elevated state, its remaining time, and a "drop elevation" control.
+- The plan still decides risk; elevation only removes the repeat prompt.

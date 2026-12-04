@@ -33,4 +33,4 @@ An independent adversarial review of docs/models/*. These items are open until t
 16. Missing verbs (repair, approve, rotate, report), and the behaviour of a grant on a verb that doesn't exist yet.
     - move/migrate: DECIDED (2026-12-03): moving or migrating a workload or VM is `update` changing its placement target. No new verb; the `update` grant covers it. It still produces a dry-run plan and is high-risk.
 17. DECIDED: the unified screen is "Systems" and covers everything.
-18. Risk decided at action time can't be predicted, so the UI can't know in advance whether a button needs re-auth.
+18. DECIDED (2026-12-03): recent-auth window. A step-up re-auth keeps the session elevated for a window (default 15 min, set by orca policy fleet → class → member). Within it, high-risk plans apply without a per-action prompt; outside it, the first high-risk apply prompts. The UI shows the elevated state, its remaining time and "drop elevation". The plan still decides risk. See models/plans.md. (Original: risk decided at action time can't be predicted, so the UI can't know in advance whether a button needs re-auth.)

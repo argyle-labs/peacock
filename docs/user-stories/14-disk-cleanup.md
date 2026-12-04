@@ -29,6 +29,7 @@ work in progress.
 - [ ] Run cleanup is tied to the dry-run id. If state changed, the server refuses and returns a fresh dry run with the reason.
 - [ ] The UI renders the server's plan object as-is; the same plan is what CLI and MCP show, and a high-risk cleanup without a planId is refused by the server.
 - [ ] A high-risk cleanup or lock break is applied by the grant holder after the plan and step-up re-auth; there is no second-person approval.
+- [ ] While the session is elevated (recent-auth window) a high-risk apply runs without a prompt; outside it, the first high-risk apply prompts for step-up. The elevated state, remaining time and "drop elevation" are visible.
 - [ ] Locks are held in replicated state and survive failover of the orca serving the screen.
 - [ ] Result shows freed space and per-item failures.
 - [ ] Automatic cleanups (threshold triggered) appear in history with what they removed.
@@ -54,6 +55,7 @@ work in progress.
 
 ## Missing in orca
 
+- Session elevation state (elevated, expires at) and a drop-elevation call; recent-auth window policy resolved fleet → class → member.
 - `storage.quota.list` / `enforce` / `config` in the committed openapi.
 - `storage.lock.list` / `create` / `delete` with holder, reason, mandatory expiry (PR #1252 not on this binary).
 - Admin lock break via dry-run plan, audited, notifying the holder.

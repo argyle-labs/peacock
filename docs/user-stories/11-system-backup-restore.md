@@ -26,6 +26,7 @@ from it, so that I can recover a system without hand steps.
 - [ ] Restore shows a dry-run plan (what is overwritten, downtime, target) and applies after step-up re-auth by the grant holder; no second approver.
 - [ ] Restore can target this system or a different one where the server allows it.
 - [ ] The UI renders the server's plan object as-is; the same plan is what CLI and MCP show, and a high-risk apply without a planId is refused by the server.
+- [ ] While the session is elevated (recent-auth window) a high-risk apply runs without a prompt; outside it, the first high-risk apply prompts for step-up. The elevated state, remaining time and "drop elevation" are visible.
 - [ ] Restore scope is whole system here; single-service and single-file restore are flow `data-04`.
 - [ ] Restore needs step-up (high risk) and resolves an interrupted job from its job record after failover.
 - [ ] Result shows success or failure with reason.
@@ -49,6 +50,7 @@ from it, so that I can recover a system without hand steps.
 
 ## Missing in orca
 
+- Session elevation state (elevated, expires at) and a drop-elevation call; recent-auth window policy resolved fleet → class → member.
 - `backup.list` filter by system id (whole-system backups as opposed to per-service).
 - Whole-system backup (VM/LXC image, host config) as a backup kind.
 - `backup.restore` dry-run plan object, `planId` required on apply on every surface, and cross-target restore.
