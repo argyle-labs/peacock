@@ -34,7 +34,8 @@ and risk first, so that I can change a system's state without surprises.
 - [ ] Confirm sends one intent tied to the plan id. If state changed, the server refuses and returns a fresh plan with the reason; the UI shows both.
 - [ ] Result shows success or failure with reason and timestamp; the action appears in history.
 - [ ] If the connected orca fails mid-action, the action shows "outcome unknown — checking" and resolves from the job record after reconnect.
-- [ ] A system locked by another job shows "being changed by X" with a link to the job, and actions are disabled.
+- [ ] A system locked by another job shows "being changed by X" with reason, expiry and a link to the job, and actions are disabled.
+- [ ] An admin can break that lock only through a plan (dry run, confirm); the break is audited and the holder is notified.
 
 ## Primitives and patterns
 
@@ -61,6 +62,7 @@ and risk first, so that I can change a system's state without surprises.
 - `system.stop` / `system.start` mapped to sleep / wake, including wake-on-LAN.
 - Uniform plan object (`planId`, steps, risk, approval required, expiry, rollback link) returned by every dry-run.
 - High-risk applies of `system.update` / restart / stop / start require `planId` on every surface.
+- Lock break as a plan, with holder notification.
 - Audit records linking plan, approval, apply and rollback.
 - Deferred-action queue: "apply when awake" for update/other verbs.
 - Blast-radius field in plans (dependent guests and workloads).

@@ -22,7 +22,7 @@ An independent adversarial review of docs/models/*. These items are open until t
     - notifications;
     - remediation policy;
     - offboarding;
-    - locks;
+    - locks: DECIDED (2026-12-03), see models/plans.md "Locks": anyone with read on a resource sees its locks (holder, reason, expiry); only admins can break someone else's lock, only via a plan (dry run first), audited, with the holder notified; every lock always expires;
     - audit scope;
     - kiosk;
     - access requests;

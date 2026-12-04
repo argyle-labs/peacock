@@ -26,7 +26,8 @@ and logs, so that I can diagnose it without shelling in.
 - [ ] Workloads section lists services, containers and guests running here, each linking to its own detail.
 - [ ] Disk section shows each volume's usage against the free floor and each path class against its budget.
 - [ ] Disk section shows the cleanup policy (budgets, free floor, min age) read-only, with an edit action only when the operator holds the grant.
-- [ ] Disk section lists active folder locks with path, holder, reason and expiry.
+- [ ] Disk section lists active folder locks with path, holder, reason and expiry to anyone with read on the system.
+- [ ] Only an admin sees "break lock" on someone else's lock; it opens a plan first (story 10 flow).
 - [ ] Mounts and shares appear under the host (`systems.host.mount`, `systems.host.share`) and link to mount health (story 01).
 - [ ] History shows CPU, memory and disk charts over a selectable window.
 - [ ] Logs are paginated and only show lines the operator's grants allow; without `:logs` the section shows "no access", not an empty list.
@@ -60,7 +61,8 @@ and logs, so that I can diagnose it without shelling in.
 
 ## Missing in orca
 
-- `storage.lock.list` / `storage.lock.create` / `storage.lock.delete` (folder locks with holder, reason, expiry) — not in openapi or CLI.
+- `storage.lock.list` / `storage.lock.create` / `storage.lock.delete` (folder locks with holder, reason, mandatory expiry) — not in openapi or CLI.
+- Admin lock break as a dry-run plan, audited, notifying the holder.
 - `storage.quota.*` absent from committed openapi (CLI has `list`, `enforce`, `config`); regenerate spec.
 - `system.disk_usage` in CLI but not in openapi.
 - Workloads-by-system query: one call returning services, containers and guests placed on a system.

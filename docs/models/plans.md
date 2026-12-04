@@ -16,3 +16,8 @@ Recorded from the 2026-11-26 interview.
 ## One preview on every surface (decided 2026-12-03)
 - The preview is the server's dry-run plan object. The UI renders it, the CLI prints it and MCP returns it.
 - A high-risk apply requires a planId on every surface (UI, CLI, MCP, API), so no surface can skip the preview.
+
+## Locks (decided 2026-12-03)
+- Anyone with read on a resource sees its locks: holder, reason and expiry.
+- Only an admin can break someone else's lock, and only through a plan (dry run first). The break is audited and the holder is notified.
+- Every lock expires; there are no permanent locks.

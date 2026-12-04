@@ -22,7 +22,8 @@ work in progress.
 - [ ] Usage shows each path class against its budget and each volume against the free floor.
 - [ ] Dry run lists every item that would be deleted with path, class, size and age, and the total freed.
 - [ ] Items skipped (locked, too young, held by a build) show with reason.
-- [ ] Locking a folder asks for an expiry and reason; the lock appears with holder and expiry.
+- [ ] Locking a folder requires an expiry and a reason; there is no "never expires" option. The lock appears with holder and expiry.
+- [ ] The operator can remove their own lock; removing someone else's is admin-only, goes through a plan, and notifies the holder.
 - [ ] A locked folder is never in the delete list; removing the lock is a separate intent.
 - [ ] Expired locks disappear by push.
 - [ ] Run cleanup is tied to the dry-run id. If state changed, the server refuses and returns a fresh dry run with the reason.
@@ -53,7 +54,8 @@ work in progress.
 ## Missing in orca
 
 - `storage.quota.list` / `enforce` / `config` in the committed openapi.
-- `storage.lock.list` / `create` / `delete` with holder, reason, expiry (PR #1252 not on this binary).
+- `storage.lock.list` / `create` / `delete` with holder, reason, mandatory expiry (PR #1252 not on this binary).
+- Admin lock break via dry-run plan, audited, notifying the holder.
 - `storage.quota.enforce` dry run returning a plan object, with `planId` required on a high-risk apply on every surface, so apply runs exactly the previewed set.
 - Skipped-item reasons in the dry-run result.
 - Cleanup history per system.
