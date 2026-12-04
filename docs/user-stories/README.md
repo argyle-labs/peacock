@@ -72,8 +72,8 @@ SectionHead, Modal, Drawer, Popover.
 | EmptyState | primitive | 01, 02, 03, 04, 05, 06, 07 |
 | Skeleton | primitive | 01, 02, 03, 04, 05, 06, 07 |
 | Banner (inline alert) | primitive | 01, 02, 04, 05, 06, 07 |
-| TextInput | primitive | 03, 07 |
-| Select | primitive | 03, 07 |
+| TextInput | primitive | 03, 07, 13, 14 |
+| Select | primitive | 03, 07, 08, 11, 12, 14 |
 | Checkbox | primitive | 03, 04, 05 |
 | Tabs | primitive | 03, 05 |
 | CodeBlock (monospace, diff) | primitive | 01, 02, 07 |
@@ -95,8 +95,6 @@ SectionHead, Modal, Drawer, Popover.
 | FilterChips | primitive | 08 |
 | TreeTable (nested rows) | primitive | 08 |
 | KeyValueList | primitive | 09 |
-| TextInput | primitive | 13, 14 |
-| Select | primitive | 08, 11, 12, 14 |
 | SystemRow | pattern | 08 |
 | SystemHeader | pattern | 09 |
 | DiskUsagePanel | pattern | 09, 14 |

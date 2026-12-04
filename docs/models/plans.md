@@ -6,3 +6,9 @@ Recorded from the 2026-11-26 interview.
 - The UI always requests a dry run first for high-risk actions and shows the preview, and the user confirms before it executes. Other actions in the UI execute directly.
 - A dry run returns a plan object: what will change, on which resources (by UUID), and the risk. Confirming executes that plan.
 - A plan is tied to the state it was computed from. If that state changes before the user confirms, orca refuses to execute and returns a fresh preview with the reason the old plan was rejected (e.g. "Plex was restarted by Alex 30s ago").
+
+## Who applies, expiry, audit (decided 2026-12-03)
+- Anyone holding the action's grant may apply a plan.
+- A plan expires after about 15 minutes, or as soon as the targeted state changes; it must then be re-planned.
+- Risky plans need a second approver, per the approval-gate story (02).
+- Every plan, approval and apply is audited and linked to its rollback.
