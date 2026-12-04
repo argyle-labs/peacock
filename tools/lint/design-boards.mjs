@@ -11,6 +11,11 @@ const designLine = /^Design:\s*\[[^\]]*\]\(([^)#\s]+)(?:#([^)\s]+))?\)/m;
 
 export const repoRoot = join(import.meta.dirname, '..', '..');
 
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export const hasAnchor = (board, anchor) =>
+  new RegExp(`\\sid="${escapeRegExp(anchor)}"`).test(board);
+
 export const hashOf = text => createHash('sha256').update(text).digest('hex');
 
 export function parseManifest(text) {
@@ -47,7 +52,7 @@ export function check({ boards, readme: index, manifest, stories }) {
       problems.push(`${story}: Design link points to missing board ${link[1]}`);
     } else if (!link[2]) {
       problems.push(`${story}: Design link has no #anchor`);
-    } else if (!boards[name].includes(`id="${link[2]}"`)) {
+    } else if (!hasAnchor(boards[name], link[2])) {
       problems.push(`${story}: board ${name} has no anchor #${link[2]}`);
     }
   }

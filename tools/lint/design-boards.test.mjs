@@ -36,3 +36,9 @@ test('a changed board fails until accepted', () => {
   input.boards['SignIn.dc.html'] += '<p>changed</p>';
   assert.match(check(input).join('\n'), /SignIn.dc.html: this board changed/);
 });
+
+test('an anchor must be a whole id attribute', () => {
+  const boards = { 'SignIn.dc.html': '<span data-id="sign-in"></span>', 'SignInDark.dc.html': dark };
+  const manifest = formatManifest(Object.entries(boards).map(([n, text]) => [n, hashOf(text)]));
+  assert.match(check(fixture({ boards, manifest })).join('\n'), /no anchor #sign-in/);
+});
