@@ -90,7 +90,7 @@
               {:else}
                 <a
                   class="nav-item"
-                  class:active={pathname === item.href}
+                  class:active={pathname === resolve(item.href)}
                   href={resolve(item.href)}
                   onclick={e => handleNav(item, e)}
                   data-sveltekit-noscroll
