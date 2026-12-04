@@ -1,0 +1,302 @@
+{
+  "accounts/sign-in": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-sign-in.spec.ts",
+      "screen": "SignInScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "sign-in.yaml",
+      "screen": "SignInScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "sign-in.yaml",
+      "screen": "SignInScreen"
+    }
+  },
+  "fleet/roll-out-an-update": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-roll-out-an-update.spec.ts",
+      "screen": "RollOutAnUpdateScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "roll-out-an-update.yaml",
+      "screen": "RollOutAnUpdateScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "roll-out-an-update.yaml",
+      "screen": "RollOutAnUpdateScreen"
+    }
+  },
+  "fleet/see-topology": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-see-topology.spec.ts",
+      "screen": "SeeTopologyScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "see-topology.yaml",
+      "screen": "SeeTopologyScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "see-topology.yaml",
+      "screen": "SeeTopologyScreen"
+    }
+  },
+  "notifications/approve-a-plan": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-approve-a-plan.spec.ts",
+      "screen": "ApproveAPlanScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "approve-a-plan.yaml",
+      "screen": "ApproveAPlanScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "approve-a-plan.yaml",
+      "screen": "ApproveAPlanScreen"
+    }
+  },
+  "notifications/work-the-inbox": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-work-the-inbox.spec.ts",
+      "screen": "WorkTheInboxScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "work-the-inbox.yaml",
+      "screen": "WorkTheInboxScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "work-the-inbox.yaml",
+      "screen": "WorkTheInboxScreen"
+    }
+  },
+  "services/adopt-a-service": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-adopt-a-service.spec.ts",
+      "screen": "AdoptAServiceScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "adopt-a-service.yaml",
+      "screen": "AdoptAServiceScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "adopt-a-service.yaml",
+      "screen": "AdoptAServiceScreen"
+    }
+  },
+  "services/place-workloads": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-place-workloads.spec.ts",
+      "screen": "PlaceWorkloadsScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "place-workloads.yaml",
+      "screen": "PlaceWorkloadsScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "place-workloads.yaml",
+      "screen": "PlaceWorkloadsScreen"
+    }
+  },
+  "systems/back-up-and-restore": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-back-up-and-restore.spec.ts",
+      "screen": "BackUpAndRestoreScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "back-up-and-restore.yaml",
+      "screen": "BackUpAndRestoreScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "back-up-and-restore.yaml",
+      "screen": "BackUpAndRestoreScreen"
+    }
+  },
+  "systems/change-system-state": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-change-system-state.spec.ts",
+      "screen": "ChangeSystemStateScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "change-system-state.yaml",
+      "screen": "ChangeSystemStateScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "change-system-state.yaml",
+      "screen": "ChangeSystemStateScreen"
+    }
+  },
+  "systems/check-mount-health": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-check-mount-health.spec.ts",
+      "screen": "CheckMountHealthScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "check-mount-health.yaml",
+      "screen": "CheckMountHealthScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "check-mount-health.yaml",
+      "screen": "CheckMountHealthScreen"
+    }
+  },
+  "systems/clean-up-disk": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-clean-up-disk.spec.ts",
+      "screen": "CleanUpDiskScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "clean-up-disk.yaml",
+      "screen": "CleanUpDiskScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "clean-up-disk.yaml",
+      "screen": "CleanUpDiskScreen"
+    }
+  },
+  "systems/open-a-system": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-open-a-system.spec.ts",
+      "screen": "OpenASystemScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "open-a-system.yaml",
+      "screen": "OpenASystemScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "open-a-system.yaml",
+      "screen": "OpenASystemScreen"
+    }
+  },
+  "systems/see-systems": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-see-systems.spec.ts",
+      "screen": "SeeSystemsScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "see-systems.yaml",
+      "screen": "SeeSystemsScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "see-systems.yaml",
+      "screen": "SeeSystemsScreen"
+    }
+  },
+  "systems/watch-a-workstation": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-watch-a-workstation.spec.ts",
+      "screen": "WatchAWorkstationScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "watch-a-workstation.yaml",
+      "screen": "WatchAWorkstationScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "watch-a-workstation.yaml",
+      "screen": "WatchAWorkstationScreen"
+    }
+  },
+  "tools/run-a-tool-action": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-run-a-tool-action.spec.ts",
+      "screen": "RunAToolActionScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "run-a-tool-action.yaml",
+      "screen": "RunAToolActionScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "run-a-tool-action.yaml",
+      "screen": "RunAToolActionScreen"
+    }
+  }
+}

@@ -80,7 +80,12 @@ jobs:
       - name: Vite test
         uses: argyle-labs/.github/.github/actions/job-vite-test@main
         with:
-          test-command: npm run test:run
+          # Unit tests, then every story journey on the phone project against
+          # the shared fixtures (no capture; screenshots are approved locally).
+          test-command: >-
+            npm run test:run &&
+            npx -w @peacock/app playwright install --with-deps chromium &&
+            npm run journeys
           check-command: npm run check
           sccache-endpoint: ${{ vars.SCCACHE_ENDPOINT }}
           sccache-access-key: ${{ secrets.SCCACHE_S3_ACCESS_KEY }}
@@ -142,6 +147,10 @@ jobs:
           working-directory: ui
           install: 'false'
           command: npm run lint
+      - name: Story tools
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui
+        run: npm run test:tools
       - name: prettier
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         uses: argyle-labs/.github/.github/actions/prettier@main

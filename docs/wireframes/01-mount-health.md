@@ -1,6 +1,6 @@
 # 01 Mount health — wireframes
 
-Low-fidelity frames for [story 01](../user-stories/01-mount-health.md).
+Low-fidelity frames for [check-mount-health](../stories/systems/check-mount-health.md).
 Primitive names marked `(new)` are not yet exported from `@peacock/ui-kit`.
 AC numbers refer to the acceptance criteria in story order:
 

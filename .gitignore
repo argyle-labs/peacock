@@ -11,3 +11,9 @@
 ui/dist/*
 !ui/dist/.gitkeep
 *.log
+
+# Journey captures (npm run journeys:capture); approved shots live in docs/screenshots.
+journey-captures/
+
+# Local dev CA and certificate for npm run journeys:mock-server.
+.journeys-ca/

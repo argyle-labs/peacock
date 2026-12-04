@@ -41,7 +41,16 @@ function readMode(): Mode {
   } catch {
     /* SSR */
   }
-  return 'dark';
+  return systemMode();
+}
+
+// With no saved choice the mode follows the operating system.
+export function systemMode(): Mode {
+  try {
+    return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
 }
 
 function readFontSize(): FontSize {

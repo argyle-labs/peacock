@@ -1,0 +1,53 @@
+import { copyFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { captureFile, compareCaptures, parseArgs } from './captures.mjs';
+import { describe } from './compare.mjs';
+import { loadCoverage, loadSteps, repoRoot, requiredPlatforms } from './registry.mjs';
+
+// Approves a story only when every step passes the same comparison as
+// journeys:compare; otherwise returns the failing steps and copies nothing.
+export function approvalPlan({ story, steps, ignored = {}, required, roots, destRoot }) {
+  const failures = steps.flatMap(step => {
+    const result = compareCaptures({ roots, story, step, required, ignored: ignored[step] });
+    return result.failed ? [`${story} ${step}: ${describe(result)}`] : [];
+  });
+  const copies = required.flatMap(platform =>
+    steps.map(step => ({
+      platform,
+      step,
+      from: captureFile(roots, platform, story, step),
+      to: join(destRoot, platform, story, `${step}.png`),
+    })),
+  );
+  return { failures, copies: failures.length ? [] : copies };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const { roots, story } = parseArgs(process.argv.slice(2));
+  const steps = loadSteps();
+  if (!story || !steps[story]) {
+    console.error(
+      `usage: journeys:approve <story> [--captures <dir>]; stories: ${Object.keys(steps).join(', ')}`,
+    );
+    process.exit(2);
+  }
+  const { failures, copies } = approvalPlan({
+    story,
+    steps: steps[story].steps,
+    ignored: steps[story].ignored,
+    required: requiredPlatforms(loadCoverage()[story]),
+    roots,
+    destRoot: join(repoRoot, 'docs', 'screenshots'),
+  });
+  if (failures.length) {
+    for (const failure of failures) console.error(`FAIL ${failure}`);
+    console.error(`not approved: ${failures.length} step(s) fail journeys:compare`);
+    process.exit(1);
+  }
+  for (const copy of copies) {
+    mkdirSync(dirname(copy.to), { recursive: true });
+    copyFileSync(copy.from, copy.to);
+  }
+  console.log(`approved ${copies.length} screenshots for ${story} into docs/screenshots`);
+}

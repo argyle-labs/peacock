@@ -1,6 +1,31 @@
 {
   "components": {
     "schemas": {
+      "AcpiWakeup": {
+        "properties": {
+          "device": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "sState": {
+            "type": "string"
+          },
+          "sysfs": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "device",
+          "sState",
+          "enabled"
+        ],
+        "type": "object"
+      },
       "AdapterFailure": {
         "description": "Per-adapter `list()` failure surfaced alongside the rows from the\nadapters that succeeded. Mirrors\n[`crate::AdapterListError`] but carries [`RuntimeKind`] typed so\nthe reconciler can reason about it without re-parsing the string.",
         "properties": {
@@ -35,16 +60,6 @@
         ],
         "type": "object"
       },
-      "AgentCreateAction": {
-        "description": "The `agent.create` action. Only `run` today; the discriminant keeps the\nsurface six-verb-uniform and leaves room for future create actions.",
-        "oneOf": [
-          {
-            "const": "run",
-            "description": "One-shot agent execution.",
-            "type": "string"
-          }
-        ]
-      },
       "AgentEntry": {
         "properties": {
           "description": {
@@ -57,6 +72,23 @@
         "required": [
           "name",
           "description"
+        ],
+        "type": "object"
+      },
+      "AnnounceResult": {
+        "properties": {
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       },
@@ -98,6 +130,74 @@
           "name",
           "role",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "ArmReport": {
+        "properties": {
+          "enabled": {
+            "description": "The mode now in effect, read back from the kernel.",
+            "type": "string"
+          },
+          "iface": {
+            "type": "string"
+          },
+          "liveError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mac": {
+            "type": "string"
+          },
+          "persistError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "persistedBy": {
+            "description": "`systemd-link` once the `.link` file names this NIC.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "iface",
+          "mac",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "AsleepSystem": {
+        "properties": {
+          "hostname": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "sinceUnix": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "wakeMacs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "hostname",
+          "wakeMacs"
         ],
         "type": "object"
       },
@@ -1915,6 +2015,31 @@
         ],
         "type": "object"
       },
+      "DeviceWakeup": {
+        "properties": {
+          "bus": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "driver": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bus",
+          "device",
+          "enabled"
+        ],
+        "type": "object"
+      },
       "DiskHealth": {
         "description": "Disk headroom for the filesystem hosting `~/.orca`, so a near-full host or\nCI runner is visible over `--peer` before it wedges.",
         "properties": {
@@ -3367,6 +3492,46 @@
         ],
         "type": "object"
       },
+      "JournalEntry": {
+        "properties": {
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Priority"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "realtimeUsec": {
+            "description": "Microseconds since the Unix epoch.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "realtimeUsec",
+          "message"
+        ],
+        "type": "object"
+      },
       "JsonAny": {
         "description": "Opaque JSON passthrough wrapper for genuinely free-form upstream payloads\n(e.g. Home Assistant entity dumps, Proxmox cluster listings, MCP structuredContent).\nUsing `Value` here is intentional — the upstream schema is not owned by orca."
       },
@@ -3441,6 +3606,79 @@
         },
         "required": [
           "message"
+        ],
+        "type": "object"
+      },
+      "LogindInhibitor": {
+        "properties": {
+          "mode": {
+            "description": "`block` or `delay`.",
+            "type": "string"
+          },
+          "uid": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "what": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "who",
+          "why",
+          "mode",
+          "uid"
+        ],
+        "type": "object"
+      },
+      "LogindState": {
+        "properties": {
+          "blockInhibited": {
+            "type": "string"
+          },
+          "delayInhibited": {
+            "type": "string"
+          },
+          "idleAction": {
+            "type": "string"
+          },
+          "idleActionUsec": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "idleHint": {
+            "type": "boolean"
+          },
+          "idleSinceHintUsec": {
+            "description": "Microseconds since the Unix epoch; 0 when never idle.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "inhibitors": {
+            "items": {
+              "$ref": "#/components/schemas/LogindInhibitor"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "inhibitors",
+          "blockInhibited",
+          "delayInhibited",
+          "idleHint",
+          "idleSinceHintUsec",
+          "idleAction",
+          "idleActionUsec"
         ],
         "type": "object"
       },
@@ -3758,6 +3996,27 @@
         },
         "required": [
           "primary"
+        ],
+        "type": "object"
+      },
+      "MemSleep": {
+        "properties": {
+          "current": {
+            "description": "The bracketed mode `mem` suspends into, e.g. `s2idle` or `deep`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "options"
         ],
         "type": "object"
       },
@@ -4348,6 +4607,10 @@
                 "description": "Legacy single dial address. No longer serialized — every address now\nlives in `addresses` as an equal channel (there is no privileged\n\"primary\" address). Kept as a `serde(default)` inbound field so rosters\nfrom pre-collapse peers (which still send `addr`) still deserialize, and\nas an internal fallback until every peer advertises a full `addresses`\nsnapshot. The shaping layer folds this value into `addresses` so nothing\nis lost when it stops being serialized.",
                 "type": "string",
                 "writeOnly": true
+              },
+              "asleep": {
+                "description": "The system announced it is asleep. Nothing contacts it until it wakes,\nso `reachable` is left unset rather than reported as a failure.",
+                "type": "boolean"
               },
               "channel": {
                 "description": "Peer-reported release channel.",
@@ -5233,6 +5496,72 @@
         ],
         "type": "object"
       },
+      "NicWake": {
+        "properties": {
+          "deviceWakeup": {
+            "description": "The NIC's own `power/wakeup` flag.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "iface": {
+            "type": "string"
+          },
+          "supportsWakeOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "wakeOn": {
+            "description": "ethtool Wake-on letters in effect: `g` magic packet, `d` disabled.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "iface"
+        ],
+        "type": "object"
+      },
+      "NicWol": {
+        "properties": {
+          "enabled": {
+            "description": "ethtool letters: `g` magic packet, `d` disabled.",
+            "type": "string"
+          },
+          "iface": {
+            "type": "string"
+          },
+          "mac": {
+            "type": "string"
+          },
+          "magicOnly": {
+            "description": "Only magic packets wake it; stray traffic cannot.",
+            "type": "boolean"
+          },
+          "supported": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "iface",
+          "mac",
+          "enabled",
+          "supported",
+          "magicOnly"
+        ],
+        "type": "object"
+      },
       "NodeSource": {
         "description": "A node's identity. Either an orca **peer** (runs the daemon, has a full\n`system` snapshot) or a **claim** — a non-peer entity (guest VM/LXC,\ncontainer, compose stack) that a host reports running but which does not\nitself run orca. Claim nodes are synthesized from `system.claims[]`.",
         "oneOf": [
@@ -6021,6 +6350,33 @@
         ],
         "type": "object"
       },
+      "PowerConfig": {
+        "properties": {
+          "sleepAfterIdleSecs": {
+            "description": "Suspend this system once its user and orca have both been idle this\nlong. Absent inherits the broader scope; 0 never sleeps. Default: never.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Priority": {
+        "enum": [
+          "emerg",
+          "alert",
+          "crit",
+          "err",
+          "warning",
+          "notice",
+          "info",
+          "debug"
+        ],
+        "type": "string"
+      },
       "PrivilegeFinding": {
         "description": "A finding worth acting on.",
         "properties": {
@@ -6781,6 +7137,31 @@
         },
         "required": [
           "change"
+        ],
+        "type": "object"
+      },
+      "ResolvedPolicy": {
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/PowerConfig"
+          },
+          "ignored": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "layers": {
+            "description": "Scopes that contributed, broadest first.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "config",
+          "layers"
         ],
         "type": "object"
       },
@@ -10275,6 +10656,11 @@
             "type": "string"
           },
           {
+            "const": "asleep",
+            "description": "The host announced it is asleep; it was not contacted.",
+            "type": "string"
+          },
+          {
             "const": "unknown",
             "description": "The host gave no comparable versions, or a record predates `status`.",
             "type": "string"
@@ -10430,7 +10816,7 @@
       "name": ""
     },
     "title": "orca API",
-    "version": "0.2.6-rc.2"
+    "version": "0.2.6-rc.3"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
@@ -10645,139 +11031,6 @@
         },
         "tags": [
           "auth"
-        ]
-      }
-    },
-    "/api/v1/agent.create": {
-      "post": {
-        "description": "Delegate a task to an orca agent. The model used is resolved via the `model.*` registry — per-agent pin (`agent.<name>.model_id` setting) wins, otherwise the global `is_default` model row. Prefer deterministic tools (read_doc, search_docs, list_services, etc.) over this — only use when the task genuinely needs language model reasoning. `action=run` (the default and only action) executes the agent.",
-        "operationId": "agentCreate",
-        "parameters": [
-          {
-            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
-            "in": "query",
-            "name": "dryRun",
-            "required": false,
-            "schema": {
-              "default": false,
-              "type": "boolean"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "action": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/AgentCreateAction"
-                      },
-                      {
-                        "default": "run",
-                        "description": "Which create action to run. Defaults to `run`."
-                      }
-                    ]
-                  },
-                  "agent": {
-                    "default": "wolf",
-                    "description": "Agent name (e.g. wolf, owl, fox, crow, raven, badger).",
-                    "type": "string"
-                  },
-                  "prompt": {
-                    "description": "Task or question to send to the agent.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "prompt"
-                ],
-                "title": "AgentRunArgs",
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "delegated": {
-                      "description": "True when the output is a delegation envelope rather than completed text.",
-                      "type": "boolean"
-                    },
-                    "output": {
-                      "description": "Raw text returned by the local/server run, OR a JSON envelope\n`{action:\"delegate_to_claude_code\", agent, agent_prompt, task}`\nthe caller must execute itself.",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "output",
-                    "delegated"
-                  ],
-                  "title": "AgentRunOutput",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Tool result"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Unknown tool"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Tool execution failed"
-          }
-        },
-        "summary": "agent.create",
-        "tags": [
-          "agent"
-        ],
-        "x-codeSamples": [
-          {
-            "label": "CLI",
-            "lang": "shell",
-            "source": "orca agent create '<args-json>'"
-          },
-          {
-            "label": "MCP",
-            "lang": "json",
-            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"agent_create\",\n    \"arguments\": {}\n  }\n}"
-          }
         ]
       }
     },
@@ -32986,6 +33239,168 @@
         ]
       }
     },
+    "/api/v1/system.journal.read": {
+      "post": {
+        "description": "Read this host's systemd journal (or a peer's via `--peer`), filtered by unit, time window, priority, and a message pattern. Returns at most 1000 entries, oldest first, with secrets redacted.",
+        "operationId": "systemJournalRead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "grep": {
+                    "default": null,
+                    "description": "Only entries whose message matches this pattern (journalctl `--grep`).",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "kernel": {
+                    "default": false,
+                    "description": "Only kernel messages.",
+                    "type": "boolean"
+                  },
+                  "lines": {
+                    "default": null,
+                    "description": "Most recent entries to return. Default 200, clamped to [1, 1000].",
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "priority": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/Priority"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Only entries at this priority or more severe."
+                  },
+                  "since": {
+                    "default": null,
+                    "description": "Entries at or after this time, in any form `journalctl --since` takes\n(`-1h`, `today`, `2026-12-01 08:00`).",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "unit": {
+                    "default": null,
+                    "description": "Only entries from this systemd unit, e.g. `systemd-logind.service`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "until": {
+                    "default": null,
+                    "description": "Entries at or before this time, same forms as `since`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "JournalReadArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "entries": {
+                      "description": "Oldest first.",
+                      "items": {
+                        "$ref": "#/components/schemas/JournalEntry"
+                      },
+                      "type": "array"
+                    },
+                    "notice": {
+                      "description": "journalctl's own warning, e.g. that this user cannot see the system\njournal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "entries"
+                  ],
+                  "title": "JournalReadOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.journal.read",
+        "tags": [
+          "system.journal"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system journal read '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_journal_read\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/system.list": {
       "post": {
         "description": "Unified systems roster: joined members + in-flight handshakes + mDNS-discovered candidates, each row tagged by `state`. A \"peer\" is just another system, so this is `system.list` — the canonical roster of systems (local + remote), replacing the old `system.list`.",
@@ -33698,6 +34113,861 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_mesh_update\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.power.arm": {
+      "post": {
+        "description": "Arm wake-on-LAN for magic packets only on this system's wired interfaces, so no other traffic can wake it, and persist the mode through NetworkManager when it manages the link or a systemd `.link` file when it does not.",
+        "operationId": "systemPowerArm",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "iface": {
+                    "description": "Only this interface. Default: every wired interface.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "PowerArmArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "interfaces": {
+                      "items": {
+                        "$ref": "#/components/schemas/ArmReport"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "interfaces"
+                  ],
+                  "title": "PowerArmOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.power.arm",
+        "tags": [
+          "system.power"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system power arm '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_power_arm\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.power.config.upsert": {
+      "post": {
+        "description": "Replace the power policy at one scope. Setting `sleepAfterIdleSecs` is the opt-in to automatic sleep: once the person at the machine and orca's own work have both been idle that long, the system tells the mesh it is going and suspends.",
+        "operationId": "systemPowerConfigUpsert",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "scope": {
+                    "description": "`fleet`, `class:<name>` or `member:<id>`; the most specific scope wins.\nDefaults to this member.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sleepAfterIdleSecs": {
+                    "description": "Suspend this system once its user and orca have both been idle this\nlong. Absent inherits the broader scope; 0 never sleeps. Default: never.",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "PowerConfigUpsertArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "config": {
+                      "$ref": "#/components/schemas/PowerConfig"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "warning": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "scope",
+                    "config"
+                  ],
+                  "title": "PowerConfigUpsertOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.power.config.upsert",
+        "tags": [
+          "system.power"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system power config upsert '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_power_config_upsert\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.power.forget_asleep": {
+      "post": {
+        "description": "Stop treating a system as asleep on this member, so it is contacted again. For a member that went away without announcing it woke.",
+        "operationId": "systemPowerForgetAsleep",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id": {
+                    "description": "The system to stop treating as asleep.",
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "title": "PowerForgetAsleepArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "wasAsleep": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "wasAsleep"
+                  ],
+                  "title": "PowerForgetAsleepOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.power.forget_asleep",
+        "tags": [
+          "system.power"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system power forget_asleep '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_power_forget_asleep\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.power.inspect": {
+      "post": {
+        "description": "Why this host (or a peer via `--peer`) will or will not sleep: kernel sleep modes, ACPI and per-device wake sources, wired NIC Wake-on, logind inhibitors and idle settings, and recent suspend/resume events.",
+        "operationId": "systemPowerInspect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "PowerInspectArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "acpiWakeup": {
+                      "items": {
+                        "$ref": "#/components/schemas/AcpiWakeup"
+                      },
+                      "type": "array"
+                    },
+                    "deviceWakeup": {
+                      "items": {
+                        "$ref": "#/components/schemas/DeviceWakeup"
+                      },
+                      "type": "array"
+                    },
+                    "errors": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "logind": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/LogindState"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "memSleep": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/MemSleep"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "nics": {
+                      "items": {
+                        "$ref": "#/components/schemas/NicWake"
+                      },
+                      "type": "array"
+                    },
+                    "sleepEvents": {
+                      "description": "Newest last.",
+                      "items": {
+                        "$ref": "#/components/schemas/JournalEntry"
+                      },
+                      "type": "array"
+                    },
+                    "sleepStates": {
+                      "description": "`/sys/power/state`: the sleep states the kernel offers.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "sleepStates",
+                    "acpiWakeup",
+                    "deviceWakeup",
+                    "nics",
+                    "sleepEvents",
+                    "errors"
+                  ],
+                  "title": "PowerInspectOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.power.inspect",
+        "tags": [
+          "system.power"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system power inspect '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_power_inspect\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.power.sleep": {
+      "post": {
+        "description": "Tell every member this system is going to sleep, then suspend it. Members send it nothing until it wakes.",
+        "operationId": "systemPowerSleep",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "PowerSleepArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "announcedTo": {
+                      "items": {
+                        "$ref": "#/components/schemas/AnnounceResult"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "announcedTo"
+                  ],
+                  "title": "PowerSleepOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.power.sleep",
+        "tags": [
+          "system.power"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system power sleep '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_power_sleep\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.power.status": {
+      "post": {
+        "description": "This system's wake-on-LAN modes and the members it sees asleep.",
+        "operationId": "systemPowerStatus",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "PowerStatusArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "asleepSystems": {
+                      "description": "Members this one knows are asleep and sends nothing to.",
+                      "items": {
+                        "$ref": "#/components/schemas/AsleepSystem"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "policy": {
+                      "$ref": "#/components/schemas/ResolvedPolicy"
+                    },
+                    "supported": {
+                      "type": "boolean"
+                    },
+                    "wol": {
+                      "description": "Wake-on-LAN mode of each wired interface.",
+                      "items": {
+                        "$ref": "#/components/schemas/NicWol"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "supported",
+                    "wol",
+                    "asleepSystems",
+                    "policy"
+                  ],
+                  "title": "PowerStatusOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.power.status",
+        "tags": [
+          "system.power"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system power status '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_power_status\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.power.wake": {
+      "post": {
+        "description": "Wake a sleeping system with a magic packet broadcast on this member's LAN, to the MACs that system recorded as armed when it last went to sleep. Run it on a member on the same LAN; `--peer` picks one.",
+        "operationId": "systemPowerWake",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id": {
+                    "description": "The system to wake.",
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "title": "PowerWakeArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "macs": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "sentTo": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "macs",
+                    "sentTo"
+                  ],
+                  "title": "PowerWakeOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.power.wake",
+        "tags": [
+          "system.power"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system power wake '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_power_wake\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -36119,7 +37389,13 @@
       "name": "system.info"
     },
     {
+      "name": "system.journal"
+    },
+    {
       "name": "system.mesh"
+    },
+    {
+      "name": "system.power"
     },
     {
       "name": "system.telemetry"
@@ -36311,7 +37587,9 @@
         "system.certs",
         "system.cron",
         "system.info",
+        "system.journal",
         "system.mesh",
+        "system.power",
         "system.telemetry"
       ]
     },

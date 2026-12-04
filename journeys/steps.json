@@ -1,0 +1,16 @@
+{
+  "accounts/sign-in": {
+    "flow": "sign-in",
+    "steps": [
+      "empty",
+      "wrong-password",
+      "signed-in"
+    ]
+  },
+  "systems/see-systems": {
+    "flow": "see-systems",
+    "steps": [
+      "roster"
+    ]
+  }
+}

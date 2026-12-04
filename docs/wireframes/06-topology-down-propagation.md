@@ -1,6 +1,6 @@
 # 06 Topology and down propagation — wireframes
 
-Low-fidelity frames for [story 06](../user-stories/06-topology-down-propagation.md).
+Low-fidelity frames for [see-topology](../stories/fleet/see-topology.md).
 Desktop frames are 100 columns wide; the phone frame is 40 columns.
 
 Legend: `●` up, `○` down (unexpected), `◌` down-by-dependency (expected),

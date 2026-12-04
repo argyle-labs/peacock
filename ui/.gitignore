@@ -12,6 +12,7 @@ build/
 *.tsbuildinfo
 coverage/
 playwright-report/
+test-results/
 
 # openapi-ts: ./openapi.json is COMMITTED on purpose — it is the deterministic
 # codegen input (refresh with `npm run gen:spec`, which wraps `orca openapi

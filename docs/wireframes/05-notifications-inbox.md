@@ -1,6 +1,6 @@
 # 05 Notifications inbox — wireframes
 
-Low-fidelity frames for [story 05](../user-stories/05-notifications-inbox.md).
+Low-fidelity frames for [work-the-inbox](../stories/notifications/work-the-inbox.md).
 Desktop frames are 80 columns; the phone frame is 40 columns. Acceptance
 criteria are referenced as AC1–AC8 in story order:
 

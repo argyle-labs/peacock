@@ -1,0 +1,33 @@
+import { strict as assert } from 'node:assert';
+import { it } from 'node:test';
+import { check } from './coverage.mjs';
+
+const native = repo => ({ state: 'pending', repo, flow: 'sign-in.yaml', screen: 'SignInScreen' });
+const entry = status => ({
+  status,
+  web: { state: 'spec', journey: 'ui/packages/app/e2e/journey-sign-in.spec.ts' },
+  ios: native('argyle-labs/orca-ios'),
+  android: native('argyle-labs/orca-android'),
+});
+const input = status => ({
+  coverage: { 'accounts/sign-in': entry(status) },
+  steps: { 'accounts/sign-in': { steps: ['empty'] } },
+  stories: ['accounts/sign-in'],
+  exists: () => true,
+});
+
+it('accepts an in-progress story with pending native paths', () => {
+  assert.deepEqual(check(input('in-progress')), []);
+});
+
+it('fails a done story that still has a pending path', () => {
+  assert.deepEqual(check(input('done')), [
+    'accounts/sign-in: marked done but the ios path is pending',
+    'accounts/sign-in: marked done but the android path is pending',
+  ]);
+});
+
+it('fails a story with no coverage entry', () => {
+  const missing = { ...input('in-progress'), stories: ['accounts/sign-in', 'systems/see-systems'] };
+  assert.deepEqual(check(missing), ['systems/see-systems: no entry in coverage.json']);
+});

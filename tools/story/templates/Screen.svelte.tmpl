@@ -1,0 +1,9 @@
+<script lang="ts">
+  export type {{Pascal}}View = { title: string };
+
+  let { view }: { view: {{Pascal}}View } = $props();
+</script>
+
+<section aria-label={view.title}>
+  <h1>{view.title}</h1>
+</section>

@@ -1,0 +1,39 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { compareStep } from './compare.mjs';
+import { decodePng } from './png.mjs';
+import { platforms, repoRoot } from './registry.mjs';
+
+export const defaultRoot = () => process.env.JOURNEYS_CAPTURE ?? join(repoRoot, 'journey-captures');
+
+export function parseArgs(argv) {
+  const roots = [defaultRoot()];
+  const rest = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--captures') roots.push(argv[++i]);
+    else if (argv[i].startsWith('--captures=')) roots.push(argv[i].slice('--captures='.length));
+    else rest.push(argv[i]);
+  }
+  return { roots, story: rest.find(arg => !arg.startsWith('--')) };
+}
+
+export function captureFile(roots, platform, story, step, extension = 'png') {
+  return roots
+    .map(root => join(root, platform, story, `${step}.${extension}`))
+    .find(file => existsSync(file));
+}
+
+export function compareCaptures({ roots, story, step, required, ignored }) {
+  const read = file => (file ? decodePng(readFileSync(file)) : undefined);
+  const readJson = file => (file ? JSON.parse(readFileSync(file, 'utf8')) : undefined);
+  const images = Object.fromEntries(
+    platforms.map(platform => [platform, read(captureFile(roots, platform, story, step))]),
+  );
+  const structures = Object.fromEntries(
+    platforms.map(platform => [
+      platform,
+      readJson(captureFile(roots, platform, story, step, 'json')),
+    ]),
+  );
+  return compareStep(images, required, ignored, structures);
+}

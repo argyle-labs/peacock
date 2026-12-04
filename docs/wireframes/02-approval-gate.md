@@ -1,6 +1,6 @@
 # 02 Approval gate — wireframes
 
-Low-fidelity frames for [story 02](../user-stories/02-approval-gate.md).
+Low-fidelity frames for [approve-a-plan](../stories/notifications/approve-a-plan.md).
 Desktop frames are ~96 columns; the phone frame is ~40 columns.
 Primitive status follows the story: `exists` = exported from
 `ui/packages/ui-kit/src/index.ts`; `new` = not yet built.

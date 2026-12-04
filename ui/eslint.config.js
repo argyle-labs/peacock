@@ -28,6 +28,12 @@ export default tseslint.config(
     },
   },
   {
+    // Screens render outside SvelteKit (Storybook) and take every href already
+    // resolved by the route that feeds them.
+    files: ['**/src/lib/screens/**/*.svelte'],
+    rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] },
+  },
+  {
     // Auto-generated files: suppress unused-vars (generated code imports types for re-export)
     files: ['src/api/hooks.ts', 'src/api/types.ts'],
     rules: {

@@ -4,6 +4,13 @@ export type ClientOptions = {
   baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AcpiWakeup = {
+  device: string;
+  enabled: boolean;
+  sState: string;
+  sysfs?: string | null;
+};
+
 /**
  * Per-adapter `list()` failure surfaced alongside the rows from the
  * adapters that succeeded. Mirrors
@@ -31,14 +38,14 @@ export type AdapterListError = {
   runtime: string;
 };
 
-/**
- * One-shot agent execution.
- */
-export type AgentCreateAction = 'run';
-
 export type AgentEntry = {
   description: string;
   name: string;
+};
+
+export type AnnounceResult = {
+  error?: string | null;
+  id: string;
 };
 
 export type ApiTokenSummary = {
@@ -55,6 +62,28 @@ export type ApiTokenSummary = {
    * "admin" | "read"
    */
   role: string;
+};
+
+export type ArmReport = {
+  /**
+   * The mode now in effect, read back from the kernel.
+   */
+  enabled: string;
+  iface: string;
+  liveError?: string | null;
+  mac: string;
+  persistError?: string | null;
+  /**
+   * `systemd-link` once the `.link` file names this NIC.
+   */
+  persistedBy?: string | null;
+};
+
+export type AsleepSystem = {
+  hostname: string;
+  id: string;
+  sinceUnix?: number | null;
+  wakeMacs: Array<string>;
 };
 
 export type AuthErrorResponse = {
@@ -938,6 +967,13 @@ export type DeployTargetRow = {
   runtime: Runtime;
 };
 
+export type DeviceWakeup = {
+  bus: string;
+  device: string;
+  driver?: string | null;
+  enabled: boolean;
+};
+
 /**
  * Disk headroom for the filesystem hosting `~/.orca`, so a near-full host or
  * CI runner is visible over `--peer` before it wedges.
@@ -1517,6 +1553,17 @@ export type JobStatus = {
   lastRunStarted?: string | null;
 };
 
+export type JournalEntry = {
+  identifier?: string | null;
+  message: string;
+  priority?: Priority | null;
+  /**
+   * Microseconds since the Unix epoch.
+   */
+  realtimeUsec: number;
+  unit?: string | null;
+};
+
 /**
  * Opaque JSON passthrough wrapper for genuinely free-form upstream payloads
  * (e.g. Home Assistant entity dumps, Proxmox cluster listings, MCP structuredContent).
@@ -1560,6 +1607,30 @@ export type LogLine = {
    * The full raw line, trailing newline trimmed.
    */
   message: string;
+};
+
+export type LogindInhibitor = {
+  /**
+   * `block` or `delay`.
+   */
+  mode: string;
+  uid: number;
+  what: string;
+  who: string;
+  why: string;
+};
+
+export type LogindState = {
+  blockInhibited: string;
+  delayInhibited: string;
+  idleAction: string;
+  idleActionUsec: number;
+  idleHint: boolean;
+  /**
+   * Microseconds since the Unix epoch; 0 when never idle.
+   */
+  idleSinceHintUsec: number;
+  inhibitors: Array<LogindInhibitor>;
 };
 
 export type McpStatus = {
@@ -1699,6 +1770,14 @@ export type MediaUnitError = {
 export type MediaUrl = {
   alternates?: Array<string>;
   primary: string;
+};
+
+export type MemSleep = {
+  /**
+   * The bracketed mode `mem` suspends into, e.g. `s2idle` or `deep`.
+   */
+  current?: string | null;
+  options: Array<string>;
 };
 
 export type MeshAcceptOutput = {
@@ -1925,6 +2004,11 @@ export type MeshListOutput = {
  */
 export type MeshMember =
   | {
+      /**
+       * The system announced it is asleep. Nothing contacts it until it wakes,
+       * so `reachable` is left unset rather than reported as a failure.
+       */
+      asleep?: boolean;
       /**
        * Peer-reported release channel.
        */
@@ -2292,6 +2376,34 @@ export type NetIfaceDto = {
   name: string;
 };
 
+export type NicWake = {
+  /**
+   * The NIC's own `power/wakeup` flag.
+   */
+  deviceWakeup?: boolean | null;
+  error?: string | null;
+  iface: string;
+  supportsWakeOn?: string | null;
+  /**
+   * ethtool Wake-on letters in effect: `g` magic packet, `d` disabled.
+   */
+  wakeOn?: string | null;
+};
+
+export type NicWol = {
+  /**
+   * ethtool letters: `g` magic packet, `d` disabled.
+   */
+  enabled: string;
+  iface: string;
+  mac: string;
+  /**
+   * Only magic packets wake it; stray traffic cannot.
+   */
+  magicOnly: boolean;
+  supported: string;
+};
+
 /**
  * A node's identity. Either an orca **peer** (runs the daemon, has a full
  * `system` snapshot) or a **claim** — a non-peer entity (guest VM/LXC,
@@ -2650,6 +2762,16 @@ export type PluginToolRef = {
   id?: string | null;
   name: string;
 };
+
+export type PowerConfig = {
+  /**
+   * Suspend this system once its user and orca have both been idle this
+   * long. Absent inherits the broader scope; 0 never sleeps. Default: never.
+   */
+  sleepAfterIdleSecs?: number | null;
+};
+
+export type Priority = 'emerg' | 'alert' | 'crit' | 'err' | 'warning' | 'notice' | 'info' | 'debug';
 
 /**
  * A finding worth acting on.
@@ -3012,6 +3134,15 @@ export type RescanTarget = {
    * Never a locator on its own.
    */
   title?: string | null;
+};
+
+export type ResolvedPolicy = {
+  config: PowerConfig;
+  ignored?: Array<string>;
+  /**
+   * Scopes that contributed, broadest first.
+   */
+  layers: Array<string>;
 };
 
 /**
@@ -4673,7 +4804,7 @@ export type UnitIdentityEntry = {
  * Outcome of one fleet-update row, daemon or plugin.
  */
 export type UpdateRowStatus =
-  'up_to_date' | 'failed' | 'update_available' | 'updated' | 'blocked' | 'unknown';
+  'up_to_date' | 'failed' | 'update_available' | 'updated' | 'blocked' | 'asleep' | 'unknown';
 
 /**
  * One concrete manifestation of a unit: a quality/format variant plus its tracks
@@ -4774,6 +4905,11 @@ export type MeshMemberWritable =
        * is lost when it stops being serialized.
        */
       addr?: string;
+      /**
+       * The system announced it is asleep. Nothing contacts it until it wakes,
+       * so `reachable` is left unset rather than reported as a failure.
+       */
+      asleep?: boolean;
       /**
        * Peer-reported release channel.
        */
@@ -5060,70 +5196,6 @@ export type AuthSignupStatusResponses = {
 };
 
 export type AuthSignupStatusResponse = AuthSignupStatusResponses[keyof AuthSignupStatusResponses];
-
-export type AgentCreateData = {
-  /**
-   * AgentRunArgs
-   */
-  body: {
-    action?: AgentCreateAction & unknown;
-    /**
-     * Agent name (e.g. wolf, owl, fox, crow, raven, badger).
-     */
-    agent?: string;
-    /**
-     * Task or question to send to the agent.
-     */
-    prompt: string;
-  };
-  path?: never;
-  query?: {
-    /**
-     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
-     */
-    dryRun?: boolean;
-  };
-  url: '/api/v1/agent.create';
-};
-
-export type AgentCreateErrors = {
-  /**
-   * Unknown tool
-   */
-  404: {
-    error: string;
-  };
-  /**
-   * Tool execution failed
-   */
-  500: {
-    error: string;
-  };
-};
-
-export type AgentCreateError = AgentCreateErrors[keyof AgentCreateErrors];
-
-export type AgentCreateResponses = {
-  /**
-   * AgentRunOutput
-   *
-   * Tool result
-   */
-  200: {
-    /**
-     * True when the output is a delegation envelope rather than completed text.
-     */
-    delegated: boolean;
-    /**
-     * Raw text returned by the local/server run, OR a JSON envelope
-     * `{action:"delegate_to_claude_code", agent, agent_prompt, task}`
-     * the caller must execute itself.
-     */
-    output: string;
-  };
-};
-
-export type AgentCreateResponse = AgentCreateResponses[keyof AgentCreateResponses];
 
 export type AgentDetailData = {
   /**
@@ -15136,6 +15208,85 @@ export type SystemJoinResponses = {
 
 export type SystemJoinResponse = SystemJoinResponses[keyof SystemJoinResponses];
 
+export type SystemJournalReadData = {
+  /**
+   * JournalReadArgs
+   */
+  body: {
+    /**
+     * Only entries whose message matches this pattern (journalctl `--grep`).
+     */
+    grep?: string | null;
+    /**
+     * Only kernel messages.
+     */
+    kernel?: boolean;
+    /**
+     * Most recent entries to return. Default 200, clamped to [1, 1000].
+     */
+    lines?: number | null;
+    /**
+     * Only entries at this priority or more severe.
+     */
+    priority?: Priority | null;
+    /**
+     * Entries at or after this time, in any form `journalctl --since` takes
+     * (`-1h`, `today`, `2026-12-01 08:00`).
+     */
+    since?: string | null;
+    /**
+     * Only entries from this systemd unit, e.g. `systemd-logind.service`.
+     */
+    unit?: string | null;
+    /**
+     * Entries at or before this time, same forms as `since`.
+     */
+    until?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/system.journal.read';
+};
+
+export type SystemJournalReadErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemJournalReadError = SystemJournalReadErrors[keyof SystemJournalReadErrors];
+
+export type SystemJournalReadResponses = {
+  /**
+   * JournalReadOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * Oldest first.
+     */
+    entries: Array<JournalEntry>;
+    /**
+     * journalctl's own warning, e.g. that this user cannot see the system
+     * journal.
+     */
+    notice?: string | null;
+  };
+};
+
+export type SystemJournalReadResponse =
+  SystemJournalReadResponses[keyof SystemJournalReadResponses];
+
 export type SystemListData = {
   /**
    * MeshListArgs
@@ -15464,6 +15615,377 @@ export type SystemMeshUpdateResponses = {
 };
 
 export type SystemMeshUpdateResponse = SystemMeshUpdateResponses[keyof SystemMeshUpdateResponses];
+
+export type SystemPowerArmData = {
+  /**
+   * PowerArmArgs
+   */
+  body: {
+    /**
+     * Only this interface. Default: every wired interface.
+     */
+    iface?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/system.power.arm';
+};
+
+export type SystemPowerArmErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemPowerArmError = SystemPowerArmErrors[keyof SystemPowerArmErrors];
+
+export type SystemPowerArmResponses = {
+  /**
+   * PowerArmOutput
+   *
+   * Tool result
+   */
+  200: {
+    interfaces: Array<ArmReport>;
+  };
+};
+
+export type SystemPowerArmResponse = SystemPowerArmResponses[keyof SystemPowerArmResponses];
+
+export type SystemPowerConfigUpsertData = {
+  /**
+   * PowerConfigUpsertArgs
+   */
+  body: {
+    /**
+     * `fleet`, `class:<name>` or `member:<id>`; the most specific scope wins.
+     * Defaults to this member.
+     */
+    scope?: string | null;
+    /**
+     * Suspend this system once its user and orca have both been idle this
+     * long. Absent inherits the broader scope; 0 never sleeps. Default: never.
+     */
+    sleepAfterIdleSecs?: number | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/system.power.config.upsert';
+};
+
+export type SystemPowerConfigUpsertErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemPowerConfigUpsertError =
+  SystemPowerConfigUpsertErrors[keyof SystemPowerConfigUpsertErrors];
+
+export type SystemPowerConfigUpsertResponses = {
+  /**
+   * PowerConfigUpsertOutput
+   *
+   * Tool result
+   */
+  200: {
+    config: PowerConfig;
+    scope: string;
+    warning?: string | null;
+  };
+};
+
+export type SystemPowerConfigUpsertResponse =
+  SystemPowerConfigUpsertResponses[keyof SystemPowerConfigUpsertResponses];
+
+export type SystemPowerForgetAsleepData = {
+  /**
+   * PowerForgetAsleepArgs
+   */
+  body: {
+    /**
+     * The system to stop treating as asleep.
+     */
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/system.power.forget_asleep';
+};
+
+export type SystemPowerForgetAsleepErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemPowerForgetAsleepError =
+  SystemPowerForgetAsleepErrors[keyof SystemPowerForgetAsleepErrors];
+
+export type SystemPowerForgetAsleepResponses = {
+  /**
+   * PowerForgetAsleepOutput
+   *
+   * Tool result
+   */
+  200: {
+    id: string;
+    wasAsleep: boolean;
+  };
+};
+
+export type SystemPowerForgetAsleepResponse =
+  SystemPowerForgetAsleepResponses[keyof SystemPowerForgetAsleepResponses];
+
+export type SystemPowerInspectData = {
+  /**
+   * PowerInspectArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/system.power.inspect';
+};
+
+export type SystemPowerInspectErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemPowerInspectError = SystemPowerInspectErrors[keyof SystemPowerInspectErrors];
+
+export type SystemPowerInspectResponses = {
+  /**
+   * PowerInspectOutput
+   *
+   * Tool result
+   */
+  200: {
+    acpiWakeup: Array<AcpiWakeup>;
+    deviceWakeup: Array<DeviceWakeup>;
+    errors: Array<string>;
+    logind?: LogindState | null;
+    memSleep?: MemSleep | null;
+    nics: Array<NicWake>;
+    /**
+     * Newest last.
+     */
+    sleepEvents: Array<JournalEntry>;
+    /**
+     * `/sys/power/state`: the sleep states the kernel offers.
+     */
+    sleepStates: Array<string>;
+  };
+};
+
+export type SystemPowerInspectResponse =
+  SystemPowerInspectResponses[keyof SystemPowerInspectResponses];
+
+export type SystemPowerSleepData = {
+  /**
+   * PowerSleepArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/system.power.sleep';
+};
+
+export type SystemPowerSleepErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemPowerSleepError = SystemPowerSleepErrors[keyof SystemPowerSleepErrors];
+
+export type SystemPowerSleepResponses = {
+  /**
+   * PowerSleepOutput
+   *
+   * Tool result
+   */
+  200: {
+    announcedTo: Array<AnnounceResult>;
+  };
+};
+
+export type SystemPowerSleepResponse = SystemPowerSleepResponses[keyof SystemPowerSleepResponses];
+
+export type SystemPowerStatusData = {
+  /**
+   * PowerStatusArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/system.power.status';
+};
+
+export type SystemPowerStatusErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemPowerStatusError = SystemPowerStatusErrors[keyof SystemPowerStatusErrors];
+
+export type SystemPowerStatusResponses = {
+  /**
+   * PowerStatusOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * Members this one knows are asleep and sends nothing to.
+     */
+    asleepSystems: Array<AsleepSystem>;
+    id: string;
+    policy: ResolvedPolicy;
+    supported: boolean;
+    /**
+     * Wake-on-LAN mode of each wired interface.
+     */
+    wol: Array<NicWol>;
+  };
+};
+
+export type SystemPowerStatusResponse =
+  SystemPowerStatusResponses[keyof SystemPowerStatusResponses];
+
+export type SystemPowerWakeData = {
+  /**
+   * PowerWakeArgs
+   */
+  body: {
+    /**
+     * The system to wake.
+     */
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/system.power.wake';
+};
+
+export type SystemPowerWakeErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemPowerWakeError = SystemPowerWakeErrors[keyof SystemPowerWakeErrors];
+
+export type SystemPowerWakeResponses = {
+  /**
+   * PowerWakeOutput
+   *
+   * Tool result
+   */
+  200: {
+    id: string;
+    macs: Array<string>;
+    sentTo: Array<string>;
+  };
+};
+
+export type SystemPowerWakeResponse = SystemPowerWakeResponses[keyof SystemPowerWakeResponses];
 
 export type SystemProfileData = {
   /**
