@@ -99,12 +99,18 @@ export const normaliseText = (text, aliases = {}) => {
 
 // The content a platform shows for a step: each text or action in order, with
 // layout dropped and the platform's own chrome (nav bar titles and the like)
-// removed.
+// removed. A chrome entry with a role drops only that role's element, so the
+// header's "orca" link goes while a screen titled "orca" stays.
 export function contentOf(structure, aliases = {}, chrome = []) {
-  const ignored = new Set(chrome.map(text => normaliseText(text, aliases)));
+  const ignored = chrome.map(entry => {
+    const { text, role } = typeof entry === 'string' ? { text: entry } : entry;
+    return { text: normaliseText(text, aliases), role };
+  });
+  const isChrome = (element, text) =>
+    ignored.some(entry => entry.text === text && (!entry.role || entry.role === element.role));
   return structure.flatMap(element => {
     const text = normaliseText(element.text, aliases);
-    if (!text || ignored.has(text)) return [];
+    if (!text || isChrome(element, text)) return [];
     return [`${ACTIONS.has(element.role) ? 'action' : 'text'} "${text}"`];
   });
 }

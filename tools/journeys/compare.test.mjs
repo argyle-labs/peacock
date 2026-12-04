@@ -177,3 +177,8 @@ it('fails a step with no required content or a required structure with no items'
   ]);
   assert.deepEqual(step({ structures: { 'web-phone': signIn, ios: [] } }).missing, ['ios content']);
 });
+
+it('drops a role-scoped chrome entry only for that role', () => {
+  const web = [el('link', 'orca'), el('heading', 'orca')];
+  assert.deepEqual(contentOf(web, {}, [{ role: 'link', text: 'orca' }]), ['text "orca"']);
+});
