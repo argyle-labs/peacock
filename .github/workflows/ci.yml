@@ -170,7 +170,13 @@ jobs:
             node -e 'const [r] = JSON.parse(process.argv[1]); const a = r.assets.find(a => a.name === process.argv[2]); if (a) console.log(a.browser_download_url);' "$release" "$1"
           }
           fetch() {
-            curl -fsSL -o "$RUNNER_TEMP/$1" "$(asset_url "$1")"
+            local url
+            url=$(asset_url "$1")
+            if [ -z "$url" ]; then
+              echo "::error::orca release has no $1 asset" >&2
+              return 1
+            fi
+            curl -fsSL -o "$RUNNER_TEMP/$1" "$url"
           }
           expected_hash() {
             awk -v f="$2" '$2 == f || $2 == "*" f { print $1 }' "$RUNNER_TEMP/$1"
@@ -185,6 +191,10 @@ jobs:
             echo "$want  $RUNNER_TEMP/$2" | sha256sum -c -
           }
           spec_url=$(asset_url openapi.json)
+          if [ -z "$spec_url" ] && [ -z "$(asset_url orca-x86_64-unknown-linux-musl)" ]; then
+            echo "::error::orca release has neither an openapi.json nor an orca-x86_64-unknown-linux-musl asset" >&2
+            exit 1
+          fi
           if [ -n "$spec_url" ] && [ -n "$(asset_url checksums.sha256)" ] \
             && fetch checksums.sha256 && [ -n "$(expected_hash checksums.sha256 openapi.json)" ]; then
             fetch openapi.json
