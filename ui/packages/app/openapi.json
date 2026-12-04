@@ -136,6 +136,25 @@
         ],
         "type": "object"
       },
+      "BackendCapabilities": {
+        "properties": {
+          "put": {
+            "$ref": "#/components/schemas/Capability"
+          },
+          "resolve": {
+            "$ref": "#/components/schemas/Capability"
+          },
+          "restore": {
+            "$ref": "#/components/schemas/Capability"
+          }
+        },
+        "required": [
+          "resolve",
+          "put",
+          "restore"
+        ],
+        "type": "object"
+      },
       "BackendStatus": {
         "description": "One probed backend and the models it currently serves.",
         "properties": {
@@ -415,6 +434,94 @@
           "cleared"
         ],
         "type": "object"
+      },
+      "BuildCachePrune": {
+        "properties": {
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "description": "Runtime-native cache entry ids planned (dry run) or removed.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "keepBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pruned": {
+            "type": "boolean"
+          },
+          "reclaimedBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "runtime": {
+            "description": "Runtime that ran the prune; absent when no registered runtime supports it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "keepBytes",
+          "items",
+          "reclaimedBytes",
+          "pruned"
+        ],
+        "type": "object"
+      },
+      "Capability": {
+        "oneOf": [
+          {
+            "properties": {
+              "state": {
+                "const": "available",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "state": {
+                "const": "unavailable",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "reason"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "state": {
+                "const": "unsupported",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "CapabilityListOutput": {
         "description": "Read shape for `system.detail{view=capabilities}`: every provider this host\nhas ever probed or had set by an operator. Empty before the first daemon\nstartup probe runs.",
@@ -770,6 +877,86 @@
           "provider",
           "providerInstance",
           "nativeId"
+        ],
+        "type": "object"
+      },
+      "ClassBudget": {
+        "properties": {
+          "budgetBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "class": {
+            "$ref": "#/components/schemas/PathClass"
+          },
+          "maxAgeSecs": {
+            "description": "Items untouched for longer than this are deleted whatever the class uses.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "roots": {
+            "description": "Paths or globs (`~` expanded), e.g. `~/code/*/target`. A `cargo-target`\nroot needs `CACHEDIR.TAG` or `.rustc_info.json`; a `sccache` root must be\nnamed `sccache` or `Mozilla.sccache` and hold only sccache's disk layout;\n`ci-cache` and `tmp` roots need an `.orca-quota-ok` marker file.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "class",
+          "budgetBytes",
+          "roots"
+        ],
+        "type": "object"
+      },
+      "ClassReport": {
+        "properties": {
+          "budgetBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "class": {
+            "$ref": "#/components/schemas/PathClass"
+          },
+          "crossing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "overBudget": {
+            "type": "boolean"
+          },
+          "refused": {
+            "items": {
+              "$ref": "#/components/schemas/RefusedRoot"
+            },
+            "type": "array"
+          },
+          "roots": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "usedBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "class",
+          "budgetBytes",
+          "usedBytes",
+          "overBudget",
+          "roots"
         ],
         "type": "object"
       },
@@ -1389,6 +1576,44 @@
         ],
         "type": "object"
       },
+      "DanglingImagePrune": {
+        "properties": {
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "description": "Runtime-native image ids planned (dry run) or removed.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pruned": {
+            "type": "boolean"
+          },
+          "reclaimedBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "runtime": {
+            "description": "Runtime that ran the prune; absent when no registered runtime supports it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "reclaimedBytes",
+          "pruned"
+        ],
+        "type": "object"
+      },
       "DbCompactReport": {
         "properties": {
           "bytesAfter": {
@@ -1723,6 +1948,31 @@
         ],
         "type": "object"
       },
+      "DiskUsageEntry": {
+        "properties": {
+          "bytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "isDir": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "path",
+          "bytes",
+          "isDir"
+        ],
+        "type": "object"
+      },
       "DoctorEntry": {
         "properties": {
           "category": {
@@ -1786,6 +2036,48 @@
           }
         ]
       },
+      "Endpoint": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "originSystemId": {
+            "description": "The system that created the endpoint; only it can repoint or delete it fleet-wide.",
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "instanceId",
+          "url",
+          "protocol",
+          "tags",
+          "originSystemId"
+        ],
+        "type": "object"
+      },
       "EndpointArgs": {
         "properties": {
           "host": {
@@ -1834,6 +2126,63 @@
           }
         },
         "type": "object"
+      },
+      "Eviction": {
+        "properties": {
+          "bytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "class": {
+            "$ref": "#/components/schemas/PathClass"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freedBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "lastUsedUnix": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/EvictionOutcome"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "class",
+          "bytes",
+          "lastUsedUnix",
+          "outcome",
+          "freedBytes",
+          "partial"
+        ],
+        "type": "object"
+      },
+      "EvictionOutcome": {
+        "enum": [
+          "planned",
+          "deleted",
+          "skipped-locked",
+          "skipped-unsafe",
+          "failed"
+        ],
+        "type": "string"
       },
       "ExecutionPlan": {
         "description": "What a gated verb WOULD do. Returned in place of the tool's own output when\nthe caller asked for a dry run.\n\n`dryRun` is always `true` here — it exists so a caller that cannot tell the\ntwo response shapes apart structurally still has one unambiguous field to\nbranch on. A response without it applied changes.",
@@ -2210,7 +2559,7 @@
       "FleetUpdateOutput": {
         "properties": {
           "dryRun": {
-            "description": "True when nothing was applied (no `--execute`).",
+            "description": "True when nothing was applied (a `dryRun`/`--dry-run` preview).",
             "type": "boolean"
           },
           "errors": {
@@ -2255,6 +2604,29 @@
           "plugins",
           "notes",
           "errors"
+        ],
+        "type": "object"
+      },
+      "FloorShortfall": {
+        "properties": {
+          "needBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reachableBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "volume": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "volume",
+          "needBytes",
+          "reachableBytes"
         ],
         "type": "object"
       },
@@ -2779,7 +3151,7 @@
             "type": "string"
           },
           "version": {
-            "description": "orca version from `CARGO_PKG_VERSION` at build time.",
+            "description": "Orca version from `utils::build_info::version()`.",
             "type": "string"
           }
         },
@@ -2997,6 +3369,32 @@
       },
       "JsonAny": {
         "description": "Opaque JSON passthrough wrapper for genuinely free-form upstream payloads\n(e.g. Home Assistant entity dumps, Proxmox cluster listings, MCP structuredContent).\nUsing `Value` here is intentional — the upstream schema is not owned by orca."
+      },
+      "Lease": {
+        "properties": {
+          "expiresUnix": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "holder": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "holder",
+          "expiresUnix"
+        ],
+        "type": "object"
       },
       "Location": {
         "description": "Where bytes physically live — a reference into the storage domain. The same\nvariant may exist in several locations (replicated across shares/hosts).",
@@ -3526,7 +3924,7 @@
             "type": "string"
           },
           "rowsRemoved": {
-            "description": "Rows deleted on THIS host across mesh_peers/mesh_trust/mesh_discovery/offers.",
+            "description": "Rows deleted on THIS host across mesh_peers/mesh_discovery/offers.",
             "format": "uint32",
             "minimum": 0,
             "type": "integer"
@@ -3721,16 +4119,6 @@
             "description": "`\"local\"` for the synthetic self row, `\"system\"` for every paired peer.",
             "type": "string"
           },
-          "secure": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MeshInstanceSecure"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "status": {
             "type": [
               "string",
@@ -3808,21 +4196,6 @@
           "kind",
           "kind_label",
           "value"
-        ],
-        "type": "object"
-      },
-      "MeshInstanceSecure": {
-        "properties": {
-          "local": {
-            "type": "boolean"
-          },
-          "peer": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "local",
-          "peer"
         ],
         "type": "object"
       },
@@ -4015,18 +4388,12 @@
                 "description": "True for the synthetic local-host row prepended to `system.list`. Remote\npeers are always false. Lets UIs flag \"this is me\" without string\nmatching the hostname.",
                 "type": "boolean"
               },
-              "local_secure": {
-                "type": "boolean"
-              },
               "mode": {
                 "description": "Peer-reported daemon mode: \"daemon\" | \"parked\" | \"dev\".",
                 "type": [
                   "string",
                   "null"
                 ]
-              },
-              "peer_secure": {
-                "type": "boolean"
               },
               "pinned_to": {
                 "description": "Peer-reported version pin if set.",
@@ -4136,8 +4503,6 @@
               "hostname",
               "port",
               "last_seen_at",
-              "local_secure",
-              "peer_secure",
               "status"
             ],
             "type": "object"
@@ -4339,6 +4704,17 @@
         ],
         "type": "object"
       },
+      "MeshRequireBoundOutput": {
+        "properties": {
+          "require_bound": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "require_bound"
+        ],
+        "type": "object"
+      },
       "MeshSettingsOutput": {
         "description": "Result of `system.mesh.update action=settings`.",
         "properties": {
@@ -4463,33 +4839,20 @@
         ],
         "type": "object"
       },
-      "MeshTrustOutput": {
-        "properties": {
-          "local_secure": {
-            "type": "boolean"
-          },
-          "mutual": {
-            "description": "True when both sides trust each other. Secure peers can sync\ncredentials; non-mutual peers only retain their own credentials.",
-            "type": "boolean"
-          },
-          "notify_result": {
+      "MeshTierAction": {
+        "description": "Operation selector for `system.mesh.tier.update`.",
+        "oneOf": [
+          {
+            "const": "promote",
+            "description": "Promote member `id` to secure with a mesh-CA-signed grant. Run on a\nsecure member that holds the mesh CA key. Default.",
             "type": "string"
           },
-          "peer_id": {
+          {
+            "const": "demote",
+            "description": "Demote this member to insecure, or with `id`, revoke member `id`'s\nsecure grant (run on a CA holder; needs nothing from `id`).",
             "type": "string"
-          },
-          "peer_secure": {
-            "type": "boolean"
           }
-        },
-        "required": [
-          "peer_id",
-          "local_secure",
-          "peer_secure",
-          "mutual",
-          "notify_result"
-        ],
-        "type": "object"
+        ]
       },
       "MeshUnpinOutput": {
         "properties": {
@@ -4512,12 +4875,7 @@
         "oneOf": [
           {
             "const": "settings",
-            "description": "Read or set this member's tier (`secure` or insecure). Default.",
-            "type": "string"
-          },
-          {
-            "const": "trust",
-            "description": "Set trust for a paired peer (needs `id` + `on`).",
+            "description": "Read this member's tier, or accept a mesh-CA-signed promotion grant\n(`secure=true` + `grant`). Default.",
             "type": "string"
           },
           {
@@ -4546,8 +4904,13 @@
             "type": "string"
           },
           {
-            "const": "promote",
-            "description": "Promote member `id` to secure with a mesh-CA-signed grant. Run on a\nsecure member that holds the mesh CA key.",
+            "const": "rejoin",
+            "description": "Recover this member when the mesh refuses it: drop its local\nmembership and re-join through `addr` with a join `token` from a CA\nholder (`action=join_token`). LOCAL-ONLY.",
+            "type": "string"
+          },
+          {
+            "const": "require_bound",
+            "description": "Refuse unbound envelopes mesh-wide. One-way; refused until every\nactive member has advertised bound-envelope support. Run on a CA holder.",
             "type": "string"
           }
         ]
@@ -5218,6 +5581,16 @@
           }
         ]
       },
+      "PathClass": {
+        "enum": [
+          "cargo-target",
+          "ci-cache",
+          "sccache",
+          "tmp",
+          "vm-disk"
+        ],
+        "type": "string"
+      },
       "PeerSyncReport": {
         "description": "Per-peer outcome of a single sync (push or pull). `orca system mesh update --action sync` returns these\ndirectly so operators see exactly what happened.",
         "properties": {
@@ -5630,6 +6003,24 @@
         ],
         "type": "object"
       },
+      "PluginToolRef": {
+        "description": "A tool a loaded plugin contributes; `id` is its committed UUIDv7 when the\nplugin declares one.",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "PrivilegeFinding": {
         "description": "A finding worth acting on.",
         "properties": {
@@ -5797,6 +6188,107 @@
         "required": [
           "providers"
         ],
+        "type": "object"
+      },
+      "QuotaConfig": {
+        "properties": {
+          "autoApply": {
+            "description": "Let the scheduled janitor delete on its own. Default false: it proposes\nthe plan to a grant holder, who applies it with `storage.quota.enforce`.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "bases": {
+            "default": [],
+            "description": "Directories every root must resolve strictly inside. `/`, `$HOME`, its\nancestors and system directories are refused. The most specific scope\nthat sets bases replaces every broader scope's bases.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "budgets": {
+            "default": [],
+            "description": "Per-class budgets. On the CLI, one JSON object per flag:\n`--budgets '{\"class\":\"cargo-target\",\"budgetBytes\":1,\"roots\":[\"~/code/*/target\"]}'`.",
+            "items": {
+              "$ref": "#/components/schemas/ClassBudget"
+            },
+            "type": "array"
+          },
+          "buildCacheKeepBytes": {
+            "description": "Prune every container runtime's build cache down to this many bytes on\nevery run. Absent leaves build caches alone. `dockerBuildCacheKeepBytes`\nis read as an alias so rows stored under the earlier key still apply.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "enabled": {
+            "description": "Run the janitor on the scheduler. The verbs work whenever budgets exist.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "floorMaxBytes": {
+            "default": null,
+            "description": "Most bytes floor eviction may delete per run. Default 50 GiB.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "floorMaxUnits": {
+            "default": null,
+            "description": "Most items floor eviction may delete per run. Default 20.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "floorMinAgeSecs": {
+            "default": null,
+            "description": "Floor eviction only takes items untouched for at least this long. Default 6h.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "floorPct": {
+            "default": null,
+            "description": "Minimum free space per volume, percent of its size. Default 15, max 90.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "maxLeaseSecs": {
+            "description": "Longest `storage.lock` lease this member grants. Default 24h.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "pruneDanglingImages": {
+            "description": "Remove every container runtime's dangling images on every run.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "ReconcileAction": {
@@ -6028,6 +6520,21 @@
           "id",
           "name",
           "action",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "RefusedRoot": {
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
           "reason"
         ],
         "type": "object"
@@ -6863,6 +7370,21 @@
         ],
         "type": "object"
       },
+      "SecretBackendEntry": {
+        "properties": {
+          "backend": {
+            "type": "string"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/BackendCapabilities"
+          }
+        },
+        "required": [
+          "backend",
+          "capabilities"
+        ],
+        "type": "object"
+      },
       "SecretEntry": {
         "properties": {
           "backend": {
@@ -7085,6 +7607,48 @@
           "method",
           "routes",
           "enabled"
+        ],
+        "type": "object"
+      },
+      "ServiceInstanceView": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "endpoints": {
+            "items": {
+              "$ref": "#/components/schemas/Endpoint"
+            },
+            "type": "array"
+          },
+          "host": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "routes": {
+            "$ref": "#/components/schemas/Routes"
+          },
+          "runtime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "host",
+          "runtime",
+          "method",
+          "routes",
+          "enabled",
+          "endpoints"
         ],
         "type": "object"
       },
@@ -8095,6 +8659,9 @@
           "enabled": {
             "type": "boolean"
           },
+          "fleetExport": {
+            "type": "boolean"
+          },
           "fstype": {
             "type": "string"
           },
@@ -8118,6 +8685,9 @@
           },
           "routes": {
             "$ref": "#/components/schemas/Routes"
+          },
+          "syncTargets": {
+            "type": "string"
           }
         },
         "required": [
@@ -8127,6 +8697,8 @@
           "fstype",
           "options",
           "hasCredential",
+          "syncTargets",
+          "fleetExport",
           "routes",
           "enabled"
         ],
@@ -8958,7 +9530,7 @@
             "$ref": "#/components/schemas/VaultStatus"
           },
           "version": {
-            "description": "Orca version from `CARGO_PKG_VERSION` at build time.",
+            "description": "Orca version from `utils::build_info::version()`.",
             "type": "string"
           }
         },
@@ -9056,7 +9628,7 @@
             "type": "array"
           },
           "fetch_blocked": {
-            "description": "True when this host structurally cannot obtain a release asset: it holds\nno local `github_token` and has no trusted peer to delegate the fetch to\n(#652). Reported on a DRY RUN so an operator sees \"this host cannot\nupdate\" before committing to `--execute`, instead of discovering it\nper-host mid-fan-out.\n\n`None` from a peer too old to compute it — absence is \"unknown\", never\n\"not blocked\".",
+            "description": "True when this host structurally cannot obtain a release asset: it holds\nno local `github_token` and has no paired member to delegate the fetch to\n(#652). Reported on a DRY RUN preview so an operator sees \"this host\ncannot update\" before committing to a real run, instead of discovering\nit per-host mid-fan-out.\n\n`None` from a peer too old to compute it — absence is \"unknown\", never\n\"not blocked\".",
             "type": [
               "boolean",
               "null"
@@ -9125,7 +9697,7 @@
           },
           "update_available": {
             "default": null,
-            "description": "True when `latest` is strictly newer than `current_version` under\nsemver, ignoring dev-build suffixes (`-dev+g<sha>` and trailing\n`.dirty`). Computed server-side so REST/MCP/CLI callers and the\nweb UI all agree without re-implementing the comparator. `None`\nwhen either side is missing or unparseable.",
+            "description": "True when `latest` is strictly newer than `current_version` under\nsemver, ignoring dev-build suffixes (`-dev+g<sha>`, and the trailing\n`.dirty` older peers still report). Computed server-side so REST/MCP/CLI callers and the\nweb UI all agree without re-implementing the comparator. `None`\nwhen either side is missing or unparseable.",
             "type": [
               "boolean",
               "null"
@@ -9783,6 +10355,39 @@
         },
         "type": "object"
       },
+      "VolumeReport": {
+        "properties": {
+          "availBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "belowFloor": {
+            "type": "boolean"
+          },
+          "floorBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mount": {
+            "type": "string"
+          },
+          "totalBytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mount",
+          "totalBytes",
+          "availBytes",
+          "floorBytes",
+          "belowFloor"
+        ],
+        "type": "object"
+      },
       "WebRouteStatus": {
         "description": "One registered web-route path and who serves it. Surfaces contested paths so\nthe user can see e.g. \"path `/` is served by peacock, contested by otherui\".",
         "properties": {
@@ -9825,7 +10430,7 @@
       "name": ""
     },
     "title": "orca API",
-    "version": "0.2.1-rc.21"
+    "version": "0.2.6-rc.2"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
@@ -15550,7 +16155,7 @@
                   },
                   "node": {
                     "default": null,
-                    "description": "PVE node within the scope. Only the VM/guest-agent backend needs it.",
+                    "description": "PVE node within the scope. For an LXC, the orca member of that name runs\nthe request; omitted, this host does.",
                     "type": [
                       "string",
                       "null"
@@ -15695,6 +16300,143 @@
         ]
       }
     },
+    "/api/v1/guest.read_packages": {
+      "post": {
+        "description": "Read a guest's OS release and installed-package databases through a fixed command set.",
+        "operationId": "guestReadPackages",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id": {
+                    "default": "",
+                    "description": "Target guest id (a Proxmox vmid — LXC or VM).",
+                    "type": "string"
+                  },
+                  "node": {
+                    "default": null,
+                    "description": "PVE node within the scope. Only the VM/guest-agent backend needs it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "scope": {
+                    "default": null,
+                    "description": "PVE endpoint the guest lives in. Only the VM/guest-agent backend needs it.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "GuestReadPackagesArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "apkInstalled": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "dpkgStatus": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "osRelease": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rpmPackages": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "truncated"
+                  ],
+                  "title": "GuestPackagesOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "guest.read_packages",
+        "tags": [
+          "guest"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca guest read_packages '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"guest_read_packages\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/guest.write_file": {
       "post": {
         "description": "Write a file into a guest — the confined `pct push` seam for an LXC, the guest-agent `file-write` for a VM. Admin-only and side-effecting — mirrors the `orca admin lxc-push` privilege boundary; the payload never rides argv.",
@@ -15741,7 +16483,7 @@
                   },
                   "node": {
                     "default": null,
-                    "description": "PVE node within the scope. Only the VM/guest-agent backend needs it.",
+                    "description": "PVE node within the scope. For an LXC, the orca member of that name runs\nthe request; omitted, this host does.",
                     "type": [
                       "string",
                       "null"
@@ -16125,6 +16867,114 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"identity_privilege_repair\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/lxc.dev_passthrough": {
+      "post": {
+        "description": "Bind a host device node into an LXC guest's `dev0` slot — mirrors the `orca admin lxc-dev-passthrough` privilege boundary. Admin-only and side-effecting; the device path is checked against a fixed allowlist root-side.",
+        "operationId": "lxcDevPassthrough",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "devPath": {
+                    "default": "",
+                    "description": "Host device path to bind. Must be on [`DEV_PASSTHROUGH_ALLOWLIST`] exactly.",
+                    "type": "string"
+                  },
+                  "vmid": {
+                    "default": 0,
+                    "description": "Target Proxmox LXC vmid.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "title": "LxcDevPassthroughArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "null",
+                  "type": "null"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "lxc.dev_passthrough",
+        "tags": [
+          "lxc"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca lxc dev_passthrough '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"lxc_dev_passthrough\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -20415,9 +21265,9 @@
                       ]
                     },
                     "tools": {
-                      "description": "Tool names this plugin contributes, when loaded. (Heavy — detail only.)",
+                      "description": "Tools this plugin contributes, when loaded. (Heavy — detail only.)",
                       "items": {
-                        "type": "string"
+                        "$ref": "#/components/schemas/PluginToolRef"
                       },
                       "type": "array"
                     }
@@ -20486,6 +21336,142 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"plugin_detail\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/plugin.file_fetch": {
+      "post": {
+        "description": "Fetch a single file's raw content from a plugin's repo at a ref — e.g. a `compose.yml` the install flow needs but that never ships as a release asset. Reads the repo's hosting API directly (GitHub or Gitea, whichever `release_source_api` resolves to), not a release.",
+        "operationId": "pluginFileFetch",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "default": "",
+                    "description": "Plugin name, resolved via the catalog (same lookup as every other\n`plugin.*` tool).",
+                    "type": "string"
+                  },
+                  "path": {
+                    "default": "",
+                    "description": "File path within the repo root.",
+                    "type": "string"
+                  },
+                  "ref": {
+                    "description": "Explicit git ref/tag/branch. Omit for the repo's default branch.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "PluginFileFetchArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "blobSha": {
+                      "description": "Git blob sha of the file's content at the resolved ref, when the host\nreports one. This is the file's blob sha, not a commit sha.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "description": "The file's content, decoded to UTF-8.",
+                      "type": "string"
+                    },
+                    "refRequested": {
+                      "description": "The ref that was requested; absent when the repo's default branch was used.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "content"
+                  ],
+                  "title": "PluginFileFetchOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "plugin.file_fetch",
+        "tags": [
+          "plugin"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca plugin file_fetch '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"plugin_file_fetch\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -20640,7 +21626,7 @@
                     "type": "boolean"
                   },
                   "repo_url": {
-                    "description": "The plugin repo web URL (catalog `repoUrl`), e.g.\n`https://github.com/argyle-labs/sonarr`.",
+                    "description": "Ignored: the holder resolves the repo from its own catalog by `name`.",
                     "type": "string"
                   },
                   "target": {
@@ -21897,6 +22883,99 @@
         ]
       }
     },
+    "/api/v1/secrets.backends.list": {
+      "post": {
+        "description": "List secrets backends on this host with their resolve/put/restore capability.",
+        "operationId": "secretsBackendsList",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "SecretBackendListArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "backends": {
+                      "items": {
+                        "$ref": "#/components/schemas/SecretBackendEntry"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "backends"
+                  ],
+                  "title": "SecretBackendListReport",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "secrets.backends.list",
+        "tags": [
+          "secrets.backends"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca secrets backends list '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"secrets_backends_list\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/secrets.delete": {
       "post": {
         "description": "Remove a secret. The inline value is zeroed; for external backends only the orca registration is removed (the upstream vault is untouched).",
@@ -22596,9 +23675,247 @@
         ]
       }
     },
+    "/api/v1/secrets.put": {
+      "post": {
+        "description": "[SENSITIVE] [MUTATES STATE] Write a new value for an existing secret through its backend, keeping the replaced value restorable with `secrets restore`. Fails cleanly when the backend reports write as unavailable.",
+        "operationId": "secretsPut",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "valueStdin": {
+                    "description": "CLI only: read the value from stdin instead of `--value`.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "title": "SecretPutArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "backend": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "backend"
+                  ],
+                  "title": "SecretValueChangeReport",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "secrets.put",
+        "tags": [
+          "secrets"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca secrets put '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"secrets_put\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/secrets.restore": {
+      "post": {
+        "description": "[SENSITIVE] [MUTATES STATE] Restore the value a secret held before its last `secrets put`.",
+        "operationId": "secretsRestore",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "title": "SecretRestoreArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "backend": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "backend"
+                  ],
+                  "title": "SecretValueChangeReport",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "secrets.restore",
+        "tags": [
+          "secrets"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca secrets restore '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"secrets_restore\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/secrets.upsert": {
       "post": {
-        "description": "Idempotent upsert — create the secret if absent, replace it if present. The single canonical write, used for credential rotation. For 'inline' backend, `value` is required; for external backends, `ref_path` is required (e.g. 'op://Vault/Item/field'). Write the secret on a remote system with the top-level `--peer <h>` flag.",
+        "description": "Idempotent upsert — create the secret if absent, replace it if present. The single canonical write, used for credential rotation. For 'inline' backend, `value` is required; for external backends, `ref_path` is required (e.g. 'op://Vault/Item/field'). Local-only: never reachable over mesh/exec.",
         "operationId": "secretsUpsert",
         "parameters": [
           {
@@ -23769,7 +25086,7 @@
     },
     "/api/v1/service.instance.delete": {
       "post": {
-        "description": "Remove a registered service.instance endpoint. Idempotent.",
+        "description": "Remove a service instance and its typed endpoints.",
         "operationId": "serviceInstanceDelete",
         "parameters": [
           {
@@ -23789,6 +25106,7 @@
               "schema": {
                 "properties": {
                   "name": {
+                    "description": "Instance id or `<provider>/<instance>` name.",
                     "type": "string"
                   }
                 },
@@ -23883,7 +25201,7 @@
     },
     "/api/v1/service.instance.detail": {
       "post": {
-        "description": "Detail for a single service.instance endpoint.",
+        "description": "Show one service instance with its typed endpoints.",
         "operationId": "serviceInstanceDetail",
         "requestBody": {
           "content": {
@@ -23891,6 +25209,7 @@
               "schema": {
                 "properties": {
                   "name": {
+                    "description": "Instance id or `<provider>/<instance>` name.",
                     "type": "string"
                   }
                 },
@@ -23911,7 +25230,7 @@
                 "schema": {
                   "properties": {
                     "endpoint": {
-                      "$ref": "#/components/schemas/ServiceInstanceEntry"
+                      "$ref": "#/components/schemas/ServiceInstanceView"
                     }
                   },
                   "required": [
@@ -23979,9 +25298,514 @@
         ]
       }
     },
+    "/api/v1/service.instance.endpoint.create": {
+      "post": {
+        "description": "Add a typed endpoint to a service instance.",
+        "operationId": "serviceInstanceEndpointCreate",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "instance": {
+                    "description": "Owning instance: id or `<provider>/<instance>`.",
+                    "type": "string"
+                  },
+                  "label": {
+                    "default": null,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "protocol": {
+                    "description": "Wire protocol, e.g. `http`, `openai-compatible`, `ollama`.",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "default": [],
+                    "description": "Repeatable. `llm` marks the endpoint as an LLM provider.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "url": {
+                    "description": "Base URL: https to any host, or http to a private address or LAN name.\nNo credentials, query, or fragment.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "instance",
+                  "url",
+                  "protocol"
+                ],
+                "title": "EndpointCreateArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "endpoint": {
+                      "$ref": "#/components/schemas/Endpoint"
+                    }
+                  },
+                  "required": [
+                    "endpoint"
+                  ],
+                  "title": "EndpointOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "service.instance.endpoint.create",
+        "tags": [
+          "service.instance"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca service instance endpoint create '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"service_instance_endpoint_create\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/service.instance.endpoint.delete": {
+      "post": {
+        "description": "Remove a typed endpoint from a service instance.",
+        "operationId": "serviceInstanceEndpointDelete",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "title": "EndpointDeleteArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "changed": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "changed"
+                  ],
+                  "title": "EndpointDeleteOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "service.instance.endpoint.delete",
+        "tags": [
+          "service.instance"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca service instance endpoint delete '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"service_instance_endpoint_delete\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/service.instance.endpoint.list": {
+      "post": {
+        "description": "List typed endpoints on service instances.",
+        "operationId": "serviceInstanceEndpointList",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "instance": {
+                    "default": null,
+                    "description": "Only endpoints of this instance (id or `<provider>/<instance>`).",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "EndpointListArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "endpoints": {
+                      "items": {
+                        "$ref": "#/components/schemas/Endpoint"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "endpoints"
+                  ],
+                  "title": "EndpointListOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "service.instance.endpoint.list",
+        "tags": [
+          "service.instance"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca service instance endpoint list '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"service_instance_endpoint_list\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/service.instance.endpoint.update": {
+      "post": {
+        "description": "Update a typed endpoint on a service instance.",
+        "operationId": "serviceInstanceEndpointUpdate",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "label": {
+                    "default": null,
+                    "description": "Empty string clears the label.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "protocol": {
+                    "default": null,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tags": {
+                    "default": null,
+                    "description": "Replaces the whole tag set. Repeatable; `tags: []` clears every tag.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "default": null,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "title": "EndpointUpdateArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "applied": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "endpoint": {
+                      "$ref": "#/components/schemas/Endpoint"
+                    }
+                  },
+                  "required": [
+                    "endpoint",
+                    "applied"
+                  ],
+                  "title": "EndpointUpdateOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "service.instance.endpoint.update",
+        "tags": [
+          "service.instance"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca service instance endpoint update '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"service_instance_endpoint_update\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/service.instance.list": {
       "post": {
-        "description": "List registered service.instance endpoints.",
+        "description": "List registered service instances with their typed endpoints.",
         "operationId": "serviceInstanceList",
         "requestBody": {
           "content": {
@@ -23998,7 +25822,7 @@
                   },
                   "limit": {
                     "default": null,
-                    "description": "Max endpoints to return this page (clamped to [1, 200]; default 50).",
+                    "description": "Max instances to return this page (clamped to [1, 200]; default 50).",
                     "format": "uint32",
                     "minimum": 0,
                     "type": [
@@ -24023,19 +25847,17 @@
                     "endpoints": {
                       "default": [],
                       "items": {
-                        "$ref": "#/components/schemas/ServiceInstanceEntry"
+                        "$ref": "#/components/schemas/ServiceInstanceView"
                       },
                       "type": "array"
                     },
                     "nextCursor": {
-                      "description": "Opaque cursor for the next page, or absent on the last page.",
                       "type": [
                         "string",
                         "null"
                       ]
                     },
                     "total": {
-                      "description": "Total endpoints across all pages.",
                       "format": "uint64",
                       "minimum": 0,
                       "type": [
@@ -25896,6 +27718,354 @@
         ]
       }
     },
+    "/api/v1/storage.lock": {
+      "post": {
+        "description": "Lease a path on this member so the storage quota janitor leaves it, everything under it and anything containing it alone until the lease expires or is unlocked. Without orca, holding an exclusive flock on an `.orca-in-use` file inside a directory protects it the same way.",
+        "operationId": "storageLock",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "holder": {
+                    "default": "",
+                    "description": "Who holds the lease, e.g. a job or user name.",
+                    "type": "string"
+                  },
+                  "path": {
+                    "default": "",
+                    "type": "string"
+                  },
+                  "ttlSecs": {
+                    "description": "Lease length. Default 1h; capped by the quota config's `maxLeaseSecs`\n(default 24h).",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "StorageLockArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "expiresUnix": {
+                      "format": "uint64",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "holder": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "path",
+                    "holder",
+                    "expiresUnix"
+                  ],
+                  "title": "Lease",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "storage.lock",
+        "tags": [
+          "storage"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca storage lock '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"storage_lock\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/storage.lock.list": {
+      "post": {
+        "description": "Storage leases on this member.",
+        "operationId": "storageLockList",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "StorageLockListArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "active": {
+                      "items": {
+                        "$ref": "#/components/schemas/Lease"
+                      },
+                      "type": "array"
+                    },
+                    "coveringRoot": {
+                      "description": "Active leases at or above a quota root; they protect nothing. Empty\nwhen the quota config cannot be loaded.",
+                      "items": {
+                        "$ref": "#/components/schemas/Lease"
+                      },
+                      "type": "array"
+                    },
+                    "expired": {
+                      "description": "Leases past their expiry; they protect nothing and are dropped by the\nnext executing quota run.",
+                      "items": {
+                        "$ref": "#/components/schemas/Lease"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "active",
+                    "expired"
+                  ],
+                  "title": "StorageLockListOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "storage.lock.list",
+        "tags": [
+          "storage.lock"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca storage lock list '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"storage_lock_list\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/storage.lock.reset": {
+      "post": {
+        "description": "Move a corrupt lease file aside (as a uniquely named `.corrupt` file) and start with no leases. Every lease it held is dropped.",
+        "operationId": "storageLockReset",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "StorageLockResetArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "movedTo": {
+                      "description": "Where the unreadable lease file now lives.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "movedTo"
+                  ],
+                  "title": "StorageLockResetOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "storage.lock.reset",
+        "tags": [
+          "storage.lock"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca storage lock reset '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"storage_lock_reset\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/storage.mount.create": {
       "post": {
         "description": "Author a new mount placement. A placement owns no routes — it references a share, whose canonical route set is the failover truth. Errors if the host already has a placement with the same `name` (`UNIQUE(host, name)`), or — the multi-mount guard — a placement already targeting the same `(host, target)`, unless `--force`.",
@@ -26691,6 +28861,511 @@
         ]
       }
     },
+    "/api/v1/storage.quota.config.upsert": {
+      "post": {
+        "description": "Replace the storage quota config at one scope after validating it: bases may not be `/`, `$HOME`, its ancestors or system directories (fleet and class bases are checked for shape only, as existence is per member), the floor is capped at 90%, and every root must be a valid path or glob. Only rows this member wrote count; replicated rows are ignored.",
+        "operationId": "storageQuotaConfigUpsert",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "autoApply": {
+                    "description": "Let the scheduled janitor delete on its own. Default false: it proposes\nthe plan to a grant holder, who applies it with `storage.quota.enforce`.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "bases": {
+                    "default": [],
+                    "description": "Directories every root must resolve strictly inside. `/`, `$HOME`, its\nancestors and system directories are refused. The most specific scope\nthat sets bases replaces every broader scope's bases.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "budgets": {
+                    "default": [],
+                    "description": "Per-class budgets. On the CLI, one JSON object per flag:\n`--budgets '{\"class\":\"cargo-target\",\"budgetBytes\":1,\"roots\":[\"~/code/*/target\"]}'`.",
+                    "items": {
+                      "$ref": "#/components/schemas/ClassBudget"
+                    },
+                    "type": "array"
+                  },
+                  "buildCacheKeepBytes": {
+                    "description": "Prune every container runtime's build cache down to this many bytes on\nevery run. Absent leaves build caches alone. `dockerBuildCacheKeepBytes`\nis read as an alias so rows stored under the earlier key still apply.",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "enabled": {
+                    "description": "Run the janitor on the scheduler. The verbs work whenever budgets exist.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "floorMaxBytes": {
+                    "default": null,
+                    "description": "Most bytes floor eviction may delete per run. Default 50 GiB.",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "floorMaxUnits": {
+                    "default": null,
+                    "description": "Most items floor eviction may delete per run. Default 20.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "floorMinAgeSecs": {
+                    "default": null,
+                    "description": "Floor eviction only takes items untouched for at least this long. Default 6h.",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "floorPct": {
+                    "default": null,
+                    "description": "Minimum free space per volume, percent of its size. Default 15, max 90.",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "maxLeaseSecs": {
+                    "description": "Longest `storage.lock` lease this member grants. Default 24h.",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "pruneDanglingImages": {
+                    "description": "Remove every container runtime's dangling images on every run.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "scope": {
+                    "description": "`fleet`, `class:<name>` (e.g. `class:ci-runner`) or `member:<id>`; the\nmost specific scope wins per field and per path class. Defaults to this\nmember.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "StorageQuotaConfigUpsertArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "config": {
+                      "$ref": "#/components/schemas/QuotaConfig"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "warning": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "scope",
+                    "config"
+                  ],
+                  "title": "StorageQuotaConfigUpsertOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "storage.quota.config.upsert",
+        "tags": [
+          "storage.quota"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca storage quota config upsert '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"storage_quota_config_upsert\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/storage.quota.enforce": {
+      "post": {
+        "description": "Delete items older than their class's max age, then least-recently-used items in rebuildable path classes (`cargo-target`, `ci-cache`, `sccache`, `tmp`) until every class is within budget, then (bounded by min age and per-run caps) until every volume is above the free floor. Never touches anything outside a declared root, and skips items whose cargo/CI lock is held. With `buildCacheKeepBytes` set, also prunes the build cache of every container runtime that supports it; with `pruneDanglingImages`, removes their dangling images. `dryRun` lists exactly what would be deleted and deletes nothing.  Each directory item is renamed to a tombstone while its cargo/CI locks are held, so a build that starts after that recreates the item fresh rather than writing into the tree being deleted. An item modified after the scan but before its removal begins is skipped; a writer that holds no lock while the item is being removed is not protected. Tombstones left by an interrupted run are deleted on the next executing run.",
+        "operationId": "storageQuotaEnforce",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "StorageQuotaEnforceArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "buildCache": {
+                      "items": {
+                        "$ref": "#/components/schemas/BuildCachePrune"
+                      },
+                      "type": "array"
+                    },
+                    "danglingImages": {
+                      "items": {
+                        "$ref": "#/components/schemas/DanglingImagePrune"
+                      },
+                      "type": "array"
+                    },
+                    "dryRun": {
+                      "type": "boolean"
+                    },
+                    "evictions": {
+                      "items": {
+                        "$ref": "#/components/schemas/Eviction"
+                      },
+                      "type": "array"
+                    },
+                    "expiredLeases": {
+                      "description": "Storage leases past their expiry: listed on a dry run, dropped otherwise.",
+                      "items": {
+                        "$ref": "#/components/schemas/Lease"
+                      },
+                      "type": "array"
+                    },
+                    "floorShortfalls": {
+                      "items": {
+                        "$ref": "#/components/schemas/FloorShortfall"
+                      },
+                      "type": "array"
+                    },
+                    "freedBytes": {
+                      "format": "uint64",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "refusedBases": {
+                      "description": "Configured bases refused on this member; nothing under them was considered.",
+                      "items": {
+                        "$ref": "#/components/schemas/RefusedRoot"
+                      },
+                      "type": "array"
+                    },
+                    "refusedRoots": {
+                      "items": {
+                        "$ref": "#/components/schemas/RefusedRoot"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "dryRun",
+                    "evictions",
+                    "freedBytes"
+                  ],
+                  "title": "StorageQuotaEnforceOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "storage.quota.enforce",
+        "tags": [
+          "storage.quota"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca storage quota enforce '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"storage_quota_enforce\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/storage.quota.list": {
+      "post": {
+        "description": "Usage of each declared path class against its budget, and free space of every volume a root lives on against the free floor. Reads only; results are cached for a minute.",
+        "operationId": "storageQuotaList",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "StorageQuotaListArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "classes": {
+                      "items": {
+                        "$ref": "#/components/schemas/ClassReport"
+                      },
+                      "type": "array"
+                    },
+                    "configured": {
+                      "type": "boolean"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "floorPct": {
+                      "format": "uint8",
+                      "maximum": 255,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "ignoredLayers": {
+                      "description": "Stored scopes skipped because their writer could not be trusted, as `name@owner`.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "layers": {
+                      "description": "Scopes the effective config was merged from, least specific first.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "refusedBases": {
+                      "items": {
+                        "$ref": "#/components/schemas/RefusedRoot"
+                      },
+                      "type": "array"
+                    },
+                    "volumes": {
+                      "items": {
+                        "$ref": "#/components/schemas/VolumeReport"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "configured",
+                    "enabled",
+                    "floorPct",
+                    "classes",
+                    "volumes"
+                  ],
+                  "title": "StorageQuotaListOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "storage.quota.list",
+        "tags": [
+          "storage.quota"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca storage quota list '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"storage_quota_list\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/storage.replication.create": {
       "post": {
         "description": "Register a new storage.replication endpoint. Errors if `name` is already taken.",
@@ -27362,6 +30037,9 @@
                       "null"
                     ]
                   },
+                  "fleetExport": {
+                    "type": "boolean"
+                  },
                   "fstype": {
                     "type": "string"
                   },
@@ -27388,6 +30066,9 @@
                       "$ref": "#/components/schemas/Route"
                     },
                     "type": "array"
+                  },
+                  "syncTargets": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -27395,7 +30076,9 @@
                   "id",
                   "backend",
                   "fstype",
-                  "options"
+                  "options",
+                  "syncTargets",
+                  "fleetExport"
                 ],
                 "title": "StorageShareCreateArgs",
                 "type": "object"
@@ -28071,6 +30754,13 @@
                       "null"
                     ]
                   },
+                  "fleetExport": {
+                    "default": null,
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
                   "fstype": {
                     "default": null,
                     "type": [
@@ -28140,6 +30830,14 @@
                   "sourcePeer": {
                     "default": null,
                     "description": "`action=reboot_source`: mesh peer id to dispatch the reboot to. Defaults\nto the drained route's `value` (host).",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "syncTargets": {
+                    "default": null,
+                    "description": "JSON array of `SyncTargetSpec`. Pass an empty string to clear it.",
                     "type": [
                       "string",
                       "null"
@@ -28233,6 +30931,130 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"storage_share_update\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/storage.unlock": {
+      "post": {
+        "description": "Release a storage lease by id.",
+        "operationId": "storageUnlock",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id": {
+                    "default": "00000000-0000-0000-0000-000000000000",
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "title": "StorageUnlockArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "expiresUnix": {
+                      "format": "uint64",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "holder": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "path",
+                    "holder",
+                    "expiresUnix"
+                  ],
+                  "title": "Lease",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "storage.unlock",
+        "tags": [
+          "storage"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca storage unlock '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"storage_unlock\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -29172,6 +31994,164 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_detail\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.disk_usage": {
+      "post": {
+        "description": "system_disk_usage",
+        "operationId": "systemDiskUsage",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "limit": {
+                    "default": null,
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "maxSecs": {
+                    "default": null,
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "default": null,
+                    "description": "Defaults to the home directory.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "DiskUsageArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "entries": {
+                      "items": {
+                        "$ref": "#/components/schemas/DiskUsageEntry"
+                      },
+                      "type": "array"
+                    },
+                    "filesystemAvailableBytes": {
+                      "format": "uint64",
+                      "minimum": 0,
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "filesystemTotalBytes": {
+                      "format": "uint64",
+                      "minimum": 0,
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "truncated": {
+                      "description": "Set when the time budget cut the scan short; affected sizes are a lower bound.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "entries",
+                    "truncated"
+                  ],
+                  "title": "DiskUsageOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.disk_usage",
+        "tags": [
+          "system"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system disk_usage '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_disk_usage\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -30288,7 +33268,7 @@
     },
     "/api/v1/system.mesh.delete": {
       "post": {
-        "description": "Remove mesh membership. `action` selects the target: - `kick`   — evict a paired peer: best-effort notify, then drop its `mesh_peers` + `mesh_trust` rows (needs `id`). Default. - `leave`  — voluntary self exit: notify every paired peer, then drop all `mesh_peers` + `mesh_trust` rows on this host. LOCAL-ONLY: rejected for remote callers by the mesh listener. - `forget` — hard-delete a stale/orphan `peer_id` here AND fan a one-way forget notice to every live member (needs `id`).",
+        "description": "Remove mesh membership. `action` selects the target: - `kick`   — evict a paired peer: best-effort notify, then drop its `mesh_peers` rows (needs `id`). Default. - `leave`  — voluntary self exit: notify every paired peer, then drop all `mesh_peers` rows on this host. LOCAL-ONLY: rejected for remote callers by the mesh listener. - `forget` — hard-delete a stale/orphan `peer_id` here AND fan a one-way forget notice to every live member (needs `id`).",
         "operationId": "systemMeshDelete",
         "parameters": [
           {
@@ -30413,9 +33393,131 @@
         ]
       }
     },
+    "/api/v1/system.mesh.tier.update": {
+      "post": {
+        "description": "[SENSITIVE] [MUTATES STATE] Change the member tier on this host. `action` selects the operation: - `promote` — promote member `id` to secure with a mesh-CA-signed grant; run on a secure member that holds the mesh CA key. Default. - `demote`  — demote this member to insecure; with `id`, revoke member `id` in the secure registry so it is excluded from CA rotations.",
+        "operationId": "systemMeshTierUpdate",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Args for `system.mesh.tier.update`; required fields are validated per\n`action` at dispatch.",
+                "properties": {
+                  "action": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/MeshTierAction"
+                      },
+                      {
+                        "default": "promote",
+                        "description": "`promote` (default) or `demote`."
+                      }
+                    ]
+                  },
+                  "id": {
+                    "default": null,
+                    "description": "(promote, demote) Target system. Omit to demote this member.",
+                    "format": "uuid",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "MeshTierArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MeshSettingsOutput"
+                    }
+                  ],
+                  "description": "Tagged result of `system.mesh.tier.update`, one variant per action.",
+                  "title": "MeshTierOutput"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.mesh.tier.update",
+        "tags": [
+          "system.mesh"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system mesh tier update '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_mesh_tier_update\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/system.mesh.update": {
       "post": {
-        "description": "Mutate mesh membership state on this host (or a `--peer` target). `action` selects the operation: - `settings`     — read/set this member's tier (`secure`). Default. - `trust`        — set this host's trust for a paired peer (needs `id` + `on`). LOCAL-ONLY. - `sync`         — force a one-shot replication tick (optional `peer` source filter). - `recover`      — clear a stale `departed_at` flag on THIS host (needs `peer_id`). LOCAL-ONLY: rejected for remote callers by the mesh listener. - `cancel_offer` — clear stuck outbound pairing offer(s) for `addr` or `id`. - `unpin`        — drop this host's identity pin for `peer_id`, so it is accepted again with a cert that carries no identity name. - `join_token`   — issue a single-use, short-lived join token. - `promote`      — promote member `id` to secure (mesh-CA-signed grant). LOCAL-ONLY, as is `settings` with `secure=false`.",
+        "description": "Mutate mesh membership state on this host (or a `--peer` target). `action` selects the operation: - `settings`     — read this member's tier, or accept a promotion grant (`secure=true` + `grant`). Default. - `sync`         — force a one-shot replication tick (optional `peer` source filter). - `recover`      — clear a stale `departed_at` flag on THIS host (needs `peer_id`). LOCAL-ONLY: rejected for remote callers by the mesh listener. - `cancel_offer` — clear stuck outbound pairing offer(s) for `addr` or `id`. - `unpin`        — drop this host's identity pin for `peer_id`, so it is accepted again with a cert that carries no identity name. - `join_token`   — issue a single-use, short-lived join token.  Trust, promotion and demotion live on `system.mesh.tier.update`.",
         "operationId": "systemMeshUpdate",
         "parameters": [
           {
@@ -30442,13 +33544,13 @@
                       },
                       {
                         "default": "settings",
-                        "description": "`settings` (default), `trust`, `sync`, `recover`, `cancel_offer`,\n`unpin`, or `join_token`."
+                        "description": "`settings` (default), `sync`, `recover`, `cancel_offer`, `unpin`,\n`join_token`, `rejoin`, or `require_bound`."
                       }
                     ]
                   },
                   "addr": {
                     "default": null,
-                    "description": "(cancel_offer) Joiner address whose outbound offer(s) to clear; use `id` when several joiners share it.",
+                    "description": "(cancel_offer) Joiner address whose outbound offer(s) to clear; use `id` when several joiners share it.\n(rejoin) Address of the CA holder that issued `token`.",
                     "type": [
                       "string",
                       "null"
@@ -30468,18 +33570,10 @@
                   },
                   "id": {
                     "default": null,
-                    "description": "(trust/recover/unpin/cancel_offer) Target system.",
+                    "description": "(recover/unpin/cancel_offer) Target system.",
                     "format": "uuid",
                     "type": [
                       "string",
-                      "null"
-                    ]
-                  },
-                  "on": {
-                    "default": null,
-                    "description": "(trust) New trust value.",
-                    "type": [
-                      "boolean",
                       "null"
                     ]
                   },
@@ -30493,9 +33587,17 @@
                   },
                   "secure": {
                     "default": null,
-                    "description": "(settings) Member tier: `true` = secure (may hold other members'\nsecrets), `false` = insecure (holds only its own). `true` needs a\nmesh-CA-signed `grant` (see `promote`); `None` reads the current tier.",
+                    "description": "(settings) `true` accepts a mesh-CA-signed `grant` and makes this\nmember secure (see `system.mesh.tier.update --action promote`); `None`\nreads the current tier. Demote with `system.mesh.tier.update --action demote`.",
                     "type": [
                       "boolean",
+                      "null"
+                    ]
+                  },
+                  "token": {
+                    "default": null,
+                    "description": "(rejoin) Join token from `action=join_token` on a CA holder.",
+                    "type": [
+                      "string",
                       "null"
                     ]
                   }
@@ -30517,9 +33619,6 @@
                       "$ref": "#/components/schemas/MeshSettingsOutput"
                     },
                     {
-                      "$ref": "#/components/schemas/MeshTrustOutput"
-                    },
-                    {
                       "$ref": "#/components/schemas/MeshSyncOutput"
                     },
                     {
@@ -30533,6 +33632,12 @@
                     },
                     {
                       "$ref": "#/components/schemas/MeshJoinTokenOutput"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MeshAcceptOutput"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MeshRequireBoundOutput"
                     }
                   ],
                   "description": "Tagged result of `system.mesh.update`, one variant per action.",
@@ -30730,6 +33835,118 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_profile\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/system.refusal_detail": {
+      "post": {
+        "description": "Read or set whether refusals on this host include their reason. Off by default and only possible in a development build; the reason always goes to the audit log.",
+        "operationId": "systemRefusalDetail",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "enabled": {
+                    "default": null,
+                    "description": "Turn refusal detail on (`true`) or off (`false`). Omit to read the\ncurrent setting.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "RefusalDetailArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "title": "RefusalDetailOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "system.refusal_detail",
+        "tags": [
+          "system"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca system refusal_detail '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"system_refusal_detail\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -31316,7 +34533,7 @@
     },
     "/api/v1/system.topology": {
       "post": {
-        "description": "READ-ONLY. The canonical fleet topology: the deduped cluster → systems → guests tree. Every system (orca peer) is a node; each non-peer entity it runs (VM/LXC/container/stack) is attributed ONCE to the system it runs on (`runs_on`), deduped across every system that reported it — so a Proxmox cluster's guests, which every cluster member reports, appear once under their owning node instead of duplicated under each reporter. This replaces the retired naive `mesh.topology`, which projected each reporter's claims verbatim (double-counting cluster guests). A system is reached locally or over its route; \"where\" is resolved internally, never selected by the caller.",
+        "description": "READ-ONLY. The canonical fleet topology: the deduped cluster → systems → guests tree. Every system (orca peer) is a node; each non-peer entity it runs (VM/LXC/container/stack) is attributed ONCE to the system it runs on (`runs_on`), deduped across every system that reported it — so a Proxmox cluster's guests, which every cluster member reports, appear once under their owning node instead of duplicated under each reporter. This replaces the retired naive `mesh.topology`, which projected each reporter's claims verbatim (double-counting cluster guests). A system is reached locally or over its route; \"where\" is resolved internally, never selected by the caller. The tree includes every node's routes and endpoint host IPs; provider labels whose name or value looks secret are returned as `<redacted>`. Plugins may call it through `tool.call` on behalf of the invoking user.",
         "operationId": "systemTopology",
         "requestBody": {
           "content": {
@@ -31525,7 +34742,7 @@
     },
     "/api/v1/system.update": {
       "post": {
-        "description": "The single system-update tool. Covers orca binary updates, host identity (hostname/fqdn/addressing), and OS package upgrades. Omit every arg for a read-only state probe.",
+        "description": "The single system-update tool. Covers orca binary updates, host identity (hostname/fqdn/addressing), and OS package upgrades. Fires by default — omit every arg to apply the channel-latest update; pass `dryRun`/`--dry-run` for a read-only preview instead.",
         "operationId": "systemUpdate",
         "parameters": [
           {
@@ -31543,7 +34760,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "description": "Args for [`system_update`]. Every field is optional; omit-all = read-only\nstate probe (returns current_version / channel / channels / pinned_to /\navailable_versions + pagination).\n\nOne tool, many surfaces:\n  - orca binary: `channel`, `version` (one-shot, no pin), `dev_source`, `clear_dev_source`\n  - system identity: `hostname`, `fqdn`\n  - addressing overrides: `lan_v4`, `lan_v6`, `tailscale_v4`, `tailscale_v6`\n  - OS package upgrade: `os_packages`",
+                "description": "Args for [`system_update`]. Every field is optional; omit-all APPLIES the\nchannel-latest update fleet-wide (every joined system, then every\ninstalled plugin on every one) — fire by default, `dryRun`/`--dry-run` is\nthe opt-in preview (returns current_version / channel / channels /\npinned_to / available_versions + pagination without changing anything).\n\nOne tool, many surfaces:\n  - orca binary: `channel`, `version` (one-shot, no pin), `dev_source`, `clear_dev_source`\n  - system identity: `hostname`, `fqdn`\n  - addressing overrides: `lan_v4`, `lan_v6`, `tailscale_v4`, `tailscale_v6`\n  - OS package upgrade: `os_packages`",
                 "properties": {
                   "action": {
                     "anyOf": [
@@ -31582,7 +34799,7 @@
                   },
                   "daemons_only": {
                     "default": false,
-                    "description": "Skip the plugin phase entirely: report daemon versions only.\n\n\"What version is every host on\" is the commonest question asked of this\nverb, and answering it does not require enumerating plugins. The full\nprobe costs one `plugin list` plus one dry-run `plugin update` PER\nPLUGIN per host — around 40 release-source lookups across this fleet —\nwhich is what pushes the cheapest, safest form of the call past an MCP\nclient's idle timeout (#626).\n\nRead-only by nature, but accepted with `--execute` too, where it means\n\"roll the daemons, leave plugins alone\".",
+                    "description": "Skip the plugin phase entirely: report daemon versions only.\n\n\"What version is every host on\" is the commonest question asked of this\nverb, and answering it does not require enumerating plugins. The full\nprobe costs one `plugin list` plus one dry-run `plugin update` PER\nPLUGIN per host — around 40 release-source lookups across this fleet —\nwhich is what pushes the cheapest, safest form of the call past an MCP\nclient's idle timeout (#626).\n\nStill applies by default — this just means \"roll the daemons, leave\nplugins alone\" instead of skipping the plugin phase's read.",
                     "type": "boolean"
                   },
                   "days": {
@@ -31603,7 +34820,7 @@
                   },
                   "execute": {
                     "default": false,
-                    "description": "Actually apply the channel-latest update. Updates are DRY RUN by default:\na bare `orca system update` probes current→latest and reports whether an\nupdate is available WITHOUT applying it. Pass `--execute` to apply. An\nexplicit `--version` already implies apply (a deliberate operator action)\nand does not need this flag; `dryRun: true` overrides both.",
+                    "description": "Leg-level apply signal. A direct call (`self_only` unset) applies by\ndefault and ignores this; a `self_only` leg applies only when this (or\n`version`) is set, because every controller, old or new, spells it\nexplicitly on its legs and an old controller's probes send `false`\nwithout a wire `dryRun`. `dryRun` still overrides it.",
                     "type": "boolean"
                   },
                   "fqdn": {
@@ -32806,6 +36023,9 @@
       "name": "identity.privilege"
     },
     {
+      "name": "lxc"
+    },
+    {
       "name": "media"
     },
     {
@@ -32845,6 +36065,9 @@
       "name": "secrets"
     },
     {
+      "name": "secrets.backends"
+    },
+    {
       "name": "secrets.grant"
     },
     {
@@ -32869,7 +36092,13 @@
       "name": "storage.export"
     },
     {
+      "name": "storage.lock"
+    },
+    {
       "name": "storage.mount"
+    },
+    {
+      "name": "storage.quota"
     },
     {
       "name": "storage.replication"
@@ -32978,6 +36207,12 @@
       ]
     },
     {
+      "name": "Lxc",
+      "tags": [
+        "lxc"
+      ]
+    },
+    {
       "name": "Media",
       "tags": [
         "media",
@@ -33033,6 +36268,7 @@
       "name": "Secrets",
       "tags": [
         "secrets",
+        "secrets.backends",
         "secrets.grant"
       ]
     },
@@ -33061,7 +36297,9 @@
       "tags": [
         "storage",
         "storage.export",
+        "storage.lock",
         "storage.mount",
+        "storage.quota",
         "storage.replication",
         "storage.share"
       ]

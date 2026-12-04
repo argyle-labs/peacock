@@ -149,8 +149,32 @@ jobs:
           working-directory: ui
           install: 'false'
           command: npm run typecheck
-      # Regenerates the client from the committed openapi.json and fails on any diff.
-      - name: OpenAPI client drift
+      # Replaces openapi.json with the spec of orca's latest Gitea release
+      # (prereleases included): the release's openapi.json asset when it has
+      # one, else `orca openapi emit` from its linux binary.
+      - name: Fetch released orca OpenAPI spec
+        if: ${{ !cancelled() }}
+        working-directory: ui
+        shell: bash
+        run: |
+          set -euo pipefail
+          release=$(curl -fsSL 'https://gitea.scottkey.me/api/v1/repos/argyle-labs/orca/releases?limit=1')
+          asset_url() {
+            node -e 'const [r] = JSON.parse(process.argv[1]); const a = r.assets.find(a => a.name === process.argv[2]); if (a) console.log(a.browser_download_url);' "$release" "$1"
+          }
+          spec_url=$(asset_url openapi.json)
+          if [ -n "$spec_url" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/openapi.json" "$spec_url"
+            ORCA_SPEC_FILE="$RUNNER_TEMP/openapi.json" npm run gen:spec
+          else
+            bin_url=$(asset_url orca-x86_64-unknown-linux-musl)
+            curl -fsSL -o "$RUNNER_TEMP/orca" "$bin_url"
+            chmod +x "$RUNNER_TEMP/orca"
+            ORCA_BIN="$RUNNER_TEMP/orca" npm run gen:spec
+          fi
+      # Fails when the committed openapi.json or src/lib/client differs from
+      # what released orca's spec generates.
+      - name: OpenAPI spec and client drift
         if: ${{ !cancelled() }}
         working-directory: ui
         run: npm run gen:check

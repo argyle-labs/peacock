@@ -151,6 +151,9 @@ import type {
   GuestExecData,
   GuestExecErrors,
   GuestExecResponses,
+  GuestReadPackagesData,
+  GuestReadPackagesErrors,
+  GuestReadPackagesResponses,
   GuestWriteFileData,
   GuestWriteFileErrors,
   GuestWriteFileResponses,
@@ -160,6 +163,9 @@ import type {
   IdentityPrivilegeRepairData,
   IdentityPrivilegeRepairErrors,
   IdentityPrivilegeRepairResponses,
+  LxcDevPassthroughData,
+  LxcDevPassthroughErrors,
+  LxcDevPassthroughResponses,
   MediaDetailData,
   MediaDetailErrors,
   MediaDetailResponses,
@@ -256,6 +262,9 @@ import type {
   PluginDetailData,
   PluginDetailErrors,
   PluginDetailResponses,
+  PluginFileFetchData,
+  PluginFileFetchErrors,
+  PluginFileFetchResponses,
   PluginListData,
   PluginListErrors,
   PluginListResponses,
@@ -289,6 +298,9 @@ import type {
   SchemaListData,
   SchemaListErrors,
   SchemaListResponses,
+  SecretsBackendsListData,
+  SecretsBackendsListErrors,
+  SecretsBackendsListResponses,
   SecretsDeleteData,
   SecretsDeleteErrors,
   SecretsDeleteResponses,
@@ -307,6 +319,12 @@ import type {
   SecretsListData,
   SecretsListErrors,
   SecretsListResponses,
+  SecretsPutData,
+  SecretsPutErrors,
+  SecretsPutResponses,
+  SecretsRestoreData,
+  SecretsRestoreErrors,
+  SecretsRestoreResponses,
   SecretsUpsertData,
   SecretsUpsertErrors,
   SecretsUpsertResponses,
@@ -337,6 +355,18 @@ import type {
   ServiceInstanceDetailData,
   ServiceInstanceDetailErrors,
   ServiceInstanceDetailResponses,
+  ServiceInstanceEndpointCreateData,
+  ServiceInstanceEndpointCreateErrors,
+  ServiceInstanceEndpointCreateResponses,
+  ServiceInstanceEndpointDeleteData,
+  ServiceInstanceEndpointDeleteErrors,
+  ServiceInstanceEndpointDeleteResponses,
+  ServiceInstanceEndpointListData,
+  ServiceInstanceEndpointListErrors,
+  ServiceInstanceEndpointListResponses,
+  ServiceInstanceEndpointUpdateData,
+  ServiceInstanceEndpointUpdateErrors,
+  ServiceInstanceEndpointUpdateResponses,
   ServiceInstanceListData,
   ServiceInstanceListErrors,
   ServiceInstanceListResponses,
@@ -379,6 +409,15 @@ import type {
   StorageListData,
   StorageListErrors,
   StorageListResponses,
+  StorageLockData,
+  StorageLockErrors,
+  StorageLockListData,
+  StorageLockListErrors,
+  StorageLockListResponses,
+  StorageLockResetData,
+  StorageLockResetErrors,
+  StorageLockResetResponses,
+  StorageLockResponses,
   StorageMountCreateData,
   StorageMountCreateErrors,
   StorageMountCreateResponses,
@@ -394,6 +433,15 @@ import type {
   StorageMountUpdateData,
   StorageMountUpdateErrors,
   StorageMountUpdateResponses,
+  StorageQuotaConfigUpsertData,
+  StorageQuotaConfigUpsertErrors,
+  StorageQuotaConfigUpsertResponses,
+  StorageQuotaEnforceData,
+  StorageQuotaEnforceErrors,
+  StorageQuotaEnforceResponses,
+  StorageQuotaListData,
+  StorageQuotaListErrors,
+  StorageQuotaListResponses,
   StorageReplicationCreateData,
   StorageReplicationCreateErrors,
   StorageReplicationCreateResponses,
@@ -427,6 +475,9 @@ import type {
   StorageShareUpdateData,
   StorageShareUpdateErrors,
   StorageShareUpdateResponses,
+  StorageUnlockData,
+  StorageUnlockErrors,
+  StorageUnlockResponses,
   SystemBuildData,
   SystemBuildErrors,
   SystemBuildResponses,
@@ -445,6 +496,9 @@ import type {
   SystemDetailData,
   SystemDetailErrors,
   SystemDetailResponses,
+  SystemDiskUsageData,
+  SystemDiskUsageErrors,
+  SystemDiskUsageResponses,
   SystemHealthData,
   SystemHealthErrors,
   SystemHealthResponses,
@@ -472,12 +526,18 @@ import type {
   SystemMeshDeleteData,
   SystemMeshDeleteErrors,
   SystemMeshDeleteResponses,
+  SystemMeshTierUpdateData,
+  SystemMeshTierUpdateErrors,
+  SystemMeshTierUpdateResponses,
   SystemMeshUpdateData,
   SystemMeshUpdateErrors,
   SystemMeshUpdateResponses,
   SystemProfileData,
   SystemProfileErrors,
   SystemProfileResponses,
+  SystemRefusalDetailData,
+  SystemRefusalDetailErrors,
+  SystemRefusalDetailResponses,
   SystemRemediationGetData,
   SystemRemediationGetErrors,
   SystemRemediationGetResponses,
@@ -1726,6 +1786,34 @@ export const guestExec = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * guest.read_packages
+ *
+ * Read a guest's OS release and installed-package databases through a fixed command set.
+ */
+export const guestReadPackages = <ThrowOnError extends boolean = false>(
+  options: Options<GuestReadPackagesData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    GuestReadPackagesResponses,
+    GuestReadPackagesErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/guest.read_packages',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * guest.write_file
  *
  * Write a file into a guest — the confined `pct push` seam for an LXC, the guest-agent `file-write` for a VM. Admin-only and side-effecting — mirrors the `orca admin lxc-push` privilege boundary; the payload never rides argv.
@@ -1798,6 +1886,34 @@ export const identityPrivilegeRepair = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/identity.privilege.repair',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * lxc.dev_passthrough
+ *
+ * Bind a host device node into an LXC guest's `dev0` slot — mirrors the `orca admin lxc-dev-passthrough` privilege boundary. Admin-only and side-effecting; the device path is checked against a fixed allowlist root-side.
+ */
+export const lxcDevPassthrough = <ThrowOnError extends boolean = false>(
+  options: Options<LxcDevPassthroughData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    LxcDevPassthroughResponses,
+    LxcDevPassthroughErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/lxc.dev_passthrough',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -2590,6 +2706,30 @@ export const pluginDetail = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * plugin.file_fetch
+ *
+ * Fetch a single file's raw content from a plugin's repo at a ref — e.g. a `compose.yml` the install flow needs but that never ships as a release asset. Reads the repo's hosting API directly (GitHub or Gitea, whichever `release_source_api` resolves to), not a release.
+ */
+export const pluginFileFetch = <ThrowOnError extends boolean = false>(
+  options: Options<PluginFileFetchData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<PluginFileFetchResponses, PluginFileFetchErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/plugin.file_fetch',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * plugin.list
  *
  * List the first-party catalog joined with installed + loaded plugins — THIN + paginated. Each row carries a `tool_count`; call `plugin.detail <name>` for a plugin's full tool list and compat ranges.
@@ -2858,6 +2998,34 @@ export const schemaList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * secrets.backends.list
+ *
+ * List secrets backends on this host with their resolve/put/restore capability.
+ */
+export const secretsBackendsList = <ThrowOnError extends boolean = false>(
+  options: Options<SecretsBackendsListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SecretsBackendsListResponses,
+    SecretsBackendsListErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/secrets.backends.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * secrets.delete
  *
  * Remove a secret. The inline value is zeroed; for external backends only the orca registration is removed (the upstream vault is untouched).
@@ -3010,9 +3178,57 @@ export const secretsList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * secrets.put
+ *
+ * [SENSITIVE] [MUTATES STATE] Write a new value for an existing secret through its backend, keeping the replaced value restorable with `secrets restore`. Fails cleanly when the backend reports write as unavailable.
+ */
+export const secretsPut = <ThrowOnError extends boolean = false>(
+  options: Options<SecretsPutData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SecretsPutResponses, SecretsPutErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/secrets.put',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * secrets.restore
+ *
+ * [SENSITIVE] [MUTATES STATE] Restore the value a secret held before its last `secrets put`.
+ */
+export const secretsRestore = <ThrowOnError extends boolean = false>(
+  options: Options<SecretsRestoreData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SecretsRestoreResponses, SecretsRestoreErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/secrets.restore',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * secrets.upsert
  *
- * Idempotent upsert — create the secret if absent, replace it if present. The single canonical write, used for credential rotation. For 'inline' backend, `value` is required; for external backends, `ref_path` is required (e.g. 'op://Vault/Item/field'). Write the secret on a remote system with the top-level `--peer <h>` flag.
+ * Idempotent upsert — create the secret if absent, replace it if present. The single canonical write, used for credential rotation. For 'inline' backend, `value` is required; for external backends, `ref_path` is required (e.g. 'op://Vault/Item/field'). Local-only: never reachable over mesh/exec.
  */
 export const secretsUpsert = <ThrowOnError extends boolean = false>(
   options: Options<SecretsUpsertData, ThrowOnError>,
@@ -3216,7 +3432,7 @@ export const serviceInstanceCreate = <ThrowOnError extends boolean = false>(
 /**
  * service.instance.delete
  *
- * Remove a registered service.instance endpoint. Idempotent.
+ * Remove a service instance and its typed endpoints.
  */
 export const serviceInstanceDelete = <ThrowOnError extends boolean = false>(
   options: Options<ServiceInstanceDeleteData, ThrowOnError>,
@@ -3244,7 +3460,7 @@ export const serviceInstanceDelete = <ThrowOnError extends boolean = false>(
 /**
  * service.instance.detail
  *
- * Detail for a single service.instance endpoint.
+ * Show one service instance with its typed endpoints.
  */
 export const serviceInstanceDetail = <ThrowOnError extends boolean = false>(
   options: Options<ServiceInstanceDetailData, ThrowOnError>,
@@ -3270,9 +3486,121 @@ export const serviceInstanceDetail = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * service.instance.endpoint.create
+ *
+ * Add a typed endpoint to a service instance.
+ */
+export const serviceInstanceEndpointCreate = <ThrowOnError extends boolean = false>(
+  options: Options<ServiceInstanceEndpointCreateData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ServiceInstanceEndpointCreateResponses,
+    ServiceInstanceEndpointCreateErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/service.instance.endpoint.create',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * service.instance.endpoint.delete
+ *
+ * Remove a typed endpoint from a service instance.
+ */
+export const serviceInstanceEndpointDelete = <ThrowOnError extends boolean = false>(
+  options: Options<ServiceInstanceEndpointDeleteData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ServiceInstanceEndpointDeleteResponses,
+    ServiceInstanceEndpointDeleteErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/service.instance.endpoint.delete',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * service.instance.endpoint.list
+ *
+ * List typed endpoints on service instances.
+ */
+export const serviceInstanceEndpointList = <ThrowOnError extends boolean = false>(
+  options: Options<ServiceInstanceEndpointListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ServiceInstanceEndpointListResponses,
+    ServiceInstanceEndpointListErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/service.instance.endpoint.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * service.instance.endpoint.update
+ *
+ * Update a typed endpoint on a service instance.
+ */
+export const serviceInstanceEndpointUpdate = <ThrowOnError extends boolean = false>(
+  options: Options<ServiceInstanceEndpointUpdateData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ServiceInstanceEndpointUpdateResponses,
+    ServiceInstanceEndpointUpdateErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/service.instance.endpoint.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * service.instance.list
  *
- * List registered service.instance endpoints.
+ * List registered service instances with their typed endpoints.
  */
 export const serviceInstanceList = <ThrowOnError extends boolean = false>(
   options: Options<ServiceInstanceListData, ThrowOnError>,
@@ -3622,6 +3950,78 @@ export const storageList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * storage.lock
+ *
+ * Lease a path on this member so the storage quota janitor leaves it, everything under it and anything containing it alone until the lease expires or is unlocked. Without orca, holding an exclusive flock on an `.orca-in-use` file inside a directory protects it the same way.
+ */
+export const storageLock = <ThrowOnError extends boolean = false>(
+  options: Options<StorageLockData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<StorageLockResponses, StorageLockErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.lock',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.lock.list
+ *
+ * Storage leases on this member.
+ */
+export const storageLockList = <ThrowOnError extends boolean = false>(
+  options: Options<StorageLockListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<StorageLockListResponses, StorageLockListErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.lock.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.lock.reset
+ *
+ * Move a corrupt lease file aside (as a uniquely named `.corrupt` file) and start with no leases. Every lease it held is dropped.
+ */
+export const storageLockReset = <ThrowOnError extends boolean = false>(
+  options: Options<StorageLockResetData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<StorageLockResetResponses, StorageLockResetErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.lock.reset',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * storage.mount.create
  *
  * Author a new mount placement. A placement owns no routes — it references a share, whose canonical route set is the failover truth. Errors if the host already has a placement with the same `name` (`UNIQUE(host, name)`), or — the multi-mount guard — a placement already targeting the same `(host, target)`, unless `--force`.
@@ -3750,6 +4150,86 @@ export const storageMountUpdate = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/storage.mount.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.quota.config.upsert
+ *
+ * Replace the storage quota config at one scope after validating it: bases may not be `/`, `$HOME`, its ancestors or system directories (fleet and class bases are checked for shape only, as existence is per member), the floor is capped at 90%, and every root must be a valid path or glob. Only rows this member wrote count; replicated rows are ignored.
+ */
+export const storageQuotaConfigUpsert = <ThrowOnError extends boolean = false>(
+  options: Options<StorageQuotaConfigUpsertData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    StorageQuotaConfigUpsertResponses,
+    StorageQuotaConfigUpsertErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.quota.config.upsert',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.quota.enforce
+ *
+ * Delete items older than their class's max age, then least-recently-used items in rebuildable path classes (`cargo-target`, `ci-cache`, `sccache`, `tmp`) until every class is within budget, then (bounded by min age and per-run caps) until every volume is above the free floor. Never touches anything outside a declared root, and skips items whose cargo/CI lock is held. With `buildCacheKeepBytes` set, also prunes the build cache of every container runtime that supports it; with `pruneDanglingImages`, removes their dangling images. `dryRun` lists exactly what would be deleted and deletes nothing.  Each directory item is renamed to a tombstone while its cargo/CI locks are held, so a build that starts after that recreates the item fresh rather than writing into the tree being deleted. An item modified after the scan but before its removal begins is skipped; a writer that holds no lock while the item is being removed is not protected. Tombstones left by an interrupted run are deleted on the next executing run.
+ */
+export const storageQuotaEnforce = <ThrowOnError extends boolean = false>(
+  options: Options<StorageQuotaEnforceData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    StorageQuotaEnforceResponses,
+    StorageQuotaEnforceErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.quota.enforce',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.quota.list
+ *
+ * Usage of each declared path class against its budget, and free space of every volume a root lives on against the free floor. Reads only; results are cached for a minute.
+ */
+export const storageQuotaList = <ThrowOnError extends boolean = false>(
+  options: Options<StorageQuotaListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<StorageQuotaListResponses, StorageQuotaListErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.quota.list',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -4062,6 +4542,30 @@ export const storageShareUpdate = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * storage.unlock
+ *
+ * Release a storage lease by id.
+ */
+export const storageUnlock = <ThrowOnError extends boolean = false>(
+  options: Options<StorageUnlockData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<StorageUnlockResponses, StorageUnlockErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.unlock',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * system.build
  *
  * Build a distributable package (deb/rpm/apk/PKGBUILD/pkg/homebrew) from the current orca binary. Format auto-detected from host OS when not provided. Postinst scripts delegate to `system install --service-user orca` (which absorbed the old `system.bootstrap` + supervisor-install responsibilities).
@@ -4198,6 +4702,30 @@ export const systemDetail = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/system.detail',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.disk_usage
+ *
+ * system_disk_usage
+ */
+export const systemDiskUsage = <ThrowOnError extends boolean = false>(
+  options: Options<SystemDiskUsageData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SystemDiskUsageResponses, SystemDiskUsageErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.disk_usage',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -4404,7 +4932,7 @@ export const systemLogs = <ThrowOnError extends boolean = false>(
 /**
  * system.mesh.delete
  *
- * Remove mesh membership. `action` selects the target: - `kick`   — evict a paired peer: best-effort notify, then drop its `mesh_peers` + `mesh_trust` rows (needs `id`). Default. - `leave`  — voluntary self exit: notify every paired peer, then drop all `mesh_peers` + `mesh_trust` rows on this host. LOCAL-ONLY: rejected for remote callers by the mesh listener. - `forget` — hard-delete a stale/orphan `peer_id` here AND fan a one-way forget notice to every live member (needs `id`).
+ * Remove mesh membership. `action` selects the target: - `kick`   — evict a paired peer: best-effort notify, then drop its `mesh_peers` rows (needs `id`). Default. - `leave`  — voluntary self exit: notify every paired peer, then drop all `mesh_peers` rows on this host. LOCAL-ONLY: rejected for remote callers by the mesh listener. - `forget` — hard-delete a stale/orphan `peer_id` here AND fan a one-way forget notice to every live member (needs `id`).
  */
 export const systemMeshDelete = <ThrowOnError extends boolean = false>(
   options: Options<SystemMeshDeleteData, ThrowOnError>,
@@ -4426,9 +4954,37 @@ export const systemMeshDelete = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * system.mesh.tier.update
+ *
+ * [SENSITIVE] [MUTATES STATE] Change the member tier on this host. `action` selects the operation: - `promote` — promote member `id` to secure with a mesh-CA-signed grant; run on a secure member that holds the mesh CA key. Default. - `demote`  — demote this member to insecure; with `id`, revoke member `id` in the secure registry so it is excluded from CA rotations.
+ */
+export const systemMeshTierUpdate = <ThrowOnError extends boolean = false>(
+  options: Options<SystemMeshTierUpdateData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SystemMeshTierUpdateResponses,
+    SystemMeshTierUpdateErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.mesh.tier.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * system.mesh.update
  *
- * Mutate mesh membership state on this host (or a `--peer` target). `action` selects the operation: - `settings`     — read/set this member's tier (`secure`). Default. - `trust`        — set this host's trust for a paired peer (needs `id` + `on`). LOCAL-ONLY. - `sync`         — force a one-shot replication tick (optional `peer` source filter). - `recover`      — clear a stale `departed_at` flag on THIS host (needs `peer_id`). LOCAL-ONLY: rejected for remote callers by the mesh listener. - `cancel_offer` — clear stuck outbound pairing offer(s) for `addr` or `id`. - `unpin`        — drop this host's identity pin for `peer_id`, so it is accepted again with a cert that carries no identity name. - `join_token`   — issue a single-use, short-lived join token. - `promote`      — promote member `id` to secure (mesh-CA-signed grant). LOCAL-ONLY, as is `settings` with `secure=false`.
+ * Mutate mesh membership state on this host (or a `--peer` target). `action` selects the operation: - `settings`     — read this member's tier, or accept a promotion grant (`secure=true` + `grant`). Default. - `sync`         — force a one-shot replication tick (optional `peer` source filter). - `recover`      — clear a stale `departed_at` flag on THIS host (needs `peer_id`). LOCAL-ONLY: rejected for remote callers by the mesh listener. - `cancel_offer` — clear stuck outbound pairing offer(s) for `addr` or `id`. - `unpin`        — drop this host's identity pin for `peer_id`, so it is accepted again with a cert that carries no identity name. - `join_token`   — issue a single-use, short-lived join token.  Trust, promotion and demotion live on `system.mesh.tier.update`.
  */
 export const systemMeshUpdate = <ThrowOnError extends boolean = false>(
   options: Options<SystemMeshUpdateData, ThrowOnError>,
@@ -4466,6 +5022,34 @@ export const systemProfile = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/system.profile',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.refusal_detail
+ *
+ * Read or set whether refusals on this host include their reason. Off by default and only possible in a development build; the reason always goes to the audit log.
+ */
+export const systemRefusalDetail = <ThrowOnError extends boolean = false>(
+  options: Options<SystemRefusalDetailData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SystemRefusalDetailResponses,
+    SystemRefusalDetailErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.refusal_detail',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -4616,7 +5200,7 @@ export const systemTelemetryList = <ThrowOnError extends boolean = false>(
 /**
  * system.topology
  *
- * READ-ONLY. The canonical fleet topology: the deduped cluster → systems → guests tree. Every system (orca peer) is a node; each non-peer entity it runs (VM/LXC/container/stack) is attributed ONCE to the system it runs on (`runs_on`), deduped across every system that reported it — so a Proxmox cluster's guests, which every cluster member reports, appear once under their owning node instead of duplicated under each reporter. This replaces the retired naive `mesh.topology`, which projected each reporter's claims verbatim (double-counting cluster guests). A system is reached locally or over its route; "where" is resolved internally, never selected by the caller.
+ * READ-ONLY. The canonical fleet topology: the deduped cluster → systems → guests tree. Every system (orca peer) is a node; each non-peer entity it runs (VM/LXC/container/stack) is attributed ONCE to the system it runs on (`runs_on`), deduped across every system that reported it — so a Proxmox cluster's guests, which every cluster member reports, appear once under their owning node instead of duplicated under each reporter. This replaces the retired naive `mesh.topology`, which projected each reporter's claims verbatim (double-counting cluster guests). A system is reached locally or over its route; "where" is resolved internally, never selected by the caller. The tree includes every node's routes and endpoint host IPs; provider labels whose name or value looks secret are returned as `<redacted>`. Plugins may call it through `tool.call` on behalf of the invoking user.
  */
 export const systemTopology = <ThrowOnError extends boolean = false>(
   options: Options<SystemTopologyData, ThrowOnError>,
@@ -4664,7 +5248,7 @@ export const systemUninstall = <ThrowOnError extends boolean = false>(
 /**
  * system.update
  *
- * The single system-update tool. Covers orca binary updates, host identity (hostname/fqdn/addressing), and OS package upgrades. Omit every arg for a read-only state probe.
+ * The single system-update tool. Covers orca binary updates, host identity (hostname/fqdn/addressing), and OS package upgrades. Fires by default — omit every arg to apply the channel-latest update; pass `dryRun`/`--dry-run` for a read-only preview instead.
  */
 export const systemUpdate = <ThrowOnError extends boolean = false>(
   options: Options<SystemUpdateData, ThrowOnError>,

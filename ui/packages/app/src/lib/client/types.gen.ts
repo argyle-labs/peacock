@@ -76,6 +76,12 @@ export type AuthProviderStatus = {
   provider: string;
 };
 
+export type BackendCapabilities = {
+  put: Capability;
+  resolve: Capability;
+  restore: Capability;
+};
+
 /**
  * One probed backend and the models it currently serves.
  */
@@ -271,6 +277,33 @@ export type BridgeReport = {
    */
   raised: Array<string>;
 };
+
+export type BuildCachePrune = {
+  error?: string | null;
+  /**
+   * Runtime-native cache entry ids planned (dry run) or removed.
+   */
+  items: Array<string>;
+  keepBytes: number;
+  pruned: boolean;
+  reclaimedBytes: number;
+  /**
+   * Runtime that ran the prune; absent when no registered runtime supports it.
+   */
+  runtime?: string | null;
+};
+
+export type Capability =
+  | {
+      state: 'available';
+    }
+  | {
+      reason: string;
+      state: 'unavailable';
+    }
+  | {
+      state: 'unsupported';
+    };
 
 /**
  * Read shape for `system.detail{view=capabilities}`: every provider this host
@@ -477,6 +510,32 @@ export type ClaimNode = {
    * topology node's `status`.
    */
   state?: string | null;
+};
+
+export type ClassBudget = {
+  budgetBytes: number;
+  class: PathClass;
+  /**
+   * Items untouched for longer than this are deleted whatever the class uses.
+   */
+  maxAgeSecs?: number | null;
+  /**
+   * Paths or globs (`~` expanded), e.g. `~/code*target`. A `cargo-target`
+   * root needs `CACHEDIR.TAG` or `.rustc_info.json`; a `sccache` root must be
+   * named `sccache` or `Mozilla.sccache` and hold only sccache's disk layout;
+   * `ci-cache` and `tmp` roots need an `.orca-quota-ok` marker file.
+   */
+  roots: Array<string>;
+};
+
+export type ClassReport = {
+  budgetBytes: number;
+  class: PathClass;
+  crossing?: Array<string>;
+  overBudget: boolean;
+  refused?: Array<RefusedRoot>;
+  roots: Array<string>;
+  usedBytes: number;
 };
 
 export type ClaudeMdStatus = {
@@ -758,6 +817,20 @@ export type DaemonRuntimeStatus = {
   uptime_seconds?: number | null;
 };
 
+export type DanglingImagePrune = {
+  error?: string | null;
+  /**
+   * Runtime-native image ids planned (dry run) or removed.
+   */
+  items: Array<string>;
+  pruned: boolean;
+  reclaimedBytes: number;
+  /**
+   * Runtime that ran the prune; absent when no registered runtime supports it.
+   */
+  runtime?: string | null;
+};
+
 export type DbCompactReport = {
   bytesAfter: number;
   bytesBefore: number;
@@ -882,6 +955,13 @@ export type DiskHealth = {
   usedPct: number;
 };
 
+export type DiskUsageEntry = {
+  bytes: number;
+  isDir: boolean;
+  name: string;
+  path: string;
+};
+
 export type DoctorEntry = {
   category: string;
   message: string;
@@ -909,6 +989,19 @@ export type Drain = {
  * How a coordinated drain releases every client placement of a source.
  */
 export type DrainMode = 'lazy' | 'force';
+
+export type Endpoint = {
+  id: string;
+  instanceId: string;
+  label?: string | null;
+  /**
+   * The system that created the endpoint; only it can repoint or delete it fleet-wide.
+   */
+  originSystemId: string;
+  protocol: string;
+  tags: Array<string>;
+  url: string;
+};
 
 export type EndpointArgs = {
   /**
@@ -947,6 +1040,20 @@ export type EndpointArgs = {
    */
   token?: string;
 };
+
+export type Eviction = {
+  bytes: number;
+  class: PathClass;
+  error?: string | null;
+  freedBytes: number;
+  lastUsedUnix: number;
+  outcome: EvictionOutcome;
+  partial: boolean;
+  path: string;
+};
+
+export type EvictionOutcome =
+  'planned' | 'deleted' | 'skipped-locked' | 'skipped-unsafe' | 'failed';
 
 /**
  * What a gated verb WOULD do. Returned in place of the tool's own output when
@@ -1130,7 +1237,7 @@ export type FleetSystemResult = {
 
 export type FleetUpdateOutput = {
   /**
-   * True when nothing was applied (no `--execute`).
+   * True when nothing was applied (a `dryRun`/`--dry-run` preview).
    */
   dryRun: boolean;
   /**
@@ -1157,6 +1264,12 @@ export type FleetUpdateOutput = {
    * Per-host daemon update plan/results, in apply order (local last).
    */
   systems: Array<FleetSystemResult>;
+};
+
+export type FloorShortfall = {
+  needBytes: number;
+  reachableBytes: number;
+  volume: string;
 };
 
 export type FsEntry = {
@@ -1336,7 +1449,7 @@ export type HealthReport = {
    */
   machineId: string;
   /**
-   * orca version from `CARGO_PKG_VERSION` at build time.
+   * Orca version from `utils::build_info::version()`.
    */
   version: string;
 };
@@ -1410,6 +1523,13 @@ export type JobStatus = {
  * Using `Value` here is intentional — the upstream schema is not owned by orca.
  */
 export type JsonAny = unknown;
+
+export type Lease = {
+  expiresUnix: number;
+  holder: string;
+  id: string;
+  path: string;
+};
 
 /**
  * Where bytes physically live — a reference into the storage domain. The same
@@ -1639,7 +1759,7 @@ export type MeshForgetOutput = {
   notified: Array<MeshForgetNotice>;
   peerId: string;
   /**
-   * Rows deleted on THIS host across mesh_peers/mesh_trust/mesh_discovery/offers.
+   * Rows deleted on THIS host across mesh_peers/mesh_discovery/offers.
    */
   rowsRemoved: number;
 };
@@ -1735,7 +1855,6 @@ export type MeshInstance = {
    * `"local"` for the synthetic self row, `"system"` for every paired peer.
    */
   role: string;
-  secure?: MeshInstanceSecure | null;
   status?: string | null;
   system?: TopologyFacts | null;
   target?: string | null;
@@ -1749,11 +1868,6 @@ export type MeshInstanceAddress = {
   kind: string;
   kind_label: string;
   value: string;
-};
-
-export type MeshInstanceSecure = {
-  local: boolean;
-  peer: boolean;
 };
 
 export type MeshInstancesOutput = {
@@ -1835,12 +1949,10 @@ export type MeshMember =
        * matching the hostname.
        */
       local?: boolean;
-      local_secure: boolean;
       /**
        * Peer-reported daemon mode: "daemon" | "parked" | "dev".
        */
       mode?: string | null;
-      peer_secure: boolean;
       /**
        * Peer-reported version pin if set.
        */
@@ -1964,6 +2076,10 @@ export type MeshRecoverOutput = {
   peer_id: string;
 };
 
+export type MeshRequireBoundOutput = {
+  require_bound: boolean;
+};
+
 /**
  * Result of `system.mesh.update action=settings`.
  */
@@ -2021,17 +2137,10 @@ export type MeshSyncOutput = {
   peers: Array<PeerSyncReport>;
 };
 
-export type MeshTrustOutput = {
-  local_secure: boolean;
-  /**
-   * True when both sides trust each other. Secure peers can sync
-   * credentials; non-mutual peers only retain their own credentials.
-   */
-  mutual: boolean;
-  notify_result: string;
-  peer_id: string;
-  peer_secure: boolean;
-};
+/**
+ * Operation selector for `system.mesh.tier.update`.
+ */
+export type MeshTierAction = 'promote' | 'demote';
 
 export type MeshUnpinOutput = {
   /**
@@ -2045,7 +2154,14 @@ export type MeshUnpinOutput = {
  * Operation selector for `system.mesh.update`.
  */
 export type MeshUpdateAction =
-  'settings' | 'trust' | 'sync' | 'recover' | 'cancel_offer' | 'unpin' | 'join_token' | 'promote';
+  | 'settings'
+  | 'sync'
+  | 'recover'
+  | 'cancel_offer'
+  | 'unpin'
+  | 'join_token'
+  | 'rejoin'
+  | 'require_bound';
 
 export type ModelRow = {
   /**
@@ -2303,6 +2419,8 @@ export type PackageFormat = 'deb' | 'rpm' | 'apk' | 'pkgbuild' | 'pkg' | 'homebr
  */
 export type PathChange = 'replaced' | 'renamed' | 'deleted' | 'added';
 
+export type PathClass = 'cargo-target' | 'ci-cache' | 'sccache' | 'tmp' | 'vm-disk';
+
 /**
  * Per-peer outcome of a single sync (push or pull). `orca system mesh update --action sync` returns these
  * directly so operators see exactly what happened.
@@ -2525,6 +2643,15 @@ export type PluginRow = {
 };
 
 /**
+ * A tool a loaded plugin contributes; `id` is its committed UUIDv7 when the
+ * plugin declares one.
+ */
+export type PluginToolRef = {
+  id?: string | null;
+  name: string;
+};
+
+/**
  * A finding worth acting on.
  */
 export type PrivilegeFinding = {
@@ -2625,6 +2752,59 @@ export type ProvidersOutput = {
   systemErrors?: Array<string>;
 };
 
+export type QuotaConfig = {
+  /**
+   * Let the scheduled janitor delete on its own. Default false: it proposes
+   * the plan to a grant holder, who applies it with `storage.quota.enforce`.
+   */
+  autoApply?: boolean | null;
+  /**
+   * Directories every root must resolve strictly inside. `/`, `$HOME`, its
+   * ancestors and system directories are refused. The most specific scope
+   * that sets bases replaces every broader scope's bases.
+   */
+  bases?: Array<string>;
+  /**
+   * Per-class budgets. On the CLI, one JSON object per flag:
+   * `--budgets '{"class":"cargo-target","budgetBytes":1,"roots":["~/code*target"]}'`.
+   */
+  budgets?: Array<ClassBudget>;
+  /**
+   * Prune every container runtime's build cache down to this many bytes on
+   * every run. Absent leaves build caches alone. `dockerBuildCacheKeepBytes`
+   * is read as an alias so rows stored under the earlier key still apply.
+   */
+  buildCacheKeepBytes?: number | null;
+  /**
+   * Run the janitor on the scheduler. The verbs work whenever budgets exist.
+   */
+  enabled?: boolean | null;
+  /**
+   * Most bytes floor eviction may delete per run. Default 50 GiB.
+   */
+  floorMaxBytes?: number | null;
+  /**
+   * Most items floor eviction may delete per run. Default 20.
+   */
+  floorMaxUnits?: number | null;
+  /**
+   * Floor eviction only takes items untouched for at least this long. Default 6h.
+   */
+  floorMinAgeSecs?: number | null;
+  /**
+   * Minimum free space per volume, percent of its size. Default 15, max 90.
+   */
+  floorPct?: number | null;
+  /**
+   * Longest `storage.lock` lease this member grants. Default 24h.
+   */
+  maxLeaseSecs?: number | null;
+  /**
+   * Remove every container runtime's dangling images on every run.
+   */
+  pruneDanglingImages?: boolean | null;
+};
+
 /**
  * Closed enum of actions the reconciler can take per container. The
  * reconciler stamps exactly one of these per candidate row; opaque
@@ -2709,6 +2889,11 @@ export type ReconcileRow = {
   name: string;
   reason: ReconcileReason;
   runtime: RuntimeKind;
+};
+
+export type RefusedRoot = {
+  path: string;
+  reason: string;
 };
 
 export type RegisterSpecResult = {
@@ -3109,6 +3294,11 @@ export type SchemaTableInfo = {
   name: string;
 };
 
+export type SecretBackendEntry = {
+  backend: string;
+  capabilities: BackendCapabilities;
+};
+
 export type SecretEntry = {
   /**
    * Backend kind. `"inline"` stores the value in the encrypted DB; any other
@@ -3206,6 +3396,17 @@ export type ServiceInfo = {
 export type ServiceInstanceEntry = {
   enabled: boolean;
   host: string;
+  method: string;
+  name: string;
+  routes: Routes;
+  runtime: string;
+};
+
+export type ServiceInstanceView = {
+  enabled: boolean;
+  endpoints: Array<Endpoint>;
+  host: string;
+  id: string;
   method: string;
   name: string;
   routes: Routes;
@@ -3657,6 +3858,7 @@ export type StorageShareEditOutput = {
 export type StorageShareEntry = {
   backend: string;
   enabled: boolean;
+  fleetExport: boolean;
   fstype: string;
   hasCredential: boolean;
   id: string;
@@ -3664,6 +3866,7 @@ export type StorageShareEntry = {
   options: string;
   replication?: string | null;
   routes: Routes;
+  syncTargets: string;
 };
 
 /**
@@ -4035,7 +4238,7 @@ export type SystemStatusReport = {
   topology: TopologyFacts & unknown;
   vault: VaultStatus;
   /**
-   * Orca version from `CARGO_PKG_VERSION` at build time.
+   * Orca version from `utils::build_info::version()`.
    */
   version: string;
 };
@@ -4075,10 +4278,10 @@ export type SystemUpdateOutput = {
   errors?: Array<string>;
   /**
    * True when this host structurally cannot obtain a release asset: it holds
-   * no local `github_token` and has no trusted peer to delegate the fetch to
-   * (#652). Reported on a DRY RUN so an operator sees "this host cannot
-   * update" before committing to `--execute`, instead of discovering it
-   * per-host mid-fan-out.
+   * no local `github_token` and has no paired member to delegate the fetch to
+   * (#652). Reported on a DRY RUN preview so an operator sees "this host
+   * cannot update" before committing to a real run, instead of discovering
+   * it per-host mid-fan-out.
    *
    * `None` from a peer too old to compute it — absence is "unknown", never
    * "not blocked".
@@ -4106,8 +4309,8 @@ export type SystemUpdateOutput = {
   pinned_to?: string | null;
   /**
    * True when `latest` is strictly newer than `current_version` under
-   * semver, ignoring dev-build suffixes (`-dev+g<sha>` and trailing
-   * `.dirty`). Computed server-side so REST/MCP/CLI callers and the
+   * semver, ignoring dev-build suffixes (`-dev+g<sha>`, and the trailing
+   * `.dirty` older peers still report). Computed server-side so REST/MCP/CLI callers and the
    * web UI all agree without re-implementing the comparator. `None`
    * when either side is missing or unparseable.
    */
@@ -4512,6 +4715,14 @@ export type VersionEntry = {
   tag?: string;
 };
 
+export type VolumeReport = {
+  availBytes: number;
+  belowFloor: boolean;
+  floorBytes: number;
+  mount: string;
+  totalBytes: number;
+};
+
 /**
  * One registered web-route path and who serves it. Surfaces contested paths so
  * the user can see e.g. "path `/` is served by peacock, contested by otherui".
@@ -4587,12 +4798,10 @@ export type MeshMemberWritable =
        * matching the hostname.
        */
       local?: boolean;
-      local_secure: boolean;
       /**
        * Peer-reported daemon mode: "daemon" | "parked" | "dev".
        */
       mode?: string | null;
-      peer_secure: boolean;
       /**
        * Peer-reported version pin if set.
        */
@@ -7427,7 +7636,8 @@ export type GuestExecData = {
      */
     id?: string;
     /**
-     * PVE node within the scope. Only the VM/guest-agent backend needs it.
+     * PVE node within the scope. For an LXC, the orca member of that name runs
+     * the request; omitted, this host does.
      */
     node?: string | null;
     /**
@@ -7508,6 +7718,64 @@ export type GuestExecResponses = {
 
 export type GuestExecResponse = GuestExecResponses[keyof GuestExecResponses];
 
+export type GuestReadPackagesData = {
+  /**
+   * GuestReadPackagesArgs
+   */
+  body: {
+    /**
+     * Target guest id (a Proxmox vmid — LXC or VM).
+     */
+    id?: string;
+    /**
+     * PVE node within the scope. Only the VM/guest-agent backend needs it.
+     */
+    node?: string | null;
+    /**
+     * PVE endpoint the guest lives in. Only the VM/guest-agent backend needs it.
+     */
+    scope?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/guest.read_packages';
+};
+
+export type GuestReadPackagesErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type GuestReadPackagesError = GuestReadPackagesErrors[keyof GuestReadPackagesErrors];
+
+export type GuestReadPackagesResponses = {
+  /**
+   * GuestPackagesOutput
+   *
+   * Tool result
+   */
+  200: {
+    apkInstalled?: string | null;
+    dpkgStatus?: string | null;
+    osRelease?: string | null;
+    rpmPackages?: string | null;
+    truncated: boolean;
+  };
+};
+
+export type GuestReadPackagesResponse =
+  GuestReadPackagesResponses[keyof GuestReadPackagesResponses];
+
 export type GuestWriteFileData = {
   /**
    * GuestWriteFileArgs
@@ -7534,7 +7802,8 @@ export type GuestWriteFileData = {
      */
     mode?: string | null;
     /**
-     * PVE node within the scope. Only the VM/guest-agent backend needs it.
+     * PVE node within the scope. For an LXC, the orca member of that name runs
+     * the request; omitted, this host does.
      */
     node?: string | null;
     /**
@@ -7710,6 +7979,59 @@ export type IdentityPrivilegeRepairResponses = {
 
 export type IdentityPrivilegeRepairResponse =
   IdentityPrivilegeRepairResponses[keyof IdentityPrivilegeRepairResponses];
+
+export type LxcDevPassthroughData = {
+  /**
+   * LxcDevPassthroughArgs
+   */
+  body: {
+    /**
+     * Host device path to bind. Must be on [`DEV_PASSTHROUGH_ALLOWLIST`] exactly.
+     */
+    devPath?: string;
+    /**
+     * Target Proxmox LXC vmid.
+     */
+    vmid?: number;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/lxc.dev_passthrough';
+};
+
+export type LxcDevPassthroughErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type LxcDevPassthroughError = LxcDevPassthroughErrors[keyof LxcDevPassthroughErrors];
+
+export type LxcDevPassthroughResponses = {
+  /**
+   * null
+   *
+   * Tool result
+   */
+  200: null;
+};
+
+export type LxcDevPassthroughResponse =
+  LxcDevPassthroughResponses[keyof LxcDevPassthroughResponses];
 
 export type MediaDetailData = {
   /**
@@ -9661,13 +9983,84 @@ export type PluginDetailResponses = {
      */
     targetCompat?: string | null;
     /**
-     * Tool names this plugin contributes, when loaded. (Heavy — detail only.)
+     * Tools this plugin contributes, when loaded. (Heavy — detail only.)
      */
-    tools: Array<string>;
+    tools: Array<PluginToolRef>;
   };
 };
 
 export type PluginDetailResponse = PluginDetailResponses[keyof PluginDetailResponses];
+
+export type PluginFileFetchData = {
+  /**
+   * PluginFileFetchArgs
+   */
+  body: {
+    /**
+     * Plugin name, resolved via the catalog (same lookup as every other
+     * `plugin.*` tool).
+     */
+    name?: string;
+    /**
+     * File path within the repo root.
+     */
+    path?: string;
+    /**
+     * Explicit git ref/tag/branch. Omit for the repo's default branch.
+     */
+    ref?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/plugin.file_fetch';
+};
+
+export type PluginFileFetchErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type PluginFileFetchError = PluginFileFetchErrors[keyof PluginFileFetchErrors];
+
+export type PluginFileFetchResponses = {
+  /**
+   * PluginFileFetchOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * Git blob sha of the file's content at the resolved ref, when the host
+     * reports one. This is the file's blob sha, not a commit sha.
+     */
+    blobSha?: string | null;
+    /**
+     * The file's content, decoded to UTF-8.
+     */
+    content: string;
+    /**
+     * The ref that was requested; absent when the repo's default branch was used.
+     */
+    refRequested?: string | null;
+  };
+};
+
+export type PluginFileFetchResponse = PluginFileFetchResponses[keyof PluginFileFetchResponses];
 
 export type PluginListData = {
   /**
@@ -9745,8 +10138,7 @@ export type PluginServeAssetData = {
      */
     prerelease?: boolean;
     /**
-     * The plugin repo web URL (catalog `repoUrl`), e.g.
-     * `https://github.com/argyle-labs/sonarr`.
+     * Ignored: the holder resolves the repo from its own catalog by `name`.
      */
     repo_url: string;
     /**
@@ -10310,6 +10702,49 @@ export type SchemaListResponses = {
 
 export type SchemaListResponse = SchemaListResponses[keyof SchemaListResponses];
 
+export type SecretsBackendsListData = {
+  /**
+   * SecretBackendListArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/secrets.backends.list';
+};
+
+export type SecretsBackendsListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SecretsBackendsListError = SecretsBackendsListErrors[keyof SecretsBackendsListErrors];
+
+export type SecretsBackendsListResponses = {
+  /**
+   * SecretBackendListReport
+   *
+   * Tool result
+   */
+  200: {
+    backends: Array<SecretBackendEntry>;
+  };
+};
+
+export type SecretsBackendsListResponse =
+  SecretsBackendsListResponses[keyof SecretsBackendsListResponses];
+
 export type SecretsDeleteData = {
   /**
    * SecretDeleteArgs
@@ -10614,6 +11049,107 @@ export type SecretsListResponses = {
 };
 
 export type SecretsListResponse = SecretsListResponses[keyof SecretsListResponses];
+
+export type SecretsPutData = {
+  /**
+   * SecretPutArgs
+   */
+  body: {
+    name: string;
+    value?: string | null;
+    /**
+     * CLI only: read the value from stdin instead of `--value`.
+     */
+    valueStdin?: boolean;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/secrets.put';
+};
+
+export type SecretsPutErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SecretsPutError = SecretsPutErrors[keyof SecretsPutErrors];
+
+export type SecretsPutResponses = {
+  /**
+   * SecretValueChangeReport
+   *
+   * Tool result
+   */
+  200: {
+    backend: string;
+    name: string;
+  };
+};
+
+export type SecretsPutResponse = SecretsPutResponses[keyof SecretsPutResponses];
+
+export type SecretsRestoreData = {
+  /**
+   * SecretRestoreArgs
+   */
+  body: {
+    name: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/secrets.restore';
+};
+
+export type SecretsRestoreErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SecretsRestoreError = SecretsRestoreErrors[keyof SecretsRestoreErrors];
+
+export type SecretsRestoreResponses = {
+  /**
+   * SecretValueChangeReport
+   *
+   * Tool result
+   */
+  200: {
+    backend: string;
+    name: string;
+  };
+};
+
+export type SecretsRestoreResponse = SecretsRestoreResponses[keyof SecretsRestoreResponses];
 
 export type SecretsUpsertData = {
   /**
@@ -11106,6 +11642,9 @@ export type ServiceInstanceDeleteData = {
    * ServiceInstanceDeleteArgs
    */
   body: {
+    /**
+     * Instance id or `<provider>/<instance>` name.
+     */
     name: string;
   };
   path?: never;
@@ -11156,6 +11695,9 @@ export type ServiceInstanceDetailData = {
    * ServiceInstanceDetailArgs
    */
   body: {
+    /**
+     * Instance id or `<provider>/<instance>` name.
+     */
     name: string;
   };
   path?: never;
@@ -11188,12 +11730,235 @@ export type ServiceInstanceDetailResponses = {
    * Tool result
    */
   200: {
-    endpoint: ServiceInstanceEntry;
+    endpoint: ServiceInstanceView;
   };
 };
 
 export type ServiceInstanceDetailResponse =
   ServiceInstanceDetailResponses[keyof ServiceInstanceDetailResponses];
+
+export type ServiceInstanceEndpointCreateData = {
+  /**
+   * EndpointCreateArgs
+   */
+  body: {
+    /**
+     * Owning instance: id or `<provider>/<instance>`.
+     */
+    instance: string;
+    label?: string | null;
+    /**
+     * Wire protocol, e.g. `http`, `openai-compatible`, `ollama`.
+     */
+    protocol: string;
+    /**
+     * Repeatable. `llm` marks the endpoint as an LLM provider.
+     */
+    tags?: Array<string>;
+    /**
+     * Base URL: https to any host, or http to a private address or LAN name.
+     * No credentials, query, or fragment.
+     */
+    url: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/service.instance.endpoint.create';
+};
+
+export type ServiceInstanceEndpointCreateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ServiceInstanceEndpointCreateError =
+  ServiceInstanceEndpointCreateErrors[keyof ServiceInstanceEndpointCreateErrors];
+
+export type ServiceInstanceEndpointCreateResponses = {
+  /**
+   * EndpointOutput
+   *
+   * Tool result
+   */
+  200: {
+    endpoint: Endpoint;
+  };
+};
+
+export type ServiceInstanceEndpointCreateResponse =
+  ServiceInstanceEndpointCreateResponses[keyof ServiceInstanceEndpointCreateResponses];
+
+export type ServiceInstanceEndpointDeleteData = {
+  /**
+   * EndpointDeleteArgs
+   */
+  body: {
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/service.instance.endpoint.delete';
+};
+
+export type ServiceInstanceEndpointDeleteErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ServiceInstanceEndpointDeleteError =
+  ServiceInstanceEndpointDeleteErrors[keyof ServiceInstanceEndpointDeleteErrors];
+
+export type ServiceInstanceEndpointDeleteResponses = {
+  /**
+   * EndpointDeleteOutput
+   *
+   * Tool result
+   */
+  200: {
+    changed: boolean;
+    id: string;
+  };
+};
+
+export type ServiceInstanceEndpointDeleteResponse =
+  ServiceInstanceEndpointDeleteResponses[keyof ServiceInstanceEndpointDeleteResponses];
+
+export type ServiceInstanceEndpointListData = {
+  /**
+   * EndpointListArgs
+   */
+  body: {
+    /**
+     * Only endpoints of this instance (id or `<provider>/<instance>`).
+     */
+    instance?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/service.instance.endpoint.list';
+};
+
+export type ServiceInstanceEndpointListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ServiceInstanceEndpointListError =
+  ServiceInstanceEndpointListErrors[keyof ServiceInstanceEndpointListErrors];
+
+export type ServiceInstanceEndpointListResponses = {
+  /**
+   * EndpointListOutput
+   *
+   * Tool result
+   */
+  200: {
+    endpoints: Array<Endpoint>;
+  };
+};
+
+export type ServiceInstanceEndpointListResponse =
+  ServiceInstanceEndpointListResponses[keyof ServiceInstanceEndpointListResponses];
+
+export type ServiceInstanceEndpointUpdateData = {
+  /**
+   * EndpointUpdateArgs
+   */
+  body: {
+    id: string;
+    /**
+     * Empty string clears the label.
+     */
+    label?: string | null;
+    protocol?: string | null;
+    /**
+     * Replaces the whole tag set. Repeatable; `tags: []` clears every tag.
+     */
+    tags?: Array<string> | null;
+    url?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/service.instance.endpoint.update';
+};
+
+export type ServiceInstanceEndpointUpdateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ServiceInstanceEndpointUpdateError =
+  ServiceInstanceEndpointUpdateErrors[keyof ServiceInstanceEndpointUpdateErrors];
+
+export type ServiceInstanceEndpointUpdateResponses = {
+  /**
+   * EndpointUpdateOutput
+   *
+   * Tool result
+   */
+  200: {
+    applied: Array<string>;
+    endpoint: Endpoint;
+  };
+};
+
+export type ServiceInstanceEndpointUpdateResponse =
+  ServiceInstanceEndpointUpdateResponses[keyof ServiceInstanceEndpointUpdateResponses];
 
 export type ServiceInstanceListData = {
   /**
@@ -11205,7 +11970,7 @@ export type ServiceInstanceListData = {
      */
     cursor?: string | null;
     /**
-     * Max endpoints to return this page (clamped to [1, 200]; default 50).
+     * Max instances to return this page (clamped to [1, 200]; default 50).
      */
     limit?: number | null;
   };
@@ -11238,14 +12003,8 @@ export type ServiceInstanceListResponses = {
    * Tool result
    */
   200: {
-    endpoints?: Array<ServiceInstanceEntry>;
-    /**
-     * Opaque cursor for the next page, or absent on the last page.
-     */
+    endpoints?: Array<ServiceInstanceView>;
     nextCursor?: string | null;
-    /**
-     * Total endpoints across all pages.
-     */
     total?: number | null;
   };
 };
@@ -11986,6 +12745,167 @@ export type StorageListResponses = {
 
 export type StorageListResponse = StorageListResponses[keyof StorageListResponses];
 
+export type StorageLockData = {
+  /**
+   * StorageLockArgs
+   */
+  body: {
+    /**
+     * Who holds the lease, e.g. a job or user name.
+     */
+    holder?: string;
+    path?: string;
+    /**
+     * Lease length. Default 1h; capped by the quota config's `maxLeaseSecs`
+     * (default 24h).
+     */
+    ttlSecs?: number | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/storage.lock';
+};
+
+export type StorageLockErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type StorageLockError = StorageLockErrors[keyof StorageLockErrors];
+
+export type StorageLockResponses = {
+  /**
+   * Lease
+   *
+   * Tool result
+   */
+  200: {
+    expiresUnix: number;
+    holder: string;
+    id: string;
+    path: string;
+  };
+};
+
+export type StorageLockResponse = StorageLockResponses[keyof StorageLockResponses];
+
+export type StorageLockListData = {
+  /**
+   * StorageLockListArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.lock.list';
+};
+
+export type StorageLockListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type StorageLockListError = StorageLockListErrors[keyof StorageLockListErrors];
+
+export type StorageLockListResponses = {
+  /**
+   * StorageLockListOutput
+   *
+   * Tool result
+   */
+  200: {
+    active: Array<Lease>;
+    /**
+     * Active leases at or above a quota root; they protect nothing. Empty
+     * when the quota config cannot be loaded.
+     */
+    coveringRoot?: Array<Lease>;
+    /**
+     * Leases past their expiry; they protect nothing and are dropped by the
+     * next executing quota run.
+     */
+    expired: Array<Lease>;
+  };
+};
+
+export type StorageLockListResponse = StorageLockListResponses[keyof StorageLockListResponses];
+
+export type StorageLockResetData = {
+  /**
+   * StorageLockResetArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/storage.lock.reset';
+};
+
+export type StorageLockResetErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type StorageLockResetError = StorageLockResetErrors[keyof StorageLockResetErrors];
+
+export type StorageLockResetResponses = {
+  /**
+   * StorageLockResetOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * Where the unreadable lease file now lives.
+     */
+    movedTo: string;
+  };
+};
+
+export type StorageLockResetResponse = StorageLockResetResponses[keyof StorageLockResetResponses];
+
 export type StorageMountCreateData = {
   /**
    * StorageMountCreateArgs
@@ -12354,6 +13274,229 @@ export type StorageMountUpdateResponses = {
 export type StorageMountUpdateResponse =
   StorageMountUpdateResponses[keyof StorageMountUpdateResponses];
 
+export type StorageQuotaConfigUpsertData = {
+  /**
+   * StorageQuotaConfigUpsertArgs
+   */
+  body: {
+    /**
+     * Let the scheduled janitor delete on its own. Default false: it proposes
+     * the plan to a grant holder, who applies it with `storage.quota.enforce`.
+     */
+    autoApply?: boolean | null;
+    /**
+     * Directories every root must resolve strictly inside. `/`, `$HOME`, its
+     * ancestors and system directories are refused. The most specific scope
+     * that sets bases replaces every broader scope's bases.
+     */
+    bases?: Array<string>;
+    /**
+     * Per-class budgets. On the CLI, one JSON object per flag:
+     * `--budgets '{"class":"cargo-target","budgetBytes":1,"roots":["~/code*target"]}'`.
+     */
+    budgets?: Array<ClassBudget>;
+    /**
+     * Prune every container runtime's build cache down to this many bytes on
+     * every run. Absent leaves build caches alone. `dockerBuildCacheKeepBytes`
+     * is read as an alias so rows stored under the earlier key still apply.
+     */
+    buildCacheKeepBytes?: number | null;
+    /**
+     * Run the janitor on the scheduler. The verbs work whenever budgets exist.
+     */
+    enabled?: boolean | null;
+    /**
+     * Most bytes floor eviction may delete per run. Default 50 GiB.
+     */
+    floorMaxBytes?: number | null;
+    /**
+     * Most items floor eviction may delete per run. Default 20.
+     */
+    floorMaxUnits?: number | null;
+    /**
+     * Floor eviction only takes items untouched for at least this long. Default 6h.
+     */
+    floorMinAgeSecs?: number | null;
+    /**
+     * Minimum free space per volume, percent of its size. Default 15, max 90.
+     */
+    floorPct?: number | null;
+    /**
+     * Longest `storage.lock` lease this member grants. Default 24h.
+     */
+    maxLeaseSecs?: number | null;
+    /**
+     * Remove every container runtime's dangling images on every run.
+     */
+    pruneDanglingImages?: boolean | null;
+    /**
+     * `fleet`, `class:<name>` (e.g. `class:ci-runner`) or `member:<id>`; the
+     * most specific scope wins per field and per path class. Defaults to this
+     * member.
+     */
+    scope?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/storage.quota.config.upsert';
+};
+
+export type StorageQuotaConfigUpsertErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type StorageQuotaConfigUpsertError =
+  StorageQuotaConfigUpsertErrors[keyof StorageQuotaConfigUpsertErrors];
+
+export type StorageQuotaConfigUpsertResponses = {
+  /**
+   * StorageQuotaConfigUpsertOutput
+   *
+   * Tool result
+   */
+  200: {
+    config: QuotaConfig;
+    scope: string;
+    warning?: string | null;
+  };
+};
+
+export type StorageQuotaConfigUpsertResponse =
+  StorageQuotaConfigUpsertResponses[keyof StorageQuotaConfigUpsertResponses];
+
+export type StorageQuotaEnforceData = {
+  /**
+   * StorageQuotaEnforceArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/storage.quota.enforce';
+};
+
+export type StorageQuotaEnforceErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type StorageQuotaEnforceError = StorageQuotaEnforceErrors[keyof StorageQuotaEnforceErrors];
+
+export type StorageQuotaEnforceResponses = {
+  /**
+   * StorageQuotaEnforceOutput
+   *
+   * Tool result
+   */
+  200: {
+    buildCache?: Array<BuildCachePrune>;
+    danglingImages?: Array<DanglingImagePrune>;
+    dryRun: boolean;
+    evictions: Array<Eviction>;
+    /**
+     * Storage leases past their expiry: listed on a dry run, dropped otherwise.
+     */
+    expiredLeases?: Array<Lease>;
+    floorShortfalls?: Array<FloorShortfall>;
+    freedBytes: number;
+    /**
+     * Configured bases refused on this member; nothing under them was considered.
+     */
+    refusedBases?: Array<RefusedRoot>;
+    refusedRoots?: Array<RefusedRoot>;
+  };
+};
+
+export type StorageQuotaEnforceResponse =
+  StorageQuotaEnforceResponses[keyof StorageQuotaEnforceResponses];
+
+export type StorageQuotaListData = {
+  /**
+   * StorageQuotaListArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.quota.list';
+};
+
+export type StorageQuotaListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type StorageQuotaListError = StorageQuotaListErrors[keyof StorageQuotaListErrors];
+
+export type StorageQuotaListResponses = {
+  /**
+   * StorageQuotaListOutput
+   *
+   * Tool result
+   */
+  200: {
+    classes: Array<ClassReport>;
+    configured: boolean;
+    enabled: boolean;
+    floorPct: number;
+    /**
+     * Stored scopes skipped because their writer could not be trusted, as `name@owner`.
+     */
+    ignoredLayers?: Array<string>;
+    /**
+     * Scopes the effective config was merged from, least specific first.
+     */
+    layers?: Array<string>;
+    refusedBases?: Array<RefusedRoot>;
+    volumes: Array<VolumeReport>;
+  };
+};
+
+export type StorageQuotaListResponse = StorageQuotaListResponses[keyof StorageQuotaListResponses];
+
 export type StorageReplicationCreateData = {
   /**
    * StorageReplicationCreateArgs
@@ -12638,6 +13781,7 @@ export type StorageShareCreateData = {
   body: {
     backend: string;
     credential?: string | null;
+    fleetExport: boolean;
     fstype: string;
     id: string;
     name: string;
@@ -12648,6 +13792,7 @@ export type StorageShareCreateData = {
      * or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
      */
     routes?: Array<Route>;
+    syncTargets: string;
   };
   path?: never;
   query?: {
@@ -12966,6 +14111,7 @@ export type StorageShareUpdateData = {
     backend?: string | null;
     credential?: string | null;
     enabled?: boolean | null;
+    fleetExport?: boolean | null;
     fstype?: string | null;
     id?: string | null;
     /**
@@ -13005,6 +14151,10 @@ export type StorageShareUpdateData = {
      * to the drained route's `value` (host).
      */
     sourcePeer?: string | null;
+    /**
+     * JSON array of `SyncTargetSpec`. Pass an empty string to clear it.
+     */
+    syncTargets?: string | null;
     /**
      * `action=reboot_source`: overall seconds to wait for the source's nfsd to
      * answer again after the reboot before giving up. Defaults to 300.
@@ -13049,6 +14199,56 @@ export type StorageShareUpdateResponses = {
 
 export type StorageShareUpdateResponse =
   StorageShareUpdateResponses[keyof StorageShareUpdateResponses];
+
+export type StorageUnlockData = {
+  /**
+   * StorageUnlockArgs
+   */
+  body: {
+    id?: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/storage.unlock';
+};
+
+export type StorageUnlockErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type StorageUnlockError = StorageUnlockErrors[keyof StorageUnlockErrors];
+
+export type StorageUnlockResponses = {
+  /**
+   * Lease
+   *
+   * Tool result
+   */
+  200: {
+    expiresUnix: number;
+    holder: string;
+    id: string;
+    path: string;
+  };
+};
+
+export type StorageUnlockResponse = StorageUnlockResponses[keyof StorageUnlockResponses];
 
 export type SystemBuildData = {
   /**
@@ -13487,6 +14687,65 @@ export type SystemDetailResponses = {
 };
 
 export type SystemDetailResponse = SystemDetailResponses[keyof SystemDetailResponses];
+
+export type SystemDiskUsageData = {
+  /**
+   * DiskUsageArgs
+   */
+  body: {
+    limit?: number | null;
+    maxSecs?: number | null;
+    /**
+     * Defaults to the home directory.
+     */
+    path?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/system.disk_usage';
+};
+
+export type SystemDiskUsageErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemDiskUsageError = SystemDiskUsageErrors[keyof SystemDiskUsageErrors];
+
+export type SystemDiskUsageResponses = {
+  /**
+   * DiskUsageOutput
+   *
+   * Tool result
+   */
+  200: {
+    entries: Array<DiskUsageEntry>;
+    filesystemAvailableBytes?: number | null;
+    filesystemTotalBytes?: number | null;
+    path: string;
+    /**
+     * Set when the time budget cut the scan short; affected sizes are a lower bound.
+     */
+    truncated: boolean;
+  };
+};
+
+export type SystemDiskUsageResponse = SystemDiskUsageResponses[keyof SystemDiskUsageResponses];
 
 export type SystemHealthData = {
   /**
@@ -14069,6 +15328,60 @@ export type SystemMeshDeleteResponses = {
 
 export type SystemMeshDeleteResponse = SystemMeshDeleteResponses[keyof SystemMeshDeleteResponses];
 
+export type SystemMeshTierUpdateData = {
+  /**
+   * MeshTierArgs
+   *
+   * Args for `system.mesh.tier.update`; required fields are validated per
+   * `action` at dispatch.
+   */
+  body: {
+    action?: MeshTierAction & unknown;
+    /**
+     * (promote, demote) Target system. Omit to demote this member.
+     */
+    id?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/system.mesh.tier.update';
+};
+
+export type SystemMeshTierUpdateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemMeshTierUpdateError =
+  SystemMeshTierUpdateErrors[keyof SystemMeshTierUpdateErrors];
+
+export type SystemMeshTierUpdateResponses = {
+  /**
+   * MeshTierOutput
+   *
+   * Tagged result of `system.mesh.tier.update`, one variant per action.
+   */
+  200: MeshSettingsOutput;
+};
+
+export type SystemMeshTierUpdateResponse =
+  SystemMeshTierUpdateResponses[keyof SystemMeshTierUpdateResponses];
+
 export type SystemMeshUpdateData = {
   /**
    * MeshUpdateArgs
@@ -14080,6 +15393,7 @@ export type SystemMeshUpdateData = {
     action?: MeshUpdateAction & unknown;
     /**
      * (cancel_offer) Joiner address whose outbound offer(s) to clear; use `id` when several joiners share it.
+     * (rejoin) Address of the CA holder that issued `token`.
      */
     addr?: string | null;
     /**
@@ -14087,23 +15401,23 @@ export type SystemMeshUpdateData = {
      */
     grant?: PromotionGrant | null;
     /**
-     * (trust/recover/unpin/cancel_offer) Target system.
+     * (recover/unpin/cancel_offer) Target system.
      */
     id?: string | null;
-    /**
-     * (trust) New trust value.
-     */
-    on?: boolean | null;
     /**
      * (sync) Optional source-peer filter (hostname / peer_id / addr).
      */
     peer?: string | null;
     /**
-     * (settings) Member tier: `true` = secure (may hold other members'
-     * secrets), `false` = insecure (holds only its own). `true` needs a
-     * mesh-CA-signed `grant` (see `promote`); `None` reads the current tier.
+     * (settings) `true` accepts a mesh-CA-signed `grant` and makes this
+     * member secure (see `system.mesh.tier.update --action promote`); `None`
+     * reads the current tier. Demote with `system.mesh.tier.update --action demote`.
      */
     secure?: boolean | null;
+    /**
+     * (rejoin) Join token from `action=join_token` on a CA holder.
+     */
+    token?: string | null;
   };
   path?: never;
   query?: {
@@ -14140,12 +15454,13 @@ export type SystemMeshUpdateResponses = {
    */
   200:
     | MeshSettingsOutput
-    | MeshTrustOutput
     | MeshSyncOutput
     | MeshRecoverOutput
     | MeshCancelOfferOutput
     | MeshUnpinOutput
-    | MeshJoinTokenOutput;
+    | MeshJoinTokenOutput
+    | MeshAcceptOutput
+    | MeshRequireBoundOutput;
 };
 
 export type SystemMeshUpdateResponse = SystemMeshUpdateResponses[keyof SystemMeshUpdateResponses];
@@ -14225,6 +15540,58 @@ export type SystemProfileResponses = {
 };
 
 export type SystemProfileResponse = SystemProfileResponses[keyof SystemProfileResponses];
+
+export type SystemRefusalDetailData = {
+  /**
+   * RefusalDetailArgs
+   */
+  body: {
+    /**
+     * Turn refusal detail on (`true`) or off (`false`). Omit to read the
+     * current setting.
+     */
+    enabled?: boolean | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/system.refusal_detail';
+};
+
+export type SystemRefusalDetailErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SystemRefusalDetailError = SystemRefusalDetailErrors[keyof SystemRefusalDetailErrors];
+
+export type SystemRefusalDetailResponses = {
+  /**
+   * RefusalDetailOutput
+   *
+   * Tool result
+   */
+  200: {
+    enabled: boolean;
+  };
+};
+
+export type SystemRefusalDetailResponse =
+  SystemRefusalDetailResponses[keyof SystemRefusalDetailResponses];
 
 export type SystemRemediationGetData = {
   /**
@@ -14598,9 +15965,11 @@ export type SystemUpdateData = {
   /**
    * SystemUpdateArgs
    *
-   * Args for [`system_update`]. Every field is optional; omit-all = read-only
-   * state probe (returns current_version / channel / channels / pinned_to /
-   * available_versions + pagination).
+   * Args for [`system_update`]. Every field is optional; omit-all APPLIES the
+   * channel-latest update fleet-wide (every joined system, then every
+   * installed plugin on every one) — fire by default, `dryRun`/`--dry-run` is
+   * the opt-in preview (returns current_version / channel / channels /
+   * pinned_to / available_versions + pagination without changing anything).
    *
    * One tool, many surfaces:
    * - orca binary: `channel`, `version` (one-shot, no pin), `dev_source`, `clear_dev_source`
@@ -14650,8 +16019,8 @@ export type SystemUpdateData = {
      * which is what pushes the cheapest, safest form of the call past an MCP
      * client's idle timeout (#626).
      *
-     * Read-only by nature, but accepted with `--execute` too, where it means
-     * "roll the daemons, leave plugins alone".
+     * Still applies by default — this just means "roll the daemons, leave
+     * plugins alone" instead of skipping the plugin phase's read.
      */
     daemons_only?: boolean;
     /**
@@ -14663,11 +16032,11 @@ export type SystemUpdateData = {
      */
     dev_source?: string | null;
     /**
-     * Actually apply the channel-latest update. Updates are DRY RUN by default:
-     * a bare `orca system update` probes current→latest and reports whether an
-     * update is available WITHOUT applying it. Pass `--execute` to apply. An
-     * explicit `--version` already implies apply (a deliberate operator action)
-     * and does not need this flag; `dryRun: true` overrides both.
+     * Leg-level apply signal. A direct call (`self_only` unset) applies by
+     * default and ignores this; a `self_only` leg applies only when this (or
+     * `version`) is set, because every controller, old or new, spells it
+     * explicitly on its legs and an old controller's probes send `false`
+     * without a wire `dryRun`. `dryRun` still overrides it.
      */
     execute?: boolean;
     /**
