@@ -142,6 +142,16 @@ jobs:
           working-directory: ui
           install: 'false'
           command: npm run lint
+      # Fails when a story marked done has a pending platform path, or a story,
+      # coverage entry and capture-step registry disagree.
+      - name: Story coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui
+        run: npm run journeys:coverage
+      - name: Story tools
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui
+        run: npm run test:tools
       - name: prettier
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         uses: argyle-labs/.github/.github/actions/prettier@main
