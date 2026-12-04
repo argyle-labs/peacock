@@ -42,12 +42,14 @@ export function approvalPlan({
     return result.failed ? [`${story} ${step}: ${describe(result)}`] : [];
   });
   const copies = required.flatMap(platform =>
-    steps.map(step => ({
-      platform,
-      step,
-      from: captureFile(roots, platform, story, step),
-      to: join(destRoot, platform, story, `${step}.png`),
-    })),
+    steps.flatMap(step =>
+      ['png', 'json'].map(extension => ({
+        platform,
+        step,
+        from: captureFile(roots, platform, story, step, extension),
+        to: join(destRoot, platform, story, `${step}.${extension}`),
+      })),
+    ),
   );
   return { failures, copies: failures.length ? [] : copies };
 }
@@ -81,5 +83,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     mkdirSync(dirname(copy.to), { recursive: true });
     copyFileSync(copy.from, copy.to);
   }
-  console.log(`approved ${copies.length} screenshots for ${story} into docs/screenshots`);
+  console.log(
+    `approved ${copies.length} screenshots and structures for ${story} into docs/screenshots`,
+  );
 }

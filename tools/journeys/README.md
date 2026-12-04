@@ -32,7 +32,7 @@ Each story names its capture steps once, in `journeys/steps.json`, with the cont
 }
 ```
 
-`npm run journeys:coverage` fails a step with no `must`.
+Only `must` anchors a step's content to its story: the cross-platform check proves the platforms agree with each other, not that any of them shows what the story asks for. `npm run journeys:coverage`, compare and approve all fail a step with no `must`, and compare and approve fail a required structure with no items.
 
 ## Checks
 
@@ -124,7 +124,7 @@ npm run journeys:approve -- accounts/sign-in --captures ../../orca-ios/journey-c
 - Each `--captures` root is searched for every platform after peacock's own `journey-captures`.
 - A platform is required once its coverage path is `spec`, and a required platform with no PNG or no structure JSON fails the step.
 - Compare prints `PASS`, `FAIL`, or `SINGLE` ("single platform, content not compared") per step, with each platform's difference from its baseline.
-- Approve copies into `docs/screenshots/<platform>/<story>/<step>.png` only when every step passes both the content checks and the baseline check; otherwise it lists the failing steps and copies nothing.
+- Approve copies the PNG and its structure JSON into `docs/screenshots/<platform>/<story>/<step>.png` and `.json` only when every step passes both the content checks and the baseline check; otherwise it lists the failing steps and copies nothing.
 
 ## Web
 

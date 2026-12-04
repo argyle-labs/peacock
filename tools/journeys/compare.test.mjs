@@ -165,7 +165,15 @@ it('reports a single-platform step as content not compared', () => {
     images: { 'web-phone': phone([1, 2, 3]) },
     structures: { 'web-phone': signIn },
     required: ['web-phone'],
+    content: { must: ['Sign in'] },
   });
   assert.equal(verdictOf(result), 'SINGLE');
   assert.equal(describe(result), 'single platform, content not compared, web-phone no baseline');
+});
+
+it('fails a step with no required content or a required structure with no items', () => {
+  assert.deepEqual(step({ content: { must: [] } }).missing, [
+    'required content (no must in journeys/steps.json)',
+  ]);
+  assert.deepEqual(step({ structures: { 'web-phone': signIn, ios: [] } }).missing, ['ios content']);
 });

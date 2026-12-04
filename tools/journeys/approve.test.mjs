@@ -47,7 +47,9 @@ it('copies each required platform from whichever captures root holds it', () => 
     copies.map(copy => [copy.from, copy.to]),
     [
       [join(web, 'web-phone', story, 'empty.png'), `/d/web-phone/${story}/empty.png`],
+      [join(web, 'web-phone', story, 'empty.json'), `/d/web-phone/${story}/empty.json`],
       [join(ios, 'ios', story, 'empty.png'), `/d/ios/${story}/empty.png`],
+      [join(ios, 'ios', story, 'empty.json'), `/d/ios/${story}/empty.json`],
     ],
   );
 });
@@ -117,4 +119,17 @@ it('fails an unbaselined step of a done story unless approved with --new', () =>
     /baseline missing/,
   );
   assert.deepEqual(plan([root], ['web-phone'], approved).failures, []);
+});
+
+it('refuses a step with no required content or an empty structure', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cap-'));
+  capture(root, 'web-phone');
+  capture(root, 'ios', { structure: [] });
+  const empty = plan([root], ['web-phone', 'ios']);
+  assert.match(empty.failures[0], /ios content missing/);
+  const unanchored = plan([root], ['web-phone'], '/d', { content: () => ({ must: [] }) });
+  assert.match(
+    unanchored.failures[0],
+    /required content \(no must in journeys\/steps.json\) missing/,
+  );
 });

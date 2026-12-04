@@ -161,6 +161,8 @@ export function compareStep({
   const missing = [
     ...required.filter(name => !images[name]),
     ...required.filter(name => !structures[name]).map(name => `${name} structure`),
+    ...required.filter(name => structures[name]?.length === 0).map(name => `${name} content`),
+    ...(must.length ? [] : ['required content (no must in journeys/steps.json)']),
   ];
   const withStructure = required.filter(name => structures[name]);
   const lacking = withStructure.flatMap(name =>
