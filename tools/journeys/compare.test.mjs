@@ -76,7 +76,7 @@ it('fails a step when a required path has no capture', () => {
   const result = compareStep({ 'web-phone': phone([1, 2, 3]) }, ['web-phone', 'ios'], [], {
     'web-phone': [],
   });
-  assert.deepEqual(result.missing, ['ios', 'ios structure']);
+  assert.deepEqual(result.missing, ['ios']);
   assert.equal(result.failed, true);
 });
 
@@ -86,4 +86,12 @@ it('reports a single-platform step as not compared', () => {
   });
   assert.equal(verdictOf(result), 'SINGLE');
   assert.equal(describe(result), 'single platform, not compared');
+});
+
+it('compares a native capture with no structure pixel only', () => {
+  const images = { 'web-phone': phone([1, 2, 3]), ios: phone([1, 2, 3]) };
+  const result = compareStep(images, ['web-phone', 'ios'], [], { 'web-phone': [] });
+  assert.equal(result.failed, false);
+  assert.deepEqual(result.pixelOnly, ['ios']);
+  assert.match(describe(result), /ios pixel only/);
 });

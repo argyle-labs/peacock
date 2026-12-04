@@ -27,7 +27,7 @@ it('copies each required platform from whichever captures root holds it', () => 
   const web = mkdtempSync(join(tmpdir(), 'web-'));
   const ios = mkdtempSync(join(tmpdir(), 'ios-'));
   capture(web, 'web-phone');
-  capture(ios, 'ios');
+  capture(ios, 'ios', { structure: false });
   const { failures, copies } = plan([web, ios], ['web-phone', 'ios']);
   assert.deepEqual(failures, []);
   assert.deepEqual(

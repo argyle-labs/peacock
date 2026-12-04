@@ -4,8 +4,7 @@ import { compareStep } from './compare.mjs';
 import { decodePng } from './png.mjs';
 import { platforms, repoRoot } from './registry.mjs';
 
-export const defaultRoot = () =>
-  process.env.JOURNEYS_CAPTURE ?? join(repoRoot, 'journey-captures');
+export const defaultRoot = () => process.env.JOURNEYS_CAPTURE ?? join(repoRoot, 'journey-captures');
 
 export function parseArgs(argv) {
   const roots = [defaultRoot()];

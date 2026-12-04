@@ -22,6 +22,7 @@
     "journeys:capture": "npm run journeys:capture -w @peacock/app",
     "journeys:compare": "node ../tools/journeys/cli.mjs",
     "journeys:approve": "node ../tools/journeys/approve.mjs",
+    "journeys:mock-server": "node --experimental-strip-types --no-warnings ../tools/journeys/mock-server.mjs",
     "test:tools": "node --test \"../tools/**/*.test.mjs\"",
     "lint": "eslint . && npm run lint:design && npm run journeys:coverage && npm run lint:stories",
     "lint:design": "node ../tools/lint/design-boards.mjs",

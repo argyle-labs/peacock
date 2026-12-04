@@ -112,20 +112,25 @@ export function pairsOf(names) {
   return names.flatMap((first, index) => names.slice(index + 1).map(second => [first, second]));
 }
 
+// Web writes its structure on every capture, so it is required there; native
+// captures may omit it and are then compared pixel only.
 export function compareStep(images, required, ignored = [], structures = {}) {
   const present = Object.keys(images).filter(name => images[name]);
   const missing = [
     ...required.filter(name => !images[name]),
-    ...required.filter(name => !structures[name]).map(name => `${name} structure`),
+    ...required
+      .filter(name => name === 'web-phone' && !structures[name])
+      .map(name => `${name} structure`),
   ];
+  const pixelOnly = required.filter(
+    name => name !== 'web-phone' && images[name] && !structures[name],
+  );
   const structural = pairsOf(required.filter(name => structures[name])).map(([a, b]) => ({
     a,
     b,
     mismatches: compareStructure(structures[a], structures[b]),
   }));
-  const normalised = Object.fromEntries(
-    present.map(name => [name, normalise(images[name], name)]),
-  );
+  const normalised = Object.fromEntries(present.map(name => [name, normalise(images[name], name)]));
   for (const image of Object.values(normalised)) blank(image, ignored);
   const pairs = pairsOf(present).map(([a, b]) => {
     const { ratio, image } = diffImages(normalised[a], normalised[b]);
@@ -133,6 +138,7 @@ export function compareStep(images, required, ignored = [], structures = {}) {
   });
   return {
     missing,
+    pixelOnly,
     single: present.length < 2,
     pairs,
     structural,
@@ -154,6 +160,7 @@ export function describe(result) {
   return [
     ...result.missing.map(name => `${name} missing`),
     ...(result.single && !result.failed ? ['single platform, not compared'] : []),
+    ...result.pixelOnly.map(name => `${name} pixel only`),
     ...result.pairs.map(pair => `${pair.a} vs ${pair.b} ${(pair.ratio * 100).toFixed(2)}%`),
     ...result.structural.flatMap(pair =>
       pair.mismatches.map(mismatch => `${pair.a} vs ${pair.b}: ${mismatch}`),
