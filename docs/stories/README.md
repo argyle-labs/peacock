@@ -30,7 +30,7 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 
 | Story | As a… | Web | iOS | Android |
 | --- | --- | --- | --- | --- |
-| [See every system](systems/see-systems.md) | operator | pending | pending | pending |
+| [See every system](systems/see-systems.md) | operator | in progress | pending | pending |
 | [Open a system](systems/open-a-system.md) | operator | pending | pending | pending |
 | [Change a system state](systems/change-system-state.md) | operator | pending | pending | pending |
 | [Back up and restore a system](systems/back-up-and-restore.md) | operator | pending | pending | pending |

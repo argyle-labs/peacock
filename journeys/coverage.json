@@ -242,7 +242,7 @@
   "systems/see-systems": {
     "status": "in-progress",
     "web": {
-      "state": "pending",
+      "state": "spec",
       "journey": "ui/packages/app/e2e/journey-see-systems.spec.ts",
       "screen": "SeeSystemsScreen"
     },

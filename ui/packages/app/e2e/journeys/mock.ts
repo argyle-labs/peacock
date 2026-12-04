@@ -102,7 +102,7 @@ export const fleet: MeshInstancesOutput = {
   ],
   stale: [
     {
-      addr: '192.0.2.13:12000',
+      addr: '192.0.2.13',
       hostname: 'freyr',
       id: '0193a6f0-0000-7000-8000-000000000004',
       last_seen_at: nowSecs - 3 * 3600,

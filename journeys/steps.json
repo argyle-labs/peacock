@@ -6,5 +6,11 @@
       "wrong-password",
       "signed-in"
     ]
+  },
+  "systems/see-systems": {
+    "flow": "see-systems",
+    "steps": [
+      "roster"
+    ]
   }
 }
