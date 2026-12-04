@@ -28,7 +28,8 @@ const paint = (image, x0, y0, x1, y1, [r, g, b]) => {
   return image;
 };
 
-const phone = color => solid(CANVAS.width * 3, CANVAS.height * 3, color);
+const SCALE = 2;
+const phone = color => solid(CANVAS.width * SCALE, CANVAS.height * SCALE, color);
 
 it('pairs every platform with every other once', () => {
   assert.deepEqual(pairsOf(['web-phone', 'ios', 'android']), [
@@ -52,13 +53,13 @@ it('scales every capture to the canvas', () => {
 
 it('ignores differences inside the status bar and home indicator masks', () => {
   const bar = phone([200, 200, 200]);
-  paint(bar, 0, 0, bar.width, MASK.top * 3, [0, 0, 0]);
-  paint(bar, 0, bar.height - MASK.bottom * 3, bar.width, bar.height, [0, 0, 0]);
+  paint(bar, 0, 0, bar.width, MASK.top * SCALE, [0, 0, 0]);
+  paint(bar, 0, bar.height - MASK.bottom * SCALE, bar.width, bar.height, [0, 0, 0]);
   assert.equal(diffImages(normalise(phone([200, 200, 200])), normalise(bar)).ratio, 0);
 });
 
 it('counts differences below the masks', () => {
-  const changed = paint(phone([200, 200, 200]), 0, 600, CANVAS.width * 3, 1200, [0, 0, 0]);
+  const changed = paint(phone([200, 200, 200]), 0, 400, CANVAS.width * SCALE, 800, [0, 0, 0]);
   const { ratio } = diffImages(normalise(phone([200, 200, 200])), normalise(changed));
   assert.ok(ratio > DIFF_THRESHOLD);
   assert.ok(exceeds(ratio));
