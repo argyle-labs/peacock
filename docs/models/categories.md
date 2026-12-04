@@ -21,6 +21,7 @@ Recorded from the 2026-11-26 interview. Orca core defines the catalog. Plugins d
 - Orca core defines one standard set of verbs shared by every category: `view`, `create`, `update`, `delete`, `start`, `stop`, `restart`, `backup`, `restore`, `upgrade`, `logs`, `exec`.
 - A category or plugin implements only the verbs it needs. A verb that isn't implemented is not offered, and nothing shows it.
 - Categories add their own verbs only when no standard verb fits (e.g. `request`, `play`).
+- Moving or migrating a workload or VM is `update` changing its placement target (decided 2026-12-03). There is no move verb; it produces a dry-run plan and is high-risk.
 - `exec` is a last resort. An operation uses one of the other verbs unless none fits, and `exec` is used only when it is necessary.
 
 ## Risk

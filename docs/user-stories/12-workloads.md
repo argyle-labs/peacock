@@ -8,7 +8,7 @@ Workloads are rows in the one Systems tree (story 08) under the "just workloads"
 
 ## Preconditions
 
-- Operator holds `systems.<kind>:create` / `:update` on the target and the workload's category grant. Scale to 0 is `:stop`; runner role is `systems.host:update`.
+- Operator holds `systems.<kind>:create` / `:update` on the target and the workload's category grant. Move is `:update` on the workload (changing its placement target); scale to 0 is `:stop`; runner role is `systems.host:update`.
 - At least one workload exists (or none, for empty).
 
 ## Screen states
@@ -23,7 +23,7 @@ Workloads are rows in the one Systems tree (story 08) under the "just workloads"
 
 - [ ] Each workload shows its current system, replica count and state.
 - [ ] Run asks for a target system; candidates come from the server, ranked, with the reason for each exclusion.
-- [ ] Move shows a plan: source, target, data moved, downtime, risk; it goes through the approval gate when high risk.
+- [ ] Move is an `update` of the workload's placement target. It is high-risk: it always shows the server's dry-run plan (source, target, data moved, downtime) and goes through the approval gate.
 - [ ] Scale to 0 shows what depends on the workload and keeps its config.
 - [ ] Scaled-to-0 workloads show as stopped with a "scale up" action.
 - [ ] Runner role is a per-system toggle showing current jobs and capacity; disabling it drains rather than kills, per server plan.
@@ -41,23 +41,20 @@ Workloads are rows in the one Systems tree (story 08) under the "just workloads"
 - spec.list, spec.detail
 - deploy.list
 - runner role: TBD
-- workload move/scale: TBD
+- workload move: `service.instance.update` / `container.update` with a placement target: TBD (no target field verified)
+- workload scale: TBD
 - workload change event: TBD
 
 ## Logic placement
 
 - Server: candidate ranking, placement constraints, move and drain plans, risk.
 - SDK: pending state, subscription.
-- UI: renders; forwards `run(specId, targetId)`, `move(workloadId, targetId)`, `scale(workloadId, n)`, `setRunner(systemId, on)`.
-
-## Open (unresolved against existing docs)
-
-- Move has no standard verb (`categories.md`); gap 16 lists move/migrate as missing. Mapping it to `update` with a new target, or adding a verb, needs a decision.
+- UI: renders; forwards `run(specId, targetId)`, `update(workloadId, {target: targetId})`, `scale(workloadId, n)`, `setRunner(systemId, on)`.
 
 ## Missing in orca
 
 - Unified workload noun covering service instances, containers and guests.
-- `workload.move` (or `service.instance.update` with target) with dry-run plan — the "move/migrate" verb from model gap 16.
+- Placement target field on `service.instance.update` / `container.update` (and guest update), with a dry-run plan marked high-risk, so move is an `update`.
 - Scale to zero / scale up (`replicas`) on service instances.
 - Placement candidates with exclusion reasons.
 - Runner role: per-system flag, current jobs, capacity, drain.
