@@ -23,7 +23,7 @@ from it, so that I can recover a system without hand steps.
 - [ ] Schedule and next run are shown; overdue backups are flagged.
 - [ ] "Back up now" shows progress by push and adds the new row when done.
 - [ ] "Verify" runs a check and updates the checksum status.
-- [ ] Restore shows a dry-run plan (what is overwritten, downtime, target) and goes through the approval gate.
+- [ ] Restore shows a dry-run plan (what is overwritten, downtime, target) and applies after step-up re-auth by the grant holder; no second approver.
 - [ ] Restore can target this system or a different one where the server allows it.
 - [ ] The UI renders the server's plan object as-is; the same plan is what CLI and MCP show, and a high-risk apply without a planId is refused by the server.
 - [ ] Restore scope is whole system here; single-service and single-file restore are flow `data-04`.
@@ -33,7 +33,7 @@ from it, so that I can recover a system without hand steps.
 ## Primitives and patterns
 
 - exists: DataTable, Badge, Button, ProgressBar, Modal, SectionHead
-- new: EmptyState, Skeleton, Banner, PlanView, ApprovalGate, RiskBadge, Select, Toast
+- new: EmptyState, Skeleton, Banner, PlanView, RiskBadge, Select, Toast
 
 ## Orca tools and events
 

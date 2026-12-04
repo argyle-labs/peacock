@@ -19,7 +19,7 @@ and risk first, so that I can change a system's state without surprises.
 ## Acceptance criteria
 
 - [ ] A high-risk action first requests a dry run and shows the plan (steps, affected workloads, downtime, risk); the operator confirms before it runs. Other actions execute directly (plans.md).
-- [ ] Risk is declared at action time by the server; high risk needs step-up and goes through the approval gate (story 02).
+- [ ] Risk is declared at action time by the server; high risk needs step-up re-auth before apply.
 - [ ] Update shows current and target version and uses the rollout view of story 04 for many systems.
 - [ ] Updating an asleep system shows "deferred until wake" with the option to wake first; the server decides.
 - [ ] Reboot of a host lists the guests and workloads that go down with it (story 06).
@@ -29,7 +29,7 @@ and risk first, so that I can change a system's state without surprises.
 - [ ] The UI renders the server's plan object as-is; the same plan is what CLI and MCP show, and a high-risk apply without a planId is refused by the server.
 - [ ] Any holder of the action's grant may confirm a plan, not only the person who requested it.
 - [ ] A plan shows its expiry (about 15 minutes); an expired plan cannot be confirmed and offers re-plan.
-- [ ] A risky plan needs a second approver through the approval gate (story 02) before it runs.
+- [ ] A risky plan is applied by the grant holder after the plan and step-up re-auth; there is no second-person approval.
 - [ ] The result links to the audit record and to the rollback for that apply.
 - [ ] Confirm sends one intent tied to the plan id. If state changed, the server refuses and returns a fresh plan with the reason; the UI shows both.
 - [ ] Result shows success or failure with reason and timestamp; the action appears in history.
@@ -40,7 +40,7 @@ and risk first, so that I can change a system's state without surprises.
 ## Primitives and patterns
 
 - exists: Button, Modal, Badge, StatusDot, ProgressBar, DataTable
-- new: ActionBar, PlanView, ApprovalGate, RiskBadge, Banner, Toast, Stepper, HostResultList
+- new: ActionBar, PlanView, RiskBadge, Banner, Toast, Stepper, HostResultList
 
 ## Orca tools and events
 

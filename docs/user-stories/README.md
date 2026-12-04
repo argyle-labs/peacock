@@ -47,7 +47,7 @@ The same composite ships in the app; stories are not a separate implementation.
 | # | Story | Status |
 | --- | --- | --- |
 | 01 | [Mount health](01-mount-health.md) | draft |
-| 02 | [Approval gate](02-approval-gate.md) | draft |
+| 02 | [Approval gate](02-approval-gate.md) | deferred: no second approver at this time |
 | 03 | [Tool actions and instance scope](03-tool-actions-instance-scope.md) | draft |
 | 04 | [Fleet update rollout](04-fleet-update-rollout.md) | draft |
 | 05 | [Notifications inbox](05-notifications-inbox.md) | draft |

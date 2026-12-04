@@ -23,7 +23,7 @@ Workloads are rows in the one Systems tree (story 08) under the "just workloads"
 
 - [ ] Each workload shows its current system, replica count and state.
 - [ ] Run asks for a target system; candidates come from the server, ranked, with the reason for each exclusion.
-- [ ] Move is an `update` of the workload's placement target. It is high-risk: it always shows the server's dry-run plan (source, target, data moved, downtime) and goes through the approval gate.
+- [ ] Move is an `update` of the workload's placement target. It is high-risk: it always shows the server's dry-run plan (source, target, data moved, downtime) and applies after step-up re-auth by the grant holder; no second approver.
 - [ ] Scale to 0 shows what depends on the workload and keeps its config.
 - [ ] Scaled-to-0 workloads show as stopped with a "scale up" action.
 - [ ] Runner role is a per-system toggle showing current jobs and capacity; disabling it drains rather than kills, per server plan.
@@ -32,7 +32,7 @@ Workloads are rows in the one Systems tree (story 08) under the "just workloads"
 ## Primitives and patterns
 
 - exists: DataTable, Badge, StatusDot, Button, ToggleSwitch, Modal, Drawer
-- new: EmptyState, Skeleton, Banner, Select, PlanView, ApprovalGate, TargetPicker, Toast
+- new: EmptyState, Skeleton, Banner, Select, PlanView, TargetPicker, Toast
 
 ## Orca tools and events
 

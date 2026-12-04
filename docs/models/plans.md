@@ -10,7 +10,7 @@ Recorded from the 2026-11-26 interview.
 ## Who applies, expiry, audit (decided 2026-12-03)
 - Anyone holding the action's grant may apply a plan.
 - A plan expires after about 15 minutes, or as soon as the targeted state changes; it must then be re-planned.
-- Risky plans need a second approver, per the approval-gate story (02).
+- A risky plan is applied by the grant holder after the dry-run plan and step-up re-auth. There is no second-person approval at this time (revised 2026-12-03).
 - Every plan, approval and apply is audited and linked to its rollback.
 
 ## One preview on every surface (decided 2026-12-03)
