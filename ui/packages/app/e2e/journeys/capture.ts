@@ -18,55 +18,89 @@ const implicitRoles: Record<string, string> = {
   IMG: 'img',
 };
 
-// Bounds are in canvas coordinates: the web phone viewport is the canvas
-// below the status bar, so every element is shifted down by the mask. Plain
-// text outside any role is emitted as `text`, matching what a native
-// accessibility tree shows.
+// Roles whose element is one item: its label is its text and nothing inside
+// it is emitted again. Every other element is walked into.
+const leafRoles = [
+  'button',
+  'link',
+  'heading',
+  'textbox',
+  'combobox',
+  'img',
+  'alert',
+  'status',
+  'checkbox',
+  'switch',
+  'menuitem',
+  'tab',
+  'option',
+];
+
+// Walks the DOM in order and emits each leaf-role element and each run of
+// plain text outside one, matching what a native accessibility tree shows.
+// Bounds are in canvas coordinates: the web phone viewport is the canvas below
+// the status bar, so every item is shifted down by the mask.
 function structureOf(page: Page) {
   return page.evaluate(
-    ({ roles, top }) => {
-      const elements = Array.from(document.querySelectorAll<HTMLElement>('body *'));
-      const roleOf = (element: Element) => element.getAttribute('role') ?? roles[element.tagName];
-      const ownText = (element: HTMLElement) =>
-        Array.from(element.childNodes)
-          .filter(node => node.nodeType === Node.TEXT_NODE)
-          .map(node => node.textContent ?? '')
-          .join(' ');
+    ({ roles, leaves, top }) => {
+      type Item = { role: string; text: string; box: DOMRect };
+      const items: Item[] = [];
+      const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
+      const visibleText = (node: Node): string => {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+        if (!(node instanceof HTMLElement) || node.getAttribute('aria-hidden') === 'true')
+          return '';
+        return Array.from(node.childNodes).map(visibleText).join(' ');
+      };
       const labelOf = (element: HTMLElement) =>
         element.getAttribute('aria-label') ??
         element.getAttribute('alt') ??
-        ((element as HTMLInputElement).labels?.[0]?.textContent || null) ??
-        element.textContent ??
-        '';
-      return elements.flatMap(element => {
-        if (element.closest('[aria-hidden="true"]') || !element.checkVisibility()) return [];
-        let role = roleOf(element);
-        let text: string;
-        if (role) text = labelOf(element);
-        else {
-          const insideRole = element.parentElement?.closest(
-            Object.keys(roles).join(',') + ',[role]',
-          );
-          text = insideRole ? '' : ownText(element);
-          role = 'text';
+        (Array.from((element as HTMLInputElement).labels ?? [])
+          .map(visibleText)
+          .join(' ') ||
+          visibleText(element));
+      const visit = (node: Node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const text = clean(node.textContent ?? '');
+          if (!text) return;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          items.push({ role: 'text', text, box: range.getBoundingClientRect() });
+          return;
         }
-        text = text.replace(/\s+/g, ' ').trim();
-        if (role === 'text' && !text) return [];
-        const box = element.getBoundingClientRect();
-        if (box.width === 0 || box.height === 0) return [];
-        return [
-          {
-            role,
-            text,
-            x: Math.round(box.x),
-            y: Math.round(box.y) + top,
-            width: Math.round(box.width),
-            height: Math.round(box.height),
-          },
-        ];
-      });
+        if (!(node instanceof HTMLElement)) return;
+        const style = getComputedStyle(node);
+        if (
+          node.getAttribute('aria-hidden') === 'true' ||
+          style.display === 'none' ||
+          style.visibility === 'hidden'
+        )
+          return;
+        if (node.id === 'svelte-announcer') return;
+        if (node instanceof HTMLLabelElement && node.control) {
+          if (node.contains(node.control)) visit(node.control);
+          return;
+        }
+        const role = node.getAttribute('role') ?? roles[node.tagName];
+        if (role && leaves.includes(role)) {
+          items.push({ role, text: clean(labelOf(node)), box: node.getBoundingClientRect() });
+          return;
+        }
+        node.childNodes.forEach(visit);
+      };
+      visit(document.body);
+      return items
+        .filter(({ box }) => box.width > 0 && box.height > 0)
+        .map(({ role, text, box }) => ({
+          role,
+          text,
+          x: Math.round(box.x),
+          y: Math.round(box.y) + top,
+          width: Math.round(box.width),
+          height: Math.round(box.height),
+        }));
     },
-    { roles: implicitRoles, top: MASK.top },
+    { roles: implicitRoles, leaves: leafRoles, top: MASK.top },
   );
 }
 
