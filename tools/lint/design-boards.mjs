@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, join, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const boardsDir = 'docs/design/boards';
@@ -48,7 +48,8 @@ export function check({ boards, readme: index, manifest, stories }) {
       continue;
     }
     const name = basename(link[1]);
-    if (!link[1].includes('design/boards/') || !(name in boards)) {
+    const resolved = posix.normalize(posix.join(posix.dirname(story), link[1]));
+    if (resolved !== `${boardsDir}/${name}` || !(name in boards)) {
       problems.push(`${story}: Design link points to missing board ${link[1]}`);
     } else if (!link[2]) {
       problems.push(`${story}: Design link has no #anchor`);

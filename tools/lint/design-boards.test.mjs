@@ -42,3 +42,10 @@ test('an anchor must be a whole id attribute', () => {
   const manifest = formatManifest(Object.entries(boards).map(([n, text]) => [n, hashOf(text)]));
   assert.match(check(fixture({ boards, manifest })).join('\n'), /no anchor #sign-in/);
 });
+
+test('a Design link must resolve to the board from the story file', () => {
+  const stories = {
+    'docs/stories/accounts/sign-in.md': story.replace('../../design/', '../design/'),
+  };
+  assert.match(check(fixture({ stories })).join('\n'), /missing board \.\.\/design\/boards/);
+});
