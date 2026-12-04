@@ -5057,7 +5057,7 @@ export const systemPowerArm = <ThrowOnError extends boolean = false>(
 /**
  * system.power.config.upsert
  *
- * Replace the power policy at one scope. Setting `sleepAfterIdleSecs` is the opt-in to automatic sleep: once the person at the machine and orca's own work have both been idle that long, the system tells the mesh it is going and suspends.
+ * Replace the power policy at one scope. Setting `sleepAfterIdleSecs` is the opt-in to automatic sleep: once the person at the machine and orca's own work have both been idle that long, the system tells the mesh it is going and suspends. `wakeFor` lets other members wake it for the named work and is announced with every sleep.
  */
 export const systemPowerConfigUpsert = <ThrowOnError extends boolean = false>(
   options: Options<SystemPowerConfigUpsertData, ThrowOnError>,

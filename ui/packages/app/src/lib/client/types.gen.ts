@@ -2765,10 +2765,26 @@ export type PluginToolRef = {
 
 export type PowerConfig = {
   /**
+   * Ports this system serves models on. Other members send model requests
+   * only to these. Absent inherits the broader scope. Default: none.
+   */
+  modelPorts?: Array<number> | null;
+  /**
    * Suspend this system once its user and orca have both been idle this
    * long. Absent inherits the broader scope; 0 never sleeps. Default: never.
    */
   sleepAfterIdleSecs?: number | null;
+  /**
+   * Work another member may wake this system for while it sleeps, e.g.
+   * `model`. Absent inherits the broader scope; empty wakes for nothing.
+   * Default: nothing.
+   */
+  wakeFor?: Array<string> | null;
+  /**
+   * How long this member waits for a system it woke to say it is awake.
+   * Default: 90.
+   */
+  wakeWaitSecs?: number | null;
 };
 
 export type Priority = 'emerg' | 'alert' | 'crit' | 'err' | 'warning' | 'notice' | 'info' | 'debug';
@@ -8483,7 +8499,9 @@ export type ModelCreateData = {
      */
     apiKey?: string | null;
     /**
-     * Required for lmstudio/ollama; rejected for anthropic/claude-code.
+     * Required for lmstudio/ollama; rejected for anthropic/claude-code. A URL,
+     * or `member://<system-id>:<port>[/<path>]` for a server on a mesh member,
+     * which is woken for the request when its `wakeFor` policy allows `model`.
      */
     endpoint?: string | null;
     /**
@@ -15672,6 +15690,11 @@ export type SystemPowerConfigUpsertData = {
    */
   body: {
     /**
+     * Ports this system serves models on. Other members send model requests
+     * only to these. Absent inherits the broader scope. Default: none.
+     */
+    modelPorts?: Array<number> | null;
+    /**
      * `fleet`, `class:<name>` or `member:<id>`; the most specific scope wins.
      * Defaults to this member.
      */
@@ -15681,6 +15704,17 @@ export type SystemPowerConfigUpsertData = {
      * long. Absent inherits the broader scope; 0 never sleeps. Default: never.
      */
     sleepAfterIdleSecs?: number | null;
+    /**
+     * Work another member may wake this system for while it sleeps, e.g.
+     * `model`. Absent inherits the broader scope; empty wakes for nothing.
+     * Default: nothing.
+     */
+    wakeFor?: Array<string> | null;
+    /**
+     * How long this member waits for a system it woke to say it is awake.
+     * Default: 90.
+     */
+    wakeWaitSecs?: number | null;
   };
   path?: never;
   query?: {
