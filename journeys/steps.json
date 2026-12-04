@@ -16,10 +16,6 @@
       "signed-in": {
         "must": ["operator"]
       }
-    },
-    "aliases": {
-      "Sign In": "Sign in",
-      "operator admin ▾": "operator"
     }
   },
   "systems/see-systems": {

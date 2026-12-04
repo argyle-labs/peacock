@@ -26,8 +26,7 @@ Each story names its capture steps once, in `journeys/steps.json`, with the cont
   "accounts/sign-in": {
     "flow": "sign-in",
     "steps": ["empty", "wrong-password", "signed-in"],
-    "content": { "empty": { "must": ["Username", "Password", "Sign in", "Create one"] } },
-    "aliases": { "operator admin ▾": "operator" }
+    "content": { "empty": { "must": ["Username", "Password", "Sign in", "Create one"] } }
   }
 }
 ```
@@ -42,7 +41,7 @@ For each step and each required platform:
 2. **Same content across platforms.** Each structure is reduced to its texts and actions in order: `button`, `link`, `textbox`, `combobox`, `checkbox` and `switch` are actions, everything else is text. Layout is ignored. Texts that are the platform's chrome (nav bar titles, back buttons), listed per platform in `journeys/chrome.json`, are dropped. Every pair of platforms must then match: same items, same order.
 3. **No regression.** The PNG is compared against that platform's approved `docs/screenshots/<platform>/<story>/<step>.png` with the platform's masks; more than 3% differing fails. A step with no baseline passes (`no baseline`) only while its platform has no approved step in that story and the story is not done; otherwise the baseline was deleted and the step fails until `npm run journeys:approve -- <story> --new` accepts it.
 
-Text matching is case-insensitive with whitespace collapsed, and the story's `aliases` map a variant to its canonical text.
+Text matching is case-insensitive with whitespace collapsed. A story may add `aliases`, mapping a platform's wording to the story's (`{ "Log in": "Sign in" }`), when the platforms' conventions genuinely differ; a label that is simply wrong is fixed on the platform instead.
 
 The web journey calls `captureStep(page, '<story>', '<step>')`; the iOS and Android Maestro flow `<flow>.yaml` takes `takeScreenshot: <step>` under the same names. A step name not in the registry fails the web journey.
 
