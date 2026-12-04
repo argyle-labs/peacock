@@ -36,6 +36,8 @@ for (const story of stories) {
       required,
       ignored: steps[story].ignored?.[step],
       content: contentOf(steps[story], step, chrome),
+      steps: steps[story].steps,
+      done: coverage[story]?.status === 'done',
     });
     const base = only ? step : `${story}/${step}`;
     results.push({

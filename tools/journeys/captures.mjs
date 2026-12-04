@@ -14,7 +14,11 @@ export function parseArgs(argv) {
     else if (argv[i].startsWith('--captures=')) roots.push(argv[i].slice('--captures='.length));
     else rest.push(argv[i]);
   }
-  return { roots, story: rest.find(arg => !arg.startsWith('--')) };
+  return {
+    roots,
+    story: rest.find(arg => !arg.startsWith('--')),
+    allowNew: rest.includes('--new'),
+  };
 }
 
 export function captureFile(roots, platform, story, step, extension = 'png') {
@@ -33,6 +37,9 @@ export function compareCaptures({
   ignored,
   content,
   baselines = baselineRoot,
+  steps = [step],
+  done = false,
+  allowNew = false,
 }) {
   const read = file => (file ? decodePng(readFileSync(file)) : undefined);
   const readJson = file => (file ? JSON.parse(readFileSync(file, 'utf8')) : undefined);
@@ -48,5 +55,21 @@ export function compareCaptures({
   const approved = Object.fromEntries(
     platforms.map(platform => [platform, read(captureFile([baselines], platform, story, step))]),
   );
-  return compareStep({ images, structures, baselines: approved, required, ignored, content });
+  // A platform that already has any approved step, or a done story, must have
+  // a baseline for every step; a missing one was deleted, not never approved.
+  const expectBaseline = allowNew
+    ? []
+    : platforms.filter(
+        platform =>
+          done || steps.some(sibling => captureFile([baselines], platform, story, sibling)),
+      );
+  return compareStep({
+    images,
+    structures,
+    baselines: approved,
+    expectBaseline,
+    required,
+    ignored,
+    content,
+  });
 }

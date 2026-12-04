@@ -146,11 +146,13 @@ export function pairsOf(names) {
 
 // Platforms are compared by content (required texts and actions, in order),
 // never by pixels; each platform's pixels are compared only against its own
-// approved baseline. A step with no baseline yet passes the pixel check.
+// approved baseline. A step with no baseline passes the pixel check only when
+// its platform is not in `expectBaseline`.
 export function compareStep({
   images,
   structures = {},
   baselines = {},
+  expectBaseline = [],
   required,
   ignored = [],
   content = {},
@@ -176,6 +178,7 @@ export function compareStep({
   const normalised = Object.fromEntries(present.map(name => [name, normalise(images[name], name)]));
   for (const image of Object.values(normalised)) blank(image, ignored);
   const unbaselined = present.filter(name => !baselines[name]);
+  const baselineMissing = unbaselined.filter(name => expectBaseline.includes(name));
   const regressions = present
     .filter(name => baselines[name])
     .map(name => {
@@ -188,6 +191,7 @@ export function compareStep({
     missing,
     lacking,
     unbaselined,
+    baselineMissing,
     single: present.length < 2,
     regressions,
     structural,
@@ -195,6 +199,7 @@ export function compareStep({
     failed:
       missing.length > 0 ||
       lacking.length > 0 ||
+      baselineMissing.length > 0 ||
       regressions.some(regression => regression.failed) ||
       structural.some(pair => pair.mismatches.length > 0),
   };
@@ -211,7 +216,11 @@ export function describe(result) {
     ...result.missing.map(name => `${name} missing`),
     ...result.lacking,
     ...(result.single && !result.failed ? ['single platform, content not compared'] : []),
-    ...result.unbaselined.map(name => `${name} no baseline`),
+    ...result.unbaselined.map(name =>
+      result.baselineMissing.includes(name)
+        ? `${name} baseline missing (approve --new to accept)`
+        : `${name} no baseline`,
+    ),
     ...result.regressions.map(
       regression => `${regression.platform} vs baseline ${(regression.ratio * 100).toFixed(2)}%`,
     ),

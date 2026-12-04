@@ -23,6 +23,8 @@ export function approvalPlan({
   required,
   roots,
   destRoot,
+  done = false,
+  allowNew = false,
 }) {
   const failures = steps.flatMap(step => {
     const result = compareCaptures({
@@ -33,6 +35,9 @@ export function approvalPlan({
       ignored: ignored[step],
       content: content(step),
       baselines: destRoot,
+      steps,
+      done,
+      allowNew,
     });
     return result.failed ? [`${story} ${step}: ${describe(result)}`] : [];
   });
@@ -48,11 +53,11 @@ export function approvalPlan({
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { roots, story } = parseArgs(process.argv.slice(2));
+  const { roots, story, allowNew } = parseArgs(process.argv.slice(2));
   const steps = loadSteps();
   if (!story || !steps[story]) {
     console.error(
-      `usage: journeys:approve <story> [--captures <dir>]; stories: ${Object.keys(steps).join(', ')}`,
+      `usage: journeys:approve <story> [--new] [--captures <dir>]; stories: ${Object.keys(steps).join(', ')}`,
     );
     process.exit(2);
   }
@@ -62,6 +67,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     ignored: steps[story].ignored,
     content: step => contentOf(steps[story], step, loadChrome()),
     required: requiredPlatforms(loadCoverage()[story]),
+    done: loadCoverage()[story]?.status === 'done',
+    allowNew,
     roots,
     destRoot: join(repoRoot, 'docs', 'screenshots'),
   });

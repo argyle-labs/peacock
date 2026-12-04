@@ -40,7 +40,7 @@ For each step and each required platform:
 
 1. **Required content.** Every `must` text is the text of some element in the platform's structure JSON.
 2. **Same content across platforms.** Each structure is reduced to its texts and actions in order: `button`, `link`, `textbox`, `combobox`, `checkbox` and `switch` are actions, everything else is text. Layout is ignored. Texts that are the platform's chrome (nav bar titles, back buttons), listed per platform in `journeys/chrome.json`, are dropped. Every pair of platforms must then match: same items, same order.
-3. **No regression.** The PNG is compared against that platform's approved `docs/screenshots/<platform>/<story>/<step>.png` with the platform's masks; more than 3% differing fails. A step with no baseline yet passes and compare says `no baseline`.
+3. **No regression.** The PNG is compared against that platform's approved `docs/screenshots/<platform>/<story>/<step>.png` with the platform's masks; more than 3% differing fails. A step with no baseline passes (`no baseline`) only while its platform has no approved step in that story and the story is not done; otherwise the baseline was deleted and the step fails until `npm run journeys:approve -- <story> --new` accepts it.
 
 Text matching is case-insensitive with whitespace collapsed, and the story's `aliases` map a variant to its canonical text.
 

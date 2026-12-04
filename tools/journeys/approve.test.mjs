@@ -18,14 +18,14 @@ const signIn = [
   { role: 'button', text: 'Sign in', x: 0, y: 0, width: 1, height: 1 },
 ];
 
-function capture(root, platform, { shade = 200, structure = signIn } = {}) {
+function capture(root, platform, { shade = 200, structure = signIn, step = 'empty' } = {}) {
   const dir = join(root, platform, story);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'empty.png'), screen(shade));
-  if (structure) writeFileSync(join(dir, 'empty.json'), JSON.stringify(structure));
+  writeFileSync(join(dir, `${step}.png`), screen(shade));
+  if (structure) writeFileSync(join(dir, `${step}.json`), JSON.stringify(structure));
 }
 
-const plan = (roots, required, destRoot = '/d') =>
+const plan = (roots, required, destRoot = '/d', options = {}) =>
   approvalPlan({
     story,
     steps: ['empty'],
@@ -33,6 +33,7 @@ const plan = (roots, required, destRoot = '/d') =>
     required,
     roots,
     destRoot,
+    ...options,
   });
 
 it('copies each required platform from whichever captures root holds it', () => {
@@ -92,4 +93,28 @@ it('refuses a web step with no structure JSON', () => {
   const { failures, copies } = plan([root], ['web-phone']);
   assert.match(failures[0], /web-phone structure missing/);
   assert.deepEqual(copies, []);
+});
+
+it('fails a step whose baseline was deleted while a sibling step has one', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cap-'));
+  const approved = mkdtempSync(join(tmpdir(), 'approved-'));
+  capture(root, 'web-phone');
+  capture(approved, 'web-phone', { step: 'other' });
+  const steps = ['empty', 'other'];
+  capture(root, 'web-phone', { step: 'other' });
+  const strict = plan([root], ['web-phone'], approved, { steps });
+  assert.match(strict.failures[0], /empty: .*web-phone baseline missing/);
+  const accepted = plan([root], ['web-phone'], approved, { steps, allowNew: true });
+  assert.deepEqual(accepted.failures, []);
+});
+
+it('fails an unbaselined step of a done story unless approved with --new', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cap-'));
+  const approved = mkdtempSync(join(tmpdir(), 'approved-'));
+  capture(root, 'web-phone');
+  assert.match(
+    plan([root], ['web-phone'], approved, { done: true }).failures[0],
+    /baseline missing/,
+  );
+  assert.deepEqual(plan([root], ['web-phone'], approved).failures, []);
 });
