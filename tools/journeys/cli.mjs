@@ -3,7 +3,7 @@ import { dirname, join, relative } from 'node:path';
 import { compareCaptures, defaultRoot, parseArgs } from './captures.mjs';
 import { describe, verdictOf } from './compare.mjs';
 import { encodePng } from './png.mjs';
-import { contentOf, loadChrome, loadCoverage, loadSteps, requiredPlatforms } from './registry.mjs';
+import { stepContent, loadChrome, loadCoverage, loadSteps, requiredPlatforms } from './registry.mjs';
 import { renderReport } from './report.mjs';
 
 const { roots, story: only } = parseArgs(process.argv.slice(2));
@@ -35,7 +35,7 @@ for (const story of stories) {
       step,
       required,
       ignored: steps[story].ignored?.[step],
-      content: contentOf(steps[story], step, chrome),
+      content: stepContent(steps[story], step, chrome),
       steps: steps[story].steps,
       done: coverage[story]?.status === 'done',
     });

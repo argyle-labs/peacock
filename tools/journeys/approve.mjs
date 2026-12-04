@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { captureFile, compareCaptures, parseArgs } from './captures.mjs';
 import { describe } from './compare.mjs';
 import {
-  contentOf,
+  stepContent,
   loadChrome,
   loadCoverage,
   loadSteps,
@@ -67,7 +67,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     story,
     steps: steps[story].steps,
     ignored: steps[story].ignored,
-    content: step => contentOf(steps[story], step, loadChrome()),
+    content: step => stepContent(steps[story], step, loadChrome()),
     required: requiredPlatforms(loadCoverage()[story]),
     done: loadCoverage()[story]?.status === 'done',
     allowNew,

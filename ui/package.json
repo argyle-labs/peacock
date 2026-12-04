@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "peacock frontend monorepo — @peacock/ui-kit (design system) + @peacock/app (operator UI).",
+  "engines": {
+    "node": ">=22.6.0"
+  },
   "workspaces": [
     "packages/ui-kit",
     "packages/app"

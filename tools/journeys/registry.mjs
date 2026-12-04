@@ -11,7 +11,7 @@ export const loadSteps = () => readJson('journeys/steps.json');
 export const loadCoverage = () => readJson('journeys/coverage.json');
 export const loadChrome = () => readJson('journeys/chrome.json');
 
-export function contentOf(entry, step, chrome) {
+export function stepContent(entry, step, chrome) {
   return { must: entry?.content?.[step]?.must ?? [], aliases: entry?.aliases ?? {}, chrome };
 }
 
