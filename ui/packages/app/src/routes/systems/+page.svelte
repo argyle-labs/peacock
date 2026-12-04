@@ -16,6 +16,7 @@
   import { relTime, fmtUptime, fmtMb, fmtGb } from '$lib/utils/format';
   import { tableColumns, type Column } from '$lib/pages/descriptor';
   import { candidateSpecs, offerSpecs, staleReasonLabels } from '$lib/pages/systemsCellSpecs';
+  import { newestPerId } from '$lib/pages/newestPerId';
   import type {
     MeshInstance,
     MeshCandidate,
@@ -257,15 +258,6 @@
     } finally {
       loading = false;
     }
-  }
-
-  function newestPerId(rows: MeshStaleRow[]): MeshStaleRow[] {
-    const firstOfEachId = rows.filter((s, i) => rows.findIndex(o => o.id === s.id) === i);
-    return firstOfEachId.map(first =>
-      rows
-        .filter(o => o.id === first.id)
-        .reduce((newest, o) => ((o.last_seen_at ?? 0) > (newest.last_seen_at ?? 0) ? o : newest)),
-    );
   }
 
   // Stale rows that duplicate a member or each other are dropped (the most
