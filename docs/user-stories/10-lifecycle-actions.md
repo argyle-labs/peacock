@@ -5,7 +5,7 @@ and risk first, so that I can change a system's state without surprises.
 
 ## Preconditions
 
-- Operator holds the matching standard-verb grant: `systems.<kind>:upgrade` (update), `:restart` (reboot), `:stop` / `:start` (sleep / wake).
+- Operator holds the matching standard-verb grant: `systems.<kind>:update` (version update, with a `version` or channel-latest field), `:restart` (reboot), `:stop` / `:start` (sleep / wake).
 - Target system is visible in story 08.
 
 ## Screen states

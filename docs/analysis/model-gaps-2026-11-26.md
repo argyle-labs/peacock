@@ -29,7 +29,7 @@ An independent adversarial review of docs/models/*. These items are open until t
     - invites;
     - update policy.
 14. Per-user dashboards and "git wins": silent overwrites, and personal layouts end up in a shared repo.
-15. `update` vs `upgrade` is confusing.
+15. DECIDED (2026-12-03): one verb, `update`. There is no `upgrade`. Installing a newer version is `update` with a `version` (or channel-latest) field; config, placement and version changes are all `update`. (Original: `update` vs `upgrade` is confusing.)
 16. Missing verbs (repair, approve, rotate, report), and the behaviour of a grant on a verb that doesn't exist yet.
     - move/migrate: DECIDED (2026-12-03): moving or migrating a workload or VM is `update` changing its placement target. No new verb; the `update` grant covers it. It still produces a dry-run plan and is high-risk.
 17. DECIDED: the unified screen is "Systems" and covers everything.
