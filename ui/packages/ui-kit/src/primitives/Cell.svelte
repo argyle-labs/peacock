@@ -1,14 +1,3 @@
-<script module lang="ts">
-  // Module-scoped (shared across every `Cell` instance), so a 50-row table
-  // with one typo'd `field` logs it once, not once per row.
-  const loggedPaths = new Set<string>();
-
-  /** Test-only escape hatch — clears the dedup set between test cases. */
-  export function _resetPathErrorLogForTest() {
-    loggedPaths.clear();
-  }
-</script>
-
 <script lang="ts">
   /**
    * Renders a `CellSpec` against a row. This `{#if}` chain on `spec.kind`
@@ -28,6 +17,7 @@
    */
   import type { CellSpec } from '../types';
   import { resolvePath } from '../types';
+  import { loggedPaths } from './cellPathErrorLog';
   import { relTime, fmtUptime } from '../utils/format';
   import StatusDot from './StatusDot.svelte';
   import Badge from './Badge.svelte';
