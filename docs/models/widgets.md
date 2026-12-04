@@ -26,3 +26,8 @@ Recorded from the 2026-11-26 interview.
 - Orca core ships a full set of themes, and more themes can be created on top of it. A theme is a set of values for orca's token schema, stored like dashboards and mirrored to git.
 - Anyone can create themes for themselves.
 - A holder of the theme grant can make a theme public or the mesh default. Being the default only sets the starting theme; users can still pick their own.
+
+## Attacher loses the grant (decided 2026-12-03)
+- A widget runs on its attacher's grant.
+- When the attacher loses the grant or is offboarded, the widget keeps working but is flagged for review.
+- An admin must transfer ownership to someone who holds the grant, or remove the widget.

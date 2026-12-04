@@ -1,0 +1,59 @@
+# 10 Lifecycle actions
+
+As an operator I can update, reboot, sleep or wake a system, seeing the plan
+and risk first, so that I can change a system's state without surprises.
+
+## Preconditions
+
+- Operator holds the matching grant: `systems.<kind>:upgrade`, `:restart`, `:stop`/`:start` (sleep/wake).
+- Target system is visible in story 08.
+
+## Screen states
+
+- empty: no action available for this system (nothing implemented or no grant); ActionBar hidden.
+- loading: dry-run plan being computed.
+- populated: plan shown with risk, affected workloads and approval need.
+- error: plan or apply fails; Banner with reason.
+- degraded: action deferred (system asleep), partially applied, or waiting on approval.
+
+## Acceptance criteria
+
+- [ ] Every action first shows a dry-run plan: steps, affected workloads, downtime estimate and risk.
+- [ ] Risk and approval requirement come from the server; high risk goes through the approval gate (story 02).
+- [ ] Update shows current and target version and uses the rollout view of story 04 for many systems.
+- [ ] Updating an asleep system shows "deferred until wake" with the option to wake first; the server decides.
+- [ ] Reboot of a host lists the guests and workloads that go down with it (story 06).
+- [ ] The gateway or the orca serving this session is flagged as such and requires explicit confirmation.
+- [ ] Sleep shows what keeps the system awake (busy reason) and is unavailable when the server refuses.
+- [ ] Wake shows pending until the system reports up, by push.
+- [ ] Apply sends one intent tied to the plan id; a stale plan disables apply.
+- [ ] Result shows success or failure with reason and timestamp; the action appears in history.
+
+## Primitives and patterns
+
+- exists: Button, Modal, Badge, StatusDot, ProgressBar, DataTable
+- new: ActionBar, PlanView, ApprovalGate, RiskBadge, Banner, Toast, Stepper, HostResultList
+
+## Orca tools and events
+
+- system.update (dryRun preview, apply), system.update.status
+- system.service.restart (service-level only)
+- system reboot: TBD
+- system sleep / wake: TBD
+- action progress event: TBD
+
+## Logic placement
+
+- Server: plan, risk, approval requirement, deferral, blast radius, gateway protection, execution.
+- SDK: plan id tracking, pending state, event subscription.
+- UI: renders plan and result; forwards `preview(action, systemId)` and `apply(planId)`.
+
+## Missing in orca
+
+- `system.restart` (reboot host/VM/LXC/container) with dry-run plan.
+- `system.stop` / `system.start` mapped to sleep / wake, including wake-on-LAN.
+- Uniform plan object (`planId`, steps, risk, approval required, expiry) returned by every dry-run.
+- Deferred-action queue: "apply when awake" for update/other verbs.
+- Blast-radius field in plans (dependent guests and workloads).
+- Gateway / self flag on systems.
+- Push event: `job.progress` for lifecycle actions.

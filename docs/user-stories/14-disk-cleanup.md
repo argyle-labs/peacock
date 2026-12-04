@@ -1,0 +1,58 @@
+# 14 Disk cleanup
+
+As an operator I can see exactly what a cleanup would remove, lock a folder from
+cleanup with an expiry, and run the cleanup, so that I free disk without losing
+work in progress.
+
+## Preconditions
+
+- Operator holds `systems.<kind>:view` to see usage; `:delete` to run cleanup; `:update` to lock folders and edit policy.
+- Declared roots and path classes exist (or none, for empty).
+
+## Screen states
+
+- empty: no declared roots; EmptyState explains cleanup policy.
+- loading: usage or dry run being computed.
+- populated: classes within budget, volumes above floor, dry-run list.
+- error: request fails; Banner.
+- degraded: a class over budget or a volume under the free floor; some items skipped because locked.
+
+## Acceptance criteria
+
+- [ ] Usage shows each path class against its budget and each volume against the free floor.
+- [ ] Dry run lists every item that would be deleted with path, class, size and age, and the total freed.
+- [ ] Items skipped (locked, too young, held by a build) show with reason.
+- [ ] Locking a folder asks for an expiry and reason; the lock appears with holder and expiry.
+- [ ] A locked folder is never in the delete list; removing the lock is a separate intent.
+- [ ] Expired locks disappear by push.
+- [ ] Run cleanup is tied to the dry-run id; a stale dry run disables it.
+- [ ] Result shows freed space and per-item failures.
+- [ ] Automatic cleanups (threshold triggered) appear in history with what they removed.
+
+## Primitives and patterns
+
+- exists: DataTable, ProgressBar, Badge, Button, Modal, SectionHead
+- new: EmptyState, Skeleton, Banner, TextInput, Select (expiry), PlanView, LockList, Toast
+
+## Orca tools and events
+
+- storage.quota.list (CLI; not yet in openapi)
+- storage.quota.enforce with dryRun (CLI; not yet in openapi)
+- storage.quota.config (CLI; not yet in openapi)
+- storage.lock.*: TBD (orca PR #1252, not in CLI or openapi)
+- cleanup event: TBD
+
+## Logic placement
+
+- Server: candidate selection, lock and age checks, budgets, deletion, history.
+- SDK: dry-run id tracking, subscription.
+- UI: renders; forwards `dryRun(systemId)`, `run(dryRunId)`, `lock(path, expiry, reason)`, `unlock(lockId)`.
+
+## Missing in orca
+
+- `storage.quota.list` / `enforce` / `config` in the committed openapi.
+- `storage.lock.list` / `create` / `delete` with holder, reason, expiry (PR #1252 not on this binary).
+- Dry-run id so apply runs exactly the previewed set.
+- Skipped-item reasons in the dry-run result.
+- Cleanup history per system.
+- Push events: `storage.quota.changed`, `storage.lock.changed`.

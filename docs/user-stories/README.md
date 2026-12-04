@@ -53,6 +53,13 @@ The same composite ships in the app; stories are not a separate implementation.
 | 05 | [Notifications inbox](05-notifications-inbox.md) | draft |
 | 06 | [Topology and down propagation](06-topology-down-propagation.md) | draft |
 | 07 | [Service adopt wizard](07-service-adopt-wizard.md) | draft |
+| 08 | [Systems list](08-systems-list.md) | draft |
+| 09 | [System detail](09-system-detail.md) | draft |
+| 10 | [Lifecycle actions](10-lifecycle-actions.md) | draft |
+| 11 | [System backup and restore](11-system-backup-restore.md) | draft |
+| 12 | [Workloads](12-workloads.md) | draft |
+| 13 | [Workstation](13-workstation.md) | draft |
+| 14 | [Disk cleanup](14-disk-cleanup.md) | draft |
 
 ## Primitives gap
 

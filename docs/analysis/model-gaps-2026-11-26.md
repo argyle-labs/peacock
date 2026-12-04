@@ -13,8 +13,8 @@ An independent adversarial review of docs/models/*. These items are open until t
 5. FIXED: grants.md uses area.kind.role names.
 6. DECIDED: `systems` area (host, vm, lxc, container, hypervisor; mounts and shares under host); Caddy under `network.proxy`; no storage area.
 7. DECIDED: categories are capabilities that resources expose via plugins; orca aggregates by capability across all providers.
-8. Widget principals lack rules for the attacher losing the grant, expiry, uninstall, and shared dashboards.
-9. Push needs rules for grant revocation mid-subscription, backpressure, and who authorizes relayed data.
+8. DECIDED (2026-12-03): a widget runs on its attacher's grant. When the attacher loses the grant or is offboarded, the widget keeps working but is flagged for review; an admin must transfer ownership to someone who holds the grant, or remove it. (Original: widget principals lack rules for the attacher losing the grant, expiry, uninstall, and shared dashboards.)
+9. DECIDED (2026-12-03): on grant revocation the server re-checks grants and closes affected push subscriptions immediately; the client shows "access changed" and refetches what it can still see. No stale data keeps flowing. (Original: push needs rules for grant revocation mid-subscription, backpressure, and who authorizes relayed data.)
 10. Failover: rediscovering a node, resubscribing, and where locks and jobs live.
 11. Plans: expiry, who may confirm, audit, and the link to remediation approvals and rollback.
 12. UI-only previews break parity with CLI and MCP for high-risk actions.
