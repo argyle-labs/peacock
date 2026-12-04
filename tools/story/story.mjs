@@ -42,7 +42,7 @@ const writeJson = (root, file, value) =>
 const sortedKeys = object =>
   Object.fromEntries(Object.keys(object).sort().map(key => [key, object[key]]));
 
-export function generate(id, root = repoRoot) {
+export function generate(id, root = repoRoot, route = id.split('/')[1]) {
   const [category, slug] = id.split('/');
   if (!category || !slug) throw new Error('usage: npm run story <category>/<slug>');
   const storyFile = path.join(root, 'docs/stories', category, `${slug}.md`);
@@ -56,7 +56,7 @@ export function generate(id, root = repoRoot) {
     category,
     Category: pascalOf(category),
     slug,
-    route: slug,
+    route,
     Pascal,
     title: quoted(title),
     story: quoted(story),
@@ -70,8 +70,8 @@ export function generate(id, root = repoRoot) {
   const files = [
     [`${app}/src/lib/screens/${category}/${screen}.svelte`, 'Screen.svelte'],
     [`${app}/src/lib/screens/${category}/${screen}.stories.svelte`, 'Screen.stories.svelte'],
-    [`${app}/src/routes/${slug}/+page.svelte`, 'page.svelte'],
-    [`${app}/src/routes/${slug}/+page.ts`, 'page.ts'],
+    [`${app}/src/routes/${route}/+page.svelte`, 'page.svelte'],
+    [`${app}/src/routes/${route}/+page.ts`, 'page.ts'],
     [journey, 'journey.spec.ts'],
   ];
   const written = [];
@@ -119,7 +119,10 @@ export function generate(id, root = repoRoot) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { written, skipped } = generate(process.argv[2] ?? '');
+  const args = process.argv.slice(2);
+  const routeAt = args.indexOf('--route');
+  const route = routeAt === -1 ? undefined : args.splice(routeAt, 2)[1];
+  const { written, skipped } = generate(args[0] ?? '', repoRoot, route);
   for (const file of written) console.log(`wrote ${file}`);
   for (const file of skipped) console.log(`skipped ${file}`);
 }
