@@ -3,9 +3,6 @@
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
 import type {
-  AgentCreateData,
-  AgentCreateErrors,
-  AgentCreateResponses,
   AgentDetailData,
   AgentDetailErrors,
   AgentDetailResponses,
@@ -517,6 +514,9 @@ import type {
   SystemJoinData,
   SystemJoinErrors,
   SystemJoinResponses,
+  SystemJournalReadData,
+  SystemJournalReadErrors,
+  SystemJournalReadResponses,
   SystemListData,
   SystemListErrors,
   SystemListResponses,
@@ -532,6 +532,27 @@ import type {
   SystemMeshUpdateData,
   SystemMeshUpdateErrors,
   SystemMeshUpdateResponses,
+  SystemPowerArmData,
+  SystemPowerArmErrors,
+  SystemPowerArmResponses,
+  SystemPowerConfigUpsertData,
+  SystemPowerConfigUpsertErrors,
+  SystemPowerConfigUpsertResponses,
+  SystemPowerForgetAsleepData,
+  SystemPowerForgetAsleepErrors,
+  SystemPowerForgetAsleepResponses,
+  SystemPowerInspectData,
+  SystemPowerInspectErrors,
+  SystemPowerInspectResponses,
+  SystemPowerSleepData,
+  SystemPowerSleepErrors,
+  SystemPowerSleepResponses,
+  SystemPowerStatusData,
+  SystemPowerStatusErrors,
+  SystemPowerStatusResponses,
+  SystemPowerWakeData,
+  SystemPowerWakeErrors,
+  SystemPowerWakeResponses,
   SystemProfileData,
   SystemProfileErrors,
   SystemProfileResponses,
@@ -707,30 +728,6 @@ export const authSignupStatus = <ThrowOnError extends boolean = false>(
     ],
     url: '/api/auth/web/signup_status',
     ...options,
-  });
-
-/**
- * agent.create
- *
- * Delegate a task to an orca agent. The model used is resolved via the `model.*` registry — per-agent pin (`agent.<name>.model_id` setting) wins, otherwise the global `is_default` model row. Prefer deterministic tools (read_doc, search_docs, list_services, etc.) over this — only use when the task genuinely needs language model reasoning. `action=run` (the default and only action) executes the agent.
- */
-export const agentCreate = <ThrowOnError extends boolean = false>(
-  options: Options<AgentCreateData, ThrowOnError>,
-) =>
-  (options.client ?? client).post<AgentCreateResponses, AgentCreateErrors, ThrowOnError>({
-    security: [
-      {
-        in: 'cookie',
-        name: 'orca_session',
-        type: 'apiKey',
-      },
-    ],
-    url: '/api/v1/agent.create',
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
   });
 
 /**
@@ -4882,6 +4879,34 @@ export const systemJoin = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * system.journal.read
+ *
+ * Read this host's systemd journal (or a peer's via `--peer`), filtered by unit, time window, priority, and a message pattern. Returns at most 1000 entries, oldest first, with secrets redacted.
+ */
+export const systemJournalRead = <ThrowOnError extends boolean = false>(
+  options: Options<SystemJournalReadData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SystemJournalReadResponses,
+    SystemJournalReadErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.journal.read',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * system.list
  *
  * Unified systems roster: joined members + in-flight handshakes + mDNS-discovered candidates, each row tagged by `state`. A "peer" is just another system, so this is `system.list` — the canonical roster of systems (local + remote), replacing the old `system.list`.
@@ -4998,6 +5023,190 @@ export const systemMeshUpdate = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/system.mesh.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.power.arm
+ *
+ * Arm wake-on-LAN for magic packets only on this system's wired interfaces, so no other traffic can wake it, and persist the mode through NetworkManager when it manages the link or a systemd `.link` file when it does not.
+ */
+export const systemPowerArm = <ThrowOnError extends boolean = false>(
+  options: Options<SystemPowerArmData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SystemPowerArmResponses, SystemPowerArmErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.power.arm',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.power.config.upsert
+ *
+ * Replace the power policy at one scope. Setting `sleepAfterIdleSecs` is the opt-in to automatic sleep: once the person at the machine and orca's own work have both been idle that long, the system tells the mesh it is going and suspends.
+ */
+export const systemPowerConfigUpsert = <ThrowOnError extends boolean = false>(
+  options: Options<SystemPowerConfigUpsertData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SystemPowerConfigUpsertResponses,
+    SystemPowerConfigUpsertErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.power.config.upsert',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.power.forget_asleep
+ *
+ * Stop treating a system as asleep on this member, so it is contacted again. For a member that went away without announcing it woke.
+ */
+export const systemPowerForgetAsleep = <ThrowOnError extends boolean = false>(
+  options: Options<SystemPowerForgetAsleepData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SystemPowerForgetAsleepResponses,
+    SystemPowerForgetAsleepErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.power.forget_asleep',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.power.inspect
+ *
+ * Why this host (or a peer via `--peer`) will or will not sleep: kernel sleep modes, ACPI and per-device wake sources, wired NIC Wake-on, logind inhibitors and idle settings, and recent suspend/resume events.
+ */
+export const systemPowerInspect = <ThrowOnError extends boolean = false>(
+  options: Options<SystemPowerInspectData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SystemPowerInspectResponses,
+    SystemPowerInspectErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.power.inspect',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.power.sleep
+ *
+ * Tell every member this system is going to sleep, then suspend it. Members send it nothing until it wakes.
+ */
+export const systemPowerSleep = <ThrowOnError extends boolean = false>(
+  options: Options<SystemPowerSleepData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SystemPowerSleepResponses, SystemPowerSleepErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.power.sleep',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.power.status
+ *
+ * This system's wake-on-LAN modes and the members it sees asleep.
+ */
+export const systemPowerStatus = <ThrowOnError extends boolean = false>(
+  options: Options<SystemPowerStatusData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SystemPowerStatusResponses,
+    SystemPowerStatusErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.power.status',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * system.power.wake
+ *
+ * Wake a sleeping system with a magic packet broadcast on this member's LAN, to the MACs that system recorded as armed when it last went to sleep. Run it on a member on the same LAN; `--peer` picks one.
+ */
+export const systemPowerWake = <ThrowOnError extends boolean = false>(
+  options: Options<SystemPowerWakeData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SystemPowerWakeResponses, SystemPowerWakeErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/system.power.wake',
     ...options,
     headers: {
       'Content-Type': 'application/json',
