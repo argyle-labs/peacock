@@ -109,10 +109,24 @@ export function contentOf(structure, aliases = {}, chrome = []) {
   });
 }
 
+const countsOf = items => {
+  const counts = new Map();
+  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return counts;
+};
+
+// Compared as multisets first, so a repeated item counts: two "Sign in"
+// buttons against one is a mismatch in either direction.
 export function compareContent(a, b) {
+  const inA = countsOf(a);
+  const inB = countsOf(b);
   const mismatches = [
-    ...a.filter(item => !b.includes(item)).map(item => `${item} missing`),
-    ...b.filter(item => !a.includes(item)).map(item => `${item} extra`),
+    ...[...inA].flatMap(([item, count]) =>
+      Array(Math.max(0, count - (inB.get(item) ?? 0))).fill(`${item} missing`),
+    ),
+    ...[...inB].flatMap(([item, count]) =>
+      Array(Math.max(0, count - (inA.get(item) ?? 0))).fill(`${item} extra`),
+    ),
   ];
   if (mismatches.length) return mismatches;
   const at = a.findIndex((item, index) => item !== b[index]);

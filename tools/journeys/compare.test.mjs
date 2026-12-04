@@ -90,6 +90,13 @@ it('names text that is missing, extra or out of order on one platform', () => {
   ]);
 });
 
+it('counts a repeated item on either side', () => {
+  const web = contentOf(signIn);
+  const twice = contentOf([...signIn, signIn[2]]);
+  assert.deepEqual(compareContent(web, twice), ['action "sign in" extra']);
+  assert.deepEqual(compareContent(twice, web), ['action "sign in" missing']);
+});
+
 it('matches text case-insensitively and through the story aliases', () => {
   const ios = [
     el('heading', 'SIGN IN TO ORCA'),
