@@ -3,13 +3,37 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { captureFile, compareCaptures, parseArgs } from './captures.mjs';
 import { describe } from './compare.mjs';
-import { loadCoverage, loadSteps, repoRoot, requiredPlatforms } from './registry.mjs';
+import {
+  contentOf,
+  loadChrome,
+  loadCoverage,
+  loadSteps,
+  repoRoot,
+  requiredPlatforms,
+} from './registry.mjs';
 
-// Approves a story only when every step passes the same comparison as
-// journeys:compare; otherwise returns the failing steps and copies nothing.
-export function approvalPlan({ story, steps, ignored = {}, required, roots, destRoot }) {
+// Approves a story only when every step passes the same content and
+// self-baseline checks as journeys:compare; otherwise returns the failing
+// steps and copies nothing.
+export function approvalPlan({
+  story,
+  steps,
+  ignored = {},
+  content = () => undefined,
+  required,
+  roots,
+  destRoot,
+}) {
   const failures = steps.flatMap(step => {
-    const result = compareCaptures({ roots, story, step, required, ignored: ignored[step] });
+    const result = compareCaptures({
+      roots,
+      story,
+      step,
+      required,
+      ignored: ignored[step],
+      content: content(step),
+      baselines: destRoot,
+    });
     return result.failed ? [`${story} ${step}: ${describe(result)}`] : [];
   });
   const copies = required.flatMap(platform =>
@@ -36,13 +60,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     story,
     steps: steps[story].steps,
     ignored: steps[story].ignored,
+    content: step => contentOf(steps[story], step, loadChrome()),
     required: requiredPlatforms(loadCoverage()[story]),
     roots,
     destRoot: join(repoRoot, 'docs', 'screenshots'),
   });
   if (failures.length) {
     for (const failure of failures) console.error(`FAIL ${failure}`);
-    console.error(`not approved: ${failures.length} step(s) fail journeys:compare`);
+    console.error(`not approved: ${failures.length} step(s) fail the content or baseline check`);
     process.exit(1);
   }
   for (const copy of copies) {

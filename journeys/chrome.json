@@ -1,0 +1,5 @@
+{
+  "web-phone": ["orca", "Theme settings", "Open sidebar", "Search ⌘K", "Close drawer"],
+  "ios": ["Back"],
+  "android": ["Navigate up"]
+}

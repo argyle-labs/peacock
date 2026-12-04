@@ -9,8 +9,10 @@ import type {
   SignupStatus,
 } from '../../src/lib/client/types.gen';
 
+// The web journeys freeze the browser clock at `now`; the mock server passes
+// the real time instead, so relative times ("last seen 3h ago") read the same
+// on every run.
 export const now = new Date('2026-12-04T12:00:00Z');
-export const nowSecs = Math.floor(now.getTime() / 1000);
 
 export type Reply = { status?: number; json: unknown };
 export type OrcaMock = Record<string, (body: unknown) => Reply>;
@@ -24,7 +26,7 @@ export const operatorPassword = 'correct horse battery staple';
 
 const signupStatus: SignupStatus = { allowed: false, reason: 'closed' };
 
-export const fleet: MeshInstancesOutput = {
+export const fleetAt = (at: Date): MeshInstancesOutput => ({
   candidates: [],
   inbound_offers: [],
   members: [
@@ -77,19 +79,21 @@ export const fleet: MeshInstancesOutput = {
       addr: '192.0.2.13',
       hostname: 'freyr',
       id: '0193a6f0-0000-7000-8000-000000000004',
-      last_seen_at: nowSecs - 3 * 3600,
+      last_seen_at: Math.floor(at.getTime() / 1000) - 3 * 3600,
       peer_id: 'peer-freyr',
       port: 12000,
       reason: 'unreachable',
     },
   ],
-};
+});
 
-const healthOf = (id: string, host: string, usedPct: number) => ({
+export const fleet = fleetAt(now);
+
+const healthOf = (at: Date, id: string, host: string, usedPct: number) => ({
   id,
   host,
   health: {
-    checkedAtMs: now.getTime() - 5000,
+    checkedAtMs: at.getTime() - 5000,
     daemon: { running: true },
     disk: { availGb: 100 - usedPct, path: '/', totalGb: 100, usedPct },
     displayName: host,
@@ -99,15 +103,17 @@ const healthOf = (id: string, host: string, usedPct: number) => ({
   },
 });
 
-export const fleetHealth: MeshHealthReport = {
+export const fleetHealthAt = (at: Date): MeshHealthReport => ({
   systems: [
-    healthOf(fleet.members[0].id, 'frigg', 41),
-    healthOf(fleet.members[1].id, 'thor', 91),
+    healthOf(at, fleet.members[0].id, 'frigg', 41),
+    healthOf(at, fleet.members[1].id, 'thor', 91),
     { id: fleet.members[2].id, host: 'loki', error: 'connection refused' },
   ],
-};
+});
 
-export function orcaHandlers(session: Session): OrcaMock {
+export const fleetHealth = fleetHealthAt(now);
+
+export function orcaHandlers(session: Session, clock: () => Date = () => now): OrcaMock {
   return {
     '/api/health': () => ({ json: { ok: true } }),
     '/api/auth/web/me': () =>
@@ -125,7 +131,7 @@ export function orcaHandlers(session: Session): OrcaMock {
       session.user = null;
       return { json: {} };
     },
-    '/api/v1/system.list': () => ({ json: fleet }),
-    '/api/v1/system.health': () => ({ json: fleetHealth }),
+    '/api/v1/system.list': () => ({ json: fleetAt(clock()) }),
+    '/api/v1/system.health': () => ({ json: fleetHealthAt(clock()) }),
   };
 }

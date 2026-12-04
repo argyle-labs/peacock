@@ -13,16 +13,16 @@ const stepSection = (result) => {
   const captures = ['web-phone', 'ios', 'android']
     .filter((name) => result.images[name] !== undefined || result.required.includes(name))
     .map((name) => figure(name, result.images[name]))
-  const diffs = result.pairs.map((pair) =>
+  const diffs = result.regressions.map((regression) =>
     figure(
-      `${pair.a} vs ${pair.b}: ${(pair.ratio * 100).toFixed(2)}%${pair.failed ? ' FAIL' : ''}`,
-      pair.diff,
+      `${regression.platform} vs baseline: ${(regression.ratio * 100).toFixed(2)}%${regression.failed ? ' FAIL' : ''}`,
+      regression.diff,
     ),
   )
   const missing = result.missing.length
     ? `<p class="fail">missing: ${result.missing.join(', ')}</p>`
     : ''
-  return `<section class="${result.failed ? 'fail' : 'pass'}"><h2>${escapeHtml(result.story)} / ${escapeHtml(result.step)}</h2><p>${escapeHtml(`${result.verdict}: ${result.detail}`)}</p>${missing}<div class="row">${captures.join('')}</div><details><summary>Differences</summary><div class="row">${diffs.join('')}</div></details></section>`
+  return `<section class="${result.failed ? 'fail' : 'pass'}"><h2>${escapeHtml(result.story)} / ${escapeHtml(result.step)}</h2><p>${escapeHtml(`${result.verdict}: ${result.detail}`)}</p>${missing}<div class="row">${captures.join('')}</div><details><summary>Against baseline</summary><div class="row">${diffs.join('')}</div></details></section>`
 }
 
 export function renderReport(results) {

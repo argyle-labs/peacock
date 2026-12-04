@@ -23,7 +23,17 @@ export function captureFile(roots, platform, story, step, extension = 'png') {
     .find(file => existsSync(file));
 }
 
-export function compareCaptures({ roots, story, step, required, ignored }) {
+export const baselineRoot = join(repoRoot, 'docs', 'screenshots');
+
+export function compareCaptures({
+  roots,
+  story,
+  step,
+  required,
+  ignored,
+  content,
+  baselines = baselineRoot,
+}) {
   const read = file => (file ? decodePng(readFileSync(file)) : undefined);
   const readJson = file => (file ? JSON.parse(readFileSync(file, 'utf8')) : undefined);
   const images = Object.fromEntries(
@@ -35,5 +45,8 @@ export function compareCaptures({ roots, story, step, required, ignored }) {
       readJson(captureFile(roots, platform, story, step, 'json')),
     ]),
   );
-  return compareStep(images, required, ignored, structures);
+  const approved = Object.fromEntries(
+    platforms.map(platform => [platform, read(captureFile([baselines], platform, story, step))]),
+  );
+  return compareStep({ images, structures, baselines: approved, required, ignored, content });
 }

@@ -3,12 +3,13 @@ import { dirname, join, relative } from 'node:path';
 import { compareCaptures, defaultRoot, parseArgs } from './captures.mjs';
 import { describe, verdictOf } from './compare.mjs';
 import { encodePng } from './png.mjs';
-import { loadCoverage, loadSteps, requiredPlatforms } from './registry.mjs';
+import { contentOf, loadChrome, loadCoverage, loadSteps, requiredPlatforms } from './registry.mjs';
 import { renderReport } from './report.mjs';
 
 const { roots, story: only } = parseArgs(process.argv.slice(2));
 const steps = loadSteps();
 const coverage = loadCoverage();
+const chrome = loadChrome();
 if (only && !steps[only]) {
   console.error(`no capture steps for "${only}"; stories: ${Object.keys(steps).join(', ')}`);
   process.exit(2);
@@ -34,6 +35,7 @@ for (const story of stories) {
       step,
       required,
       ignored: steps[story].ignored?.[step],
+      content: contentOf(steps[story], step, chrome),
     });
     const base = only ? step : `${story}/${step}`;
     results.push({
@@ -51,12 +53,11 @@ for (const story of stories) {
           save(`${base}/${name}.png`, result.normalised[name]),
         ]),
       ),
-      pairs: result.pairs.map(({ a, b, ratio, failed, diff }) => ({
-        a,
-        b,
+      regressions: result.regressions.map(({ platform, ratio, failed, diff }) => ({
+        platform,
         ratio,
         failed,
-        diff: save(`${base}/${a}-vs-${b}.png`, diff),
+        diff: save(`${base}/${platform}-vs-baseline.png`, diff),
       })),
     });
   }

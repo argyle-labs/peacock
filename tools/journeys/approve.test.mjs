@@ -13,21 +13,33 @@ const screen = shade => {
   return encodePng({ width: CANVAS.width, height: CANVAS.height, data });
 };
 
-function capture(root, platform, { shade = 200, structure = true } = {}) {
+const signIn = [
+  { role: 'textbox', text: 'Username', x: 0, y: 0, width: 1, height: 1 },
+  { role: 'button', text: 'Sign in', x: 0, y: 0, width: 1, height: 1 },
+];
+
+function capture(root, platform, { shade = 200, structure = signIn } = {}) {
   const dir = join(root, platform, story);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'empty.png'), screen(shade));
-  if (structure) writeFileSync(join(dir, 'empty.json'), '[]');
+  if (structure) writeFileSync(join(dir, 'empty.json'), JSON.stringify(structure));
 }
 
-const plan = (roots, required) =>
-  approvalPlan({ story, steps: ['empty'], required, roots, destRoot: '/d' });
+const plan = (roots, required, destRoot = '/d') =>
+  approvalPlan({
+    story,
+    steps: ['empty'],
+    content: () => ({ must: ['Username', 'Sign in'] }),
+    required,
+    roots,
+    destRoot,
+  });
 
 it('copies each required platform from whichever captures root holds it', () => {
   const web = mkdtempSync(join(tmpdir(), 'web-'));
   const ios = mkdtempSync(join(tmpdir(), 'ios-'));
   capture(web, 'web-phone');
-  capture(ios, 'ios', { structure: false });
+  capture(ios, 'ios', { shade: 0 });
   const { failures, copies } = plan([web, ios], ['web-phone', 'ios']);
   assert.deepEqual(failures, []);
   assert.deepEqual(
@@ -39,14 +51,39 @@ it('copies each required platform from whichever captures root holds it', () => 
   );
 });
 
-it('refuses a step that fails the comparison', () => {
+it('refuses a step whose content differs across platforms', () => {
   const root = mkdtempSync(join(tmpdir(), 'cap-'));
-  capture(root, 'web-phone', { shade: 255 });
-  capture(root, 'ios', { shade: 0 });
+  capture(root, 'web-phone');
+  capture(root, 'ios', { structure: [...signIn, { ...signIn[1], text: 'Forgot password' }] });
   const { failures, copies } = plan([root], ['web-phone', 'ios']);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /web-phone vs ios 100\.00%/);
+  assert.match(failures[0], /web-phone vs ios: action "forgot password" extra/);
   assert.deepEqual(copies, []);
+});
+
+it('refuses a step that lacks required content', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cap-'));
+  capture(root, 'web-phone', { structure: signIn.slice(0, 1) });
+  const { failures } = plan([root], ['web-phone']);
+  assert.match(failures[0], /web-phone lacks "Sign in"/);
+});
+
+it('refuses a step that drifts from its own approved baseline', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cap-'));
+  const approved = mkdtempSync(join(tmpdir(), 'approved-'));
+  capture(root, 'web-phone', { shade: 255 });
+  capture(approved, 'web-phone', { shade: 0 });
+  const { failures, copies } = plan([root], ['web-phone'], approved);
+  assert.match(failures[0], /web-phone vs baseline 100\.00%/);
+  assert.deepEqual(copies, []);
+});
+
+it('refuses a native step with no structure JSON', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cap-'));
+  capture(root, 'web-phone');
+  capture(root, 'android', { structure: false });
+  const { failures } = plan([root], ['web-phone', 'android']);
+  assert.match(failures[0], /android structure missing/);
 });
 
 it('refuses a web step with no structure JSON', () => {

@@ -6,7 +6,7 @@ import { operator, orcaHandlers } from '../../ui/packages/app/e2e/journeys/fixtu
 const port = Number(process.env.JOURNEYS_MOCK_PORT ?? 17443);
 const { ca, key, cert } = ensureDevCa();
 const session = { user: null };
-const handlers = orcaHandlers(session);
+const handlers = orcaHandlers(session, () => new Date());
 
 const send = (res, status, json) => {
   res.writeHead(status, { 'content-type': 'application/json' });

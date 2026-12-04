@@ -19,24 +19,41 @@ const implicitRoles: Record<string, string> = {
 };
 
 // Bounds are in canvas coordinates: the web phone viewport is the canvas
-// below the status bar, so every element is shifted down by the mask.
+// below the status bar, so every element is shifted down by the mask. Plain
+// text outside any role is emitted as `text`, matching what a native
+// accessibility tree shows.
 function structureOf(page: Page) {
   return page.evaluate(
     ({ roles, top }) => {
       const elements = Array.from(document.querySelectorAll<HTMLElement>('body *'));
+      const roleOf = (element: Element) => element.getAttribute('role') ?? roles[element.tagName];
+      const ownText = (element: HTMLElement) =>
+        Array.from(element.childNodes)
+          .filter(node => node.nodeType === Node.TEXT_NODE)
+          .map(node => node.textContent ?? '')
+          .join(' ');
+      const labelOf = (element: HTMLElement) =>
+        element.getAttribute('aria-label') ??
+        element.getAttribute('alt') ??
+        ((element as HTMLInputElement).labels?.[0]?.textContent || null) ??
+        element.textContent ??
+        '';
       return elements.flatMap(element => {
-        const role = element.getAttribute('role') ?? roles[element.tagName];
-        if (!role || element.closest('[aria-hidden="true"]')) return [];
+        if (element.closest('[aria-hidden="true"]') || !element.checkVisibility()) return [];
+        let role = roleOf(element);
+        let text: string;
+        if (role) text = labelOf(element);
+        else {
+          const insideRole = element.parentElement?.closest(
+            Object.keys(roles).join(',') + ',[role]',
+          );
+          text = insideRole ? '' : ownText(element);
+          role = 'text';
+        }
+        text = text.replace(/\s+/g, ' ').trim();
+        if (role === 'text' && !text) return [];
         const box = element.getBoundingClientRect();
         if (box.width === 0 || box.height === 0) return [];
-        const text = (
-          element.getAttribute('aria-label') ??
-          element.getAttribute('alt') ??
-          element.textContent ??
-          ''
-        )
-          .replace(/\s+/g, ' ')
-          .trim();
         return [
           {
             role,

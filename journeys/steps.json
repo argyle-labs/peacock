@@ -5,12 +5,32 @@
       "empty",
       "wrong-password",
       "signed-in"
-    ]
+    ],
+    "content": {
+      "empty": {
+        "must": ["Username", "Password", "Sign in", "Create one"]
+      },
+      "wrong-password": {
+        "must": ["Username", "Password", "Sign in", "invalid username or password"]
+      },
+      "signed-in": {
+        "must": ["operator"]
+      }
+    },
+    "aliases": {
+      "Sign In": "Sign in",
+      "operator admin ▾": "operator"
+    }
   },
   "systems/see-systems": {
     "flow": "see-systems",
     "steps": [
       "roster"
-    ]
+    ],
+    "content": {
+      "roster": {
+        "must": ["frigg", "thor", "loki", "freyr", "0.2.5", "0.2.6-rc.3", "up", "unreachable"]
+      }
+    }
   }
 }
