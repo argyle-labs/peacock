@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "peacock frontend monorepo \u2014 @peacock/ui-kit (design system) + @peacock/app (operator UI).",
+  "description": "peacock frontend monorepo — @peacock/ui-kit (design system) + @peacock/app (operator UI).",
   "engines": {
     "node": ">=22.6.0"
   },
