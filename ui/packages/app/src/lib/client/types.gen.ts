@@ -719,6 +719,10 @@ export type ContainerMount = {
  */
 export type ContainerPort = {
   containerPort: number;
+  /**
+   * Host address the port binds. Absent when the runtime did not report it.
+   */
+  hostIp?: string | null;
   hostPort: number;
   /**
    * `"tcp"` / `"udp"`. Free-form to admit runtime-specific values without
@@ -1631,6 +1635,18 @@ export type LogindState = {
    */
   idleSinceHintUsec: number;
   inhibitors: Array<LogindInhibitor>;
+};
+
+/**
+ * A route of an orca-deployed instance that reaches it over loopback. Its
+ * workload needs `loopbackPublish`, since core binds publishes to the LAN.
+ */
+export type LoopbackUpstream = {
+  host: string;
+  instance: string;
+  routeKind: string;
+  routePort?: number | null;
+  routeValue: string;
 };
 
 export type McpStatus = {
@@ -2888,6 +2904,26 @@ export type ProvidersOutput = {
    * the fleet was never reached.
    */
   systemErrors?: Array<string>;
+};
+
+/**
+ * How a flagged port is exposed.
+ */
+export type PublishExposure = 'wildcard' | 'bindUnknown' | 'staleBind';
+
+/**
+ * One container port that is, or may be, published on every host interface.
+ */
+export type PublishFinding = {
+  containerId: string;
+  containerName: string;
+  containerPort: number;
+  exposure: PublishExposure;
+  host: string;
+  hostIp?: string | null;
+  hostPort: number;
+  protocol: string;
+  runtime: string;
 };
 
 export type QuotaConfig = {
@@ -7084,10 +7120,98 @@ export type ContainerListResponses = {
      * Total containers across all pages.
      */
     total?: number | null;
+    /**
+     * True when some system's answer was capped, so the fleet view is
+     * incomplete.
+     */
+    truncated?: boolean;
   };
 };
 
 export type ContainerListResponse = ContainerListResponses[keyof ContainerListResponses];
+
+export type ContainerPublishAuditData = {
+  /**
+   * ContainerPublishAuditArgs
+   */
+  body: {
+    /**
+     * Opaque cursor from a previous page's `nextCursor`. Omit for the first page.
+     */
+    cursor?: string | null;
+    /**
+     * Max findings to return this page (clamped to [1, 200]; default 50).
+     */
+    limit?: number | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/container.publish.audit';
+};
+
+export type ContainerPublishAuditErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ContainerPublishAuditError =
+  ContainerPublishAuditErrors[keyof ContainerPublishAuditErrors];
+
+export type ContainerPublishAuditResponses = {
+  /**
+   * ContainerPublishAuditOutput
+   *
+   * Tool result
+   */
+  200: {
+    adapterErrors?: Array<AdapterListError>;
+    /**
+     * Ports whose bind address the runtime did not report.
+     */
+    bindUnknownCount: number;
+    /**
+     * Containers inspected across every system that answered.
+     */
+    containersChecked: number;
+    /**
+     * One page of findings, wildcard and unknown binds together.
+     */
+    findings: Array<PublishFinding>;
+    /**
+     * Opaque cursor for the next page of findings, or absent on the last page.
+     */
+    nextCursor?: string | null;
+    /**
+     * Ports bound to an address that is not a current address of the host.
+     */
+    staleBindCount: number;
+    /**
+     * Systems that could not be asked; their ports are unaudited.
+     */
+    systemErrors?: Array<string>;
+    /**
+     * True when some system's answer was capped, so ports went unaudited.
+     */
+    truncated?: boolean;
+    /**
+     * Ports confirmed bound to every interface.
+     */
+    wildcardCount: number;
+  };
+};
+
+export type ContainerPublishAuditResponse =
+  ContainerPublishAuditResponses[keyof ContainerPublishAuditResponses];
 
 export type ContainerUpdateData = {
   /**
@@ -11669,6 +11793,50 @@ export type ServiceHealthResponses = {
 };
 
 export type ServiceHealthResponse = ServiceHealthResponses[keyof ServiceHealthResponses];
+
+export type ServiceInstanceAuditData = {
+  /**
+   * ServiceInstanceAuditArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/service.instance.audit';
+};
+
+export type ServiceInstanceAuditErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ServiceInstanceAuditError =
+  ServiceInstanceAuditErrors[keyof ServiceInstanceAuditErrors];
+
+export type ServiceInstanceAuditResponses = {
+  /**
+   * ServiceInstanceAuditOutput
+   *
+   * Tool result
+   */
+  200: {
+    loopbackUpstreams: Array<LoopbackUpstream>;
+  };
+};
+
+export type ServiceInstanceAuditResponse =
+  ServiceInstanceAuditResponses[keyof ServiceInstanceAuditResponses];
 
 export type ServiceInstanceCreateData = {
   /**

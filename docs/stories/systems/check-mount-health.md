@@ -4,6 +4,8 @@ As an operator, I want to see mount health per host, including missing mounts, w
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, hosts report mounts
 
+Scope: post-mvp · proposed · Storage diagnostics for power users.
+
 Design: [Topology](../../design/boards/Topology.dc.html#check-mount-health)
 
 ## Acceptance criteria

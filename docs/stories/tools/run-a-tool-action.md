@@ -4,6 +4,8 @@ As an operator, I want to list tools, open one, and run an action on all instanc
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, a tool with several instances is registered
 
+Scope: post-mvp · proposed · Per-tool actions beyond the core start, stop, restart, update set.
+
 Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#run-a-tool-action)
 
 ## Acceptance criteria

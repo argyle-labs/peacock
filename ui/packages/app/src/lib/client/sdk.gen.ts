@@ -112,6 +112,9 @@ import type {
   ContainerListData,
   ContainerListErrors,
   ContainerListResponses,
+  ContainerPublishAuditData,
+  ContainerPublishAuditErrors,
+  ContainerPublishAuditResponses,
   ContainerUpdateData,
   ContainerUpdateErrors,
   ContainerUpdateResponses,
@@ -343,6 +346,9 @@ import type {
   ServiceHealthData,
   ServiceHealthErrors,
   ServiceHealthResponses,
+  ServiceInstanceAuditData,
+  ServiceInstanceAuditErrors,
+  ServiceInstanceAuditResponses,
   ServiceInstanceCreateData,
   ServiceInstanceCreateErrors,
   ServiceInstanceCreateResponses,
@@ -1487,6 +1493,34 @@ export const containerList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/container.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * container.publish.audit
+ *
+ * Report every container port, on every system, published on all host interfaces (`0.0.0.0`, `::`), and separately every port whose bind address the runtime did not report. Read-only: it never rebinds anything.
+ */
+export const containerPublishAudit = <ThrowOnError extends boolean = false>(
+  options: Options<ContainerPublishAuditData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ContainerPublishAuditResponses,
+    ContainerPublishAuditErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/container.publish.audit',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -3391,6 +3425,34 @@ export const serviceHealth = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/service.health',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * service.instance.audit
+ *
+ * Report the routes of orca-deployed service instances that point at loopback. Read-only: it changes no route and no workload.
+ */
+export const serviceInstanceAudit = <ThrowOnError extends boolean = false>(
+  options: Options<ServiceInstanceAuditData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ServiceInstanceAuditResponses,
+    ServiceInstanceAuditErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/service.instance.audit',
     ...options,
     headers: {
       'Content-Type': 'application/json',

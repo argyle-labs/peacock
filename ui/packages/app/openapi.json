@@ -1399,6 +1399,13 @@
             "minimum": 0,
             "type": "integer"
           },
+          "hostIp": {
+            "description": "Host address the port binds. Absent when the runtime did not report it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "hostPort": {
             "format": "uint16",
             "maximum": 65535,
@@ -3679,6 +3686,39 @@
           "idleSinceHintUsec",
           "idleAction",
           "idleActionUsec"
+        ],
+        "type": "object"
+      },
+      "LoopbackUpstream": {
+        "description": "A route of an orca-deployed instance that reaches it over loopback. Its\nworkload needs `loopbackPublish`, since core binds publishes to the LAN.",
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "routeKind": {
+            "type": "string"
+          },
+          "routePort": {
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "routeValue": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "instance",
+          "host",
+          "routeKind",
+          "routeValue"
         ],
         "type": "object"
       },
@@ -6575,6 +6615,78 @@
         },
         "required": [
           "providers"
+        ],
+        "type": "object"
+      },
+      "PublishExposure": {
+        "description": "How a flagged port is exposed.",
+        "oneOf": [
+          {
+            "const": "wildcard",
+            "description": "Bound to `0.0.0.0` or `::`: every host interface.",
+            "type": "string"
+          },
+          {
+            "const": "bindUnknown",
+            "description": "The runtime reported no bind address, so the exposure is unconfirmed.",
+            "type": "string"
+          },
+          {
+            "const": "staleBind",
+            "description": "Bound to an address the host no longer has.",
+            "type": "string"
+          }
+        ]
+      },
+      "PublishFinding": {
+        "description": "One container port that is, or may be, published on every host interface.",
+        "properties": {
+          "containerId": {
+            "type": "string"
+          },
+          "containerName": {
+            "type": "string"
+          },
+          "containerPort": {
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exposure": {
+            "$ref": "#/components/schemas/PublishExposure"
+          },
+          "host": {
+            "type": "string"
+          },
+          "hostIp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hostPort": {
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "runtime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exposure",
+          "host",
+          "containerId",
+          "containerName",
+          "runtime",
+          "hostPort",
+          "containerPort",
+          "protocol"
         ],
         "type": "object"
       },
@@ -10848,7 +10960,7 @@
       "name": ""
     },
     "title": "orca API",
-    "version": "0.2.6-rc.5"
+    "version": "0.2.7-rc.1"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
@@ -14942,6 +15054,10 @@
                         "integer",
                         "null"
                       ]
+                    },
+                    "truncated": {
+                      "description": "True when some system's answer was capped, so the fleet view is\nincomplete.",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -15006,6 +15122,172 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"container_list\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/container.publish.audit": {
+      "post": {
+        "description": "Report every container port, on every system, published on all host interfaces (`0.0.0.0`, `::`), and separately every port whose bind address the runtime did not report. Read-only: it never rebinds anything.",
+        "operationId": "containerPublishAudit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cursor": {
+                    "default": null,
+                    "description": "Opaque cursor from a previous page's `nextCursor`. Omit for the first page.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "limit": {
+                    "default": null,
+                    "description": "Max findings to return this page (clamped to [1, 200]; default 50).",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "title": "ContainerPublishAuditArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "adapterErrors": {
+                      "items": {
+                        "$ref": "#/components/schemas/AdapterListError"
+                      },
+                      "type": "array"
+                    },
+                    "bindUnknownCount": {
+                      "description": "Ports whose bind address the runtime did not report.",
+                      "format": "uint",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "containersChecked": {
+                      "description": "Containers inspected across every system that answered.",
+                      "format": "uint",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "findings": {
+                      "description": "One page of findings, wildcard and unknown binds together.",
+                      "items": {
+                        "$ref": "#/components/schemas/PublishFinding"
+                      },
+                      "type": "array"
+                    },
+                    "nextCursor": {
+                      "description": "Opaque cursor for the next page of findings, or absent on the last page.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "staleBindCount": {
+                      "description": "Ports bound to an address that is not a current address of the host.",
+                      "format": "uint",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "systemErrors": {
+                      "description": "Systems that could not be asked; their ports are unaudited.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "truncated": {
+                      "description": "True when some system's answer was capped, so ports went unaudited.",
+                      "type": "boolean"
+                    },
+                    "wildcardCount": {
+                      "description": "Ports confirmed bound to every interface.",
+                      "format": "uint",
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "findings",
+                    "wildcardCount",
+                    "bindUnknownCount",
+                    "staleBindCount",
+                    "containersChecked"
+                  ],
+                  "title": "ContainerPublishAuditOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "container.publish.audit",
+        "tags": [
+          "container.publish"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca container publish audit '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"container_publish_audit\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -25235,6 +25517,99 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"service_health\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/service.instance.audit": {
+      "post": {
+        "description": "Report the routes of orca-deployed service instances that point at loopback. Read-only: it changes no route and no workload.",
+        "operationId": "serviceInstanceAudit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "ServiceInstanceAuditArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "loopbackUpstreams": {
+                      "items": {
+                        "$ref": "#/components/schemas/LoopbackUpstream"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "loopbackUpstreams"
+                  ],
+                  "title": "ServiceInstanceAuditOutput",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "service.instance.audit",
+        "tags": [
+          "service.instance"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca service instance audit '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"service_instance_audit\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -37342,6 +37717,9 @@
       "name": "container"
     },
     {
+      "name": "container.publish"
+    },
+    {
       "name": "db"
     },
     {
@@ -37513,7 +37891,8 @@
     {
       "name": "Container",
       "tags": [
-        "container"
+        "container",
+        "container.publish"
       ]
     },
     {

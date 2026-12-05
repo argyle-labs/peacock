@@ -29,7 +29,7 @@
     "journeys:hierarchy": "node ../tools/journeys/hierarchy.mjs",
     "journeys:mock-server": "node --experimental-strip-types --no-warnings ../tools/journeys/mock-server.mjs",
     "test:tools": "node --experimental-strip-types --no-warnings --test \"../tools/**/*.test.mjs\"",
-    "lint": "eslint . && npm run lint:design && npm run journeys:coverage && npm run lint:stories",
+    "lint": "eslint . && npm run lint:design && npm run journeys:coverage && npm run lint:stories && npm run lint:scope",
     "lint:design": "node ../tools/lint/design-boards.mjs",
     "design:accept": "node ../tools/lint/design-accept.mjs",
     "journeys:coverage": "node ../tools/journeys/coverage.mjs",
@@ -43,7 +43,9 @@
     "gen:spec": "npm run gen:spec -w @peacock/app",
     "gen:client": "npm run gen:client -w @peacock/app",
     "gen:check": "npm run gen:check -w @peacock/app",
-    "storybook": "npm run storybook -w @peacock/ui-kit"
+    "storybook": "npm run storybook -w @peacock/ui-kit",
+    "lint:scope": "node ../tools/story/scope.mjs --check",
+    "docs:scope": "node ../tools/story/scope.mjs"
   },
   "overrides": {
     "glob": "^13.0.0"
