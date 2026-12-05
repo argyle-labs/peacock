@@ -280,6 +280,32 @@ mod tests {
     }
 
     #[test]
+    fn journeys_installed_serves_its_pages() {
+        let tmp = TempDir::new("journeys");
+        let root = tmp.0.join("journeys");
+        std::fs::create_dir_all(root.join("stories/accounts")).unwrap();
+        std::fs::write(root.join("index.html"), "<html>j</html>").unwrap();
+        std::fs::write(root.join("stories/accounts/sign-in.html"), "<html>s</html>").unwrap();
+        let resp = respond_installed("/journeys/", "journeys", Some(&root));
+        assert_eq!(resp.status, 200);
+        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>j</html>");
+        let resp = respond_installed(
+            "/journeys/stories/accounts/sign-in.html",
+            "journeys",
+            Some(&root),
+        );
+        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>s</html>");
+        assert_eq!(
+            respond_installed("/journeys", "journeys", Some(&root)).status,
+            308
+        );
+        assert_eq!(
+            respond_installed("/journeys/missing.html", "journeys", Some(&root)).status,
+            404
+        );
+    }
+
+    #[test]
     fn storybook_installed_redirects_bare_path() {
         let (_tmp, sb) = installed("redirect");
         let resp = respond_installed("/storybook", "storybook", Some(&sb));
