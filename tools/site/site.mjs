@@ -125,9 +125,9 @@ export function build({ root, captures = 'docs/screenshots' }) {
   files.set(
     'index.html',
     page(
-      'Docs',
+      'Journeys',
       0,
-      `<h1>peacock docs</h1>
+      `<h1>peacock journeys</h1>
 <ul>
 <li><a href="milestones.html">Scope milestones</a>: MVP, Post-MVP and 1.0 exit criteria with per-platform progress</li>
 <li><a href="categories.html">User stories and journeys</a> by category, each with its design and screenshots per step</li>
