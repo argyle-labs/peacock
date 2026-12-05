@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Peacock plugins catalog</title>
+<title>Peacock installed plugins</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -15,6 +15,7 @@ body{margin:0}
 a{color:var(--accent)}
 </style>
 </helmet>
+<span id="see-plugins"></span>
 <div style="width: 1280px; height: 860px; display: flex; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: hidden">
   <nav aria-label="Main" style="width: 248px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
     <button aria-label="Switch mesh" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; text-align: left">
@@ -61,69 +62,19 @@ a{color:var(--accent)}
             </sc-for>
           </div>
         </div>
-        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px">
-          <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em; margin-bottom: 10px">SUGGESTED FOR YOUR NETWORK</div>
-          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
-            <sc-for list="{{suggested}}" as="s" hint-placeholder-count="3">
-              <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2)">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M5 12a7 7 0 0114 0"></path><path d="M2 12a10 10 0 0120 0"></path></svg>
-                <div style="flex: 1; min-width: 0"><div style="font-weight: 500">{{s.cat}}</div><div style="font-size: 12px; color: var(--muted)">{{s.sub}}</div></div>
-                <button style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">Review</button>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-        <div style="display: flex; gap: 12px; align-items: center">
-          <label for="pf" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; box-sizing: border-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-            <input id="pf" placeholder="Filter plugins" aria-label="Filter plugins" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
-          </label>
-          <label for="cat" style="font-size: 13px; color: var(--muted)">Category</label>
-          <select id="cat" style="height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; padding: 0 10px"><option>All categories</option><option>Media player</option><option>Password manager</option><option>Storage</option><option>Network</option><option>Notification channel</option></select>
-          <label for="src" style="font-size: 13px; color: var(--muted)">Source</label>
-          <select id="src" style="height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; padding: 0 10px"><option>All sources</option><option>argyle-labs</option><option>community</option></select>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
-          <sc-for list="{{plugins}}" as="p" hint-placeholder-count="9">
-            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-                <span style="font-size: 12px; color: var(--muted)">{{p.cat}}</span>
-                <span style="display: inline-flex; align-items: center; gap: 4px; color: {{p.sigColor}}; font-size: 12px">
-                  <sc-if value="{{p.signed}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></sc-if>
-                  <sc-if value="{{p.unsigned}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-                  {{p.sig}}
-                </span>
-              </div>
-              <div style="font-weight: 600">{{p.name}}</div>
-              <div style="display: flex; align-items: center; justify-content: space-between">
-                <span style="font-size: 12px; color: var(--muted)">{{p.src}}</span>
-                <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px">{{p.action}}</button>
-              </div>
+        <div aria-label="Installed plugins" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px 4px">
+          <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em; min-height: 28px">INSTALLED</div>
+          <sc-for list="{{installed}}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: {{r.bt}}">
+              <span style="width: 80px; font-size: 12px; color: var(--muted); flex: none">{{r.sys}}</span>
+              <span style="flex: 1; min-width: 0"><span style="font-weight: 500">{{r.name}}</span> <span style="font-size: 12px; color: var(--muted)">{{r.ver}}</span><span style="display: block; font-size: 12px; color: var(--err)">{{r.reason}}</span></span>
+              <span style="font-size: 12px; color: var(--muted); width: 64px">{{r.tools}}</span>
+              <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{r.color}}; font-size: 12px; font-weight: 500">{{r.state}}</span>
+              <sc-if value="{{r.update}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--info); font-size: 12px; font-weight: 500">{{r.update}}</span></sc-if>
             </div>
           </sc-for>
         </div>
       </section>
-      <aside aria-label="Sources" style="width: 280px; border-left: 1px solid var(--border); padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; align-items: center; justify-content: space-between">
-          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Sources</h2>
-          <span style="font-size: 12px; color: var(--muted)">2 registered</span>
-        </div>
-        <sc-for list="{{sources}}" as="s" hint-placeholder-count="2">
-          <div style="border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--surface)">
-            <div style="font-weight: 500">{{s.name}}</div>
-            <div style="font-size: 12px; color: var(--muted); margin: 2px 0 8px">{{s.count}}</div>
-            <span style="display: inline-flex; align-items: center; gap: 4px; color: {{s.color}}; font-size: 12px">
-              <sc-if value="{{s.signed}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></sc-if>
-              <sc-if value="{{s.unsigned}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-              {{s.status}}
-            </span>
-            <sc-if value="{{s.unsigned}}" hint-placeholder-val="{{ false }}">
-              <p style="margin: 8px 0 0; font-size: 12px; color: var(--muted)">Plugins from this source can't be verified. Each install asks you to confirm.</p>
-            </sc-if>
-          </div>
-        </sc-for>
-        <button style="min-height: 44px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">Add source</button>
-      </aside>
     </div>
   </main>
 </div>
@@ -132,35 +83,21 @@ a{color:var(--accent)}
 class Component extends DCLogic {
 renderVals() {
 const i = (n, b, c, cur) => ({n, b: b || '', c: c || 'var(--muted)', cur: cur ? 'page' : 'false', bg: cur ? 'var(--surface-2)' : 'transparent'});
+const r = (sys, name, ver, loaded, tools, update, reason, first) => ({sys, name, ver, tools: tools + ' tools', state: loaded ? 'Loaded' : 'Failed', color: loaded ? 'var(--ok)' : 'var(--err)', update: update ? 'Update ' + update : '', reason: reason || '', bt: first ? '0' : '1px solid var(--border)'});
 const tab = (n, on) => ({n, on: on ? 'true' : 'false', bg: on ? 'var(--surface-2)' : 'transparent', fg: on ? 'var(--text)' : 'var(--muted)'});
-const p = (cat, name, src, signed, action) => ({cat, name, src, signed, unsigned: !signed, sig: signed ? 'Signed' : 'Unsigned', sigColor: signed ? 'var(--ok)' : 'var(--warn)', action: action || 'Install'});
 return {
 groups: [
 {name: 'DASHBOARDS', items: [i('Home control'), i('Media')]},
 {name: 'MANAGE', items: [i('Topology'), i('Inventory'), i('Plugins', '2 updates', 'var(--info)', true), i('Backups', '2 gaps', 'var(--warn)'), i('Jobs'), i('People')]},
 {name: 'SHARED', items: [i('Family')]}
 ],
-tabs: [tab('Installed'), tab('Discover', true)],
-suggested: [
-{cat: 'Home automation · Home Assistant', sub: 'Detected on the network'},
-{cat: 'Storage · Unraid', sub: 'Detected on 2 systems'},
-{cat: 'DNS filtering · AdGuard', sub: 'Detected on the gateway'}
+tabs: [tab('Installed', true), tab('Discover')],
+installed: [
+r('baldur', 'Sonarr', '1.4.2', true, 12, '1.5.0', '', true),
+r('baldur', 'Jellyfin', '0.9.1', false, 0, '', 'library path not found'),
+r('willow', 'Unraid', '2.1.0', true, 18, '2.2.0'),
+r('frigg', 'Proxmox', '3.0.4', true, 24)
 ],
-plugins: [
-p('Media player', 'Jellyfin', 'argyle-labs', true),
-p('Media player', 'Navidrome', 'argyle-labs', true),
-p('Password manager', '1Password', 'argyle-labs', true),
-p('Password manager', 'Vaultwarden', 'community', false),
-p('Storage', 'Unraid', 'argyle-labs', true),
-p('Storage', 'S3-compatible', 'argyle-labs', true, 'Installed'),
-p('Network', 'Tailscale', 'argyle-labs', true),
-p('Network', 'OpenWRT', 'community', false),
-p('Notification channel', 'ntfy', 'argyle-labs', true)
-],
-sources: [
-{name: 'argyle-labs', count: '38 plugins', signed: true, unsigned: false, status: 'Signed publisher', color: 'var(--ok)'},
-{name: 'community', count: '12 plugins', signed: false, unsigned: true, status: 'Unsigned', color: 'var(--warn)'}
-]
 };
 }
 }

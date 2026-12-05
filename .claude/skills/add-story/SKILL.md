@@ -7,7 +7,7 @@ description: Add a user story to peacock and generate its web screen, Storybook 
 
 A story is done when its journey passes on web, iOS and Android. Stories, steps and coverage live in peacock and are shared with `argyle-labs/orca-ios` and `argyle-labs/orca-android`.
 
-1. Write `docs/stories/<category>/<slug>.md`: a `# Title`, one `As a…, I want to… so that…` line, a `Platforms: web, iOS, Android, TUI · Starts: …` line, a `Design:` link to the story's anchor on its board, and `## Acceptance criteria` as numbered steps. Copy the shape of a neighbouring story.
+1. Write `docs/stories/<category>/<slug>.md`: a `# Title`, one `As a…, I want to… so that…` line, a `Platforms: web, iOS, Android, macOS, TUI · Starts: …` line, a `Design:` link to the story's anchor on its board, and `## Acceptance criteria` as numbered steps. Copy the shape of a neighbouring story.
 2. Add the story's anchor to its board in `docs/design/boards/` and run `npm run design:accept <board>` (from `ui/`).
 3. Add the row to the category table in `docs/stories/README.md`.
 4. Run `npm run story <category>/<slug>` (from `ui/`). It writes the screen and its Storybook story in `ui/packages/app/src/lib/screens/<category>/`, the route in `ui/packages/app/src/routes/<slug>/`, the journey `ui/packages/app/e2e/journey-<slug>.spec.ts`, the story's steps in `journeys/steps.json`, and its coverage entry with iOS and Android pending (Maestro flow and screen name) in `journeys/coverage.json`.

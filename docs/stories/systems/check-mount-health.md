@@ -2,9 +2,9 @@
 
 As an operator, I want to see mount health per host, including missing mounts, write failures and drift, with the fix proposed or applied so that I can restore storage without shelling into hosts.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, hosts report mounts
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, hosts report mounts
 
-Scope: post-mvp · proposed · Storage diagnostics for power users.
+Scope: post-mvp · decided · Storage diagnostics for power users.
 
 Design: [Topology](../../design/boards/Topology.dc.html#check-mount-health)
 
@@ -61,8 +61,9 @@ Design: [Topology](../../design/boards/Topology.dc.html#check-mount-health)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `check-mount-health.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `check-mount-health.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `CheckMountHealthScreen`
+- iOS, Android and macOS screen: `CheckMountHealthScreen`
 
 <!-- end of generated section -->

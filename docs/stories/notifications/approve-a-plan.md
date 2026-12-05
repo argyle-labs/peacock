@@ -4,9 +4,9 @@
 
 As a super-admin, I want to approve or deny a high-risk action with the plan shown so that nothing destructive runs without informed consent.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a high-risk plan awaits approval
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a high-risk plan awaits approval
 
-Scope: post-mvp · proposed · Super-admin consent for high-risk actions; MVP actions are the safe ones.
+Scope: post-mvp · decided · Super-admin consent for high-risk actions; MVP actions are the safe ones.
 
 Design: [Approval](../../design/boards/Approval.dc.html#approve-a-plan)
 
@@ -76,8 +76,9 @@ Design: [Approval](../../design/boards/Approval.dc.html#approve-a-plan)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `approve-a-plan.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `approve-a-plan.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `ApproveAPlanScreen`
+- iOS, Android and macOS screen: `ApproveAPlanScreen`
 
 <!-- end of generated section -->

@@ -2,9 +2,9 @@
 
 As an operator, I want to see whether a workstation is busy or quiet and why, what orca paused because of it, its sleep-after-idle setting, and wake it on demand so that orca never gets in the way of someone using the machine.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a workstation is joined
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a workstation is joined
 
-Scope: 1.0 · proposed · Workstation-class detail; niche until workstations join widely.
+Scope: 1.0 · decided · Workstation-class detail; niche until workstations join widely.
 
 Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#watch-a-workstation)
 
@@ -69,8 +69,9 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#watch-a-workstat
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `watch-a-workstation.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `watch-a-workstation.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `WatchAWorkstationScreen`
+- iOS, Android and macOS screen: `WatchAWorkstationScreen`
 
 <!-- end of generated section -->

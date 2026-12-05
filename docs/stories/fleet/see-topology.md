@@ -2,9 +2,9 @@
 
 As an operator, I want to see the topology and tell expected from unexpected down propagation so that I react only to real faults.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a node is down
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a node is down
 
-Scope: post-mvp · proposed · Down-propagation insight beyond the MVP health tree.
+Scope: post-mvp · decided · Down-propagation insight beyond the MVP health tree.
 
 Design: [TopologyGraph](../../design/boards/TopologyGraph.dc.html#see-topology)
 
@@ -58,8 +58,9 @@ Design: [TopologyGraph](../../design/boards/TopologyGraph.dc.html#see-topology)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `see-topology.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `see-topology.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `SeeTopologyScreen`
+- iOS, Android and macOS screen: `SeeTopologyScreen`
 
 <!-- end of generated section -->

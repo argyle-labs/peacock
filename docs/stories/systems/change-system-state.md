@@ -2,9 +2,9 @@
 
 As an operator, I want to update, reboot, sleep or wake a system, seeing the plan and risk first so that I can change a system's state without surprises.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, on a system
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a system
 
-Scope: mvp · proposed · The basic safe actions (update, reboot, sleep, wake) with plan and confirmation.
+Scope: mvp · decided · The basic safe actions (update, reboot, sleep, wake) with plan and confirmation.
 
 Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-state)
 
@@ -85,8 +85,9 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-st
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `change-system-state.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `change-system-state.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `ChangeSystemStateScreen`
+- iOS, Android and macOS screen: `ChangeSystemStateScreen`
 
 <!-- end of generated section -->

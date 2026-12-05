@@ -2,9 +2,9 @@
 
 As an operator, I want to see exactly what a cleanup would remove, lock a folder from cleanup with an expiry, and run the cleanup so that I free disk without losing work in progress.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a host has declared cleanup roots
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a host has declared cleanup roots
 
-Scope: 1.0 · proposed · Cleanup policy and folder locks are config editing.
+Scope: 1.0 · decided · Cleanup policy and folder locks are config editing.
 
 Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#clean-up-disk)
 
@@ -80,8 +80,9 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#clean-up-disk)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `clean-up-disk.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `clean-up-disk.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `CleanUpDiskScreen`
+- iOS, Android and macOS screen: `CleanUpDiskScreen`
 
 <!-- end of generated section -->

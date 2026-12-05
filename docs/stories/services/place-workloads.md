@@ -2,9 +2,9 @@
 
 As an operator, I want to run, move, or scale to zero a workload or service on a chosen system, and set which systems act as runners so that work lands where there is capacity.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, workloads exist
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, workloads exist
 
-Scope: 1.0 · proposed · Placement and runner config editing; power-user tool.
+Scope: 1.0 · decided · Placement and runner config editing; power-user tool.
 
 Design: [Workloads](../../design/boards/Workloads.dc.html#place-workloads)
 
@@ -71,8 +71,9 @@ Design: [Workloads](../../design/boards/Workloads.dc.html#place-workloads)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `place-workloads.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `place-workloads.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `PlaceWorkloadsScreen`
+- iOS, Android and macOS screen: `PlaceWorkloadsScreen`
 
 <!-- end of generated section -->

@@ -2,9 +2,9 @@
 
 As an operator, I want to preview an update, apply it, and see the per-host result so that I know exactly which hosts changed and which failed.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, an update is available
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, an update is available
 
-Scope: post-mvp · proposed · Fleet-wide bulk update; single-system update is in MVP.
+Scope: post-mvp · decided · Fleet-wide bulk update; single-system update is in MVP.
 
 Design: [UpdatePolicy](../../design/boards/UpdatePolicy.dc.html#roll-out-an-update)
 
@@ -59,8 +59,9 @@ Design: [UpdatePolicy](../../design/boards/UpdatePolicy.dc.html#roll-out-an-upda
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `roll-out-an-update.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `roll-out-an-update.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `RollOutAnUpdateScreen`
+- iOS, Android and macOS screen: `RollOutAnUpdateScreen`
 
 <!-- end of generated section -->

@@ -2,9 +2,9 @@
 
 As an operator, I want to see a system's backups, run one now, verify it, and restore from it so that I can recover a system without hand steps.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a backup target is configured
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a backup target is configured
 
-Scope: post-mvp · proposed · Admin depth: restore is destructive and needs its own review.
+Scope: post-mvp · decided · Admin depth: restore is destructive and needs its own review.
 
 Design: [Backups](../../design/boards/Backups.dc.html#back-up-and-restore)
 
@@ -71,8 +71,9 @@ Design: [Backups](../../design/boards/Backups.dc.html#back-up-and-restore)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `back-up-and-restore.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `back-up-and-restore.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `BackUpAndRestoreScreen`
+- iOS, Android and macOS screen: `BackUpAndRestoreScreen`
 
 <!-- end of generated section -->

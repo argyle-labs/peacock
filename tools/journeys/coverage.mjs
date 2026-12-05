@@ -25,7 +25,7 @@ export function check({ coverage, steps, stories, exists }) {
     if (!stories.includes(id)) problems.push(`${id}: no story docs/stories/${id}.md`);
     if (!['done', 'in-progress'].includes(entry.status))
       problems.push(`${id}: status must be done or in-progress`);
-    for (const platform of ['web', 'ios', 'android']) {
+    for (const platform of ['web', 'ios', 'android', 'macos']) {
       const path = entry[platform];
       if (!path || !states.has(path.state)) {
         problems.push(`${id}: ${platform} state must be spec or pending`);
@@ -33,9 +33,12 @@ export function check({ coverage, steps, stories, exists }) {
       }
       if (entry.status === 'done' && path.state === 'pending')
         problems.push(`${id}: marked done but the ${platform} path is pending`);
-      if (platform !== 'web' && path.repo !== nativeRepos[platform])
+      if (platform === 'macos' && !path.screen) problems.push(`${id}: macos needs a screen`);
+      if (platform === 'macos' && path.state !== 'pending' && !path.repo && !path.flow)
+        problems.push(`${id}: macos must be pending until a macOS repo or flow exists`);
+      if (nativeRepos[platform] && path.repo !== nativeRepos[platform])
         problems.push(`${id}: ${platform} repo must be ${nativeRepos[platform]}`);
-      if (platform !== 'web' && (!path.flow || !path.screen))
+      if (nativeRepos[platform] && (!path.flow || !path.screen))
         problems.push(`${id}: ${platform} needs a flow and a screen`);
     }
     if (entry.web?.state === 'spec') {

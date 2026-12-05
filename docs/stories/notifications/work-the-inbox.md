@@ -2,9 +2,9 @@
 
 As an operator, I want to review deduplicated notifications, resolve them, and approve proposed actions so that I handle each problem once.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, notifications are open
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, notifications are open
 
-Scope: mvp · proposed · See and act on alerts and findings.
+Scope: mvp · decided · See and act on alerts and findings.
 
 Design: [Notifications](../../design/boards/Notifications.dc.html#work-the-inbox)
 
@@ -63,8 +63,9 @@ Design: [Notifications](../../design/boards/Notifications.dc.html#work-the-inbox
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `work-the-inbox.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `work-the-inbox.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `WorkTheInboxScreen`
+- iOS, Android and macOS screen: `WorkTheInboxScreen`
 
 <!-- end of generated section -->

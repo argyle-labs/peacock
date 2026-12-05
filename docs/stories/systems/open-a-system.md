@@ -2,9 +2,9 @@
 
 As an operator, I want to open one system and see its health, hardware, interfaces, workloads, disk usage with cleanup policy and folder locks, and recent history and logs so that I can diagnose it without shelling in.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, on the systems list
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on the systems list
 
-Scope: mvp · proposed · Drill into one system's health, workloads and its alerts.
+Scope: mvp · decided · Drill into one system's health, workloads and its alerts.
 
 Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
 
@@ -87,8 +87,9 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `open-a-system.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `open-a-system.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `OpenASystemScreen`
+- iOS, Android and macOS screen: `OpenASystemScreen`
 
 <!-- end of generated section -->

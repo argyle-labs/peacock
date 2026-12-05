@@ -2,9 +2,9 @@
 
 As an operator, I want to adopt an existing service through discover, plan, backup, apply and verify so that orca manages it without breaking it, and a failed adopt restores the service from backup.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a host runs an unmanaged service
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a host runs an unmanaged service
 
-Scope: 1.0 · proposed · Multi-step adoption workflow; admin depth.
+Scope: 1.0 · decided · Multi-step adoption workflow; admin depth.
 
 Design: [CreateService](../../design/boards/CreateService.dc.html#adopt-a-service)
 
@@ -76,8 +76,9 @@ Design: [CreateService](../../design/boards/CreateService.dc.html#adopt-a-servic
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `adopt-a-service.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `adopt-a-service.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `AdoptAServiceScreen`
+- iOS, Android and macOS screen: `AdoptAServiceScreen`
 
 <!-- end of generated section -->

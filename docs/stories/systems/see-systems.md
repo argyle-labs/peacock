@@ -2,9 +2,9 @@
 
 As an operator, I want to see every member, managed system and service in one tree, with its state, version, disk pressure and alerts so that I know at a glance what needs attention across the fleet.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, systems are joined
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, systems are joined
 
-Scope: mvp · proposed · Fleet, system, service and container health with state in one tree.
+Scope: mvp · decided · Fleet, system, service and container health with state in one tree.
 
 Design: [Workloads](../../design/boards/Workloads.dc.html#see-systems)
 
@@ -81,8 +81,9 @@ Design: [Workloads](../../design/boards/Workloads.dc.html#see-systems)
 | Web | in progress | [journey-see-systems.spec.ts](../../../ui/packages/app/e2e/journey-see-systems.spec.ts) | [roster](../../screenshots/web-phone/systems/see-systems/roster.png) |
 | iOS | pending | `argyle-labs/orca-ios` `see-systems.yaml` | roster |
 | Android | pending | `argyle-labs/orca-android` `see-systems.yaml` | roster |
+| macOS | pending | none | roster |
 
 - Web screen: none
-- iOS and Android screen: `SeeSystemsScreen`
+- iOS, Android and macOS screen: `SeeSystemsScreen`
 
 <!-- end of generated section -->

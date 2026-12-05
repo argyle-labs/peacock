@@ -2,9 +2,9 @@
 
 As an operator, I want to list tools, open one, and run an action on all instances or exactly one so that I can act on radarr without touching radarr4k by accident.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a tool with several instances is registered
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a tool with several instances is registered
 
-Scope: post-mvp · proposed · Per-tool actions beyond the core start, stop, restart, update set.
+Scope: post-mvp · decided · Tool-specific actions such as a library scan; start, stop, restart and update are in control-a-service.
 
 Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#run-a-tool-action)
 
@@ -63,8 +63,9 @@ Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#run-a-tool-act
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `run-a-tool-action.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `run-a-tool-action.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `RunAToolActionScreen`
+- iOS, Android and macOS screen: `RunAToolActionScreen`
 
 <!-- end of generated section -->

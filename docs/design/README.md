@@ -46,11 +46,12 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | `PluginInstall.dc.html`, `PluginInstallDark.dc.html` | plugins · Install plugin | none |
 | `TopologyGraph.dc.html`, `TopologyGraphDark.dc.html` | TopologyGraph | [fleet/see-topology](../stories/fleet/see-topology.md) |
 | `Workloads.dc.html`, `WorkloadsDark.dc.html` | Workloads | [services/place-workloads](../stories/services/place-workloads.md), [systems/see-systems](../stories/systems/see-systems.md) |
-| `ServiceDetail.dc.html`, `ServiceDetailDark.dc.html` | ServiceDetail | [tools/run-a-tool-action](../stories/tools/run-a-tool-action.md) |
+| `ServiceDetail.dc.html`, `ServiceDetailDark.dc.html` | ServiceDetail | [services/control-a-service](../stories/services/control-a-service.md), [tools/run-a-tool-action](../stories/tools/run-a-tool-action.md) |
 | `SystemDetail.dc.html`, `SystemDetailDark.dc.html` | SystemDetail | [systems/change-system-state](../stories/systems/change-system-state.md), [systems/clean-up-disk](../stories/systems/clean-up-disk.md), [systems/open-a-system](../stories/systems/open-a-system.md), [systems/watch-a-workstation](../stories/systems/watch-a-workstation.md) |
 | `DashboardEdit.dc.html`, `DashboardEditDark.dc.html` | DashboardEdit | none |
 | `Kiosk.dc.html`, `KioskDark.dc.html` | Kiosk | none |
-| `Plugins.dc.html`, `PluginsDark.dc.html` | Plugins | none |
+| `Plugins.dc.html`, `PluginsDark.dc.html` | Plugins · Installed | [plugins/see-plugins](../stories/plugins/see-plugins.md) |
+| `PluginsDiscover.dc.html`, `PluginsDiscoverDark.dc.html` | Plugins · Discover | none |
 | `UpdatePolicy.dc.html`, `UpdatePolicyDark.dc.html` | UpdatePolicy | [fleet/roll-out-an-update](../stories/fleet/roll-out-an-update.md) |
 | `Backups.dc.html`, `BackupsDark.dc.html` | Backups | [systems/back-up-and-restore](../stories/systems/back-up-and-restore.md) |
 | `People.dc.html`, `PeopleDark.dc.html` | People | none |
