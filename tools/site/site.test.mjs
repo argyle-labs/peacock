@@ -1,21 +1,68 @@
 import { strict as assert } from 'node:assert';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { it } from 'node:test';
-import { build, escape } from './site.mjs';
+import { build, escape, write } from './site.mjs';
 import { changedShots, render } from './shots-diff.mjs';
-import { repoRoot } from '../story/story.mjs';
+
+const story = `# Sign in
+
+As an operator, I want to sign in so that I can act as myself.
+
+Platforms: web, iOS · Starts: signed out
+
+Scope: mvp · proposed · Every client starts here.
+
+Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
+
+## Acceptance criteria
+
+1. Opening the client shows the sign-in screen.
+`;
+
+function fixtureRepo() {
+  const root = mkdtempSync(path.join(tmpdir(), 'site-'));
+  const put = (file, text) => {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), text);
+  };
+  put('docs/stories/accounts/sign-in.md', story);
+  put('docs/design/boards/SignIn.dc.html', '<html></html>');
+  put('docs/screenshots/web-phone/accounts/sign-in/empty.png', 'png');
+  put('journeys/steps.json', JSON.stringify({ 'accounts/sign-in': { steps: ['empty'] } }));
+  put('journeys/coverage.json', JSON.stringify({ 'accounts/sign-in': { web: { state: 'spec' }, ios: { state: 'pending' } } }));
+  return root;
+}
 
 it('builds a page per story plus milestone and category indexes', () => {
-  const { files, images } = build({ root: repoRoot });
+  const { files, images } = build({ root: fixtureRepo() });
   assert.match(files.get('index.html'), /href="\/storybook\/"/);
-  assert.ok(files.has('milestones.html'));
   assert.match(files.get('index.html'), /href="\/docs"/);
   assert.ok(![...files.keys()].some(file => file.startsWith('api/')));
-  assert.ok(files.has('categories.html'));
+  assert.match(files.get('milestones.html'), /<td>captured<\/td><td>pending<\/td>/);
+  assert.match(files.get('categories.html'), /href="stories\/accounts\/sign-in\.html"/);
   const signIn = files.get('stories/accounts/sign-in.html');
   assert.match(signIn, /<h3 id="empty">empty<\/h3>/);
+  assert.match(signIn, /src="\.\.\/\.\.\/shots\/web-phone\/accounts\/sign-in\/empty\.png"/);
   assert.match(signIn, /not built/);
   assert.match(signIn, /boards\/SignIn\.dc\.html/);
-  assert.ok(images.some(([, target]) => target === 'shots/web-phone/accounts/sign-in/empty.png'));
+  assert.deepEqual(images, [
+    ['docs/screenshots/web-phone/accounts/sign-in/empty.png', 'shots/web-phone/accounts/sign-in/empty.png'],
+  ]);
+});
+
+it('writes pages, stylesheet, screenshots and boards to a fresh output directory', () => {
+  const root = fixtureRepo();
+  const out = path.join(root, 'site-dist');
+  mkdirSync(out);
+  writeFileSync(path.join(out, 'stale.html'), 'old');
+  assert.equal(write(root, out), 5);
+  assert.ok(!existsSync(path.join(out, 'stale.html')));
+  assert.match(readFileSync(path.join(out, 'style.css'), 'utf8'), /body\{/);
+  assert.match(readFileSync(path.join(out, 'stories/accounts/sign-in.html'), 'utf8'), /<h1>Sign in<\/h1>/);
+  assert.equal(readFileSync(path.join(out, 'shots/web-phone/accounts/sign-in/empty.png'), 'utf8'), 'png');
+  assert.ok(existsSync(path.join(out, 'boards/SignIn.dc.html')));
 });
 
 it('lists only changed screenshots as before and after linked to the story step', () => {
@@ -30,7 +77,7 @@ it('lists only changed screenshots as before and after linked to the story step'
 });
 
 it('keeps every page free of inline style and script for orca\'s CSP', () => {
-  const { files } = build({ root: repoRoot });
+  const { files } = build({ root: fixtureRepo() });
   assert.match(files.get('style.css'), /body\{/);
   assert.match(files.get('stories/accounts/sign-in.html'), /<link rel="stylesheet" href="\.\.\/\.\.\/style\.css">/);
   for (const [file, text] of files) {
