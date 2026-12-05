@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Probe</title></head>
+<body>
+<span id="probe"></span>
+<div id="result">pending</div>
+<script>
+  const result = document.getElementById('result');
+  const socket = new WebSocket(new URLSearchParams(location.search).get('ws'));
+  socket.onopen = () => (result.textContent = 'open');
+  socket.onclose = () => result.textContent === 'pending' && (result.textContent = 'closed');
+</script>
+</body>
+</html>

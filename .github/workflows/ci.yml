@@ -151,6 +151,13 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: ui
         run: npm run test:tools
+      # Renders a real design board offline and checks WebSockets stay blocked.
+      - name: Board render
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui
+        run: |
+          npx -w @peacock/app playwright install --with-deps chromium
+          npm run test:boards
       # Lists only the journey screenshots this PR changes, before and after.
       - name: Changed journey screenshots
         if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.install.outcome == 'success' }}

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { it } from 'node:test';
-import { build, escape, write } from './site.mjs';
+import { build, escape, inside, write } from './site.mjs';
 import { changedShots, render } from './shots-diff.mjs';
 
 const story = `# Sign in
@@ -21,13 +21,13 @@ Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
 1. Opening the client shows the sign-in screen.
 `;
 
-function fixtureRepo() {
+function fixtureRepo(markdown = story) {
   const root = mkdtempSync(path.join(tmpdir(), 'site-'));
   const put = (file, text) => {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), text);
   };
-  put('docs/stories/accounts/sign-in.md', story);
+  put('docs/stories/accounts/sign-in.md', markdown);
   put(
     'docs/design/boards/SignIn.dc.html',
     '<script src="./support.js"></script><span id="sign-in"></span><div style="width:390px">board</div>',
@@ -40,7 +40,7 @@ function fixtureRepo() {
 }
 
 it('builds a page per story plus milestone and category indexes', () => {
-  const { files, images } = build({ root: fixtureRepo() });
+  const { files, images } = build({ root: fixtureRepo(), ref: 'abc123' });
   assert.match(files.get('index.html'), /href="\/storybook\/"/);
   assert.match(files.get('index.html'), /href="\/docs"/);
   assert.ok(![...files.keys()].some(file => file.startsWith('api/')));
@@ -50,7 +50,7 @@ it('builds a page per story plus milestone and category indexes', () => {
   assert.match(signIn, /<h3 id="empty">empty<\/h3>/);
   assert.match(signIn, /src="\.\.\/\.\.\/shots\/web-phone\/accounts\/sign-in\/empty\.png"/);
   assert.match(signIn, /not built/);
-  assert.match(signIn, /href="https:\/\/gitea\.scottkey\.me\/argyle-labs\/peacock\/src\/branch\/main\/docs\/design\/boards\/SignIn\.dc\.html"/);
+  assert.match(signIn, /href="https:\/\/gitea\.scottkey\.me\/argyle-labs\/peacock\/src\/commit\/abc123\/docs\/design\/boards\/SignIn\.dc\.html"/);
   assert.match(signIn, /<img class="board" src="\.\.\/\.\.\/boards\/SignIn-sign-in\.png"/);
   assert.deepEqual(images, [
     ['docs/screenshots/web-phone/accounts/sign-in/empty.png', 'shots/web-phone/accounts/sign-in/empty.png'],
@@ -63,17 +63,20 @@ async function writeFixture() {
   mkdirSync(out);
   writeFileSync(path.join(out, 'stale.html'), 'old');
   const rendered = [];
-  const pages = await write(root, out, undefined, async (boardsDir, shots) => {
-    rendered.push({ boardsDir, shots });
-    for (const { target } of shots) writeFileSync(target, 'png');
+  const pages = await write(root, out, {
+    ref: 'abc123',
+    render: async (boardsDir, shots) => {
+      rendered.push({ boardsDir, shots });
+      for (const { target } of shots) writeFileSync(target, 'png');
+    },
   });
   return { root, out, pages, rendered };
 }
 
-const allFiles = dir =>
+const allEntries = dir =>
   readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile())
-    .map(entry => path.relative(dir, path.join(entry.parentPath, entry.name)));
+    .filter(entry => !entry.isDirectory())
+    .map(entry => ({ file: path.relative(dir, path.join(entry.parentPath, entry.name)), regular: entry.isFile() }));
 
 it('writes pages, stylesheet, screenshots and rendered boards to a fresh output directory', async () => {
   const { root, out, pages, rendered } = await writeFixture();
@@ -105,12 +108,13 @@ it('lists only changed screenshots as before and after linked to the story step'
 
 it('writes only HTML, CSS and PNG files, with no inline style or script, for orca\'s CSP', async () => {
   const { out } = await writeFixture();
-  const files = allFiles(out);
+  const entries = allEntries(out);
   assert.match(readFileSync(path.join(out, 'stories/accounts/sign-in.html'), 'utf8'), /<link rel="stylesheet" href="\.\.\/\.\.\/style\.css">/);
-  for (const file of files) {
+  for (const { file, regular } of entries) {
+    assert.ok(regular, `${file} is not a regular file`);
     assert.match(file, /\.(html|css|png)$/, file);
     if (!file.endsWith('.html')) continue;
-    assert.doesNotMatch(readFileSync(path.join(out, file), 'utf8'), /<style|\sstyle=|<script|\son[a-z]+=|javascript:/i, file);
+    assert.doesNotMatch(readFileSync(path.join(out, file), 'utf8'), /<style|\sstyle=|<script|\son[a-z]+=|javascript:|<iframe|<object|<embed|<base|http-equiv/i, file);
   }
 });
 
@@ -131,4 +135,25 @@ it('splits renames into a removal and an addition and treats copies as additions
 
 it('escapes quotes and markup in generated attributes and text', () => {
   assert.equal(escape(`<a href="x" title='y'>&`), '&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;');
+});
+
+it('fails the build on a board name or anchor outside the safe pattern', () => {
+  for (const design of [
+    '[SignIn](../../design/boards/Sign-In.dc.html#sign-in)',
+    '[SignIn](../../design/boards/SignIn.html#sign-in)',
+    `[SignIn](../../design/boards/SignIn.dc.html#sign"],x')`,
+    '[SignIn](../../design/boards/SignIn.dc.html#../up)',
+    '[SignIn](../../design/boards/SignIn.dc.html#Sign-In)',
+  ]) {
+    const root = fixtureRepo(story.replace(/^Design: .*$/m, `Design: ${design}`));
+    assert.throws(() => build({ root, ref: 'abc123' }), /must match/, design);
+  }
+});
+
+it('refuses output paths that resolve outside the output directory', () => {
+  const out = path.join(tmpdir(), 'site-out');
+  assert.equal(inside(out, 'boards/SignIn-sign-in.png'), path.join(out, 'boards/SignIn-sign-in.png'));
+  assert.throws(() => inside(out, '../escape.png'), /outside/);
+  assert.throws(() => inside(out, '/etc/escape.png'), /outside/);
+  assert.throws(() => inside(out, '.'), /outside/);
 });

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,7 +15,7 @@ const platforms = [
 ];
 
 export const boardsDir = 'docs/design/boards';
-const boardSource = 'https://gitea.scottkey.me/argyle-labs/peacock/src/branch/main/docs/design/boards';
+const boardSource = ref => `https://gitea.scottkey.me/argyle-labs/peacock/src/commit/${ref}/docs/design/boards`;
 
 export const escape = text =>
   String(text).replace(
@@ -39,15 +40,21 @@ ${body}
 `;
 };
 
-function designLink(markdown) {
+// Board names and anchors become file names and CSS selectors in the render.
+const boardName = /^[A-Za-z0-9]+\.dc\.html$/;
+const anchorName = /^[a-z0-9-]+$/;
+
+function designLink(markdown, id) {
   const match = /^Design:\s*\[([^\]]+)\]\(([^)#]+)#([^)]+)\)/m.exec(markdown);
   if (!match) return undefined;
   const board = path.basename(match[2]);
   const anchor = match[3];
+  if (!boardName.test(board)) throw new Error(`${id}: design board ${board} must match ${boardName}`);
+  if (!anchorName.test(anchor)) throw new Error(`${id}: design anchor ${anchor} must match ${anchorName}`);
   return { label: match[1], board, anchor, image: `boards/${board.replace(/\.dc\.html$/, '')}-${anchor}.png` };
 }
 
-export function build({ root, captures = 'docs/screenshots' }) {
+export function build({ root, ref, captures = 'docs/screenshots' }) {
   const read = file => readFileSync(path.join(root, file), 'utf8');
   const exists = file => existsSync(path.join(root, file));
   const steps = JSON.parse(read('journeys/steps.json'));
@@ -61,7 +68,7 @@ export function build({ root, captures = 'docs/screenshots' }) {
   for (const screen of screens) {
     const markdown = read(`docs/stories/${screen.id}.md`);
     const story = parseStory(markdown);
-    const design = designLink(markdown);
+    const design = designLink(markdown, screen.id);
     if (design) boards.set(design.image, design);
     const depth = 2;
     const up = '../'.repeat(depth);
@@ -85,7 +92,7 @@ export function build({ root, captures = 'docs/screenshots' }) {
         ? `<p><span class="tier">${escape(screen.scope.tier)}</span> ${escape(screen.scope.status)} · ${escape(screen.scope.rationale)}</p>`
         : '',
       design
-        ? `<p>Design: <a href="${boardSource}/${escape(design.board)}">${escape(design.label)}</a></p>\n<img class="board" src="${escape(`${up}${design.image}`)}" alt="${escape(`${design.label} design`)}">`
+        ? `<p>Design: <a href="${escape(`${boardSource(ref)}/${design.board}`)}">${escape(design.label)}</a></p>\n<img class="board" src="${escape(`${up}${design.image}`)}" alt="${escape(`${design.label} design`)}">`
         : '',
       '<h2>Acceptance criteria</h2>',
       `<ol>${story.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`,
@@ -140,8 +147,14 @@ export function build({ root, captures = 'docs/screenshots' }) {
   return { files, images, boards: [...boards.values()] };
 }
 
-export async function write(root, out, captures, render = renderBoards) {
-  const { files, images, boards } = build({ root, captures });
+export function inside(out, file) {
+  const target = path.resolve(out, file);
+  if (!target.startsWith(`${path.resolve(out)}${path.sep}`)) throw new Error(`${file} resolves outside ${out}`);
+  return target;
+}
+
+export async function write(root, out, { ref, captures, render = renderBoards }) {
+  const { files, images, boards } = build({ root, ref, captures });
   rmSync(out, { recursive: true, force: true });
   for (const [file, text] of files) {
     mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
@@ -154,7 +167,7 @@ export async function write(root, out, captures, render = renderBoards) {
   mkdirSync(path.join(out, 'boards'), { recursive: true });
   await render(
     path.join(root, boardsDir),
-    boards.map(({ board, anchor, image }) => ({ board, anchor, target: path.join(out, image) })),
+    boards.map(({ board, anchor, image }) => ({ board, anchor, target: inside(out, image) })),
   );
   return files.size;
 }
@@ -165,6 +178,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     return at === -1 ? undefined : process.argv[at + 1];
   };
   const out = path.resolve(flag('--out') ?? path.join(repoRoot, 'site-dist'));
-  const pages = await write(repoRoot, out, flag('--captures'));
+  const ref = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim();
+  const pages = await write(repoRoot, out, { ref, captures: flag('--captures') });
   console.log(`wrote ${pages} pages to ${out}`);
 }
