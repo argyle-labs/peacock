@@ -40,7 +40,7 @@ function fixtureRepo(markdown = story) {
 }
 
 it('builds a page per story plus milestone and category indexes', () => {
-  const { files, images } = build({ root: fixtureRepo() });
+  const { files, images } = build({ root: fixtureRepo(), ref: 'abc123' });
   assert.match(files.get('index.html'), /href="\/storybook\/"/);
   assert.match(files.get('index.html'), /href="\/docs"/);
   assert.ok(![...files.keys()].some(file => file.startsWith('api/')));
@@ -50,7 +50,7 @@ it('builds a page per story plus milestone and category indexes', () => {
   assert.match(signIn, /<h3 id="empty">empty<\/h3>/);
   assert.match(signIn, /src="\.\.\/\.\.\/shots\/web-phone\/accounts\/sign-in\/empty\.png"/);
   assert.match(signIn, /not built/);
-  assert.match(signIn, /href="https:\/\/gitea\.scottkey\.me\/argyle-labs\/peacock\/src\/branch\/main\/docs\/design\/boards\/SignIn\.dc\.html"/);
+  assert.match(signIn, /href="https:\/\/gitea\.scottkey\.me\/argyle-labs\/peacock\/src\/commit\/abc123\/docs\/design\/boards\/SignIn\.dc\.html"/);
   assert.match(signIn, /<img class="board" src="\.\.\/\.\.\/boards\/SignIn-sign-in\.png"/);
   assert.deepEqual(images, [
     ['docs/screenshots/web-phone/accounts/sign-in/empty.png', 'shots/web-phone/accounts/sign-in/empty.png'],
@@ -63,9 +63,12 @@ async function writeFixture() {
   mkdirSync(out);
   writeFileSync(path.join(out, 'stale.html'), 'old');
   const rendered = [];
-  const pages = await write(root, out, undefined, async (boardsDir, shots) => {
-    rendered.push({ boardsDir, shots });
-    for (const { target } of shots) writeFileSync(target, 'png');
+  const pages = await write(root, out, {
+    ref: 'abc123',
+    render: async (boardsDir, shots) => {
+      rendered.push({ boardsDir, shots });
+      for (const { target } of shots) writeFileSync(target, 'png');
+    },
   });
   return { root, out, pages, rendered };
 }
@@ -143,7 +146,7 @@ it('fails the build on a board name or anchor outside the safe pattern', () => {
     '[SignIn](../../design/boards/SignIn.dc.html#Sign-In)',
   ]) {
     const root = fixtureRepo(story.replace(/^Design: .*$/m, `Design: ${design}`));
-    assert.throws(() => build({ root }), /must match/, design);
+    assert.throws(() => build({ root, ref: 'abc123' }), /must match/, design);
   }
 });
 
