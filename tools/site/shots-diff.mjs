@@ -1,0 +1,41 @@
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { repoRoot } from '../story/story.mjs';
+
+const shotPath = /^docs\/screenshots\/([^/]+)\/([^/]+\/[^/]+)\/([^/]+)\.png$/;
+
+export function changedShots(nameStatus) {
+  return nameStatus
+    .split('\n')
+    .filter(Boolean)
+    .flatMap(line => {
+      const [status, file] = line.split('\t');
+      const match = shotPath.exec(file ?? '');
+      return match ? [{ status: status[0], file, platform: match[1], story: match[2], step: match[3] }] : [];
+    });
+}
+
+export function render(changes, { raw, docs, base, head }) {
+  if (!changes.length) return 'No journey screenshots changed.\n';
+  const image = (sha, file) => `![](${raw}/${sha}/${file})`;
+  const lines = ['## Journey screenshots changed', '', '| Story step | Platform | Before | After |', '| --- | --- | --- | --- |'];
+  for (const change of changes) {
+    const before = change.status === 'A' ? 'new' : image(base, change.file);
+    const after = change.status === 'D' ? 'removed' : image(head, change.file);
+    lines.push(
+      `| [${change.story} · ${change.step}](${docs}/stories/${change.story}.html#${change.step}) | ${change.platform} | ${before} | ${after} |`,
+    );
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const [baseRef = 'origin/main', headRef = 'HEAD'] = process.argv.slice(2);
+  const git = (...args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).trim();
+  const base = git('merge-base', baseRef, headRef);
+  const head = git('rev-parse', headRef);
+  const changes = changedShots(git('diff', '--name-status', `${base}..${head}`, '--', 'docs/screenshots'));
+  const raw = process.env.SHOTS_RAW_URL ?? 'https://gitea.scottkey.me/argyle-labs/peacock/raw/commit';
+  const docs = process.env.SHOTS_DOCS_URL ?? 'site-dist';
+  process.stdout.write(render(changes, { raw, docs, base, head }));
+}

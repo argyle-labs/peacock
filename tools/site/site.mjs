@@ -1,0 +1,138 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { storyIds } from '../journeys/coverage.mjs';
+import { collect, milestones } from '../story/scope.mjs';
+import { parseStory, repoRoot } from '../story/story.mjs';
+
+const platforms = [
+  { key: 'web', label: 'Web', shots: 'web-phone' },
+  { key: 'ios', label: 'iOS', shots: 'ios' },
+  { key: 'android', label: 'Android', shots: 'android' },
+  { key: 'macos', label: 'macOS', shots: 'macos' },
+];
+
+const escape = text =>
+  String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+const style = `body{font:15px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:1280px;padding:0 1rem;color:#1d1d1f}
+a{color:#0a5bd8}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.3rem .6rem;text-align:left}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}.shots figure{margin:0}
+.shots img{width:100%;border:1px solid #ddd}.missing{aspect-ratio:390/844;display:grid;place-items:center;background:#f3f3f3;color:#888;border:1px dashed #ccc}
+.tier{display:inline-block;padding:0 .5rem;border-radius:1rem;background:#eef}nav{margin-bottom:1rem}`;
+
+const page = (title, depth, body) => {
+  const up = '../'.repeat(depth);
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${escape(title)} · peacock journeys</title>
+<style>${style}</style></head><body>
+<nav><a href="${up}index.html">Milestones</a> · <a href="${up}categories.html">Categories</a></nav>
+${body}
+</body></html>
+`;
+};
+
+function designLink(markdown) {
+  const match = /^Design:\s*\[([^\]]+)\]\(([^)]+)\)/m.exec(markdown);
+  if (!match) return undefined;
+  return { label: match[1], href: `boards/${path.basename(match[2])}` };
+}
+
+export function build({ root, captures = 'docs/screenshots' }) {
+  const read = file => readFileSync(path.join(root, file), 'utf8');
+  const exists = file => existsSync(path.join(root, file));
+  const steps = JSON.parse(read('journeys/steps.json'));
+  const coverage = JSON.parse(read('journeys/coverage.json'));
+  const stories = storyIds(root);
+  const screens = collect({ stories, read, coverage, steps, exists });
+  const files = new Map();
+  const images = [];
+
+  for (const screen of screens) {
+    const markdown = read(`docs/stories/${screen.id}.md`);
+    const story = parseStory(markdown);
+    const design = designLink(markdown);
+    const depth = 2;
+    const up = '../'.repeat(depth);
+    const names = steps[screen.id]?.steps ?? [];
+    const stepBlocks = names.length
+      ? names.map(step => {
+          const figures = platforms.map(({ label, shots }) => {
+            const source = `${captures}/${shots}/${screen.id}/${step}.png`;
+            if (!exists(source)) return `<figure><div class="missing">not built</div><figcaption>${label}</figcaption></figure>`;
+            const target = `shots/${shots}/${screen.id}/${step}.png`;
+            images.push([source, target]);
+            return `<figure><img src="${up}${target}" alt="${escape(`${label} ${step}`)}"><figcaption>${label}</figcaption></figure>`;
+          });
+          return `<h3 id="${escape(step)}">${escape(step)}</h3>\n<div class="shots">${figures.join('')}</div>`;
+        })
+      : ['<p>No journey steps yet.</p>'];
+    const body = [
+      `<h1>${escape(story.title)}</h1>`,
+      `<p>${escape(story.story)}</p>`,
+      screen.scope
+        ? `<p><span class="tier">${escape(screen.scope.tier)}</span> ${escape(screen.scope.status)} · ${escape(screen.scope.rationale)}</p>`
+        : '',
+      design ? `<p>Design: <a href="${up}${escape(design.href)}">${escape(design.label)}</a></p>` : '',
+      '<h2>Acceptance criteria</h2>',
+      `<ol>${story.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`,
+      '<h2>Journey</h2>',
+      ...stepBlocks,
+    ].join('\n');
+    files.set(`stories/${screen.id}.html`, page(story.title, depth, body));
+  }
+
+  const row = screen =>
+    `<tr><td><a href="stories/${screen.id}.html">${escape(screen.title)}</a></td><td>${escape(screen.scope?.tier ?? '')}</td>${platforms
+      .map(({ key }) => `<td>${screen.states[key]}</td>`)
+      .join('')}</tr>`;
+  const table = list =>
+    `<table><tr><th>Story</th><th>Tier</th>${platforms.map(({ label }) => `<th>${label}</th>`).join('')}</tr>${list.map(row).join('')}</table>`;
+
+  const milestoneBody = milestones.map(({ tier, title, exit }) => {
+    const inTier = screens.filter(screen => screen.scope?.tier === tier);
+    const progress = platforms
+      .map(({ key, label }) => `${inTier.filter(s => s.states[key] === 'captured').length}/${inTier.length} ${label}`)
+      .join(', ');
+    return [
+      `<h2>${escape(title)}</h2>`,
+      `<ol>${exit.map(item => `<li>${escape(item)}</li>`).join('')}</ol>`,
+      `<p>Captured: ${progress}</p>`,
+      inTier.length ? table(inTier) : '<p>No stories.</p>',
+    ].join('\n');
+  });
+  files.set('index.html', page('Milestones', 0, `<h1>Milestones</h1>\n${milestoneBody.join('\n')}`));
+
+  const categories = [...new Set(screens.map(screen => screen.id.split('/')[0]))];
+  const categoryBody = categories.map(
+    category => `<h2>${escape(category)}</h2>\n${table(screens.filter(s => s.id.startsWith(`${category}/`)))}`,
+  );
+  files.set('categories.html', page('Categories', 0, `<h1>Categories</h1>\n${categoryBody.join('\n')}`));
+
+  return { files, images };
+}
+
+export function write(root, out, captures) {
+  const { files, images } = build({ root, captures });
+  rmSync(out, { recursive: true, force: true });
+  for (const [file, text] of files) {
+    mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
+    writeFileSync(path.join(out, file), text);
+  }
+  for (const [source, target] of images) {
+    mkdirSync(path.dirname(path.join(out, target)), { recursive: true });
+    cpSync(path.join(root, source), path.join(out, target));
+  }
+  cpSync(path.join(root, 'docs/design/boards'), path.join(out, 'boards'), { recursive: true });
+  return files.size;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const flag = name => {
+    const at = process.argv.indexOf(name);
+    return at === -1 ? undefined : process.argv[at + 1];
+  };
+  const out = path.resolve(flag('--out') ?? path.join(repoRoot, 'site-dist'));
+  const pages = write(repoRoot, out, flag('--captures'));
+  console.log(`wrote ${pages} pages to ${out}`);
+}

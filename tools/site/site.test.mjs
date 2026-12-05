@@ -1,0 +1,27 @@
+import { strict as assert } from 'node:assert';
+import { it } from 'node:test';
+import { build } from './site.mjs';
+import { changedShots, render } from './shots-diff.mjs';
+import { repoRoot } from '../story/story.mjs';
+
+it('builds a page per story plus milestone and category indexes', () => {
+  const { files, images } = build({ root: repoRoot });
+  assert.ok(files.has('index.html'));
+  assert.ok(files.has('categories.html'));
+  const signIn = files.get('stories/accounts/sign-in.html');
+  assert.match(signIn, /<h3 id="empty">empty<\/h3>/);
+  assert.match(signIn, /not built/);
+  assert.match(signIn, /boards\/SignIn\.dc\.html/);
+  assert.ok(images.some(([, target]) => target === 'shots/web-phone/accounts/sign-in/empty.png'));
+});
+
+it('lists only changed screenshots as before and after linked to the story step', () => {
+  const changes = changedShots(
+    'M\tdocs/screenshots/ios/accounts/sign-in/empty.png\nA\tdocs/screenshots/web-phone/systems/see-systems/roster.png\nM\tREADME.md\n',
+  );
+  assert.equal(changes.length, 2);
+  const text = render(changes, { raw: 'R', docs: 'D', base: 'b', head: 'h' });
+  assert.match(text, /\[accounts\/sign-in · empty\]\(D\/stories\/accounts\/sign-in\.html#empty\) \| ios \| !\[\]\(R\/b\/docs/);
+  assert.match(text, /\| web-phone \| new \| !\[\]\(R\/h\//);
+  assert.equal(render([], { raw: 'R', docs: 'D', base: 'b', head: 'h' }), 'No journey screenshots changed.\n');
+});
