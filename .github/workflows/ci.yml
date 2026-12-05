@@ -156,10 +156,13 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.install.outcome == 'success' }}
         working-directory: ui
         shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git fetch --no-tags --unshallow origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
-          npm run --silent journeys:pr-shots -- "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          git fetch --no-tags --unshallow origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+          npm run --silent journeys:pr-shots -- "origin/$BASE_REF" "$HEAD_SHA" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
       - name: prettier
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         uses: argyle-labs/.github/.github/actions/prettier@main
