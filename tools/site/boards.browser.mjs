@@ -62,9 +62,10 @@ it('closes a board WebSocket before it reaches the network', async () => {
   assert.equal(connections, 0);
 });
 
-it('refuses a board fetch to an IP literal', async () => {
-  const { result, connections } = await withTcpServer(port => probe('fetch', `http://127.0.0.1:${port}/`));
+it('refuses a board fetch to an IP literal and fails the render', async () => {
+  const { result, outcome, connections } = await withTcpServer(port => probe('fetch', `http://127.0.0.1:${port}/`));
   assert.equal(result, 'closed');
+  assert.match(outcome, /refuses: http:\/\/127\.0\.0\.1:\d+\//);
   assert.equal(connections, 0);
 });
 

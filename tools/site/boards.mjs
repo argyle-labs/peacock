@@ -10,7 +10,7 @@ const localCdn = {
 };
 
 // Boards load Babel from a CDN and Inter from Google Fonts; the render serves
-// Babel from node_modules, drops the font and refuses every other request.
+// Babel from node_modules, stubs the font CSS and refuses every other request.
 // page.route misses WebSockets, service workers, preconnects and WebRTC, so
 // those are blocked on the context and at launch: no hostname resolves, every
 // connection goes to a dead proxy, and RTCPeerConnection does not exist.
@@ -45,7 +45,7 @@ async function offline(context, boardsDir, refuse) {
       const file = path.join(boardsDir, path.basename(new URL(url).pathname));
       return route.fulfill({ path: file });
     }
-    if (route.request().resourceType() === 'script') refuse(url);
+    refuse(url);
     return route.abort();
   });
 }
@@ -62,11 +62,11 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [] } = {}) {
       deviceScaleFactor: 1,
       serviceWorkers: 'block',
     });
-    // A refused script would otherwise leave the board blank until the
-    // locator times out; fail the render as soon as one is refused.
+    // A board that needs anything beyond its own files, Babel and the font
+    // renders wrong or not at all; fail as soon as a request is refused.
     let refuse;
     const refused = new Promise((_, reject) => {
-      refuse = url => reject(new Error(`board requested a script the offline render refuses: ${url}`));
+      refuse = url => reject(new Error(`board requested a resource the offline render refuses: ${url}`));
     });
     refused.catch(() => {});
     await offline(context, boardsDir, refuse);
