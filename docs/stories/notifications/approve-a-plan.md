@@ -6,6 +6,8 @@ As a super-admin, I want to approve or deny a high-risk action with the plan sho
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, a high-risk plan awaits approval
 
+Scope: post-mvp · proposed · Super-admin consent for high-risk actions; MVP actions are the safe ones.
+
 Design: [Approval](../../design/boards/Approval.dc.html#approve-a-plan)
 
 ## Acceptance criteria

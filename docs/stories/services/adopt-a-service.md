@@ -4,6 +4,8 @@ As an operator, I want to adopt an existing service through discover, plan, back
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, a host runs an unmanaged service
 
+Scope: 1.0 · proposed · Multi-step adoption workflow; admin depth.
+
 Design: [CreateService](../../design/boards/CreateService.dc.html#adopt-a-service)
 
 ## Acceptance criteria
