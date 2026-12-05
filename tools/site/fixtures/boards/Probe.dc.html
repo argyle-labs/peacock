@@ -6,9 +6,37 @@
 <div id="result">pending</div>
 <script>
   const result = document.getElementById('result');
-  const socket = new WebSocket(new URLSearchParams(location.search).get('ws'));
-  socket.onopen = () => (result.textContent = 'open');
-  socket.onclose = () => result.textContent === 'pending' && (result.textContent = 'closed');
+  const params = new URLSearchParams(location.search);
+  const target = params.get('target');
+  const settle = text => result.textContent === 'pending' && (result.textContent = text);
+  const probes = {
+    ws() {
+      const socket = new WebSocket(target);
+      socket.onopen = () => settle('open');
+      socket.onclose = () => settle('closed');
+    },
+    fetch() {
+      fetch(target).then(() => settle('open'), () => settle('closed'));
+    },
+    preconnect() {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = target;
+      document.head.append(link);
+      setTimeout(() => settle('done'), 1500);
+    },
+    webrtc() {
+      try {
+        const peer = new RTCPeerConnection({ iceServers: [{ urls: target }] });
+        peer.createDataChannel('probe');
+        peer.createOffer().then(offer => peer.setLocalDescription(offer));
+        setTimeout(() => settle('created'), 2000);
+      } catch {
+        settle('blocked');
+      }
+    },
+  };
+  probes[params.get('case')]();
 </script>
 </body>
 </html>

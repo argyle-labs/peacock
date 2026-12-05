@@ -11,9 +11,30 @@ const localCdn = {
 
 // Boards load Babel from a CDN and Inter from Google Fonts; the render serves
 // Babel from node_modules, drops the font and refuses every other request.
-// page.route misses WebSockets and service workers, so those are blocked on
-// the context, and DNS resolves nothing as a backstop.
-async function offline(context, boardsDir, refuseScript) {
+// page.route misses WebSockets, service workers, preconnects and WebRTC, so
+// those are blocked on the context and at launch: no hostname resolves, every
+// connection goes to a dead proxy, and RTCPeerConnection does not exist.
+const offlineArgs = [
+  '--host-resolver-rules=MAP * ~NOTFOUND',
+  '--proxy-server=127.0.0.1:9',
+  '--proxy-bypass-list=<-loopback>',
+  '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+  '--webrtc-ip-handling-policy=disable_non_proxied_udp',
+];
+
+function disableWebRtc() {
+  for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection'])
+    Object.defineProperty(window, name, {
+      value: class {
+        constructor() {
+          throw new Error('WebRTC is disabled in the offline board render');
+        }
+      },
+    });
+}
+
+async function offline(context, boardsDir, refuse) {
+  await context.addInitScript(disableWebRtc);
   await context.routeWebSocket(/.*/, ws => ws.close());
   await context.route('**/*', route => {
     const url = route.request().url();
@@ -24,7 +45,7 @@ async function offline(context, boardsDir, refuseScript) {
       const file = path.join(boardsDir, path.basename(new URL(url).pathname));
       return route.fulfill({ path: file });
     }
-    if (route.request().resourceType() === 'script') refuseScript(url);
+    if (route.request().resourceType() === 'script') refuse(url);
     return route.abort();
   });
 }
@@ -33,7 +54,7 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [] } = {}) {
   const { chromium } = require('playwright');
   const browser = await chromium.launch({
     channel: process.env.PLAYWRIGHT_CHANNEL,
-    args: ['--host-resolver-rules=MAP * ~NOTFOUND', ...launchArgs],
+    args: [...offlineArgs, ...launchArgs],
   });
   try {
     const context = await browser.newContext({
@@ -43,12 +64,12 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [] } = {}) {
     });
     // A refused script would otherwise leave the board blank until the
     // locator times out; fail the render as soon as one is refused.
-    let refuseScript;
+    let refuse;
     const refused = new Promise((_, reject) => {
-      refuseScript = url => reject(new Error(`board requested a script the offline render refuses: ${url}`));
+      refuse = url => reject(new Error(`board requested a script the offline render refuses: ${url}`));
     });
     refused.catch(() => {});
-    await offline(context, boardsDir, refuseScript);
+    await offline(context, boardsDir, refuse);
     return await use(await context.newPage(), board => `${origin}/${board}`, refused);
   } finally {
     await browser.close();
