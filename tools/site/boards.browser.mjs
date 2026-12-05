@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { withBoardPage } from './boards.mjs';
+import { renderBoards, withBoardPage } from './boards.mjs';
 
 // Chrome's local network access checks and the DNS backstop each refuse
 // loopback on their own; lifting both proves the context's WebSocket block
@@ -33,4 +33,13 @@ it('closes a board WebSocket before it reaches the network', async () => {
   } finally {
     server.close();
   }
+});
+
+it('fails fast when a board requests a script the render refuses', async () => {
+  const started = Date.now();
+  await assert.rejects(
+    renderBoards(fixtures, [{ board: 'Refused.dc.html', anchor: 'refused', target: path.join(fixtures, 'unused.png') }]),
+    /refuses: https:\/\/cdn\.example\.invalid\/react\.js/,
+  );
+  assert.ok(Date.now() - started < 10_000);
 });

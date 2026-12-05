@@ -13,7 +13,7 @@ const localCdn = {
 // Babel from node_modules, drops the font and refuses every other request.
 // page.route misses WebSockets and service workers, so those are blocked on
 // the context, and DNS resolves nothing as a backstop.
-async function offline(context, boardsDir) {
+async function offline(context, boardsDir, refuseScript) {
   await context.routeWebSocket(/.*/, ws => ws.close());
   await context.route('**/*', route => {
     const url = route.request().url();
@@ -24,6 +24,7 @@ async function offline(context, boardsDir) {
       const file = path.join(boardsDir, path.basename(new URL(url).pathname));
       return route.fulfill({ path: file });
     }
+    if (route.request().resourceType() === 'script') refuseScript(url);
     return route.abort();
   });
 }
@@ -40,21 +41,28 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [] } = {}) {
       deviceScaleFactor: 1,
       serviceWorkers: 'block',
     });
-    await offline(context, boardsDir);
-    return await use(await context.newPage(), board => `${origin}/${board}`);
+    // A refused script would otherwise leave the board blank until the
+    // locator times out; fail the render as soon as one is refused.
+    let refuseScript;
+    const refused = new Promise((_, reject) => {
+      refuseScript = url => reject(new Error(`board requested a script the offline render refuses: ${url}`));
+    });
+    refused.catch(() => {});
+    await offline(context, boardsDir, refuseScript);
+    return await use(await context.newPage(), board => `${origin}/${board}`, refused);
   } finally {
     await browser.close();
   }
 }
 
 export function renderBoards(boardsDir, shots) {
-  return withBoardPage(boardsDir, async (page, urlOf) => {
+  return withBoardPage(boardsDir, async (page, urlOf, refused) => {
     for (const { board, anchor, target } of shots) {
       await page.goto(urlOf(board));
       // Anchors are empty marker spans, possibly several in a row; the board
       // frame is the first following sibling that is not one.
       const frame = page.locator(`[id="${anchor}"] ~ :not(span[id]:empty)`).first();
-      await frame.waitFor();
+      await Promise.race([frame.waitFor(), refused]);
       await page.evaluate(() => document.fonts.ready);
       await frame.screenshot({ path: target });
     }
