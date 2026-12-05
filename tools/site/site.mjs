@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { storyIds } from '../journeys/coverage.mjs';
+import { renderBoards } from './boards.mjs';
 import { collect, milestones } from '../story/scope.mjs';
 import { parseStory, repoRoot } from '../story/story.mjs';
 
@@ -11,6 +12,9 @@ const platforms = [
   { key: 'android', label: 'Android', shots: 'android' },
   { key: 'macos', label: 'macOS', shots: 'macos' },
 ];
+
+export const boardsDir = 'docs/design/boards';
+const boardSource = 'https://gitea.scottkey.me/argyle-labs/peacock/src/branch/main/docs/design/boards';
 
 export const escape = text =>
   String(text).replace(
@@ -22,7 +26,7 @@ const style = `body{font:15px/1.5 system-ui,sans-serif;margin:2rem auto;max-widt
 a{color:#0a5bd8}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.3rem .6rem;text-align:left}
 .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}.shots figure{margin:0}
 .shots img{width:100%;border:1px solid #ddd}.missing{aspect-ratio:390/844;display:grid;place-items:center;background:#f3f3f3;color:#888;border:1px dashed #ccc}
-.tier{display:inline-block;padding:0 .5rem;border-radius:1rem;background:#eef}nav{margin-bottom:1rem}`;
+.board{max-width:100%;border:1px solid #ddd}.tier{display:inline-block;padding:0 .5rem;border-radius:1rem;background:#eef}nav{margin-bottom:1rem}`;
 
 const page = (title, depth, body) => {
   const up = '../'.repeat(depth);
@@ -36,9 +40,11 @@ ${body}
 };
 
 function designLink(markdown) {
-  const match = /^Design:\s*\[([^\]]+)\]\(([^)]+)\)/m.exec(markdown);
+  const match = /^Design:\s*\[([^\]]+)\]\(([^)#]+)#([^)]+)\)/m.exec(markdown);
   if (!match) return undefined;
-  return { label: match[1], href: `boards/${path.basename(match[2])}` };
+  const board = path.basename(match[2]);
+  const anchor = match[3];
+  return { label: match[1], board, anchor, image: `boards/${board.replace(/\.dc\.html$/, '')}-${anchor}.png` };
 }
 
 export function build({ root, captures = 'docs/screenshots' }) {
@@ -50,11 +56,13 @@ export function build({ root, captures = 'docs/screenshots' }) {
   const screens = collect({ stories, read, coverage, steps, exists });
   const files = new Map();
   const images = [];
+  const boards = new Map();
 
   for (const screen of screens) {
     const markdown = read(`docs/stories/${screen.id}.md`);
     const story = parseStory(markdown);
     const design = designLink(markdown);
+    if (design) boards.set(design.image, design);
     const depth = 2;
     const up = '../'.repeat(depth);
     const names = steps[screen.id]?.steps ?? [];
@@ -76,7 +84,9 @@ export function build({ root, captures = 'docs/screenshots' }) {
       screen.scope
         ? `<p><span class="tier">${escape(screen.scope.tier)}</span> ${escape(screen.scope.status)} · ${escape(screen.scope.rationale)}</p>`
         : '',
-      design ? `<p>Design: <a href="${up}${escape(design.href)}">${escape(design.label)}</a></p>` : '',
+      design
+        ? `<p>Design: <a href="${boardSource}/${escape(design.board)}">${escape(design.label)}</a></p>\n<img class="board" src="${escape(`${up}${design.image}`)}" alt="${escape(`${design.label} design`)}">`
+        : '',
       '<h2>Acceptance criteria</h2>',
       `<ol>${story.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`,
       '<h2>Journey</h2>',
@@ -127,11 +137,11 @@ export function build({ root, captures = 'docs/screenshots' }) {
     ),
   );
   files.set('style.css', `${style}\n`);
-  return { files, images };
+  return { files, images, boards: [...boards.values()] };
 }
 
-export function write(root, out, captures) {
-  const { files, images } = build({ root, captures });
+export async function write(root, out, captures, render = renderBoards) {
+  const { files, images, boards } = build({ root, captures });
   rmSync(out, { recursive: true, force: true });
   for (const [file, text] of files) {
     mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
@@ -141,7 +151,11 @@ export function write(root, out, captures) {
     mkdirSync(path.dirname(path.join(out, target)), { recursive: true });
     cpSync(path.join(root, source), path.join(out, target));
   }
-  cpSync(path.join(root, 'docs/design/boards'), path.join(out, 'boards'), { recursive: true });
+  mkdirSync(path.join(out, 'boards'), { recursive: true });
+  await render(
+    path.join(root, boardsDir),
+    boards.map(({ board, anchor, image }) => ({ board, anchor, target: path.join(out, image) })),
+  );
   return files.size;
 }
 
@@ -151,6 +165,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     return at === -1 ? undefined : process.argv[at + 1];
   };
   const out = path.resolve(flag('--out') ?? path.join(repoRoot, 'site-dist'));
-  const pages = write(repoRoot, out, flag('--captures'));
+  const pages = await write(repoRoot, out, flag('--captures'));
   console.log(`wrote ${pages} pages to ${out}`);
 }

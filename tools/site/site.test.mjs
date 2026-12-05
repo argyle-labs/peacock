@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { it } from 'node:test';
@@ -28,7 +28,11 @@ function fixtureRepo() {
     writeFileSync(path.join(root, file), text);
   };
   put('docs/stories/accounts/sign-in.md', story);
-  put('docs/design/boards/SignIn.dc.html', '<html></html>');
+  put(
+    'docs/design/boards/SignIn.dc.html',
+    '<script src="./support.js"></script><span id="sign-in"></span><div style="width:390px">board</div>',
+  );
+  put('docs/design/boards/support.js', 'new Function("")');
   put('docs/screenshots/web-phone/accounts/sign-in/empty.png', 'png');
   put('journeys/steps.json', JSON.stringify({ 'accounts/sign-in': { steps: ['empty'] } }));
   put('journeys/coverage.json', JSON.stringify({ 'accounts/sign-in': { web: { state: 'spec' }, ios: { state: 'pending' } } }));
@@ -46,23 +50,45 @@ it('builds a page per story plus milestone and category indexes', () => {
   assert.match(signIn, /<h3 id="empty">empty<\/h3>/);
   assert.match(signIn, /src="\.\.\/\.\.\/shots\/web-phone\/accounts\/sign-in\/empty\.png"/);
   assert.match(signIn, /not built/);
-  assert.match(signIn, /boards\/SignIn\.dc\.html/);
+  assert.match(signIn, /href="https:\/\/gitea\.scottkey\.me\/argyle-labs\/peacock\/src\/branch\/main\/docs\/design\/boards\/SignIn\.dc\.html"/);
+  assert.match(signIn, /<img class="board" src="\.\.\/\.\.\/boards\/SignIn-sign-in\.png"/);
   assert.deepEqual(images, [
     ['docs/screenshots/web-phone/accounts/sign-in/empty.png', 'shots/web-phone/accounts/sign-in/empty.png'],
   ]);
 });
 
-it('writes pages, stylesheet, screenshots and boards to a fresh output directory', () => {
+async function writeFixture() {
   const root = fixtureRepo();
   const out = path.join(root, 'site-dist');
   mkdirSync(out);
   writeFileSync(path.join(out, 'stale.html'), 'old');
-  assert.equal(write(root, out), 5);
+  const rendered = [];
+  const pages = await write(root, out, undefined, async (boardsDir, shots) => {
+    rendered.push({ boardsDir, shots });
+    for (const { target } of shots) writeFileSync(target, 'png');
+  });
+  return { root, out, pages, rendered };
+}
+
+const allFiles = dir =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => path.relative(dir, path.join(entry.parentPath, entry.name)));
+
+it('writes pages, stylesheet, screenshots and rendered boards to a fresh output directory', async () => {
+  const { root, out, pages, rendered } = await writeFixture();
+  assert.equal(pages, 5);
+  assert.deepEqual(rendered, [
+    {
+      boardsDir: path.join(root, 'docs/design/boards'),
+      shots: [{ board: 'SignIn.dc.html', anchor: 'sign-in', target: path.join(out, 'boards/SignIn-sign-in.png') }],
+    },
+  ]);
   assert.ok(!existsSync(path.join(out, 'stale.html')));
   assert.match(readFileSync(path.join(out, 'style.css'), 'utf8'), /body\{/);
   assert.match(readFileSync(path.join(out, 'stories/accounts/sign-in.html'), 'utf8'), /<h1>Sign in<\/h1>/);
   assert.equal(readFileSync(path.join(out, 'shots/web-phone/accounts/sign-in/empty.png'), 'utf8'), 'png');
-  assert.ok(existsSync(path.join(out, 'boards/SignIn.dc.html')));
+  assert.equal(readFileSync(path.join(out, 'boards/SignIn-sign-in.png'), 'utf8'), 'png');
 });
 
 it('lists only changed screenshots as before and after linked to the story step', () => {
@@ -77,13 +103,14 @@ it('lists only changed screenshots as before and after linked to the story step'
   assert.equal(render([], { raw: 'R', docs: 'D', base: 'b', head: 'h' }), 'No journey screenshots changed.\n');
 });
 
-it('keeps every page free of inline style and script for orca\'s CSP', () => {
-  const { files } = build({ root: fixtureRepo() });
-  assert.match(files.get('style.css'), /body\{/);
-  assert.match(files.get('stories/accounts/sign-in.html'), /<link rel="stylesheet" href="\.\.\/\.\.\/style\.css">/);
-  for (const [file, text] of files) {
+it('writes only HTML, CSS and PNG files, with no inline style or script, for orca\'s CSP', async () => {
+  const { out } = await writeFixture();
+  const files = allFiles(out);
+  assert.match(readFileSync(path.join(out, 'stories/accounts/sign-in.html'), 'utf8'), /<link rel="stylesheet" href="\.\.\/\.\.\/style\.css">/);
+  for (const file of files) {
+    assert.match(file, /\.(html|css|png)$/, file);
     if (!file.endsWith('.html')) continue;
-    assert.doesNotMatch(text, /<style|\sstyle=|<script|\son[a-z]+=|javascript:/i, file);
+    assert.doesNotMatch(readFileSync(path.join(out, file), 'utf8'), /<style|\sstyle=|<script|\son[a-z]+=|javascript:/i, file);
   }
 });
 
