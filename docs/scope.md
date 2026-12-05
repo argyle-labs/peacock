@@ -21,7 +21,7 @@ Captured: 2/7 Web, 0/7 iOS, 0/7 Android, 0/7 macOS.
 | [Sign in](stories/accounts/sign-in.md) | Every client starts here; nothing else works without it. | decided | captured | pending | pending | pending |
 | [Work the inbox](stories/notifications/work-the-inbox.md) | See and act on alerts and findings. | decided | pending | pending | pending | pending |
 | [See plugins](stories/plugins/see-plugins.md) | Installed plugins per system with version, state and updates; installing is post-mvp. | decided | pending | pending | pending | pending |
-| [Control a service](stories/services/control-a-service.md) | The safe start, stop and restart actions on a service or container, with confirmation. | decided | pending | pending | pending | pending |
+| [Control a service](stories/services/control-a-service.md) | The safe start, stop, restart and update actions on a service or container, with confirmation. | decided | pending | pending | pending | pending |
 | [Change a system state](stories/systems/change-system-state.md) | The basic safe actions (update, reboot, sleep, wake) with plan and confirmation. | decided | pending | pending | pending | pending |
 | [Open a system](stories/systems/open-a-system.md) | Drill into one system's health, workloads and its alerts. | decided | pending | pending | pending | pending |
 | [See every system](stories/systems/see-systems.md) | Fleet, system, service and container health with state in one tree. | decided | captured | pending | pending | pending |
@@ -42,7 +42,7 @@ Captured: 0/6 Web, 0/6 iOS, 0/6 Android, 0/6 macOS.
 | [Approve a plan](stories/notifications/approve-a-plan.md) | Super-admin consent for high-risk actions; MVP actions are the safe ones. | decided | pending | pending | pending | pending |
 | [Back up and restore a system](stories/systems/back-up-and-restore.md) | Admin depth: restore is destructive and needs its own review. | decided | pending | pending | pending | pending |
 | [Check mount health](stories/systems/check-mount-health.md) | Storage diagnostics for power users. | decided | pending | pending | pending | pending |
-| [Run a tool action](stories/tools/run-a-tool-action.md) | Per-tool actions beyond the core start, stop, restart, update set. | decided | pending | pending | pending | pending |
+| [Run a tool action](stories/tools/run-a-tool-action.md) | Tool-specific actions such as a library scan; start, stop, restart and update are in control-a-service. | decided | pending | pending | pending | pending |
 
 ## 1.0 release (`1.0`)
 

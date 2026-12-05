@@ -1,17 +1,17 @@
 # Control a service
 
-As an operator, I want to start, stop and restart a service or container, confirming first and seeing its state change live so that I can recover or pause a workload without shelling in.
+As an operator, I want to start, stop, restart and update a service or container, confirming first and seeing its state change live so that I can recover or pause a workload without shelling in.
 
 Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a service
 
-Scope: mvp · decided · The safe start, stop and restart actions on a service or container, with confirmation.
+Scope: mvp · decided · The safe start, stop, restart and update actions on a service or container, with confirmation.
 
 Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#control-a-service)
 
 ## Acceptance criteria
 
 1. The service or container shows its current state from the server; the UI does not derive it.
-2. Start, stop and restart are offered only where they apply to the current state.
+2. Start, stop, restart and update are offered only where they apply to the current state; update is offered only when the server reports one available, with its version.
 3. Each action asks for confirmation, naming the service and the system it runs on, before it runs.
 4. Cancelling the confirmation runs nothing.
 5. While an action runs, the service shows it is busy and the action cannot be started again.
@@ -21,6 +21,8 @@ Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#control-a-serv
 
 ## Screen states
 
+- empty: the service no longer exists or is not visible to this operator; EmptyState with a link back to the systems list.
+- loading: the service's first state not yet received; actions are disabled.
 - populated: the service shows its state and the applicable actions.
 - busy: an action is running.
 - error: an action fails; Banner with the reason.
@@ -28,7 +30,13 @@ Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#control-a-serv
 ## Logic placement
 
 - Server: service state, which actions apply, action execution, grant filtering.
-- UI: renders state and actions; forwards `start`, `stop` and `restart` with the service id.
+- UI: renders state and actions; forwards `start`, `stop`, `restart` and `update` with the service id.
+
+## Out of scope
+
+- Tool-specific actions beyond start, stop, restart and update ([run-a-tool-action](../tools/run-a-tool-action.md), post-mvp).
+- Fleet-wide or bulk updates ([roll-out-an-update](../fleet/roll-out-an-update.md), post-mvp).
+- Creating or adopting a service ([adopt-a-service](adopt-a-service.md), 1.0).
 
 ## Implementation
 
