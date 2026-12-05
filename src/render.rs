@@ -28,42 +28,52 @@ use std::path::{Path, PathBuf};
 #[folder = "ui/dist/"]
 struct Assets;
 
-/// Serve one request. `/storybook` paths come from the separately installed
-/// Storybook artifact on disk; everything else from the embedded asset tree.
-/// An unmatched app path returns a bare 404 so orca applies SPA fallback.
+/// Serve one request. `/storybook` and `/docs` paths come from the separately
+/// installed Storybook and docs artifacts on disk; everything else from the
+/// embedded asset tree. An unmatched app path returns a bare 404 so orca
+/// applies SPA fallback.
 #[orca_tool(domain = "peacock", verb = "render", cli = skip)]
 async fn render(req: WebRequest, _ctx: &contract::ToolCtx) -> anyhow::Result<WebResponse> {
-    if is_storybook(&req.path) {
-        return Ok(respond_storybook(&req.path, storybook_dir().as_deref()));
+    if let Some(prefix) = installed_prefix(&req.path) {
+        return Ok(respond_installed(
+            &req.path,
+            prefix,
+            artifact_dir(prefix).as_deref(),
+        ));
     }
     Ok(respond(&req.path, |rel| {
         Assets::get(rel).map(|a| a.data.into_owned())
     }))
 }
 
-const STORYBOOK_PREFIX: &str = "storybook";
+const INSTALLED_PREFIXES: &[&str] = &["storybook", "docs"];
 
-fn storybook_dir() -> Option<PathBuf> {
+fn artifact_dir(prefix: &str) -> Option<PathBuf> {
     contract::config::state_dir()
         .ok()
-        .map(|d| d.join("plugins").join("peacock").join(STORYBOOK_PREFIX))
+        .map(|d| d.join("plugins").join("peacock").join(prefix))
 }
 
-fn is_storybook(path: &str) -> bool {
+fn installed_prefix(path: &str) -> Option<&'static str> {
     let rel = path.trim_start_matches('/');
-    rel == STORYBOOK_PREFIX || rel.starts_with("storybook/")
+    INSTALLED_PREFIXES.iter().copied().find(|prefix| {
+        rel == *prefix
+            || rel
+                .strip_prefix(prefix)
+                .is_some_and(|rest| rest.starts_with('/'))
+    })
 }
 
-fn respond_storybook(path: &str, root: Option<&Path>) -> WebResponse {
+fn respond_installed(path: &str, prefix: &str, root: Option<&Path>) -> WebResponse {
     let Some(root) = root.and_then(|r| r.canonicalize().ok()) else {
-        return storybook_not_found();
+        return installed_not_found(prefix);
     };
     let resp = respond(path, |rel| {
-        let sub = rel.strip_prefix("storybook/")?;
+        let sub = rel.strip_prefix(prefix)?.strip_prefix('/')?;
         read_under(&root, sub)
     });
     if resp.status == 404 {
-        storybook_not_found()
+        installed_not_found(prefix)
     } else {
         resp
     }
@@ -80,11 +90,11 @@ fn read_under(root: &Path, sub: &str) -> Option<Vec<u8>> {
     std::fs::read(file).ok()
 }
 
-fn storybook_not_found() -> WebResponse {
+fn installed_not_found(prefix: &str) -> WebResponse {
     WebResponse {
         status: 404,
         headers: vec![("content-type".to_string(), "text/plain".to_string())],
-        body_b64: B64.encode("storybook not installed or not found"),
+        body_b64: B64.encode(format!("{prefix} not installed or not found")),
     }
 }
 
@@ -220,11 +230,16 @@ mod tests {
 
     #[test]
     fn storybook_paths_are_routed() {
-        assert!(is_storybook("/storybook"));
-        assert!(is_storybook("/storybook/"));
-        assert!(is_storybook("//storybook/assets/a.js"));
-        assert!(!is_storybook("/storybook.js"));
-        assert!(!is_storybook("/storybooks"));
+        assert_eq!(installed_prefix("/storybook"), Some("storybook"));
+        assert_eq!(installed_prefix("/storybook/"), Some("storybook"));
+        assert_eq!(
+            installed_prefix("//storybook/assets/a.js"),
+            Some("storybook")
+        );
+        assert_eq!(installed_prefix("/docs/api/"), Some("docs"));
+        assert_eq!(installed_prefix("/storybook.js"), None);
+        assert_eq!(installed_prefix("/storybooks"), None);
+        assert_eq!(installed_prefix("/docsite"), None);
     }
 
     #[test]
@@ -232,7 +247,7 @@ mod tests {
         let missing = std::env::temp_dir().join("peacock-sb-missing-xyz");
         for root in [None, Some(missing.as_path())] {
             for path in ["/storybook", "/storybook/", "/storybook/index.html"] {
-                let resp = respond_storybook(path, root);
+                let resp = respond_installed(path, "storybook", root);
                 assert_eq!(resp.status, 404);
                 assert!(!resp.body_b64.is_empty());
             }
@@ -242,11 +257,11 @@ mod tests {
     #[test]
     fn storybook_installed_serves_index_and_assets() {
         let (_tmp, sb) = installed("serve");
-        let resp = respond_storybook("/storybook/", Some(&sb));
+        let resp = respond_installed("/storybook/", "storybook", Some(&sb));
         assert_eq!(resp.status, 200);
         assert_eq!(content_type(&resp), "text/html");
         assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>sb</html>");
-        let resp = respond_storybook("/storybook/assets/app.js", Some(&sb));
+        let resp = respond_installed("/storybook/assets/app.js", "storybook", Some(&sb));
         assert_eq!(resp.status, 200);
         assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"export {}");
     }
@@ -254,7 +269,7 @@ mod tests {
     #[test]
     fn storybook_installed_redirects_bare_path() {
         let (_tmp, sb) = installed("redirect");
-        let resp = respond_storybook("/storybook", Some(&sb));
+        let resp = respond_installed("/storybook", "storybook", Some(&sb));
         assert_eq!(resp.status, 308);
         assert_eq!(resp.headers[0].1, "/storybook/");
     }
@@ -268,7 +283,11 @@ mod tests {
             "/storybook/..\\secret.txt",
             "/storybook/assets",
         ] {
-            assert_eq!(respond_storybook(path, Some(&sb)).status, 404, "{path}");
+            assert_eq!(
+                respond_installed(path, "storybook", Some(&sb)).status,
+                404,
+                "{path}"
+            );
         }
     }
 
@@ -279,11 +298,11 @@ mod tests {
         std::os::unix::fs::symlink(tmp.0.join("secret.txt"), sb.join("leak.txt")).unwrap();
         std::os::unix::fs::symlink(&tmp.0, sb.join("up")).unwrap();
         assert_eq!(
-            respond_storybook("/storybook/leak.txt", Some(&sb)).status,
+            respond_installed("/storybook/leak.txt", "storybook", Some(&sb)).status,
             404
         );
         assert_eq!(
-            respond_storybook("/storybook/up/secret.txt", Some(&sb)).status,
+            respond_installed("/storybook/up/secret.txt", "storybook", Some(&sb)).status,
             404
         );
     }

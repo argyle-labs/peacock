@@ -112,6 +112,29 @@ jobs:
           path: ui/storybook-dist
           release-token: ${{ secrets.ORCA_RELEASE_TOKEN }}
 
+  docs:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    container:
+      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      credentials:
+        username: ${{ secrets.CI_REGISTRY_USER }}
+        password: ${{ secrets.CI_REGISTRY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build journey docs
+        working-directory: ui
+        run: |
+          npm ci
+          npm run docs:site -- --out ../site-dist
+      - uses: argyle-labs/.github/.github/actions/job-plugin-release-extra-artifact@main
+        with:
+          name: peacock-docs
+          path: site-dist
+          release-token: ${{ secrets.ORCA_RELEASE_TOKEN }}
+
   stable-draft:
     needs: publish
     runs-on: ubuntu-latest

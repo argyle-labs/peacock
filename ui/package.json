@@ -45,13 +45,16 @@
     "gen:check": "npm run gen:check -w @peacock/app",
     "storybook": "npm run storybook -w @peacock/ui-kit",
     "lint:scope": "node ../tools/story/scope.mjs --check",
-    "docs:scope": "node ../tools/story/scope.mjs"
+    "docs:scope": "node ../tools/story/scope.mjs",
+    "docs:site": "node ../tools/site/site.mjs",
+    "journeys:pr-shots": "node ../tools/site/shots-diff.mjs"
   },
   "overrides": {
     "glob": "^13.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@scalar/api-reference": "^1.87.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/svelte": "^5.3.1",
     "@testing-library/user-event": "^14.6.1",

@@ -151,6 +151,15 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: ui
         run: npm run test:tools
+      # Lists only the journey screenshots this PR changes, before and after.
+      - name: Changed journey screenshots
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.install.outcome == 'success' }}
+        working-directory: ui
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git fetch --no-tags --unshallow origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          npm run --silent journeys:pr-shots -- "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
       - name: prettier
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         uses: argyle-labs/.github/.github/actions/prettier@main
