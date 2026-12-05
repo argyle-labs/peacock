@@ -128,6 +128,7 @@ jobs:
         working-directory: ui
         run: |
           npm ci
+          npx -w @peacock/app playwright install --with-deps chromium
           npm run docs:site -- --out ../site-dist
       - uses: argyle-labs/.github/.github/actions/job-plugin-release-extra-artifact@main
         with:

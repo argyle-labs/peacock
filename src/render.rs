@@ -79,6 +79,9 @@ fn respond_installed(path: &str, prefix: &str, root: Option<&Path>) -> WebRespon
     }
 }
 
+/// Canonicalizing then checking `starts_with(root)` is the traversal guard:
+/// it resolves `..` and symlinks. Any decoding of `sub` (such as percent-
+/// decoding) must happen before this check, never after it.
 fn read_under(root: &Path, sub: &str) -> Option<Vec<u8>> {
     if sub.contains('\\') {
         return None;
