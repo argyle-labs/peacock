@@ -8,6 +8,7 @@ const entry = status => ({
   web: { state: 'spec', journey: 'ui/packages/app/e2e/journey-sign-in.spec.ts' },
   ios: native('argyle-labs/orca-ios'),
   android: native('argyle-labs/orca-android'),
+  macos: { state: 'pending', screen: 'SignInScreen' },
 });
 const input = status => ({
   coverage: { 'accounts/sign-in': entry(status) },
@@ -24,6 +25,7 @@ it('fails a done story that still has a pending path', () => {
   assert.deepEqual(check(input('done')), [
     'accounts/sign-in: marked done but the ios path is pending',
     'accounts/sign-in: marked done but the android path is pending',
+    'accounts/sign-in: marked done but the macos path is pending',
   ]);
 });
 
@@ -35,4 +37,12 @@ it('fails a story with no coverage entry', () => {
 it('fails a step that declares no required content', () => {
   const bare = { ...input('in-progress'), steps: { 'accounts/sign-in': { steps: ['empty'] } } };
   assert.deepEqual(check(bare), ['accounts/sign-in: step empty declares no required content']);
+});
+
+it('fails a malformed macos path', () => {
+  const malformed = input('in-progress');
+  malformed.coverage['accounts/sign-in'].macos = { state: 'built' };
+  assert.deepEqual(check(malformed), ['accounts/sign-in: macos state must be spec or pending']);
+  malformed.coverage['accounts/sign-in'].macos = { state: 'pending' };
+  assert.deepEqual(check(malformed), ['accounts/sign-in: macos needs a screen']);
 });
