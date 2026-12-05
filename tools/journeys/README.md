@@ -136,3 +136,9 @@ npm run journeys:approve -- accounts/sign-in --captures ../../orca-ios/journey-c
 `npm run journeys:capture` runs the `journeys-phone` Playwright project (a 390 by 763 viewport: the canvas below the status bar and above the home indicator) with every orca call answered by the shared fixtures (`ui/packages/app/e2e/journeys/fixtures.ts`, typed by the generated client), and writes `journey-captures/web-phone/<story>/<step>.png` and `.json`. Set `PLAYWRIGHT_CHANNEL=chrome` to run on an installed Google Chrome.
 
 - Tests: `npm run test:tools`.
+
+## Docs site and PR screenshots
+
+`npm run docs:site [-- --out <dir>] [--captures <dir>]` (`tools/site/site.mjs`) builds a static site into `site-dist/`: a page per story with its text, scope tier, design board and each journey step's screenshots side by side for web, iOS, Android and macOS (`not built` where a platform has none), plus milestone and category indexes with progress from `docs/scope.md`'s source. Screenshots come from the approved baselines in `docs/screenshots`, or from `--captures`. The release workflow uploads it as the `peacock-docs` release asset beside `peacock-storybook`.
+
+`npm run journeys:pr-shots -- <base> <head>` lists only the baselines a branch changes, as before and after images linked to the story step. CI writes it to the PR's check-ui job summary; no other screenshots appear in a PR.
