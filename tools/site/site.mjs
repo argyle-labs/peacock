@@ -39,11 +39,17 @@ ${body}
 `;
 };
 
-function designLink(markdown) {
+// Board names and anchors become file names and CSS selectors in the render.
+const boardName = /^[A-Za-z0-9]+\.dc\.html$/;
+const anchorName = /^[a-z0-9-]+$/;
+
+function designLink(markdown, id) {
   const match = /^Design:\s*\[([^\]]+)\]\(([^)#]+)#([^)]+)\)/m.exec(markdown);
   if (!match) return undefined;
   const board = path.basename(match[2]);
   const anchor = match[3];
+  if (!boardName.test(board)) throw new Error(`${id}: design board ${board} must match ${boardName}`);
+  if (!anchorName.test(anchor)) throw new Error(`${id}: design anchor ${anchor} must match ${anchorName}`);
   return { label: match[1], board, anchor, image: `boards/${board.replace(/\.dc\.html$/, '')}-${anchor}.png` };
 }
 
@@ -61,7 +67,7 @@ export function build({ root, captures = 'docs/screenshots' }) {
   for (const screen of screens) {
     const markdown = read(`docs/stories/${screen.id}.md`);
     const story = parseStory(markdown);
-    const design = designLink(markdown);
+    const design = designLink(markdown, screen.id);
     if (design) boards.set(design.image, design);
     const depth = 2;
     const up = '../'.repeat(depth);
@@ -140,6 +146,12 @@ export function build({ root, captures = 'docs/screenshots' }) {
   return { files, images, boards: [...boards.values()] };
 }
 
+export function inside(out, file) {
+  const target = path.resolve(out, file);
+  if (!target.startsWith(`${path.resolve(out)}${path.sep}`)) throw new Error(`${file} resolves outside ${out}`);
+  return target;
+}
+
 export async function write(root, out, captures, render = renderBoards) {
   const { files, images, boards } = build({ root, captures });
   rmSync(out, { recursive: true, force: true });
@@ -154,7 +166,7 @@ export async function write(root, out, captures, render = renderBoards) {
   mkdirSync(path.join(out, 'boards'), { recursive: true });
   await render(
     path.join(root, boardsDir),
-    boards.map(({ board, anchor, image }) => ({ board, anchor, target: path.join(out, image) })),
+    boards.map(({ board, anchor, image }) => ({ board, anchor, target: inside(out, image) })),
   );
   return files.size;
 }

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { it } from 'node:test';
-import { build, escape, write } from './site.mjs';
+import { build, escape, inside, write } from './site.mjs';
 import { changedShots, render } from './shots-diff.mjs';
 
 const story = `# Sign in
@@ -21,13 +21,13 @@ Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
 1. Opening the client shows the sign-in screen.
 `;
 
-function fixtureRepo() {
+function fixtureRepo(markdown = story) {
   const root = mkdtempSync(path.join(tmpdir(), 'site-'));
   const put = (file, text) => {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), text);
   };
-  put('docs/stories/accounts/sign-in.md', story);
+  put('docs/stories/accounts/sign-in.md', markdown);
   put(
     'docs/design/boards/SignIn.dc.html',
     '<script src="./support.js"></script><span id="sign-in"></span><div style="width:390px">board</div>',
@@ -131,4 +131,25 @@ it('splits renames into a removal and an addition and treats copies as additions
 
 it('escapes quotes and markup in generated attributes and text', () => {
   assert.equal(escape(`<a href="x" title='y'>&`), '&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;');
+});
+
+it('fails the build on a board name or anchor outside the safe pattern', () => {
+  for (const design of [
+    '[SignIn](../../design/boards/Sign-In.dc.html#sign-in)',
+    '[SignIn](../../design/boards/SignIn.html#sign-in)',
+    `[SignIn](../../design/boards/SignIn.dc.html#sign"],x')`,
+    '[SignIn](../../design/boards/SignIn.dc.html#../up)',
+    '[SignIn](../../design/boards/SignIn.dc.html#Sign-In)',
+  ]) {
+    const root = fixtureRepo(story.replace(/^Design: .*$/m, `Design: ${design}`));
+    assert.throws(() => build({ root }), /must match/, design);
+  }
+});
+
+it('refuses output paths that resolve outside the output directory', () => {
+  const out = path.join(tmpdir(), 'site-out');
+  assert.equal(inside(out, 'boards/SignIn-sign-in.png'), path.join(out, 'boards/SignIn-sign-in.png'));
+  assert.throws(() => inside(out, '../escape.png'), /outside/);
+  assert.throws(() => inside(out, '/etc/escape.png'), /outside/);
+  assert.throws(() => inside(out, '.'), /outside/);
 });
