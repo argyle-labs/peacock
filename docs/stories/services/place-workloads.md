@@ -4,7 +4,7 @@ As an operator, I want to run, move, or scale to zero a workload or service on a
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, workloads exist
 
-Scope: 1.0 · proposed · Placement and runner config editing; power-user tool.
+Scope: 1.0 · decided · Placement and runner config editing; power-user tool.
 
 Design: [Workloads](../../design/boards/Workloads.dc.html#place-workloads)
 

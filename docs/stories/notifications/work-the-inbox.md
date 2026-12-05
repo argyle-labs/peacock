@@ -4,7 +4,7 @@ As an operator, I want to review deduplicated notifications, resolve them, and a
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, notifications are open
 
-Scope: mvp · proposed · See and act on alerts and findings.
+Scope: mvp · decided · See and act on alerts and findings.
 
 Design: [Notifications](../../design/boards/Notifications.dc.html#work-the-inbox)
 

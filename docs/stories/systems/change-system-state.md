@@ -4,7 +4,7 @@ As an operator, I want to update, reboot, sleep or wake a system, seeing the pla
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, on a system
 
-Scope: mvp · proposed · The basic safe actions (update, reboot, sleep, wake) with plan and confirmation.
+Scope: mvp · decided · The basic safe actions (update, reboot, sleep, wake) with plan and confirmation.
 
 Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-state)
 

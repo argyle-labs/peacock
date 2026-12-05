@@ -17,6 +17,10 @@
       "repo": "argyle-labs/orca-android",
       "flow": "sign-in.yaml",
       "screen": "SignInScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SignInScreen"
     }
   },
   "fleet/roll-out-an-update": {
@@ -36,6 +40,10 @@
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "roll-out-an-update.yaml",
+      "screen": "RollOutAnUpdateScreen"
+    },
+    "macos": {
+      "state": "pending",
       "screen": "RollOutAnUpdateScreen"
     }
   },
@@ -57,6 +65,10 @@
       "repo": "argyle-labs/orca-android",
       "flow": "see-topology.yaml",
       "screen": "SeeTopologyScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeeTopologyScreen"
     }
   },
   "notifications/approve-a-plan": {
@@ -76,6 +88,10 @@
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "approve-a-plan.yaml",
+      "screen": "ApproveAPlanScreen"
+    },
+    "macos": {
+      "state": "pending",
       "screen": "ApproveAPlanScreen"
     }
   },
@@ -97,6 +113,34 @@
       "repo": "argyle-labs/orca-android",
       "flow": "work-the-inbox.yaml",
       "screen": "WorkTheInboxScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "WorkTheInboxScreen"
+    }
+  },
+  "plugins/see-plugins": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-see-plugins.spec.ts",
+      "screen": "SeePluginsScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "see-plugins.yaml",
+      "screen": "SeePluginsScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "see-plugins.yaml",
+      "screen": "SeePluginsScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeePluginsScreen"
     }
   },
   "services/adopt-a-service": {
@@ -117,6 +161,34 @@
       "repo": "argyle-labs/orca-android",
       "flow": "adopt-a-service.yaml",
       "screen": "AdoptAServiceScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "AdoptAServiceScreen"
+    }
+  },
+  "services/control-a-service": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-control-a-service.spec.ts",
+      "screen": "ControlAServiceScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "control-a-service.yaml",
+      "screen": "ControlAServiceScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "control-a-service.yaml",
+      "screen": "ControlAServiceScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "ControlAServiceScreen"
     }
   },
   "services/place-workloads": {
@@ -136,6 +208,10 @@
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "place-workloads.yaml",
+      "screen": "PlaceWorkloadsScreen"
+    },
+    "macos": {
+      "state": "pending",
       "screen": "PlaceWorkloadsScreen"
     }
   },
@@ -157,6 +233,10 @@
       "repo": "argyle-labs/orca-android",
       "flow": "back-up-and-restore.yaml",
       "screen": "BackUpAndRestoreScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "BackUpAndRestoreScreen"
     }
   },
   "systems/change-system-state": {
@@ -176,6 +256,10 @@
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "change-system-state.yaml",
+      "screen": "ChangeSystemStateScreen"
+    },
+    "macos": {
+      "state": "pending",
       "screen": "ChangeSystemStateScreen"
     }
   },
@@ -197,6 +281,10 @@
       "repo": "argyle-labs/orca-android",
       "flow": "check-mount-health.yaml",
       "screen": "CheckMountHealthScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "CheckMountHealthScreen"
     }
   },
   "systems/clean-up-disk": {
@@ -216,6 +304,10 @@
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "clean-up-disk.yaml",
+      "screen": "CleanUpDiskScreen"
+    },
+    "macos": {
+      "state": "pending",
       "screen": "CleanUpDiskScreen"
     }
   },
@@ -237,6 +329,10 @@
       "repo": "argyle-labs/orca-android",
       "flow": "open-a-system.yaml",
       "screen": "OpenASystemScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "OpenASystemScreen"
     }
   },
   "systems/see-systems": {
@@ -256,6 +352,10 @@
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "see-systems.yaml",
+      "screen": "SeeSystemsScreen"
+    },
+    "macos": {
+      "state": "pending",
       "screen": "SeeSystemsScreen"
     }
   },
@@ -277,6 +377,10 @@
       "repo": "argyle-labs/orca-android",
       "flow": "watch-a-workstation.yaml",
       "screen": "WatchAWorkstationScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "WatchAWorkstationScreen"
     }
   },
   "tools/run-a-tool-action": {
@@ -296,6 +400,10 @@
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "run-a-tool-action.yaml",
+      "screen": "RunAToolActionScreen"
+    },
+    "macos": {
+      "state": "pending",
       "screen": "RunAToolActionScreen"
     }
   }

@@ -4,7 +4,7 @@ As an operator, I want to see a system's backups, run one now, verify it, and re
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, a backup target is configured
 
-Scope: post-mvp · proposed · Admin depth: restore is destructive and needs its own review.
+Scope: post-mvp · decided · Admin depth: restore is destructive and needs its own review.
 
 Design: [Backups](../../design/boards/Backups.dc.html#back-up-and-restore)
 

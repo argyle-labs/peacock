@@ -4,7 +4,7 @@ As an operator, I want to see the topology and tell expected from unexpected dow
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, a node is down
 
-Scope: post-mvp · proposed · Down-propagation insight beyond the MVP health tree.
+Scope: post-mvp · decided · Down-propagation insight beyond the MVP health tree.
 
 Design: [TopologyGraph](../../design/boards/TopologyGraph.dc.html#see-topology)
 

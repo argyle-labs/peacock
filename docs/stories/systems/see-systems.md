@@ -4,7 +4,7 @@ As an operator, I want to see every member, managed system and service in one tr
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, systems are joined
 
-Scope: mvp · proposed · Fleet, system, service and container health with state in one tree.
+Scope: mvp · decided · Fleet, system, service and container health with state in one tree.
 
 Design: [Workloads](../../design/boards/Workloads.dc.html#see-systems)
 

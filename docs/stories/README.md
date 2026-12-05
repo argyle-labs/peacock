@@ -51,7 +51,14 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | Story | As a… | Web | iOS | Android |
 | --- | --- | --- | --- | --- |
 | [Adopt a service](services/adopt-a-service.md) | operator | pending | pending | pending |
+| [Control a service](services/control-a-service.md) | operator | pending | pending | pending |
 | [Place workloads](services/place-workloads.md) | operator | pending | pending | pending |
+
+## Plugins
+
+| Story | As a… | Web | iOS | Android |
+| --- | --- | --- | --- | --- |
+| [See plugins](plugins/see-plugins.md) | operator | pending | pending | pending |
 
 ## Tools
 

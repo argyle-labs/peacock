@@ -4,7 +4,7 @@ As an operator, I want to open one system and see its health, hardware, interfac
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, on the systems list
 
-Scope: mvp · proposed · Drill into one system's health, workloads and its alerts.
+Scope: mvp · decided · Drill into one system's health, workloads and its alerts.
 
 Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
 

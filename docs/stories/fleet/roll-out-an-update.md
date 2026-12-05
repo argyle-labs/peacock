@@ -4,7 +4,7 @@ As an operator, I want to preview an update, apply it, and see the per-host resu
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, an update is available
 
-Scope: post-mvp · proposed · Fleet-wide bulk update; single-system update is in MVP.
+Scope: post-mvp · decided · Fleet-wide bulk update; single-system update is in MVP.
 
 Design: [UpdatePolicy](../../design/boards/UpdatePolicy.dc.html#roll-out-an-update)
 

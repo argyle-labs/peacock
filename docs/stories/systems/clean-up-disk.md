@@ -4,7 +4,7 @@ As an operator, I want to see exactly what a cleanup would remove, lock a folder
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, a host has declared cleanup roots
 
-Scope: 1.0 · proposed · Cleanup policy and folder locks are config editing.
+Scope: 1.0 · decided · Cleanup policy and folder locks are config editing.
 
 Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#clean-up-disk)
 

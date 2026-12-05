@@ -4,7 +4,7 @@ As an operator, I want to see whether a workstation is busy or quiet and why, wh
 
 Platforms: web, iOS, Android, TUI · Starts: signed in, a workstation is joined
 
-Scope: 1.0 · proposed · Workstation-class detail; niche until workstations join widely.
+Scope: 1.0 · decided · Workstation-class detail; niche until workstations join widely.
 
 Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#watch-a-workstation)
 

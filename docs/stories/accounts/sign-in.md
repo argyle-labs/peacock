@@ -4,7 +4,7 @@ As an operator, I want to sign in with my username and password so that I can ac
 
 Platforms: web, iOS, Android, TUI · Starts: signed out, has an account
 
-Scope: mvp · proposed · Every client starts here; nothing else works without it.
+Scope: mvp · decided · Every client starts here; nothing else works without it.
 
 Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
 

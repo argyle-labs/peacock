@@ -14,15 +14,17 @@ Exit criteria:
 2. Every mvp screen is built and journey-captured on web, iOS, Android and macOS.
 3. The content compare (`npm run journeys:compare`) passes for every mvp story.
 
-Captured: 2/5 Web, 0/5 iOS, 0/5 Android, 0/5 macOS.
+Captured: 2/7 Web, 0/7 iOS, 0/7 Android, 0/7 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Sign in](stories/accounts/sign-in.md) | Every client starts here; nothing else works without it. | proposed | captured | pending | pending | pending |
-| [Work the inbox](stories/notifications/work-the-inbox.md) | See and act on alerts and findings. | proposed | pending | pending | pending | pending |
-| [Change a system state](stories/systems/change-system-state.md) | The basic safe actions (update, reboot, sleep, wake) with plan and confirmation. | proposed | pending | pending | pending | pending |
-| [Open a system](stories/systems/open-a-system.md) | Drill into one system's health, workloads and its alerts. | proposed | pending | pending | pending | pending |
-| [See every system](stories/systems/see-systems.md) | Fleet, system, service and container health with state in one tree. | proposed | captured | pending | pending | pending |
+| [Sign in](stories/accounts/sign-in.md) | Every client starts here; nothing else works without it. | decided | captured | pending | pending | pending |
+| [Work the inbox](stories/notifications/work-the-inbox.md) | See and act on alerts and findings. | decided | pending | pending | pending | pending |
+| [See plugins](stories/plugins/see-plugins.md) | Installed plugins per system with version, state and updates; installing is post-mvp. | decided | pending | pending | pending | pending |
+| [Control a service](stories/services/control-a-service.md) | The safe start, stop and restart actions on a service or container, with confirmation. | decided | pending | pending | pending | pending |
+| [Change a system state](stories/systems/change-system-state.md) | The basic safe actions (update, reboot, sleep, wake) with plan and confirmation. | decided | pending | pending | pending | pending |
+| [Open a system](stories/systems/open-a-system.md) | Drill into one system's health, workloads and its alerts. | decided | pending | pending | pending | pending |
+| [See every system](stories/systems/see-systems.md) | Fleet, system, service and container health with state in one tree. | decided | captured | pending | pending | pending |
 
 ## Post-MVP (`post-mvp`)
 
@@ -35,12 +37,12 @@ Captured: 0/6 Web, 0/6 iOS, 0/6 Android, 0/6 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Roll out an update](stories/fleet/roll-out-an-update.md) | Fleet-wide bulk update; single-system update is in MVP. | proposed | pending | pending | pending | pending |
-| [See the topology](stories/fleet/see-topology.md) | Down-propagation insight beyond the MVP health tree. | proposed | pending | pending | pending | pending |
-| [Approve a plan](stories/notifications/approve-a-plan.md) | Super-admin consent for high-risk actions; MVP actions are the safe ones. | proposed | pending | pending | pending | pending |
-| [Back up and restore a system](stories/systems/back-up-and-restore.md) | Admin depth: restore is destructive and needs its own review. | proposed | pending | pending | pending | pending |
-| [Check mount health](stories/systems/check-mount-health.md) | Storage diagnostics for power users. | proposed | pending | pending | pending | pending |
-| [Run a tool action](stories/tools/run-a-tool-action.md) | Per-tool actions beyond the core start, stop, restart, update set. | proposed | pending | pending | pending | pending |
+| [Roll out an update](stories/fleet/roll-out-an-update.md) | Fleet-wide bulk update; single-system update is in MVP. | decided | pending | pending | pending | pending |
+| [See the topology](stories/fleet/see-topology.md) | Down-propagation insight beyond the MVP health tree. | decided | pending | pending | pending | pending |
+| [Approve a plan](stories/notifications/approve-a-plan.md) | Super-admin consent for high-risk actions; MVP actions are the safe ones. | decided | pending | pending | pending | pending |
+| [Back up and restore a system](stories/systems/back-up-and-restore.md) | Admin depth: restore is destructive and needs its own review. | decided | pending | pending | pending | pending |
+| [Check mount health](stories/systems/check-mount-health.md) | Storage diagnostics for power users. | decided | pending | pending | pending | pending |
+| [Run a tool action](stories/tools/run-a-tool-action.md) | Per-tool actions beyond the core start, stop, restart, update set. | decided | pending | pending | pending | pending |
 
 ## 1.0 release (`1.0`)
 
@@ -54,10 +56,10 @@ Captured: 0/4 Web, 0/4 iOS, 0/4 Android, 0/4 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Adopt a service](stories/services/adopt-a-service.md) | Multi-step adoption workflow; admin depth. | proposed | pending | pending | pending | pending |
-| [Place workloads](stories/services/place-workloads.md) | Placement and runner config editing; power-user tool. | proposed | pending | pending | pending | pending |
-| [Clean up disk](stories/systems/clean-up-disk.md) | Cleanup policy and folder locks are config editing. | proposed | pending | pending | pending | pending |
-| [Watch a workstation](stories/systems/watch-a-workstation.md) | Workstation-class detail; niche until workstations join widely. | proposed | pending | pending | pending | pending |
+| [Adopt a service](stories/services/adopt-a-service.md) | Multi-step adoption workflow; admin depth. | decided | pending | pending | pending | pending |
+| [Place workloads](stories/services/place-workloads.md) | Placement and runner config editing; power-user tool. | decided | pending | pending | pending | pending |
+| [Clean up disk](stories/systems/clean-up-disk.md) | Cleanup policy and folder locks are config editing. | decided | pending | pending | pending | pending |
+| [Watch a workstation](stories/systems/watch-a-workstation.md) | Workstation-class detail; niche until workstations join widely. | decided | pending | pending | pending | pending |
 
 ## Later (`later`)
 
