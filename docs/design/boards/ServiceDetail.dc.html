@@ -41,7 +41,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <span>Collapse</span>
     </button>
   </nav>
-  <main style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+  <main style="flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative">
     <header style="height: 64px; flex: none; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px">
       <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; max-width: 680px; box-sizing: border-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -65,6 +65,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
           <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--ok); font-size: 12px; font-weight: 500"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Healthy</span>
         </div>
         <div style="font-size: 12px; color: var(--muted)">Service on baldur · frigg · Docker · up 6 days</div>
+      </div>
+      <div role="group" aria-label="Service actions" style="display: flex; gap: 8px">
+        <sc-for list="{{controls}}" as="c" hint-placeholder-count="4">
+          <button disabled="{{c.off}}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 13px">{{c.n}}</button>
+        </sc-for>
       </div>
       <button style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600">Open</button>
       <button aria-label="More actions for Sonarr" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted)">
@@ -120,6 +125,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
         </div>
       </div>
     </section>
+    <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" style="position: absolute; top: 140px; right: 24px; width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25)">
+      <h2 id="confirm-title" style="margin: 0; font-size: 15px; font-weight: 600">Restart TV downloader · Sonarr?</h2>
+      <p style="margin: 0; font-size: 13px; color: var(--muted)">Restarts the Sonarr container on baldur. Downloads in progress pause until it is back up.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">Cancel</button>
+        <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 600">Restart</button>
+      </div>
+    </div>
   </main>
 </div>
 </x-dc>
@@ -129,6 +142,7 @@ renderVals() {
 const i = (n, cur, b, c) => ({n, b: b || '', c: c || 'var(--muted)', cur: cur ? 'page' : 'false', bg: cur ? 'var(--surface-2)' : 'transparent'});
 const SB = {Healthy: 'var(--ok)', Warning: 'var(--warn)', Failed: 'var(--err)', Info: 'var(--info)', Idle: 'var(--muted)', Planned: 'var(--muted)'};
 const sb = (label) => ({label, color: SB[label], ok: label === 'Healthy', warn: label === 'Warning', err: label === 'Failed', info: label === 'Info', idle: label === 'Idle', plan: label === 'Planned'});
+const ctl = (n, off) => ({n, off: off ? 'true' : 'false', bg: 'transparent', fg: off ? 'var(--muted)' : 'var(--text)'});
 const tab = (n, sel) => ({n, sel: sel ? 'true' : 'false', bd: sel ? 'var(--accent)' : 'transparent', fg: sel ? 'var(--text)' : 'var(--muted)'});
 return {
 groups: [
@@ -137,6 +151,7 @@ groups: [
 {name: 'SHARED', items: [i('Family')]}
 ],
 footer: [i('Account'), i('Settings')],
+controls: [ctl('Start', true), ctl('Stop'), ctl('Restart'), ctl('Update')],
 tabs: [tab('Overview', true), tab('Connections'), tab('Storage'), tab('Logs'), tab('Metrics'), tab('Backups'), tab('Settings')],
 attention: [
 {sb: sb('Failed'), msg: 'Media player · Jellyfin: scan failed, library path not found', fix: 'Repair', bt: '0'},

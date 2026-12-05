@@ -62,6 +62,18 @@ a{color:var(--accent)}
             </sc-for>
           </div>
         </div>
+        <div aria-label="Installed plugins" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px 4px">
+          <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em; min-height: 28px">INSTALLED</div>
+          <sc-for list="{{installed}}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: {{r.bt}}">
+              <span style="width: 80px; font-size: 12px; color: var(--muted); flex: none">{{r.sys}}</span>
+              <span style="flex: 1; min-width: 0"><span style="font-weight: 500">{{r.name}}</span> <span style="font-size: 12px; color: var(--muted)">{{r.ver}}</span><span style="display: block; font-size: 12px; color: var(--err)">{{r.reason}}</span></span>
+              <span style="font-size: 12px; color: var(--muted); width: 64px">{{r.tools}}</span>
+              <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{r.color}}; font-size: 12px; font-weight: 500">{{r.state}}</span>
+              <sc-if value="{{r.update}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--info); font-size: 12px; font-weight: 500">{{r.update}}</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
         <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px">
           <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em; margin-bottom: 10px">SUGGESTED FOR YOUR NETWORK</div>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
@@ -85,7 +97,7 @@ a{color:var(--accent)}
           <select id="src" style="height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; padding: 0 10px"><option>All sources</option><option>argyle-labs</option><option>community</option></select>
         </div>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
-          <sc-for list="{{plugins}}" as="p" hint-placeholder-count="9">
+          <sc-for list="{{plugins}}" as="p" hint-placeholder-count="6">
             <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
                 <span style="font-size: 12px; color: var(--muted)">{{p.cat}}</span>
@@ -133,6 +145,7 @@ a{color:var(--accent)}
 class Component extends DCLogic {
 renderVals() {
 const i = (n, b, c, cur) => ({n, b: b || '', c: c || 'var(--muted)', cur: cur ? 'page' : 'false', bg: cur ? 'var(--surface-2)' : 'transparent'});
+const r = (sys, name, ver, loaded, tools, update, reason, first) => ({sys, name, ver, tools: tools + ' tools', state: loaded ? 'Loaded' : 'Failed', color: loaded ? 'var(--ok)' : 'var(--err)', update: update ? 'Update ' + update : '', reason: reason || '', bt: first ? '0' : '1px solid var(--border)'});
 const tab = (n, on) => ({n, on: on ? 'true' : 'false', bg: on ? 'var(--surface-2)' : 'transparent', fg: on ? 'var(--text)' : 'var(--muted)'});
 const p = (cat, name, src, signed, action) => ({cat, name, src, signed, unsigned: !signed, sig: signed ? 'Signed' : 'Unsigned', sigColor: signed ? 'var(--ok)' : 'var(--warn)', action: action || 'Install'});
 return {
@@ -141,7 +154,13 @@ groups: [
 {name: 'MANAGE', items: [i('Topology'), i('Inventory'), i('Plugins', '2 updates', 'var(--info)', true), i('Backups', '2 gaps', 'var(--warn)'), i('Jobs'), i('People')]},
 {name: 'SHARED', items: [i('Family')]}
 ],
-tabs: [tab('Installed'), tab('Discover', true)],
+tabs: [tab('Installed', true), tab('Discover')],
+installed: [
+r('baldur', 'Sonarr', '1.4.2', true, 12, '1.5.0', '', true),
+r('baldur', 'Jellyfin', '0.9.1', false, 0, '', 'library path not found'),
+r('willow', 'Unraid', '2.1.0', true, 18, '2.2.0'),
+r('frigg', 'Proxmox', '3.0.4', true, 24)
+],
 suggested: [
 {cat: 'Home automation · Home Assistant', sub: 'Detected on the network'},
 {cat: 'Storage · Unraid', sub: 'Detected on 2 systems'},
@@ -153,10 +172,7 @@ p('Media player', 'Navidrome', 'argyle-labs', true),
 p('Password manager', '1Password', 'argyle-labs', true),
 p('Password manager', 'Vaultwarden', 'community', false),
 p('Storage', 'Unraid', 'argyle-labs', true),
-p('Storage', 'S3-compatible', 'argyle-labs', true, 'Installed'),
-p('Network', 'Tailscale', 'argyle-labs', true),
-p('Network', 'OpenWRT', 'community', false),
-p('Notification channel', 'ntfy', 'argyle-labs', true)
+p('Storage', 'S3-compatible', 'argyle-labs', true, 'Installed')
 ],
 sources: [
 {name: 'argyle-labs', count: '38 plugins', signed: true, unsigned: false, status: 'Signed publisher', color: 'var(--ok)'},
