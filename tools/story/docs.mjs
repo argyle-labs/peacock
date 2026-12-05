@@ -18,8 +18,6 @@ const platforms = [
   { key: 'macos', label: 'macOS', shots: 'macos' },
 ];
 
-const readmeColumns = ['web', 'ios', 'android'];
-
 const read = (root, file) => readFileSync(path.join(root, file), 'utf8');
 
 function storyIds(root) {
@@ -93,9 +91,7 @@ function collect(root, coverage, steps) {
       section,
       boards,
       title: parseStory(markdown).title,
-      statuses: platforms
-        .filter(({ key }) => readmeColumns.includes(key))
-        .map(({ key }) => platformStatus(entry, key)),
+      statuses: platforms.map(({ key }) => platformStatus(entry, key)),
     };
   });
 }
@@ -137,7 +133,9 @@ export function render(root, coverage, steps) {
     rewriteRows(read(root, storiesReadme), values => {
       const target = /\]\(([^)]+)\)/.exec(values[0])?.[1];
       const story = target && byFile.get(target);
-      return story && values.length === 5 ? [...values.slice(0, 2), ...story.statuses] : undefined;
+      return story && values.length === 2 + platforms.length
+        ? [...values.slice(0, 2), ...story.statuses]
+        : undefined;
     }),
   );
   const byBoard = new Map();
