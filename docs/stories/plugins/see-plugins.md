@@ -17,7 +17,7 @@ Design: [Plugins](../../design/boards/Plugins.dc.html#see-plugins)
 5. Each row shows the number of tools the plugin contributes.
 6. Each row shows a badge when an update is available, with the available version; the badge is display-only and offers no action.
 7. A system with no plugins shows "No plugins installed" under its name.
-8. Only plugins the operator can view are listed; hidden plugins are absent, and no count, placeholder or message reveals that any exist. A system whose plugins are all hidden reads the same as one with none.
+8. Only plugins the operator can view are listed; hidden plugins are absent, and no count, placeholder or message reveals that any exist. A system whose plugins are all hidden reads the same as one with none. Every count and badge, including the update count on the Plugins nav item, counts only plugins the operator can see.
 9. State and update changes arrive by push without polling.
 
 ## Screen states
@@ -29,7 +29,7 @@ Design: [Plugins](../../design/boards/Plugins.dc.html#see-plugins)
 
 ## Logic placement
 
-- Server: plugin state, failure reason, tool count, update availability, grant filtering.
+- Server: plugin state, failure reason, tool count, update availability, grant filtering, and update counts computed over visible plugins only.
 - UI: renders rows.
 
 ## Out of scope
