@@ -112,7 +112,10 @@ fn respond(path: &str, lookup: impl Fn(&str) -> Option<Vec<u8>>) -> WebResponse 
             let mime = mime_guess::from_path(rel).first_or_octet_stream();
             WebResponse {
                 status: 200,
-                headers: vec![("content-type".to_string(), mime.as_ref().to_string())],
+                headers: vec![
+                    ("content-type".to_string(), mime.as_ref().to_string()),
+                    ("x-content-type-options".to_string(), "nosniff".to_string()),
+                ],
                 body_b64: B64.encode(data),
             }
         }
@@ -164,6 +167,15 @@ mod tests {
             assert_eq!(content_type(&resp), "text/html");
             assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html></html>");
         }
+    }
+
+    #[test]
+    fn served_files_forbid_mime_sniffing() {
+        let resp = respond("/_app/app.js", fixture);
+        assert!(
+            resp.headers
+                .contains(&("x-content-type-options".to_string(), "nosniff".to_string()))
+        );
     }
 
     #[test]
