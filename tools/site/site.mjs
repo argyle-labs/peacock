@@ -25,7 +25,7 @@ const page = (title, depth, body) => {
   const up = '../'.repeat(depth);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${escape(title)} · peacock journeys</title>
-<style>${style}</style></head><body>
+<link rel="stylesheet" href="${up}style.css"></head><body>
 <nav><a href="${up}index.html">Journeys</a> · <a href="${up}milestones.html">Milestones</a> · <a href="${up}categories.html">Categories</a> · <a href="/storybook/">Storybook</a> · <a href="/docs">API</a></nav>
 ${body}
 </body></html>
@@ -123,6 +123,7 @@ export function build({ root, captures = 'docs/screenshots' }) {
 </ul>`,
     ),
   );
+  files.set('style.css', `${style}\n`);
   return { files, images };
 }
 

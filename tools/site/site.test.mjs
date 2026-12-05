@@ -28,3 +28,13 @@ it('lists only changed screenshots as before and after linked to the story step'
   assert.match(text, /\| web-phone \| new \| !\[\]\(R\/h\//);
   assert.equal(render([], { raw: 'R', docs: 'D', base: 'b', head: 'h' }), 'No journey screenshots changed.\n');
 });
+
+it('keeps every page free of inline style and script for orca\'s CSP', () => {
+  const { files } = build({ root: repoRoot });
+  assert.match(files.get('style.css'), /body\{/);
+  assert.match(files.get('stories/accounts/sign-in.html'), /<link rel="stylesheet" href="\.\.\/\.\.\/style\.css">/);
+  for (const [file, text] of files) {
+    if (!file.endsWith('.html')) continue;
+    assert.doesNotMatch(text, /<style|\sstyle=|<script|\son[a-z]+=|javascript:/i, file);
+  }
+});
