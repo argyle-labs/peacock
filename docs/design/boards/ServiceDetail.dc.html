@@ -76,6 +76,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
       </button>
     </div>
+    <p style="flex: none; margin: 0; padding: 0 24px 8px; font-size: 12px; color: var(--muted); text-align: right">Update to 4.1.0 appears only when the server reports an update.</p>
     <div role="tablist" aria-label="Service sections" style="flex: none; display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--border)">
       <sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
         <button role="tab" aria-selected="{{t.sel}}" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid {{t.bd}}; background: transparent; color: {{t.fg}}; font: inherit; font-size: 13px">{{t.n}}</button>
@@ -125,7 +126,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         </div>
       </div>
     </section>
-    <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" style="position: absolute; top: 140px; right: 24px; width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25)">
+    <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" style="position: absolute; top: 172px; right: 24px; width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25)">
       <h2 id="confirm-title" style="margin: 0; font-size: 15px; font-weight: 600">Restart TV downloader · Sonarr?</h2>
       <p style="margin: 0; font-size: 13px; color: var(--muted)">Restarts the Sonarr container on baldur. Downloads in progress pause until it is back up.</p>
       <div style="display: flex; justify-content: flex-end; gap: 8px">
@@ -151,11 +152,11 @@ groups: [
 {name: 'SHARED', items: [i('Family')]}
 ],
 footer: [i('Account'), i('Settings')],
-controls: [ctl('Start', true), ctl('Stop'), ctl('Restart'), ctl('Update')],
+controls: [ctl('Start', true), ctl('Stop'), ctl('Restart'), ctl('Update to 4.1.0')],
 tabs: [tab('Overview', true), tab('Connections'), tab('Storage'), tab('Logs'), tab('Metrics'), tab('Backups'), tab('Settings')],
 attention: [
 {sb: sb('Failed'), msg: 'Media player · Jellyfin: scan failed, library path not found', fix: 'Repair', bt: '0'},
-{sb: sb('Info'), msg: 'Update 4.0.11 available', fix: 'Update', bt: '1px solid var(--border)'}
+{sb: sb('Info'), msg: 'Update 4.1.0 available', fix: 'Update', bt: '1px solid var(--border)'}
 ],
 tiles: [
 {label: 'CONNECTIONS', value: '5', sub: '4 connected · 1 broken', sb: sb('Failed')},
