@@ -12,9 +12,6 @@ const platforms = [
   { key: 'macos', label: 'macOS', shots: 'macos' },
 ];
 
-const apiSpec = '/api/openapi.json';
-const scalarBundle = 'ui/node_modules/@scalar/api-reference/dist/browser/standalone.js';
-
 const escape = text =>
   String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -29,7 +26,7 @@ const page = (title, depth, body) => {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${escape(title)} · peacock journeys</title>
 <style>${style}</style></head><body>
-<nav><a href="${up}index.html">Docs</a> · <a href="${up}milestones.html">Milestones</a> · <a href="${up}categories.html">Categories</a> · <a href="/storybook/">Storybook</a> · <a href="${up}api/">API</a></nav>
+<nav><a href="${up}index.html">Journeys</a> · <a href="${up}milestones.html">Milestones</a> · <a href="${up}categories.html">Categories</a> · <a href="/storybook/">Storybook</a> · <a href="/docs">API</a></nav>
 ${body}
 </body></html>
 `;
@@ -122,18 +119,9 @@ export function build({ root, captures = 'docs/screenshots' }) {
 <li><a href="milestones.html">Scope milestones</a>: MVP, Post-MVP and 1.0 exit criteria with per-platform progress</li>
 <li><a href="categories.html">User stories and journeys</a> by category, each with its design and screenshots per step</li>
 <li><a href="/storybook/">Storybook</a>: the component library</li>
-<li><a href="api/">API reference</a>: orca's OpenAPI spec</li>
+<li><a href="/docs">API reference</a>: orca's OpenAPI reference</li>
 </ul>`,
     ),
-  );
-  files.set(
-    'api/index.html',
-    `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>orca API reference</title></head><body>
-<script id="api-reference" data-url="${apiSpec}" data-configuration='{"withDefaultFonts":false}'></script>
-<script src="scalar.js"></script>
-</body></html>
-`,
   );
   return { files, images };
 }
@@ -150,7 +138,6 @@ export function write(root, out, captures) {
     cpSync(path.join(root, source), path.join(out, target));
   }
   cpSync(path.join(root, 'docs/design/boards'), path.join(out, 'boards'), { recursive: true });
-  cpSync(path.join(root, scalarBundle), path.join(out, 'api/scalar.js'));
   return files.size;
 }
 

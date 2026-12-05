@@ -28,8 +28,8 @@ use std::path::{Path, PathBuf};
 #[folder = "ui/dist/"]
 struct Assets;
 
-/// Serve one request. `/storybook` and `/docs` paths come from the separately
-/// installed Storybook and docs artifacts on disk; everything else from the
+/// Serve one request. `/storybook` and `/journeys` paths come from the
+/// separately installed Storybook and journey docs artifacts on disk; everything else from the
 /// embedded asset tree. An unmatched app path returns a bare 404 so orca
 /// applies SPA fallback.
 #[orca_tool(domain = "peacock", verb = "render", cli = skip)]
@@ -46,7 +46,7 @@ async fn render(req: WebRequest, _ctx: &contract::ToolCtx) -> anyhow::Result<Web
     }))
 }
 
-const INSTALLED_PREFIXES: &[&str] = &["storybook", "docs"];
+const INSTALLED_PREFIXES: &[&str] = &["storybook", "journeys"];
 
 fn artifact_dir(prefix: &str) -> Option<PathBuf> {
     contract::config::state_dir()
@@ -236,10 +236,11 @@ mod tests {
             installed_prefix("//storybook/assets/a.js"),
             Some("storybook")
         );
-        assert_eq!(installed_prefix("/docs/api/"), Some("docs"));
+        assert_eq!(installed_prefix("/journeys/stories/"), Some("journeys"));
+        assert_eq!(installed_prefix("/docs/"), None);
         assert_eq!(installed_prefix("/storybook.js"), None);
         assert_eq!(installed_prefix("/storybooks"), None);
-        assert_eq!(installed_prefix("/docsite"), None);
+        assert_eq!(installed_prefix("/journeysite"), None);
     }
 
     #[test]

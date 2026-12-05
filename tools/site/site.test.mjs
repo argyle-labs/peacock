@@ -8,7 +8,8 @@ it('builds a page per story plus milestone and category indexes', () => {
   const { files, images } = build({ root: repoRoot });
   assert.match(files.get('index.html'), /href="\/storybook\/"/);
   assert.ok(files.has('milestones.html'));
-  assert.match(files.get('api/index.html'), /data-url="\/api\/openapi\.json"/);
+  assert.match(files.get('index.html'), /href="\/docs"/);
+  assert.ok(![...files.keys()].some(file => file.startsWith('api/')));
   assert.ok(files.has('categories.html'));
   const signIn = files.get('stories/accounts/sign-in.html');
   assert.match(signIn, /<h3 id="empty">empty<\/h3>/);
