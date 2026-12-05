@@ -9,9 +9,13 @@ export function changedShots(nameStatus) {
     .split('\n')
     .filter(Boolean)
     .flatMap(line => {
-      const [status, file] = line.split('\t');
-      const match = shotPath.exec(file ?? '');
-      return match ? [{ status: status[0], file, platform: match[1], story: match[2], step: match[3] }] : [];
+      const [status, ...files] = line.split('\t');
+      const entries =
+        status[0] === 'R' ? [['D', files[0]], ['A', files[1]]] : [[status[0] === 'C' ? 'A' : status[0], files.at(-1)]];
+      return entries.flatMap(([kind, file]) => {
+        const match = shotPath.exec(file ?? '');
+        return match ? [{ status: kind, file, platform: match[1], story: match[2], step: match[3] }] : [];
+      });
     });
 }
 

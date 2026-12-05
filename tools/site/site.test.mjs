@@ -38,3 +38,18 @@ it('keeps every page free of inline style and script for orca\'s CSP', () => {
     assert.doesNotMatch(text, /<style|\sstyle=|<script|\son[a-z]+=|javascript:/i, file);
   }
 });
+
+it('splits renames into a removal and an addition and treats copies as additions', () => {
+  const changes = changedShots(
+    'R087\tdocs/screenshots/ios/accounts/sign-in/empty.png\tdocs/screenshots/ios/accounts/sign-in/blank.png\n' +
+      'C100\tdocs/screenshots/ios/accounts/sign-in/empty.png\tdocs/screenshots/macos/accounts/sign-in/empty.png\n',
+  );
+  assert.deepEqual(
+    changes.map(({ status, platform, step }) => [status, platform, step]),
+    [
+      ['D', 'ios', 'empty'],
+      ['A', 'ios', 'blank'],
+      ['A', 'macos', 'empty'],
+    ],
+  );
+});
