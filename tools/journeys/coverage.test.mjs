@@ -46,3 +46,12 @@ it('fails a malformed macos path', () => {
   malformed.coverage['accounts/sign-in'].macos = { state: 'pending' };
   assert.deepEqual(check(malformed), ['accounts/sign-in: macos needs a screen']);
 });
+
+it('fails a done story with macos at spec before a macOS repo or flow exists', () => {
+  const done = input('done');
+  for (const platform of ['ios', 'android']) done.coverage['accounts/sign-in'][platform].state = 'spec';
+  done.coverage['accounts/sign-in'].macos = { state: 'spec', screen: 'SignInScreen' };
+  assert.deepEqual(check(done), [
+    'accounts/sign-in: macos must be pending until a macOS repo or flow exists',
+  ]);
+});

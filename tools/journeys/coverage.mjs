@@ -34,6 +34,8 @@ export function check({ coverage, steps, stories, exists }) {
       if (entry.status === 'done' && path.state === 'pending')
         problems.push(`${id}: marked done but the ${platform} path is pending`);
       if (platform === 'macos' && !path.screen) problems.push(`${id}: macos needs a screen`);
+      if (platform === 'macos' && path.state !== 'pending' && !path.repo && !path.flow)
+        problems.push(`${id}: macos must be pending until a macOS repo or flow exists`);
       if (nativeRepos[platform] && path.repo !== nativeRepos[platform])
         problems.push(`${id}: ${platform} repo must be ${nativeRepos[platform]}`);
       if (nativeRepos[platform] && (!path.flow || !path.screen))
