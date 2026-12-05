@@ -70,9 +70,10 @@ it('lists only changed screenshots as before and after linked to the story step'
     'M\tdocs/screenshots/ios/accounts/sign-in/empty.png\nA\tdocs/screenshots/web-phone/systems/see-systems/roster.png\nM\tREADME.md\n',
   );
   assert.equal(changes.length, 2);
-  const text = render(changes, { raw: 'R', docs: 'D', base: 'b', head: 'h' });
-  assert.match(text, /\[accounts\/sign-in · empty\]\(D\/stories\/accounts\/sign-in\.html#empty\) \| ios \| !\[\]\(R\/b\/docs/);
+  const text = render(changes, { raw: 'R', docs: 'https://docs.example/journeys', base: 'b', head: 'h' });
+  assert.match(text, /\[accounts\/sign-in · empty\]\(https:\/\/docs\.example\/journeys\/stories\/accounts\/sign-in\.html#empty\) \| ios \| !\[\]\(R\/b\/docs/);
   assert.match(text, /\| web-phone \| new \| !\[\]\(R\/h\//);
+  assert.match(render(changes, { raw: 'R', base: 'b', head: 'h' }), /^\| accounts\/sign-in · empty \| ios \|/m);
   assert.equal(render([], { raw: 'R', docs: 'D', base: 'b', head: 'h' }), 'No journey screenshots changed.\n');
 });
 
