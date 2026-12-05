@@ -70,10 +70,10 @@ export function build({ root, captures = 'docs/screenshots' }) {
       ? names.map(step => {
           const figures = platforms.map(({ label, shots }) => {
             const source = `${captures}/${shots}/${screen.id}/${step}.png`;
-            if (!exists(source)) return `<figure><div class="missing">not built</div><figcaption>${label}</figcaption></figure>`;
+            if (!exists(source)) return `<figure><div class="missing">not built</div><figcaption>${escape(label)}</figcaption></figure>`;
             const target = `shots/${shots}/${screen.id}/${step}.png`;
             images.push([source, target]);
-            return `<figure><img src="${escape(`${up}${target}`)}" alt="${escape(`${label} ${step}`)}"><figcaption>${label}</figcaption></figure>`;
+            return `<figure><img src="${escape(`${up}${target}`)}" alt="${escape(`${label} ${step}`)}"><figcaption>${escape(label)}</figcaption></figure>`;
           });
           return `<h3 id="${escape(step)}">${escape(step)}</h3>\n<div class="shots">${figures.join('')}</div>`;
         })
