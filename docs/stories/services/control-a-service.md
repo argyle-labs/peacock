@@ -39,8 +39,9 @@ Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#control-a-serv
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `control-a-service.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `control-a-service.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `ControlAServiceScreen`
+- iOS, Android and macOS screen: `ControlAServiceScreen`
 
 <!-- end of generated section -->

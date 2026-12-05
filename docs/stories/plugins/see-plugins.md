@@ -44,8 +44,9 @@ Design: [Plugins](../../design/boards/Plugins.dc.html#see-plugins)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `see-plugins.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `see-plugins.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `SeePluginsScreen`
+- iOS, Android and macOS screen: `SeePluginsScreen`
 
 <!-- end of generated section -->

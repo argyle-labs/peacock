@@ -59,8 +59,9 @@ Design: [UpdatePolicy](../../design/boards/UpdatePolicy.dc.html#roll-out-an-upda
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `roll-out-an-update.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `roll-out-an-update.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `RollOutAnUpdateScreen`
+- iOS, Android and macOS screen: `RollOutAnUpdateScreen`
 
 <!-- end of generated section -->

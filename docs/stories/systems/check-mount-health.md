@@ -61,8 +61,9 @@ Design: [Topology](../../design/boards/Topology.dc.html#check-mount-health)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `check-mount-health.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `check-mount-health.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `CheckMountHealthScreen`
+- iOS, Android and macOS screen: `CheckMountHealthScreen`
 
 <!-- end of generated section -->

@@ -71,8 +71,9 @@ Design: [Backups](../../design/boards/Backups.dc.html#back-up-and-restore)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `back-up-and-restore.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `back-up-and-restore.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `BackUpAndRestoreScreen`
+- iOS, Android and macOS screen: `BackUpAndRestoreScreen`
 
 <!-- end of generated section -->

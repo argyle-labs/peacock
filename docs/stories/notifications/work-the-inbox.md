@@ -63,8 +63,9 @@ Design: [Notifications](../../design/boards/Notifications.dc.html#work-the-inbox
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `work-the-inbox.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `work-the-inbox.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `WorkTheInboxScreen`
+- iOS, Android and macOS screen: `WorkTheInboxScreen`
 
 <!-- end of generated section -->

@@ -76,8 +76,9 @@ Design: [CreateService](../../design/boards/CreateService.dc.html#adopt-a-servic
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `adopt-a-service.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `adopt-a-service.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `AdoptAServiceScreen`
+- iOS, Android and macOS screen: `AdoptAServiceScreen`
 
 <!-- end of generated section -->

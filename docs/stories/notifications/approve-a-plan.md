@@ -76,8 +76,9 @@ Design: [Approval](../../design/boards/Approval.dc.html#approve-a-plan)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `approve-a-plan.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `approve-a-plan.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `ApproveAPlanScreen`
+- iOS, Android and macOS screen: `ApproveAPlanScreen`
 
 <!-- end of generated section -->

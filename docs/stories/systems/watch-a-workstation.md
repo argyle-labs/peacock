@@ -69,8 +69,9 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#watch-a-workstat
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `watch-a-workstation.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `watch-a-workstation.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `WatchAWorkstationScreen`
+- iOS, Android and macOS screen: `WatchAWorkstationScreen`
 
 <!-- end of generated section -->

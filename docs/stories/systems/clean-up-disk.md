@@ -80,8 +80,9 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#clean-up-disk)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `clean-up-disk.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `clean-up-disk.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `CleanUpDiskScreen`
+- iOS, Android and macOS screen: `CleanUpDiskScreen`
 
 <!-- end of generated section -->

@@ -15,7 +15,10 @@ const platforms = [
   { key: 'web', label: 'Web', shots: 'web-phone' },
   { key: 'ios', label: 'iOS', shots: 'ios' },
   { key: 'android', label: 'Android', shots: 'android' },
+  { key: 'macos', label: 'macOS', shots: 'macos' },
 ];
+
+const readmeColumns = ['web', 'ios', 'android'];
 
 const read = (root, file) => readFileSync(path.join(root, file), 'utf8');
 
@@ -55,7 +58,7 @@ function collect(root, coverage, steps) {
           ? pathEntry && exists(pathEntry.journey)
             ? link(from, path.basename(pathEntry.journey), pathEntry.journey)
             : 'none'
-          : pathEntry
+          : pathEntry?.repo
             ? `\`${pathEntry.repo}\` \`${pathEntry.flow}\``
             : 'none';
       const shotLinks = (steps[id]?.steps ?? []).map(step => {
@@ -74,7 +77,7 @@ function collect(root, coverage, steps) {
       ...rows,
       '',
       `- Web screen: ${screenFile && exists(screenFile) ? link(from, screen, screenFile) : 'none'}`,
-      `- iOS and Android screen: ${screen ? `\`${screen}\`` : 'none'}`,
+      `- iOS, Android and macOS screen: ${screen ? `\`${screen}\`` : 'none'}`,
       '',
       sectionEnd,
     ].join('\n');
@@ -90,7 +93,9 @@ function collect(root, coverage, steps) {
       section,
       boards,
       title: parseStory(markdown).title,
-      statuses: platforms.map(({ key }) => platformStatus(entry, key)),
+      statuses: platforms
+        .filter(({ key }) => readmeColumns.includes(key))
+        .map(({ key }) => platformStatus(entry, key)),
     };
   });
 }

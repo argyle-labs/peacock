@@ -87,8 +87,9 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `open-a-system.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `open-a-system.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `OpenASystemScreen`
+- iOS, Android and macOS screen: `OpenASystemScreen`
 
 <!-- end of generated section -->

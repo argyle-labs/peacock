@@ -81,8 +81,9 @@ Design: [Workloads](../../design/boards/Workloads.dc.html#see-systems)
 | Web | in progress | [journey-see-systems.spec.ts](../../../ui/packages/app/e2e/journey-see-systems.spec.ts) | [roster](../../screenshots/web-phone/systems/see-systems/roster.png) |
 | iOS | pending | `argyle-labs/orca-ios` `see-systems.yaml` | roster |
 | Android | pending | `argyle-labs/orca-android` `see-systems.yaml` | roster |
+| macOS | pending | none | roster |
 
 - Web screen: none
-- iOS and Android screen: `SeeSystemsScreen`
+- iOS, Android and macOS screen: `SeeSystemsScreen`
 
 <!-- end of generated section -->

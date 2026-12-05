@@ -38,8 +38,9 @@ Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
 | Web | in progress | [journey-sign-in.spec.ts](../../../ui/packages/app/e2e/journey-sign-in.spec.ts) | [empty](../../screenshots/web-phone/accounts/sign-in/empty.png), [wrong-password](../../screenshots/web-phone/accounts/sign-in/wrong-password.png), [signed-in](../../screenshots/web-phone/accounts/sign-in/signed-in.png) |
 | iOS | pending | `argyle-labs/orca-ios` `sign-in.yaml` | empty, wrong-password, signed-in |
 | Android | pending | `argyle-labs/orca-android` `sign-in.yaml` | empty, wrong-password, signed-in |
+| macOS | pending | none | empty, wrong-password, signed-in |
 
 - Web screen: [SignInScreen](../../../ui/packages/app/src/lib/screens/accounts/SignInScreen.svelte)
-- iOS and Android screen: `SignInScreen`
+- iOS, Android and macOS screen: `SignInScreen`
 
 <!-- end of generated section -->

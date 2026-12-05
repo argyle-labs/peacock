@@ -63,8 +63,9 @@ Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#run-a-tool-act
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `run-a-tool-action.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `run-a-tool-action.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `RunAToolActionScreen`
+- iOS, Android and macOS screen: `RunAToolActionScreen`
 
 <!-- end of generated section -->

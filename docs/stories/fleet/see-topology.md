@@ -58,8 +58,9 @@ Design: [TopologyGraph](../../design/boards/TopologyGraph.dc.html#see-topology)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `see-topology.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `see-topology.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `SeeTopologyScreen`
+- iOS, Android and macOS screen: `SeeTopologyScreen`
 
 <!-- end of generated section -->

@@ -85,8 +85,9 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-st
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `change-system-state.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `change-system-state.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `ChangeSystemStateScreen`
+- iOS, Android and macOS screen: `ChangeSystemStateScreen`
 
 <!-- end of generated section -->

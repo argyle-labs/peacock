@@ -71,8 +71,9 @@ Design: [Workloads](../../design/boards/Workloads.dc.html#place-workloads)
 | Web | pending | none | none |
 | iOS | pending | `argyle-labs/orca-ios` `place-workloads.yaml` | none |
 | Android | pending | `argyle-labs/orca-android` `place-workloads.yaml` | none |
+| macOS | pending | none | none |
 
 - Web screen: none
-- iOS and Android screen: `PlaceWorkloadsScreen`
+- iOS, Android and macOS screen: `PlaceWorkloadsScreen`
 
 <!-- end of generated section -->
