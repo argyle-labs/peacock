@@ -131,7 +131,7 @@ jobs:
           npm run docs:site -- --out ../site-dist
       - uses: argyle-labs/.github/.github/actions/job-plugin-release-extra-artifact@main
         with:
-          name: peacock-docs
+          name: peacock-journeys
           path: site-dist
           release-token: ${{ secrets.ORCA_RELEASE_TOKEN }}
 

@@ -9,9 +9,13 @@ export function changedShots(nameStatus) {
     .split('\n')
     .filter(Boolean)
     .flatMap(line => {
-      const [status, file] = line.split('\t');
-      const match = shotPath.exec(file ?? '');
-      return match ? [{ status: status[0], file, platform: match[1], story: match[2], step: match[3] }] : [];
+      const [status, ...files] = line.split('\t');
+      const entries =
+        status[0] === 'R' ? [['D', files[0]], ['A', files[1]]] : [[status[0] === 'C' ? 'A' : status[0], files.at(-1)]];
+      return entries.flatMap(([kind, file]) => {
+        const match = shotPath.exec(file ?? '');
+        return match ? [{ status: kind, file, platform: match[1], story: match[2], step: match[3] }] : [];
+      });
     });
 }
 
@@ -22,9 +26,9 @@ export function render(changes, { raw, docs, base, head }) {
   for (const change of changes) {
     const before = change.status === 'A' ? 'new' : image(base, change.file);
     const after = change.status === 'D' ? 'removed' : image(head, change.file);
-    lines.push(
-      `| [${change.story} · ${change.step}](${docs}/stories/${change.story}.html#${change.step}) | ${change.platform} | ${before} | ${after} |`,
-    );
+    const label = `${change.story} · ${change.step}`;
+    const step = docs ? `[${label}](${docs}/stories/${change.story}.html#${change.step})` : label;
+    lines.push(`| ${step} | ${change.platform} | ${before} | ${after} |`);
   }
   return `${lines.join('\n')}\n`;
 }
@@ -36,6 +40,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const head = git('rev-parse', headRef);
   const changes = changedShots(git('diff', '--name-status', `${base}..${head}`, '--', 'docs/screenshots'));
   const raw = process.env.SHOTS_RAW_URL ?? 'https://gitea.scottkey.me/argyle-labs/peacock/raw/commit';
-  const docs = process.env.SHOTS_DOCS_URL ?? 'site-dist';
+  const docs = process.env.SHOTS_DOCS_URL?.replace(/\/+$/, '');
   process.stdout.write(render(changes, { raw, docs, base, head }));
 }

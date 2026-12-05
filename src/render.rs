@@ -28,8 +28,8 @@ use std::path::{Path, PathBuf};
 #[folder = "ui/dist/"]
 struct Assets;
 
-/// Serve one request. `/storybook` and `/docs` paths come from the separately
-/// installed Storybook and docs artifacts on disk; everything else from the
+/// Serve one request. `/storybook` and `/journeys` paths come from the
+/// separately installed Storybook and journey docs artifacts on disk; everything else from the
 /// embedded asset tree. An unmatched app path returns a bare 404 so orca
 /// applies SPA fallback.
 #[orca_tool(domain = "peacock", verb = "render", cli = skip)]
@@ -46,7 +46,7 @@ async fn render(req: WebRequest, _ctx: &contract::ToolCtx) -> anyhow::Result<Web
     }))
 }
 
-const INSTALLED_PREFIXES: &[&str] = &["storybook", "docs"];
+const INSTALLED_PREFIXES: &[&str] = &["storybook", "journeys"];
 
 fn artifact_dir(prefix: &str) -> Option<PathBuf> {
     contract::config::state_dir()
@@ -112,7 +112,10 @@ fn respond(path: &str, lookup: impl Fn(&str) -> Option<Vec<u8>>) -> WebResponse 
             let mime = mime_guess::from_path(rel).first_or_octet_stream();
             WebResponse {
                 status: 200,
-                headers: vec![("content-type".to_string(), mime.as_ref().to_string())],
+                headers: vec![
+                    ("content-type".to_string(), mime.as_ref().to_string()),
+                    ("x-content-type-options".to_string(), "nosniff".to_string()),
+                ],
                 body_b64: B64.encode(data),
             }
         }
@@ -164,6 +167,15 @@ mod tests {
             assert_eq!(content_type(&resp), "text/html");
             assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html></html>");
         }
+    }
+
+    #[test]
+    fn served_files_forbid_mime_sniffing() {
+        let resp = respond("/_app/app.js", fixture);
+        assert!(
+            resp.headers
+                .contains(&("x-content-type-options".to_string(), "nosniff".to_string()))
+        );
     }
 
     #[test]
@@ -236,10 +248,11 @@ mod tests {
             installed_prefix("//storybook/assets/a.js"),
             Some("storybook")
         );
-        assert_eq!(installed_prefix("/docs/api/"), Some("docs"));
+        assert_eq!(installed_prefix("/journeys/stories/"), Some("journeys"));
+        assert_eq!(installed_prefix("/docs/"), None);
         assert_eq!(installed_prefix("/storybook.js"), None);
         assert_eq!(installed_prefix("/storybooks"), None);
-        assert_eq!(installed_prefix("/docsite"), None);
+        assert_eq!(installed_prefix("/journeysite"), None);
     }
 
     #[test]
@@ -264,6 +277,32 @@ mod tests {
         let resp = respond_installed("/storybook/assets/app.js", "storybook", Some(&sb));
         assert_eq!(resp.status, 200);
         assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"export {}");
+    }
+
+    #[test]
+    fn journeys_installed_serves_its_pages() {
+        let tmp = TempDir::new("journeys");
+        let root = tmp.0.join("journeys");
+        std::fs::create_dir_all(root.join("stories/accounts")).unwrap();
+        std::fs::write(root.join("index.html"), "<html>j</html>").unwrap();
+        std::fs::write(root.join("stories/accounts/sign-in.html"), "<html>s</html>").unwrap();
+        let resp = respond_installed("/journeys/", "journeys", Some(&root));
+        assert_eq!(resp.status, 200);
+        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>j</html>");
+        let resp = respond_installed(
+            "/journeys/stories/accounts/sign-in.html",
+            "journeys",
+            Some(&root),
+        );
+        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>s</html>");
+        assert_eq!(
+            respond_installed("/journeys", "journeys", Some(&root)).status,
+            308
+        );
+        assert_eq!(
+            respond_installed("/journeys/missing.html", "journeys", Some(&root)).status,
+            404
+        );
     }
 
     #[test]
