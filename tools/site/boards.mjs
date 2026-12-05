@@ -33,8 +33,8 @@ function disableWebRtc() {
     });
 }
 
-async function offline(context, boardsDir, refuse) {
-  await context.addInitScript(disableWebRtc);
+async function offline(context, boardsDir, refuse, stubWebRtc) {
+  if (stubWebRtc) await context.addInitScript(disableWebRtc);
   await context.routeWebSocket(/.*/, ws => ws.close());
   await context.route('**/*', route => {
     const url = route.request().url();
@@ -50,7 +50,7 @@ async function offline(context, boardsDir, refuse) {
   });
 }
 
-export async function withBoardPage(boardsDir, use, { launchArgs = [] } = {}) {
+export async function withBoardPage(boardsDir, use, { launchArgs = [], stubWebRtc = true } = {}) {
   const { chromium } = require('playwright');
   const browser = await chromium.launch({
     channel: process.env.PLAYWRIGHT_CHANNEL,
@@ -69,7 +69,7 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [] } = {}) {
       refuse = url => reject(new Error(`board requested a resource the offline render refuses: ${url}`));
     });
     refused.catch(() => {});
-    await offline(context, boardsDir, refuse);
+    await offline(context, boardsDir, refuse, stubWebRtc);
     return await use(await context.newPage(), board => `${origin}/${board}`, refused);
   } finally {
     await browser.close();

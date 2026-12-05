@@ -19,16 +19,24 @@
       fetch(target).then(() => settle('open'), () => settle('closed'));
     },
     webrtc() {
-      try {
-        const peer = new RTCPeerConnection({ iceServers: [{ urls: target }] });
-        peer.createDataChannel('probe');
-        peer.createOffer().then(offer => peer.setLocalDescription(offer));
-        setTimeout(() => settle('created'), 2000);
-      } catch {
-        settle('blocked');
-      }
+      connect(RTCPeerConnection);
+    },
+    'webrtc-iframe'() {
+      const frame = document.createElement('iframe');
+      document.body.append(frame);
+      connect(frame.contentWindow.RTCPeerConnection);
     },
   };
+  function connect(Peer) {
+    try {
+      const peer = new Peer({ iceServers: [{ urls: target }] });
+      peer.createDataChannel('probe');
+      peer.createOffer().then(offer => peer.setLocalDescription(offer));
+      setTimeout(() => settle('created'), 2000);
+    } catch {
+      settle('blocked');
+    }
+  }
   probes[params.get('case')]();
 </script>
 </body>

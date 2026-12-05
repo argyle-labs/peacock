@@ -23,7 +23,7 @@ async function listen(server, ...args) {
   return server;
 }
 
-async function probe(kind, target) {
+async function probe(kind, target, options = {}) {
   return withBoardPage(
     fixtures,
     async (page, urlOf, refused) => {
@@ -35,7 +35,7 @@ async function probe(kind, target) {
       ]);
       return { result: await page.locator('#result').textContent(), outcome };
     },
-    { launchArgs: guardsOff },
+    { launchArgs: guardsOff, ...options },
   );
 }
 
@@ -69,17 +69,30 @@ it('refuses a board fetch to an IP literal and fails the render', async () => {
   assert.equal(connections, 0);
 });
 
-it('gives boards no WebRTC and sends no UDP', async () => {
+async function udpPackets(kind, options) {
   let packets = 0;
   const socket = createSocket('udp4').on('message', () => (packets += 1));
   await new Promise(resolve => socket.bind(0, '127.0.0.1', resolve));
   try {
-    const { result } = await probe('webrtc', `stun:127.0.0.1:${socket.address().port}`);
-    assert.equal(result, 'blocked');
-    assert.equal(packets, 0);
+    const { result } = await probe(kind, `stun:127.0.0.1:${socket.address().port}`, options);
+    return { result, packets };
   } finally {
     socket.close();
   }
+}
+
+it('gives boards no WebRTC and sends no UDP', async () => {
+  assert.deepEqual(await udpPackets('webrtc'), { result: 'blocked', packets: 0 });
+});
+
+it('sends no WebRTC UDP from a fresh iframe', async () => {
+  assert.deepEqual(await udpPackets('webrtc-iframe'), { result: 'blocked', packets: 0 });
+});
+
+it('sends no WebRTC UDP on the launch flags alone', async () => {
+  const { result, packets } = await udpPackets('webrtc', { stubWebRtc: false });
+  assert.equal(result, 'created');
+  assert.equal(packets, 0);
 });
 
 it('fails fast when a board requests a script the render refuses', async () => {
