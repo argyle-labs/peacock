@@ -16,7 +16,7 @@ const localCdn = {
 // connection goes to a dead proxy, and RTCPeerConnection does not exist.
 const offlineArgs = [
   '--host-resolver-rules=MAP * ~NOTFOUND',
-  '--proxy-server=127.0.0.1:9',
+  '--proxy-server=0.0.0.0:0',
   '--proxy-bypass-list=<-loopback>',
   '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
   '--webrtc-ip-handling-policy=disable_non_proxied_udp',
