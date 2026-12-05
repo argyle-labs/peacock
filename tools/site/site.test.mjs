@@ -70,10 +70,10 @@ async function writeFixture() {
   return { root, out, pages, rendered };
 }
 
-const allFiles = dir =>
+const allEntries = dir =>
   readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile())
-    .map(entry => path.relative(dir, path.join(entry.parentPath, entry.name)));
+    .filter(entry => !entry.isDirectory())
+    .map(entry => ({ file: path.relative(dir, path.join(entry.parentPath, entry.name)), regular: entry.isFile() }));
 
 it('writes pages, stylesheet, screenshots and rendered boards to a fresh output directory', async () => {
   const { root, out, pages, rendered } = await writeFixture();
@@ -105,12 +105,13 @@ it('lists only changed screenshots as before and after linked to the story step'
 
 it('writes only HTML, CSS and PNG files, with no inline style or script, for orca\'s CSP', async () => {
   const { out } = await writeFixture();
-  const files = allFiles(out);
+  const entries = allEntries(out);
   assert.match(readFileSync(path.join(out, 'stories/accounts/sign-in.html'), 'utf8'), /<link rel="stylesheet" href="\.\.\/\.\.\/style\.css">/);
-  for (const file of files) {
+  for (const { file, regular } of entries) {
+    assert.ok(regular, `${file} is not a regular file`);
     assert.match(file, /\.(html|css|png)$/, file);
     if (!file.endsWith('.html')) continue;
-    assert.doesNotMatch(readFileSync(path.join(out, file), 'utf8'), /<style|\sstyle=|<script|\son[a-z]+=|javascript:/i, file);
+    assert.doesNotMatch(readFileSync(path.join(out, file), 'utf8'), /<style|\sstyle=|<script|\son[a-z]+=|javascript:|<iframe|<object|<embed|<base|http-equiv/i, file);
   }
 });
 
