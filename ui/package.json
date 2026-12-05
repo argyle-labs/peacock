@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "peacock frontend monorepo — @peacock/ui-kit (design system) + @peacock/app (operator UI).",
+  "description": "peacock frontend monorepo \u2014 @peacock/ui-kit (design system) + @peacock/app (operator UI).",
   "engines": {
     "node": ">=22.6.0"
   },
@@ -47,7 +47,8 @@
     "lint:scope": "node ../tools/story/scope.mjs --check",
     "docs:scope": "node ../tools/story/scope.mjs",
     "docs:site": "node ../tools/site/site.mjs",
-    "journeys:pr-shots": "node ../tools/site/shots-diff.mjs"
+    "journeys:pr-shots": "node ../tools/site/shots-diff.mjs",
+    "test:boards": "node --test ../tools/site/boards.browser.mjs"
   },
   "overrides": {
     "glob": "^13.0.0"

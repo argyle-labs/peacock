@@ -11,8 +11,11 @@ const localCdn = {
 
 // Boards load Babel from a CDN and Inter from Google Fonts; the render serves
 // Babel from node_modules, drops the font and refuses every other request.
-async function offline(page, boardsDir) {
-  await page.route('**/*', route => {
+// page.route misses WebSockets and service workers, so those are blocked on
+// the context, and DNS resolves nothing as a backstop.
+async function offline(context, boardsDir) {
+  await context.routeWebSocket(/.*/, ws => ws.close());
+  await context.route('**/*', route => {
     const url = route.request().url();
     if (localCdn[url])
       return route.fulfill({ contentType: 'text/javascript', body: readFileSync(require.resolve(localCdn[url])) });
@@ -25,14 +28,29 @@ async function offline(page, boardsDir) {
   });
 }
 
-export async function renderBoards(boardsDir, shots) {
+export async function withBoardPage(boardsDir, use, { launchArgs = [] } = {}) {
   const { chromium } = require('playwright');
-  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  const browser = await chromium.launch({
+    channel: process.env.PLAYWRIGHT_CHANNEL,
+    args: ['--host-resolver-rules=MAP * ~NOTFOUND', ...launchArgs],
+  });
   try {
-    const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 1 });
-    await offline(page, boardsDir);
+    const context = await browser.newContext({
+      viewport: { width: 1600, height: 1200 },
+      deviceScaleFactor: 1,
+      serviceWorkers: 'block',
+    });
+    await offline(context, boardsDir);
+    return await use(await context.newPage(), board => `${origin}/${board}`);
+  } finally {
+    await browser.close();
+  }
+}
+
+export function renderBoards(boardsDir, shots) {
+  return withBoardPage(boardsDir, async (page, urlOf) => {
     for (const { board, anchor, target } of shots) {
-      await page.goto(`${origin}/${board}`);
+      await page.goto(urlOf(board));
       // Anchors are empty marker spans, possibly several in a row; the board
       // frame is the first following sibling that is not one.
       const frame = page.locator(`[id="${anchor}"] ~ :not(span[id]:empty)`).first();
@@ -40,7 +58,5 @@ export async function renderBoards(boardsDir, shots) {
       await page.evaluate(() => document.fonts.ready);
       await frame.screenshot({ path: target });
     }
-  } finally {
-    await browser.close();
-  }
+  });
 }
