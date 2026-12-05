@@ -2,7 +2,7 @@
 
 As an operator, I want to see every member, managed system and service in one tree, with its state, version, disk pressure and alerts so that I know at a glance what needs attention across the fleet.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, systems are joined
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, systems are joined
 
 Scope: mvp · decided · Fleet, system, service and container health with state in one tree.
 

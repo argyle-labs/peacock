@@ -2,7 +2,7 @@
 
 As an operator, I want to see whether a workstation is busy or quiet and why, what orca paused because of it, its sleep-after-idle setting, and wake it on demand so that orca never gets in the way of someone using the machine.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a workstation is joined
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a workstation is joined
 
 Scope: 1.0 · decided · Workstation-class detail; niche until workstations join widely.
 

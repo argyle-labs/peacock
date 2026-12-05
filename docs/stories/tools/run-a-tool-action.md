@@ -2,7 +2,7 @@
 
 As an operator, I want to list tools, open one, and run an action on all instances or exactly one so that I can act on radarr without touching radarr4k by accident.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a tool with several instances is registered
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a tool with several instances is registered
 
 Scope: post-mvp · decided · Per-tool actions beyond the core start, stop, restart, update set.
 

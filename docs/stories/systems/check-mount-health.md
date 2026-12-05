@@ -2,7 +2,7 @@
 
 As an operator, I want to see mount health per host, including missing mounts, write failures and drift, with the fix proposed or applied so that I can restore storage without shelling into hosts.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, hosts report mounts
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, hosts report mounts
 
 Scope: post-mvp · decided · Storage diagnostics for power users.
 

@@ -2,7 +2,7 @@
 
 As an operator, I want to adopt an existing service through discover, plan, backup, apply and verify so that orca manages it without breaking it, and a failed adopt restores the service from backup.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a host runs an unmanaged service
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a host runs an unmanaged service
 
 Scope: 1.0 · decided · Multi-step adoption workflow; admin depth.
 

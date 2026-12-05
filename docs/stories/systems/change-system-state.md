@@ -2,7 +2,7 @@
 
 As an operator, I want to update, reboot, sleep or wake a system, seeing the plan and risk first so that I can change a system's state without surprises.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, on a system
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a system
 
 Scope: mvp · decided · The basic safe actions (update, reboot, sleep, wake) with plan and confirmation.
 

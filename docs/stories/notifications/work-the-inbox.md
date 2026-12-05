@@ -2,7 +2,7 @@
 
 As an operator, I want to review deduplicated notifications, resolve them, and approve proposed actions so that I handle each problem once.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, notifications are open
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, notifications are open
 
 Scope: mvp · decided · See and act on alerts and findings.
 

@@ -2,7 +2,7 @@
 
 As an operator, I want to see the plugins installed on each system, with their version, state, tool count and available updates so that I know what every system can do and which plugins need attention.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, systems are joined
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, systems are joined
 
 Scope: mvp · decided · Installed plugins per system with version, state and updates; installing is post-mvp.
 

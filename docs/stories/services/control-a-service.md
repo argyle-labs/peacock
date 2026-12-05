@@ -2,7 +2,7 @@
 
 As an operator, I want to start, stop and restart a service or container, confirming first and seeing its state change live so that I can recover or pause a workload without shelling in.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, on a service
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a service
 
 Scope: mvp · decided · The safe start, stop and restart actions on a service or container, with confirmation.
 

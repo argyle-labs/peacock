@@ -2,7 +2,7 @@
 
 As an operator, I want to sign in with my username and password so that I can act on the fleet as myself.
 
-Platforms: web, iOS, Android, TUI · Starts: signed out, has an account
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed out, has an account
 
 Scope: mvp · decided · Every client starts here; nothing else works without it.
 

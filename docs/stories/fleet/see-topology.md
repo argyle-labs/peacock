@@ -2,7 +2,7 @@
 
 As an operator, I want to see the topology and tell expected from unexpected down propagation so that I react only to real faults.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a node is down
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a node is down
 
 Scope: post-mvp · decided · Down-propagation insight beyond the MVP health tree.
 

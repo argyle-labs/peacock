@@ -2,7 +2,7 @@
 
 As an operator, I want to see a system's backups, run one now, verify it, and restore from it so that I can recover a system without hand steps.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a backup target is configured
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a backup target is configured
 
 Scope: post-mvp · decided · Admin depth: restore is destructive and needs its own review.
 

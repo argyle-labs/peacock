@@ -2,7 +2,7 @@
 
 As an operator, I want to see exactly what a cleanup would remove, lock a folder from cleanup with an expiry, and run the cleanup so that I free disk without losing work in progress.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, a host has declared cleanup roots
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a host has declared cleanup roots
 
 Scope: 1.0 · decided · Cleanup policy and folder locks are config editing.
 

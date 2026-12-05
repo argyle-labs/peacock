@@ -2,7 +2,7 @@
 
 As an operator, I want to open one system and see its health, hardware, interfaces, workloads, disk usage with cleanup policy and folder locks, and recent history and logs so that I can diagnose it without shelling in.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, on the systems list
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on the systems list
 
 Scope: mvp · decided · Drill into one system's health, workloads and its alerts.
 

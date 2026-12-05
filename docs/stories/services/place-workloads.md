@@ -2,7 +2,7 @@
 
 As an operator, I want to run, move, or scale to zero a workload or service on a chosen system, and set which systems act as runners so that work lands where there is capacity.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, workloads exist
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, workloads exist
 
 Scope: 1.0 · decided · Placement and runner config editing; power-user tool.
 

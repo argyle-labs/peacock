@@ -2,7 +2,7 @@
 
 As an operator, I want to preview an update, apply it, and see the per-host result so that I know exactly which hosts changed and which failed.
 
-Platforms: web, iOS, Android, TUI · Starts: signed in, an update is available
+Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, an update is available
 
 Scope: post-mvp · decided · Fleet-wide bulk update; single-system update is in MVP.
 
