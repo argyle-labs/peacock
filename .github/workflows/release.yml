@@ -125,7 +125,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build journey docs
-        run: node tools/site/site.mjs --out site-dist
+        working-directory: ui
+        run: |
+          npm ci
+          npm run docs:site -- --out ../site-dist
       - uses: argyle-labs/.github/.github/actions/job-plugin-release-extra-artifact@main
         with:
           name: peacock-docs
