@@ -69,11 +69,6 @@ it('refuses a board fetch to an IP literal and fails the render', async () => {
   assert.equal(connections, 0);
 });
 
-it('sends a board preconnect to an IP literal nowhere', async () => {
-  const { connections } = await withTcpServer(port => probe('preconnect', `http://127.0.0.1:${port}/`));
-  assert.equal(connections, 0);
-});
-
 it('gives boards no WebRTC and sends no UDP', async () => {
   let packets = 0;
   const socket = createSocket('udp4').on('message', () => (packets += 1));

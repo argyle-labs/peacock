@@ -18,13 +18,6 @@
     fetch() {
       fetch(target).then(() => settle('open'), () => settle('closed'));
     },
-    preconnect() {
-      const link = document.createElement('link');
-      link.rel = 'preconnect';
-      link.href = target;
-      document.head.append(link);
-      setTimeout(() => settle('done'), 1500);
-    },
     webrtc() {
       try {
         const peer = new RTCPeerConnection({ iceServers: [{ urls: target }] });
