@@ -114,7 +114,9 @@ it('writes only HTML, CSS and PNG files, with no inline style or script, for orc
     assert.ok(regular, `${file} is not a regular file`);
     assert.match(file, /\.(html|css|png)$/, file);
     if (!file.endsWith('.html')) continue;
-    assert.doesNotMatch(readFileSync(path.join(out, file), 'utf8'), /<style|\sstyle=|<script|\son[a-z]+=|javascript:|<iframe|<object|<embed|<base|http-equiv/i, file);
+    const html = readFileSync(path.join(out, file), 'utf8');
+    for (const [link] of html.matchAll(/<link\b[^>]*>/gi)) assert.match(link, /^<link rel="stylesheet" href="[^"]+">$/, `${file}: ${link}`);
+    assert.doesNotMatch(html, /<style|\sstyle=|<script|\son[a-z]+=|javascript:|<iframe|<object|<embed|<base|http-equiv/i, file);
   }
 });
 
