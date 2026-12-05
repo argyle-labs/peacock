@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { it } from 'node:test';
-import { build } from './site.mjs';
+import { build, escape } from './site.mjs';
 import { changedShots, render } from './shots-diff.mjs';
 import { repoRoot } from '../story/story.mjs';
 
@@ -52,4 +52,8 @@ it('splits renames into a removal and an addition and treats copies as additions
       ['A', 'macos', 'empty'],
     ],
   );
+});
+
+it('escapes quotes and markup in generated attributes and text', () => {
+  assert.equal(escape(`<a href="x" title='y'>&`), '&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;');
 });

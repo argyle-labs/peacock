@@ -12,8 +12,11 @@ const platforms = [
   { key: 'macos', label: 'macOS', shots: 'macos' },
 ];
 
-const escape = text =>
-  String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const escape = text =>
+  String(text).replace(
+    /[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
 
 const style = `body{font:15px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:1280px;padding:0 1rem;color:#1d1d1f}
 a{color:#0a5bd8}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.3rem .6rem;text-align:left}
@@ -62,7 +65,7 @@ export function build({ root, captures = 'docs/screenshots' }) {
             if (!exists(source)) return `<figure><div class="missing">not built</div><figcaption>${label}</figcaption></figure>`;
             const target = `shots/${shots}/${screen.id}/${step}.png`;
             images.push([source, target]);
-            return `<figure><img src="${up}${target}" alt="${escape(`${label} ${step}`)}"><figcaption>${label}</figcaption></figure>`;
+            return `<figure><img src="${escape(`${up}${target}`)}" alt="${escape(`${label} ${step}`)}"><figcaption>${label}</figcaption></figure>`;
           });
           return `<h3 id="${escape(step)}">${escape(step)}</h3>\n<div class="shots">${figures.join('')}</div>`;
         })
@@ -83,8 +86,8 @@ export function build({ root, captures = 'docs/screenshots' }) {
   }
 
   const row = screen =>
-    `<tr><td><a href="stories/${screen.id}.html">${escape(screen.title)}</a></td><td>${escape(screen.scope?.tier ?? '')}</td>${platforms
-      .map(({ key }) => `<td>${screen.states[key]}</td>`)
+    `<tr><td><a href="stories/${escape(screen.id)}.html">${escape(screen.title)}</a></td><td>${escape(screen.scope?.tier ?? '')}</td>${platforms
+      .map(({ key }) => `<td>${escape(screen.states[key])}</td>`)
       .join('')}</tr>`;
   const table = list =>
     `<table><tr><th>Story</th><th>Tier</th>${platforms.map(({ label }) => `<th>${label}</th>`).join('')}</tr>${list.map(row).join('')}</table>`;
