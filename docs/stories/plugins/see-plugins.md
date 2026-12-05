@@ -15,13 +15,14 @@ Design: [Plugins](../../design/boards/Plugins.dc.html#see-plugins)
 3. Each row shows one state from the server: loaded or failed; the UI does not derive it.
 4. A failed plugin shows the server's failure reason.
 5. Each row shows the number of tools the plugin contributes.
-6. Each row shows a badge when an update is available, with the available version.
-7. Plugins the operator cannot view are absent; controls without a grant are hidden or disabled per the widget rule.
-8. State and update changes arrive by push without polling.
+6. Each row shows a badge when an update is available, with the available version; the badge is display-only and offers no action.
+7. A system with no plugins shows "No plugins installed" under its name.
+8. Only plugins the operator can view are listed; hidden plugins are absent, and no count, placeholder or message reveals that any exist. A system whose plugins are all hidden reads the same as one with none.
+9. State and update changes arrive by push without polling.
 
 ## Screen states
 
-- empty: no plugins visible to this operator.
+- empty: no plugins visible to this operator; reads the same whether none are installed or all are hidden.
 - loading: first plugin list not yet received.
 - populated: every row has version, state, tool count and update availability.
 - error: plugin list request fails; Banner with retry.
@@ -34,6 +35,7 @@ Design: [Plugins](../../design/boards/Plugins.dc.html#see-plugins)
 ## Out of scope
 
 - Installing a plugin (the PluginInstall board) is post-mvp.
+- Updating a plugin is post-mvp; the MVP update badge is display-only.
 
 ## Implementation
 
