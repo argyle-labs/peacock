@@ -44,20 +44,32 @@ export function parseScope(markdown) {
 }
 
 // `- <platform> · <step>: <difference>` or `- <platform> · not built: <reason>`
-// under `## Platform differences`.
-export function parseDifferences(markdown) {
+// under `## Platform differences`. A line that is not an entry, an unknown
+// platform or a step not in `steps` is an error.
+export function parseDifferences(markdown, steps) {
   const lines = markdown.split('\n');
   const start = lines.findIndex(line => line.trim() === '## Platform differences');
-  if (start === -1) return [];
+  if (start === -1) return { differences: [], errors: [] };
   const rest = lines.slice(start + 1);
   const end = rest.findIndex(line => line.startsWith('## '));
-  return (end === -1 ? rest : rest.slice(0, end)).flatMap(line => {
-    const match = /^-\s+([^·]+?)\s*·\s*([^:]+?):\s*(.+)$/.exec(line.trim());
-    if (!match) return [];
-    const [, platform, where, text] = match;
+  const differences = [];
+  const errors = [];
+  for (const line of (end === -1 ? rest : rest.slice(0, end)).map(text => text.trim()).filter(Boolean)) {
+    const match = /^-\s+([^·]+?)\s*·\s*([^:]+?):\s*(.+)$/.exec(line);
+    if (!match) {
+      errors.push(`platform difference "${line}" is not "- <platform> · <step>: <difference>"`);
+      continue;
+    }
+    const [, platformText, where, text] = match;
+    const platform = platformText.toLowerCase();
     const notBuilt = where.toLowerCase() === 'not built';
-    return [{ platform: platform.toLowerCase(), step: notBuilt ? undefined : where, notBuilt, text }];
-  });
+    if (!platformNames.includes(platform)) errors.push(`platform difference names unknown platform "${platformText}"`);
+    else if (!notBuilt && !name.test(where)) errors.push(`platform difference step "${where}" must match ${name}`);
+    else if (!notBuilt && steps && !steps.includes(where))
+      errors.push(`platform difference step "${where}" is not a step of this story`);
+    else differences.push({ platform, step: notBuilt ? undefined : where, notBuilt, text });
+  }
+  return { differences, errors };
 }
 
 export function stepProblems(steps) {
@@ -102,8 +114,6 @@ export function manifestProblems(manifest, storyIds) {
 }
 
 export const contentTheme = manifest => manifest.contentTheme ?? 'light';
-export const chromeKey = manifest =>
-  manifest.viewports?.length > 1 ? `${manifest.platform}.${manifest.primaryViewport}` : manifest.platform;
 
 // Every gap in one story on one platform. MVP gaps are errors and later tiers
 // warnings, except that a done story must keep every implementation image.
@@ -193,9 +203,12 @@ export function check({ inputs, repo }) {
     const markdown = readFileSync(path.join(inputs, 'docs/stories', `${story}.md`), 'utf8');
     const platforms = parsePlatforms(markdown);
     const scope = parseScope(markdown);
+    const differences = parseDifferences(markdown, steps[story]?.steps);
     // Another platform's story problems are its own to fix; here they only warn.
     const named = platforms.platforms.includes(manifest.platform);
-    (named ? errors : warnings).push(...[...platforms.errors, ...scope.errors].map(problem => `${story}: ${problem}`));
+    (named ? errors : warnings).push(
+      ...[...platforms.errors, ...scope.errors, ...differences.errors].map(problem => `${story}: ${problem}`),
+    );
     if (!named || scope.errors.length) continue;
     const entry = steps[story];
     if (!entry?.steps?.length) {
@@ -255,7 +268,7 @@ export function checkHistory({ root, since }) {
   const after = new Map(
     storyIdsIn(root).map(story => {
       const markdown = readFileSync(path.join(root, 'docs/stories', `${story}.md`), 'utf8');
-      return [story, { platforms: parsePlatforms(markdown).platforms, differences: parseDifferences(markdown) }];
+      return [story, { platforms: parsePlatforms(markdown).platforms, differences: parseDifferences(markdown).differences }];
     }),
   );
   return historyProblems({ before, after, retired: readJsonOr(root, 'journeys/retired.json', {}) });

@@ -8,7 +8,6 @@ import {
   check,
   checkHistory,
   history,
-  chromeKey,
   historyProblems,
   manifestProblems,
   parseDifferences,
@@ -104,9 +103,28 @@ it('reads platform differences and not-built entries', () => {
 ## Next
 - web · x: ignored
 `;
-  assert.deepEqual(parseDifferences(markdown), [
-    { platform: 'ios', step: 'confirm', notBuilt: false, text: 'a sheet instead of a drawer.' },
-    { platform: 'tui', step: undefined, notBuilt: true, text: 'no image preview.' },
+  assert.deepEqual(parseDifferences(markdown, ['confirm']), {
+    differences: [
+      { platform: 'ios', step: 'confirm', notBuilt: false, text: 'a sheet instead of a drawer.' },
+      { platform: 'tui', step: undefined, notBuilt: true, text: 'no image preview.' },
+    ],
+    errors: [],
+  });
+});
+
+it('rejects malformed platform differences, unknown platforms and unknown steps', () => {
+  const markdown = `## Platform differences
+
+- Watch · confirm: no screen.
+- iOS · Confirm Step: bad name.
+- iOS · review: not a step.
+- just prose
+`;
+  assert.deepEqual(parseDifferences(markdown, ['confirm']).errors, [
+    'platform difference names unknown platform "Watch"',
+    'platform difference step "Confirm Step" must match /^[a-z0-9-]+$/',
+    'platform difference step "review" is not a step of this story',
+    'platform difference "- just prose" is not "- <platform> · <step>: <difference>"',
   ]);
 });
 
@@ -148,11 +166,6 @@ it('validates the platform, names, design viewports, heights, done and journeys'
   assert.ok(problems.includes('heights.mobile must be a positive integer'));
   assert.ok(problems.includes('done "gone/story" is not a story'));
   assert.ok(problems.includes('journeys "gone/story" is not a story'));
-});
-
-it('keys chrome by platform, or platform.viewport when there are several', () => {
-  assert.equal(chromeKey(manifest), 'web.mobile');
-  assert.equal(chromeKey({ platform: 'ios', viewports: ['phone'] }), 'ios');
 });
 
 it('passes a story with every stage and variant present', () => {
