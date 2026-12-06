@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { storyIds } from '../journeys/coverage.mjs';
 import { repoRoot } from '../story/story.mjs';
 
 const origin = 'http://boards.invalid';
@@ -21,6 +23,9 @@ const offlineArgs = [
   '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
   '--webrtc-ip-handling-policy=disable_non_proxied_udp',
 ];
+
+// GPU and partial rasterisation vary antialiased edges by a pixel between runs.
+const deterministicArgs = ['--disable-gpu', '--disable-gpu-rasterization', '--disable-partial-raster', '--disable-skia-runtime-opts'];
 
 function disableWebRtc() {
   for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection'])
@@ -54,7 +59,7 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [], stubWebRt
   const { chromium } = require('playwright');
   const browser = await chromium.launch({
     channel: process.env.PLAYWRIGHT_CHANNEL,
-    args: [...offlineArgs, ...launchArgs],
+    args: [...offlineArgs, ...deterministicArgs, ...launchArgs],
   });
   try {
     const context = await browser.newContext({
@@ -76,16 +81,95 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [], stubWebRt
   }
 }
 
+// Board names, anchors, story ids and steps become file names, paths and CSS
+// selectors in the render.
+const boardName = /^[A-Za-z0-9]+\.dc\.html$/;
+const anchorName = /^[a-z0-9-]+$/;
+const storyId = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+const stepName = /^(_story|[a-z0-9-]+)$/;
+
+export function designLink(markdown, id) {
+  const match = /^Design:\s*\[([^\]]+)\]\(([^)#]+)#([^)]+)\)/m.exec(markdown);
+  if (!match) return undefined;
+  const board = path.basename(match[2]);
+  const anchor = match[3];
+  if (!boardName.test(board)) throw new Error(`${id}: design board ${board} must match ${boardName}`);
+  if (!anchorName.test(anchor)) throw new Error(`${id}: design anchor ${anchor} must match ${anchorName}`);
+  return { label: match[1], board, anchor };
+}
+
+export function inside(out, file) {
+  const target = path.resolve(out, file);
+  if (!target.startsWith(`${path.resolve(out)}${path.sep}`)) throw new Error(`${file} resolves outside ${out}`);
+  return target;
+}
+
+export const themes = {
+  light: board => board,
+  dark: board => board.replace(/\.dc\.html$/, 'Dark.dc.html'),
+};
+
+// Each board frame is drawn at one design viewport, told apart by its width.
+export const designViewports = { desktop: 1280, mobile: 390 };
+
+export function designTarget(out, { id, step }, theme, viewport) {
+  if (!storyId.test(id)) throw new Error(`story ${id} must match ${storyId}`);
+  if (!stepName.test(step)) throw new Error(`${id}: step ${step} must match ${stepName}`);
+  if (!themes[theme]) throw new Error(`${id}: unknown theme ${theme}`);
+  if (!designViewports[viewport]) throw new Error(`${id}: unknown design viewport ${viewport}`);
+  return inside(out, `${id}/design/${step}.${theme}.${viewport}.png`);
+}
+
+export function storyDesigns(root) {
+  return storyIds(root).flatMap(id => {
+    const link = designLink(readFileSync(path.join(root, 'docs/stories', `${id}.md`), 'utf8'), id);
+    return link ? [{ id, step: '_story', board: link.board, anchor: link.anchor }] : [];
+  });
+}
+
+async function frameAt(page, url, anchor, refused) {
+  await page.goto(url);
+  // Anchors are empty marker spans, possibly several in a row; the board
+  // frame is the first following sibling that is not one.
+  const frame = page.locator(`[id="${anchor}"] ~ :not(span[id]:empty)`).first();
+  await Promise.race([frame.waitFor(), refused]);
+  await page.evaluate(() => document.fonts.ready);
+  return frame;
+}
+
+export async function renderDesigns(boardsDir, out, designs) {
+  for (const design of designs) {
+    if (!boardName.test(design.board)) throw new Error(`${design.id}: design board ${design.board} must match ${boardName}`);
+    if (!anchorName.test(design.anchor)) throw new Error(`${design.id}: design anchor ${design.anchor} must match ${anchorName}`);
+  }
+  return withBoardPage(boardsDir, async (page, urlOf, refused) => {
+    const written = [];
+    for (const design of designs)
+      for (const [theme, boardOf] of Object.entries(themes)) {
+        const frame = await frameAt(page, urlOf(boardOf(design.board)), design.anchor, refused);
+        const { width } = await frame.boundingBox();
+        const viewport = Object.keys(designViewports).find(name => designViewports[name] === Math.round(width));
+        if (!viewport) throw new Error(`${design.id}: ${theme} frame is ${width}px wide, not a design viewport`);
+        const target = designTarget(out, design, theme, viewport);
+        mkdirSync(path.dirname(target), { recursive: true });
+        await frame.screenshot({ path: target, animations: 'disabled' });
+        written.push(target);
+      }
+    return written;
+  });
+}
+
 export function renderBoards(boardsDir, shots) {
   return withBoardPage(boardsDir, async (page, urlOf, refused) => {
     for (const { board, anchor, target } of shots) {
-      await page.goto(urlOf(board));
-      // Anchors are empty marker spans, possibly several in a row; the board
-      // frame is the first following sibling that is not one.
-      const frame = page.locator(`[id="${anchor}"] ~ :not(span[id]:empty)`).first();
-      await Promise.race([frame.waitFor(), refused]);
-      await page.evaluate(() => document.fonts.ready);
+      const frame = await frameAt(page, urlOf(board), anchor, refused);
       await frame.screenshot({ path: target });
     }
   });
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const out = path.join(repoRoot, 'docs/journeys');
+  const written = await renderDesigns(path.join(repoRoot, 'docs/design/boards'), out, storyDesigns(repoRoot));
+  console.log(`rendered ${written.length} designs to ${out}`);
 }

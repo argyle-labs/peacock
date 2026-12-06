@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createSocket } from 'node:dgram';
 import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { renderBoards, withBoardPage } from './boards.mjs';
+import { renderBoards, renderDesigns, withBoardPage } from './boards.mjs';
 import { repoRoot } from '../story/story.mjs';
 
 // Chrome's local network access checks and the DNS rule each refuse loopback
@@ -111,4 +111,60 @@ it('renders a real design board at its anchor to a PNG', async () => {
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [390, 844]);
   assert.ok(png.length > 10_000);
+});
+
+const size = png => [png.readUInt32BE(16), png.readUInt32BE(20)];
+
+it('renders a story design in each theme at its board viewport', async () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
+  try {
+    const boards = path.join(repoRoot, 'docs/design/boards');
+    const designs = [
+      { id: 'accounts/sign-in', step: '_story', board: 'SignIn.dc.html', anchor: 'sign-in' },
+      { id: 'systems/open-a-system', step: '_story', board: 'SystemDetail.dc.html', anchor: 'open-a-system' },
+    ];
+    const written = await renderDesigns(boards, out, designs);
+    assert.deepEqual(
+      written.map(file => path.relative(out, file)),
+      [
+        'accounts/sign-in/design/_story.light.mobile.png',
+        'accounts/sign-in/design/_story.dark.mobile.png',
+        'systems/open-a-system/design/_story.light.desktop.png',
+        'systems/open-a-system/design/_story.dark.desktop.png',
+      ],
+    );
+    const [light, dark] = written.slice(0, 2).map(file => readFileSync(file));
+    assert.deepEqual(size(light), [390, 844]);
+    assert.deepEqual(size(dark), [390, 844]);
+    assert.notDeepEqual(light, dark);
+    assert.deepEqual(size(readFileSync(written[2])), [1280, 860]);
+    const again = await renderDesigns(boards, out, designs.slice(0, 1));
+    assert.deepEqual(readFileSync(again[0]), light);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+it('fails a design whose frame is not a design viewport wide', async () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
+  try {
+    await assert.rejects(
+      renderDesigns(fixtures, out, [{ id: 'a/b', step: '_story', board: 'Odd.dc.html', anchor: 'odd' }]),
+      /500px wide, not a design viewport/,
+    );
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+it('fails a design whose board requests a resource the render refuses', async () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
+  try {
+    await assert.rejects(
+      renderDesigns(fixtures, out, [{ id: 'a/b', step: '_story', board: 'Refused.dc.html', anchor: 'refused' }]),
+      /refuses: https:\/\/cdn\.example\.invalid\/react\.js/,
+    );
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 });
