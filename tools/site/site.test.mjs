@@ -33,7 +33,9 @@ function fixtureRepo(markdown = story) {
     '<script src="./support.js"></script><span id="sign-in"></span><div style="width:390px">board</div>',
   );
   put('docs/design/boards/support.js', 'new Function("")');
-  put('docs/screenshots/web-phone/accounts/sign-in/empty.png', 'png');
+  put('docs/journeys/accounts/sign-in/implementation/empty.light.phone.png', 'png');
+  put('docs/journeys/accounts/sign-in/implementation/empty.dark.tablet.png', 'png');
+  put('docs/journeys/platform.json', JSON.stringify({ themes: ['light', 'dark'], viewports: ['tablet', 'phone'], primaryViewport: 'phone' }));
   put('journeys/steps.json', JSON.stringify({ 'accounts/sign-in': { steps: ['empty'] } }));
   put('journeys/coverage.json', JSON.stringify({ 'accounts/sign-in': { web: { state: 'spec' }, ios: { state: 'pending' } } }));
   return root;
@@ -48,12 +50,23 @@ it('builds a page per story plus milestone and category indexes', () => {
   assert.match(files.get('categories.html'), /href="stories\/accounts\/sign-in\.html"/);
   const signIn = files.get('stories/accounts/sign-in.html');
   assert.match(signIn, /<h3 id="empty">empty<\/h3>/);
-  assert.match(signIn, /src="\.\.\/\.\.\/shots\/web-phone\/accounts\/sign-in\/empty\.png"/);
+  assert.match(signIn, /src="\.\.\/\.\.\/shots\/web\/accounts\/sign-in\/empty\.png"/);
   assert.match(signIn, /not built/);
   assert.match(signIn, /href="https:\/\/gitea\.scottkey\.me\/argyle-labs\/peacock\/src\/commit\/abc123\/docs\/design\/boards\/SignIn\.dc\.html"/);
   assert.match(signIn, /<img class="board" src="\.\.\/\.\.\/boards\/SignIn-sign-in\.png"/);
   assert.deepEqual(images, [
-    ['docs/screenshots/web-phone/accounts/sign-in/empty.png', 'shots/web-phone/accounts/sign-in/empty.png'],
+    ['docs/journeys/accounts/sign-in/implementation/empty.light.phone.png', 'shots/web/accounts/sign-in/empty.png'],
+  ]);
+});
+
+it("reads the content variant from the built repo's web manifest", () => {
+  const root = fixtureRepo();
+  writeFileSync(
+    path.join(root, 'docs/journeys/platform.json'),
+    JSON.stringify({ themes: ['dark'], viewports: ['tablet'], primaryViewport: 'tablet', contentTheme: 'dark' }),
+  );
+  assert.deepEqual(build({ root, ref: 'abc123' }).images, [
+    ['docs/journeys/accounts/sign-in/implementation/empty.dark.tablet.png', 'shots/web/accounts/sign-in/empty.png'],
   ]);
 });
 
@@ -95,18 +108,18 @@ it('writes pages, stylesheet, screenshots and rendered boards to a fresh output 
   assert.ok(!existsSync(path.join(out, 'stale.html')));
   assert.match(readFileSync(path.join(out, 'style.css'), 'utf8'), /body\{/);
   assert.match(readFileSync(path.join(out, 'stories/accounts/sign-in.html'), 'utf8'), /<h1>Sign in<\/h1>/);
-  assert.equal(readFileSync(path.join(out, 'shots/web-phone/accounts/sign-in/empty.png'), 'utf8'), 'png');
+  assert.equal(readFileSync(path.join(out, 'shots/web/accounts/sign-in/empty.png'), 'utf8'), 'png');
   assert.equal(readFileSync(path.join(out, 'boards/SignIn-sign-in.png'), 'utf8'), 'png');
 });
 
 it('lists only changed screenshots as before and after linked to the story step', () => {
   const changes = changedShots(
-    'M\tdocs/screenshots/ios/accounts/sign-in/empty.png\nA\tdocs/screenshots/web-phone/systems/see-systems/roster.png\nM\tREADME.md\n',
+    'M\tdocs/screenshots/ios/accounts/sign-in/empty.png\nA\tdocs/journeys/systems/see-systems/implementation/roster.dark.desktop.png\nA\tdocs/journeys/systems/see-systems/implementation/roster.light.phone.json\nM\tREADME.md\n',
   );
   assert.equal(changes.length, 2);
   const text = render(changes, { raw: 'R', docs: 'https://docs.example/journeys', base: 'b', head: 'h' });
   assert.match(text, /\[accounts\/sign-in · empty\]\(https:\/\/docs\.example\/journeys\/stories\/accounts\/sign-in\.html#empty\) \| ios \| !\[\]\(R\/b\/docs/);
-  assert.match(text, /\| web-phone \| new \| !\[\]\(R\/h\//);
+  assert.match(text, /\| web\.dark\.desktop \| new \| !\[\]\(R\/h\/docs\/journeys\/systems\/see-systems\/implementation\/roster\.dark\.desktop\.png/);
   assert.match(render(changes, { raw: 'R', base: 'b', head: 'h' }), /^\| accounts\/sign-in · empty \| ios \|/m);
   assert.equal(render([], { raw: 'R', docs: 'D', base: 'b', head: 'h' }), 'No journey screenshots changed.\n');
 });

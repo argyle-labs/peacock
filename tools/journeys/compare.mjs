@@ -2,20 +2,34 @@ import { resize } from './png.mjs';
 
 export const CANVAS = { width: 390, height: 844 };
 export const MASK = { top: 47, bottom: 34 };
-export const INSETS = { 'web-phone': { top: 0, bottom: 0 }, android: { top: 24, bottom: 24 } };
-export const WEB_PHONE_VIEWPORT = {
-  width: CANVAS.width,
-  height: CANVAS.height - MASK.top - MASK.bottom,
+export const INSETS = { web: { top: 0, bottom: 0 }, android: { top: 24, bottom: 24 } };
+// The web phone viewport is the shared canvas below the status bar and above
+// the home indicator, so web phone captures line up with iOS and Android.
+export const WEB_VIEWPORTS = {
+  phone: { width: CANVAS.width, height: CANVAS.height - MASK.top - MASK.bottom },
+  foldable: { width: 690, height: 840 },
+  tablet: { width: 820, height: 1180 },
+  desktop: { width: 1280, height: 800 },
 };
+export const WEB_PHONE_VIEWPORT = WEB_VIEWPORTS.phone;
 const PIXEL_TOLERANCE = 0.1;
 export const DIFF_THRESHOLD = 0.03;
 
 const maxDistance = Math.sqrt(3 * 255 * 255);
 
-const isMasked = y => y < MASK.top || y >= CANVAS.height - MASK.bottom;
+// Chrome is keyed by platform, or `web.<viewport>` for a web variant.
+export const chromeKey = key => (key.startsWith('web.') ? `web.${key.split('.')[2]}` : key);
 
-export function normalise(image, platform) {
-  const inset = INSETS[platform] ?? MASK;
+// Phone captures are fitted to the shared canvas, whose status bar and home
+// indicator bands are masked. Every other web viewport has no canvas and is
+// compared as captured.
+const onCanvas = key => !key.startsWith('web.') || key.split('.')[2] === 'phone';
+const isMasked = (image, y) =>
+  image.width === CANVAS.width && image.height === CANVAS.height && (y < MASK.top || y >= CANVAS.height - MASK.bottom);
+
+export function normalise(image, platform = '') {
+  if (!onCanvas(platform)) return { ...image, data: Buffer.from(image.data) };
+  const inset = INSETS[platform.startsWith('web.') ? 'web' : platform] ?? MASK;
   const contentHeight = CANVAS.height - MASK.top - MASK.bottom;
   const scaled = resize(image, CANVAS.width, contentHeight + inset.top + inset.bottom);
   const out = {
@@ -33,9 +47,9 @@ export function normalise(image, platform) {
 }
 
 function blank(image, regions) {
-  for (const { top, height, left = 0, width = CANVAS.width } of regions) {
-    for (let y = top; y < top + height; y++) {
-      image.data.fill(0, (y * CANVAS.width + left) * 4, (y * CANVAS.width + left + width) * 4);
+  for (const { top, height, left = 0, width = image.width } of regions) {
+    for (let y = top; y < Math.min(top + height, image.height); y++) {
+      image.data.fill(0, (y * image.width + left) * 4, (y * image.width + left + width) * 4);
     }
   }
 }
@@ -61,13 +75,14 @@ const matchesNear = (a, b, x, y) => {
 };
 
 export function diffImages(a, b) {
+  if (a.width !== b.width || a.height !== b.height) return { ratio: 1, image: a };
   const data = Buffer.alloc(a.data.length);
   let differing = 0;
   let compared = 0;
   for (let y = 0; y < a.height; y++) {
     for (let x = 0; x < a.width; x++) {
       const at = (y * a.width + x) * 4;
-      if (isMasked(y)) {
+      if (isMasked(a, y)) {
         data.set([128, 128, 128, 255], at);
         continue;
       }
@@ -160,12 +175,13 @@ export function compareStep({
   baselines = {},
   expectBaseline = [],
   required,
+  requiredImages = required,
   ignored = [],
   content = {},
 }) {
   const { must = [], aliases = {}, chrome = {} } = content;
   const missing = [
-    ...required.filter(name => !images[name]),
+    ...requiredImages.filter(name => !images[name]),
     ...required.filter(name => !structures[name]).map(name => `${name} structure`),
     ...required.filter(name => structures[name]?.length === 0).map(name => `${name} content`),
     ...(must.length ? [] : ['required content (no must in journeys/steps.json)']),
@@ -175,7 +191,7 @@ export function compareStep({
     missingContent(structures[name], must, aliases).map(text => `${name} lacks "${text}"`),
   );
   const contents = Object.fromEntries(
-    withStructure.map(name => [name, contentOf(structures[name], aliases, chrome[name])]),
+    withStructure.map(name => [name, contentOf(structures[name], aliases, chrome[chromeKey(name)])]),
   );
   const structural = pairsOf(withStructure).map(([a, b]) => ({
     a,
@@ -183,21 +199,31 @@ export function compareStep({
     mismatches: compareContent(contents[a], contents[b]),
   }));
   const present = Object.keys(images).filter(name => images[name]);
+  // A capture compared as captured is never fitted to a canvas, so its size is
+  // checked even before it has a baseline.
+  const wrongSize = present.filter(name => !onCanvas(name)).flatMap(name => {
+    const { width, height } = images[name];
+    const expected = WEB_VIEWPORTS[name.split('.')[2]];
+    if (!expected) return [`${name} has no known viewport size`];
+    if (width === expected.width && height === expected.height) return [];
+    return [`${name} is ${width}×${height}, not ${expected.width}×${expected.height}`];
+  });
   const normalised = Object.fromEntries(present.map(name => [name, normalise(images[name], name)]));
-  for (const image of Object.values(normalised)) blank(image, ignored);
+  for (const [name, image] of Object.entries(normalised)) if (onCanvas(name)) blank(image, ignored);
   const unbaselined = present.filter(name => !baselines[name]);
   const baselineMissing = unbaselined.filter(name => expectBaseline.includes(name));
   const regressions = present
     .filter(name => baselines[name])
     .map(name => {
       const baseline = normalise(baselines[name], name);
-      blank(baseline, ignored);
+      if (onCanvas(name)) blank(baseline, ignored);
       const { ratio, image } = diffImages(baseline, normalised[name]);
       return { platform: name, ratio, failed: exceeds(ratio), diff: image };
     });
   return {
     missing,
     lacking,
+    wrongSize,
     unbaselined,
     baselineMissing,
     single: present.length < 2,
@@ -207,6 +233,7 @@ export function compareStep({
     failed:
       missing.length > 0 ||
       lacking.length > 0 ||
+      wrongSize.length > 0 ||
       baselineMissing.length > 0 ||
       regressions.some(regression => regression.failed) ||
       structural.some(pair => pair.mismatches.length > 0),
@@ -223,6 +250,7 @@ export function describe(result) {
   return [
     ...result.missing.map(name => `${name} missing`),
     ...result.lacking,
+    ...(result.wrongSize ?? []),
     ...(result.single && !result.failed ? ['single platform, content not compared'] : []),
     ...result.unbaselined.map(name =>
       result.baselineMissing.includes(name)

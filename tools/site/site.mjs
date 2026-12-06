@@ -3,15 +3,16 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { storyIds } from '../journeys/coverage.mjs';
+import { approvedShot, captureName, webContentVariant } from '../journeys/registry.mjs';
 import { renderBoards } from './boards.mjs';
 import { collect, milestones } from '../story/scope.mjs';
 import { parseStory, repoRoot } from '../story/story.mjs';
 
 const platforms = [
-  { key: 'web', label: 'Web', shots: 'web-phone' },
-  { key: 'ios', label: 'iOS', shots: 'ios' },
-  { key: 'android', label: 'Android', shots: 'android' },
-  { key: 'macos', label: 'macOS', shots: 'macos' },
+  { key: 'web', label: 'Web' },
+  { key: 'ios', label: 'iOS' },
+  { key: 'android', label: 'Android' },
+  { key: 'macos', label: 'macOS' },
 ];
 
 export const boardsDir = 'docs/design/boards';
@@ -54,11 +55,13 @@ function designLink(markdown, id) {
   return { label: match[1], board, anchor, image: `boards/${board.replace(/\.dc\.html$/, '')}-${anchor}.png` };
 }
 
-export function build({ root, ref, captures = 'docs/screenshots' }) {
+// Screenshots come from the approved baselines, or from a capture root.
+export function build({ root, ref, captures }) {
   const read = file => readFileSync(path.join(root, file), 'utf8');
   const exists = file => existsSync(path.join(root, file));
   const steps = JSON.parse(read('journeys/steps.json'));
   const coverage = JSON.parse(read('journeys/coverage.json'));
+  const manifest = JSON.parse(read('docs/journeys/platform.json'));
   const stories = storyIds(root);
   const screens = collect({ stories, read, coverage, steps, exists });
   const files = new Map();
@@ -75,10 +78,13 @@ export function build({ root, ref, captures = 'docs/screenshots' }) {
     const names = steps[screen.id]?.steps ?? [];
     const stepBlocks = names.length
       ? names.map(step => {
-          const figures = platforms.map(({ label, shots }) => {
-            const source = `${captures}/${shots}/${screen.id}/${step}.png`;
+          const figures = platforms.map(({ key, label }) => {
+            const variant = key === 'web' ? webContentVariant(manifest) : key;
+            const source = captures
+              ? path.relative(root, captureName(path.resolve(root, captures), variant, screen.id, step))
+              : approvedShot(key, screen.id, step, manifest);
             if (!exists(source)) return `<figure><div class="missing">not built</div><figcaption>${escape(label)}</figcaption></figure>`;
-            const target = `shots/${shots}/${screen.id}/${step}.png`;
+            const target = `shots/${key}/${screen.id}/${step}.png`;
             images.push([source, target]);
             return `<figure><img src="${escape(`${up}${target}`)}" alt="${escape(`${label} ${step}`)}"><figcaption>${escape(label)}</figcaption></figure>`;
           });

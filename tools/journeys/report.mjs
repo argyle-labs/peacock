@@ -10,8 +10,7 @@ const figure = (title, src) =>
     : `<figure><figcaption>${escapeHtml(title)}</figcaption><p>missing</p></figure>`
 
 const stepSection = (result) => {
-  const captures = ['web-phone', 'ios', 'android']
-    .filter((name) => result.images[name] !== undefined || result.required.includes(name))
+  const captures = [...new Set([...result.required, ...Object.keys(result.images)])]
     .map((name) => figure(name, result.images[name]))
   const diffs = result.regressions.map((regression) =>
     figure(

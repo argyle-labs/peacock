@@ -1,6 +1,7 @@
 import { test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import manifest from '../../../../../docs/journeys/platform.json' with { type: 'json' };
 import { captureSteps, MASK } from './registry';
 
 const implicitRoles: Record<string, string> = {
@@ -104,15 +105,22 @@ function structureOf(page: Page) {
   );
 }
 
+// Writes `<root>/web/<story>/<step>.<theme>.<viewport>.png`, plus the
+// structure JSON for the content variant that the content check reads.
 export async function captureStep(page: Page, story: string, step: string) {
   if (!captureSteps[story]?.steps.includes(step)) {
     throw new Error(`${story} has no capture step "${step}" in journeys/steps.json`);
   }
   const root = process.env.JOURNEYS_CAPTURE;
-  if (!root || test.info().project.name !== 'journeys-phone') return;
-  const path = join(root, 'web-phone', story, `${step}.png`);
+  const { theme, viewport } = test.info().project.metadata as { theme?: string; viewport?: string };
+  if (!root || !theme || !viewport) return;
+  const path = join(root, 'web', story, `${step}.${theme}.${viewport}.png`);
   mkdirSync(dirname(path), { recursive: true });
   await page.mouse.move(0, 0);
   await page.screenshot({ path, animations: 'disabled', caret: 'hide' });
-  writeFileSync(path.replace(/\.png$/, '.json'), JSON.stringify(await structureOf(page), null, 2));
+  if (theme === (manifest.contentTheme ?? 'light') && viewport === manifest.primaryViewport)
+    writeFileSync(
+      path.replace(/\.png$/, '.json'),
+      JSON.stringify(await structureOf(page), null, 2),
+    );
 }

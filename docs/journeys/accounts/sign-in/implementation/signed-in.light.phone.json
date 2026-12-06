@@ -1,0 +1,58 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "text",
+    "text": "orca",
+    "x": 0,
+    "y": 92,
+    "width": 32,
+    "height": 12
+  },
+  {
+    "role": "text",
+    "text": "The domain views are being rebuilt. Navigation fills in as each one lands.",
+    "x": 0,
+    "y": 128,
+    "width": 376,
+    "height": 33
+  }
+]

@@ -1,0 +1,314 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Candidates & offers",
+    "x": 226,
+    "y": 115,
+    "width": 140,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "Hostname",
+    "x": 36,
+    "y": 189,
+    "width": 69,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Route",
+    "x": 129,
+    "y": 189,
+    "width": 41,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Version",
+    "x": 257,
+    "y": 189,
+    "width": 53,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Daemon",
+    "x": 334,
+    "y": 189,
+    "width": 53,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Daemon uptime",
+    "x": 418,
+    "y": 181,
+    "width": 53,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Health",
+    "x": 494,
+    "y": 189,
+    "width": 47,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "frigg",
+    "x": 36,
+    "y": 232,
+    "width": 27,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "(this system)",
+    "x": 36,
+    "y": 233,
+    "width": 54,
+    "height": 31
+  },
+  {
+    "role": "button",
+    "text": "localhost:12004",
+    "x": 129,
+    "y": 241,
+    "width": 93,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "0.2.6-rc.3",
+    "x": 257,
+    "y": 232,
+    "width": 34,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "running",
+    "x": 343,
+    "y": 242,
+    "width": 42,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "—",
+    "x": 418,
+    "y": 242,
+    "width": 10,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "up",
+    "x": 507,
+    "y": 241,
+    "width": 15,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "thor",
+    "x": 36,
+    "y": 287,
+    "width": 23,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "192.0.2.11:12000",
+    "x": 129,
+    "y": 287,
+    "width": 103,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "0.2.5",
+    "x": 257,
+    "y": 287,
+    "width": 28,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "running",
+    "x": 343,
+    "y": 287,
+    "width": 42,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "—",
+    "x": 418,
+    "y": 288,
+    "width": 10,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "degraded",
+    "x": 507,
+    "y": 287,
+    "width": 55,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "loki",
+    "x": 36,
+    "y": 333,
+    "width": 20,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "192.0.2.12:12000",
+    "x": 129,
+    "y": 333,
+    "width": 104,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "0.2.6-rc.3",
+    "x": 257,
+    "y": 324,
+    "width": 34,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "probe error",
+    "x": 343,
+    "y": 325,
+    "width": 32,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "—",
+    "x": 418,
+    "y": 334,
+    "width": 10,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "unreachable",
+    "x": 507,
+    "y": 333,
+    "width": 70,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "freyr",
+    "x": 36,
+    "y": 378,
+    "width": 27,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.13:12000",
+    "x": 129,
+    "y": 378,
+    "width": 97,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "—",
+    "x": 257,
+    "y": 379,
+    "width": 10,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "—",
+    "x": 334,
+    "y": 379,
+    "width": 10,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "—",
+    "x": 418,
+    "y": 379,
+    "width": 10,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "down",
+    "x": 507,
+    "y": 378,
+    "width": 31,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Close drawer",
+    "x": 0,
+    "y": 47,
+    "width": 390,
+    "height": 763
+  },
+  {
+    "role": "button",
+    "text": "Close drawer",
+    "x": 0,
+    "y": 47,
+    "width": 390,
+    "height": 763
+  }
+]

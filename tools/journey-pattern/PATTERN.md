@@ -18,13 +18,13 @@ Platform-neutral, one copy, published by peacock and pinned by release tag (see 
 | --- | --- | --- |
 | Stories | `docs/stories/<cat>/<slug>.md` | title, story line, `Platforms:`, `Scope:`, acceptance criteria, optional `## Platform differences` |
 | Steps | `journeys/steps.json` | per story, the ordered step names, each step's required content and the story's text aliases |
-| Chrome | `journeys/chrome.json` | the navigation chrome texts the content check drops, keyed by `web.desktop`, `web.mobile`, `ios`, `android`, `macos`, `tui` |
+| Chrome | `journeys/chrome.json` | the navigation chrome texts the content check drops, keyed by `web.desktop`, `web.tablet`, `web.foldable`, `web.phone`, `ios`, `android`, `macos`, `tui` |
 | Coverage | `journeys/coverage.json` | per story and platform, the build state, until it is retired (see What it replaces) |
 | Wireframes | `docs/wireframes/<cat>/<slug>/<step>.txt` and `.svg` | one low-fidelity frame per step |
 | Gates | `journeys/gates.json` | which adoption gates are on (see Wireframes) |
 | Retired | `journeys/retired.json` | retired story ids and why (see Retired stories) |
 
-A story id is `<cat>/<slug>`. A step name matches `[a-z0-9-]+`. A platform with one viewport is keyed by its name alone; one with several is keyed `<platform>.<viewport>`. The `web-phone` key used today becomes `web.mobile`.
+A story id is `<cat>/<slug>`. A step name matches `[a-z0-9-]+`. A platform with one viewport is keyed by its name alone; one with several is keyed `<platform>.<viewport>`. Web's keys are `web.phone`, `web.foldable`, `web.tablet` and `web.desktop`.
 
 ### Story lines
 
@@ -69,10 +69,10 @@ Each repo declares itself in `docs/journeys/platform.json`:
   "repo": "argyle-labs/peacock",
   "inputs": "v0.4.0",
   "themes": ["light", "dark"],
-  "viewports": ["desktop", "mobile"],
-  "designViewports": ["desktop", "mobile"],
-  "heights": { "desktop": 180, "mobile": 240 },
-  "primaryViewport": "mobile",
+  "viewports": ["desktop", "tablet", "foldable", "phone"],
+  "designViewports": ["desktop", "phone"],
+  "heights": { "desktop": 180, "tablet": 260, "foldable": 230, "phone": 240 },
+  "primaryViewport": "phone",
   "contentTheme": "light",
   "done": ["accounts/sign-in"],
   "journeys": {
@@ -83,7 +83,7 @@ Each repo declares itself in `docs/journeys/platform.json`:
 
 - `platform`: one of the enum names.
 - `inputs`: the peacock release tag whose shared inputs this repo is measured against.
-- `themes`, `viewports`: the variants this platform produces. Web uses `desktop`/`mobile`; iOS might use `phone`/`tablet`. Names match `[a-z0-9-]+`.
+- `themes`, `viewports`: the variants this platform produces. Web uses `phone` (390×763, the shared canvas), `foldable` (690×840), `tablet` (820×1180) and `desktop` (1280×800); every web viewport but `phone` is compared as captured and fails at any other size. Names match `[a-z0-9-]+`.
 - `designViewports`: the viewports its designs are drawn at, a subset of `viewports`.
 - `heights`: the display height in pixels of an image of each viewport in the generated docs.
 - `primaryViewport`, `contentTheme`: the viewport and theme whose capture the content check reads, the content variant. `contentTheme` defaults to `light`; the checker requires it to be one of `themes` and `primaryViewport` to be one of `viewports`.
@@ -136,7 +136,7 @@ One table per step. Three columns, always in this order and with these headers. 
 ```markdown
 | Wireframe | Design | Implementation |
 | --- | --- | --- |
-| <img src="…/empty.svg" height="240"> | light<br><img src="sign-in/design/_story.light.mobile.png" height="240"><br>dark<br><img src="sign-in/design/_story.dark.mobile.png" height="240"> | <table><tr><th></th><th>desktop</th><th>mobile</th></tr><tr><th>light</th><td><img … height="120"></td><td>…</td></tr><tr><th>dark</th><td>…</td><td>…</td></tr></table> |
+| <img src="…/empty.svg" height="240"> | light<br><img src="sign-in/design/_story.light.phone.png" height="240"><br>dark<br><img src="sign-in/design/_story.dark.phone.png" height="240"> | <table><tr><th></th><th>desktop</th><th>phone</th></tr><tr><th>light</th><td><img … height="120"></td><td>…</td></tr><tr><th>dark</th><td>…</td><td>…</td></tr></table> |
 ```
 
 - **Wireframe**: the step's frame, at the height of the story's first design viewport.
@@ -173,7 +173,7 @@ Verified on this Gitea (28.2.0) with a throwaway branch: relative `<img>` source
           "wireframe": "complete",
           "design": "complete",
           "implementation": { "state": "partial", "have": 3, "need": 4 },
-          "images": ["accounts/sign-in/implementation/empty.light.mobile.png"],
+          "images": ["accounts/sign-in/implementation/empty.light.phone.png"],
           "content": {
             "result": "pass",
             "items": ["\"Sign in to orca\"", "\"Username\"", "\"Password\"", "\"Sign in\""]
@@ -194,7 +194,7 @@ Verified on this Gitea (28.2.0) with a throwaway branch: relative `<img>` source
 
 - **`journeys/coverage.json`** ships inside `journey-inputs` until it is retired. A platform's per-story state moves to its `status.json`, its journey test per story to `platform.json` `journeys`, and the `done` status to `platform.json` `done`. Once every repo publishes status, the story tooling reads those instead and the file is deleted.
 - **Generated `## Implementation` sections** in the stories are removed. Each story instead links to `PARITY.md` and to each platform's story doc.
-- **`docs/screenshots/web-phone/`** (the `web.mobile` key) moves to `docs/journeys/<cat>/<slug>/implementation/<step>.light.mobile.png` and `.json` (slice C), and the directory is deleted. The approval and content-compare tools read and write the new paths.
+- **Web baselines** live at `docs/journeys/<cat>/<slug>/implementation/<step>.<theme>.<viewport>.png`, with the content variant's `.json`; the approval and content-compare tools read and write them there. `docs/screenshots/<platform>/` holds only native baselines.
 
 ## Gates
 

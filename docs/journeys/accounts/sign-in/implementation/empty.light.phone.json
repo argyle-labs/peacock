@@ -1,0 +1,74 @@
+[
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 20,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 334,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "heading",
+    "text": "Sign in to orca",
+    "x": 32,
+    "y": 200,
+    "width": 326,
+    "height": 25
+  },
+  {
+    "role": "textbox",
+    "text": "Username",
+    "x": 32,
+    "y": 266,
+    "width": 326,
+    "height": 28
+  },
+  {
+    "role": "textbox",
+    "text": "Password",
+    "x": 32,
+    "y": 327,
+    "width": 326,
+    "height": 28
+  },
+  {
+    "role": "button",
+    "text": "Sign in",
+    "x": 32,
+    "y": 367,
+    "width": 326,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "No account?",
+    "x": 32,
+    "y": 410,
+    "width": 70,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "Create one",
+    "x": 102,
+    "y": 410,
+    "width": 59,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ".",
+    "x": 161,
+    "y": 410,
+    "width": 3,
+    "height": 13
+  }
+]
