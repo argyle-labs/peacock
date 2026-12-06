@@ -16,8 +16,9 @@ type Request = IncomingMessage & { originalUrl?: string };
 export function journeysMiddleware(root: string) {
   return async (req: Request, res: ServerResponse, next: () => void) => {
     const url = new URL(req.url ?? '/', 'http://dev');
-    if (req.originalUrl === '/journeys') {
-      res.writeHead(308, { location: '/journeys/' }).end();
+    const original = new URL(req.originalUrl ?? '/', 'http://dev');
+    if (original.pathname === '/journeys') {
+      res.writeHead(308, { location: `/journeys/${original.search}` }).end();
       return;
     }
     let rel: string;

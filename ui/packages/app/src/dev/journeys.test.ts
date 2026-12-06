@@ -27,7 +27,7 @@ async function serve(root: string, originalUrl: string) {
       return this;
     },
   } as unknown as ServerResponse;
-  const url = originalUrl.replace(/^\/journeys/, '') || '/';
+  const url = originalUrl.replace(/^\/journeys/, '').replace(/^(?=\?|$)/, '/');
   await journeysMiddleware(root)(
     Object.assign(Object.create(null), { url, originalUrl }),
     res,
@@ -51,6 +51,18 @@ describe('journeys dev middleware', () => {
     expect((await serve(root, '/journeys/style.css')).headers?.['content-type']).toBe(
       'text/css; charset=utf-8',
     );
+  });
+
+  it('redirects the bare prefix to its directory, keeping the query', async () => {
+    const root = site();
+    expect(await serve(root, '/journeys')).toMatchObject({
+      status: 308,
+      headers: { location: '/journeys/' },
+    });
+    expect(await serve(root, '/journeys?story=sign-in')).toMatchObject({
+      status: 308,
+      headers: { location: '/journeys/?story=sign-in' },
+    });
   });
 
   it('answers 400 to a malformed escape instead of throwing', async () => {
