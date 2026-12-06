@@ -1,0 +1,14 @@
++---------------------------------------------+--------------------------------+
+| Notifications                               | Mount /data/media stale    [x] |
+| [*Open 4*] [ Resolved 12 ]                  | (●) crit   x14   last 2m ago   |
+|---------------------------------------------|--------------------------------|
+| [ ] (●) crit  Mount /data/media stale  [>]  | Proposed action [RISK: medium] |
+| [ ] (●) crit  Backup checksum mism...  [>]  |  1. unmount /data/media (thor) |
+| [ ] (●) warn  Sonarr import failing    [>]  |  2. mount from willow          |
+| [ ] (●) info  Plugin update availa...  [>]  |  3. verify read on thor        |
+|                                             |--------------------------------|
+|                                             | [ Resolve ]   [ (o) Pending  ] |
++---------------------------------------------+--------------------------------+
+                                  +------------------------------------------+
+                                  | Approval sent. Waiting for confirmation. |
+                                  +------------------------------------------+

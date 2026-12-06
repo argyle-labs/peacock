@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="705" height="276" viewBox="0 0 705 276">
+<rect width="705" height="276" fill="#ffffff"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
+<text x="12" y="26" xml:space="preserve">+------------------------------------------------------------------------------+</text>
+<text x="12" y="44" xml:space="preserve">| Notifications                                                                |</text>
+<text x="12" y="62" xml:space="preserve">| [*Open 4*] [ Resolved 12 ]                                                   |</text>
+<text x="12" y="80" xml:space="preserve">|------------------------------------------------------------------------------|</text>
+<text x="12" y="98" xml:space="preserve">| [ ] SEV       NOTIFICATION                              COUNT  LAST SEEN     |</text>
+<text x="12" y="116" xml:space="preserve">|------------------------------------------------------------------------------|</text>
+<text x="12" y="134" xml:space="preserve">| [ ] (●) crit  Mount /data/media stale on thor            x14    2m ago   [&gt;]  |</text>
+<text x="12" y="152" xml:space="preserve">|               Proposed action: remount from willow  [RISK: medium]           |</text>
+<text x="12" y="170" xml:space="preserve">| [ ] (●) crit  Backup checksum mismatch: gitea            x1     9m ago   [&gt;]  |</text>
+<text x="12" y="188" xml:space="preserve">| [ ] (●) warn  Sonarr import failing                      x37    1m ago   [&gt;]  |</text>
+<text x="12" y="206" xml:space="preserve">| [ ] (●) info  Plugin update available: plex              x1     3h ago   [&gt;]  |</text>
+<text x="12" y="224" xml:space="preserve">|------------------------------------------------------------------------------|</text>
+<text x="12" y="242" xml:space="preserve">|                                                   [ Resolve ]  (disabled)    |</text>
+<text x="12" y="260" xml:space="preserve">+------------------------------------------------------------------------------+</text>
+</g>
+</svg>

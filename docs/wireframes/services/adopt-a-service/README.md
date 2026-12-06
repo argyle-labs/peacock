@@ -1,6 +1,6 @@
-# 07 Service adopt wizard — wireframes
+# Service adopt wizard — wireframes
 
-Low-fidelity frames for [adopt-a-service](../stories/services/adopt-a-service.md).
+Low-fidelity frames for [adopt-a-service](../../../stories/services/adopt-a-service.md).
 Desktop frames are 100 columns; the phone frame is 40 columns. AC numbers refer
 to the acceptance criteria in story order:
 

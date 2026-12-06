@@ -1,6 +1,6 @@
-# 04 Fleet update rollout — wireframes
+# Fleet update rollout — wireframes
 
-Low-fidelity frames for [roll-out-an-update](../stories/fleet/roll-out-an-update.md).
+Low-fidelity frames for [roll-out-an-update](../../../stories/fleet/roll-out-an-update.md).
 Desktop frames are ~100 columns; the phone frame is ~40 columns.
 
 Acceptance criteria keys:
