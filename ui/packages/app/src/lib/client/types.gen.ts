@@ -1638,10 +1638,12 @@ export type LogindState = {
 };
 
 /**
- * A route of an orca-deployed instance that reaches it over loopback. Its
- * workload needs `loopbackPublish`, since core binds publishes to the LAN.
+ * A route of an orca-deployed instance that reaches it over loopback. Core
+ * binds publishes to the LAN, so its workload must be redeployed with
+ * `fix`.
  */
 export type LoopbackUpstream = {
+  fix?: string | null;
   host: string;
   instance: string;
   routeKind: string;
@@ -2909,7 +2911,7 @@ export type ProvidersOutput = {
 /**
  * How a flagged port is exposed.
  */
-export type PublishExposure = 'wildcard' | 'bindUnknown' | 'staleBind';
+export type PublishExposure = 'wildcard' | 'bindUnknown' | 'addressUnknown';
 
 /**
  * One container port that is, or may be, published on every host interface.
@@ -7176,6 +7178,10 @@ export type ContainerPublishAuditResponses = {
   200: {
     adapterErrors?: Array<AdapterListError>;
     /**
+     * Ports bound to an address outside the host's autodetected set.
+     */
+    addressUnknownCount: number;
+    /**
      * Ports whose bind address the runtime did not report.
      */
     bindUnknownCount: number;
@@ -7191,10 +7197,6 @@ export type ContainerPublishAuditResponses = {
      * Opaque cursor for the next page of findings, or absent on the last page.
      */
     nextCursor?: string | null;
-    /**
-     * Ports bound to an address that is not a current address of the host.
-     */
-    staleBindCount: number;
     /**
      * Systems that could not be asked; their ports are unaudited.
      */
@@ -11620,6 +11622,11 @@ export type ServiceCreateData = {
      */
     action?: ServiceCreateAction | null;
     endpoint?: EndpointArgs & unknown;
+    /**
+     * `deploy`: also publish every port on `127.0.0.1`, for same-host clients
+     * such as a reverse proxy whose upstream is loopback.
+     */
+    loopbackPublish?: boolean;
     /**
      * `deploy`: UUID of the deploy target to launch on (see `deploy.list`).
      * Absent = the single target matching `--host` + `--runtime`.
