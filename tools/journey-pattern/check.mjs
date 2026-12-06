@@ -236,6 +236,16 @@ export function previousReleaseTag(root) {
     .find(tag => git('rev-list', '-n', '1', tag) !== head);
 }
 
+// A shallow clone can hide every release tag, which would pass the check
+// with nothing to compare; it is refused instead.
+export function history({ root, since }) {
+  const shallow =
+    execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim() === 'true';
+  if (shallow) return { problems: ['shallow clone: fetch the full history and tags before checking story history'] };
+  const tag = since ?? previousReleaseTag(root);
+  return tag ? { since: tag, problems: checkHistory({ root, since: tag }) } : { problems: [] };
+}
+
 export function checkHistory({ root, since }) {
   const before = storiesAt(root, since);
   const after = new Map(
@@ -254,14 +264,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   };
   const inputs = path.resolve(flag('inputs') ?? '.');
   if (process.argv[2] === 'history') {
-    const since = flag('since') ?? previousReleaseTag(inputs);
-    if (!since) {
-      console.log('no previous release tag; nothing to compare');
-      process.exit(0);
-    }
-    const problems = checkHistory({ root: inputs, since });
+    const { since, problems } = history({ root: inputs, since: flag('since') });
     for (const problem of problems) console.error(`ERROR ${problem}`);
-    console.log(`stories against ${since}: ${problems.length} problem(s)`);
+    console.log(
+      since ? `stories against ${since}: ${problems.length} problem(s)` : `no previous release tag; ${problems.length} problem(s)`,
+    );
     process.exit(problems.length ? 1 : 0);
   }
   const { errors, warnings } = check({ inputs, repo: path.resolve(flag('repo') ?? '.') });

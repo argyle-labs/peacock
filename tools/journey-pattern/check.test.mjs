@@ -3,10 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { it } from 'node:test';
+import { after, it } from 'node:test';
 import {
   check,
   checkHistory,
+  history,
   chromeKey,
   historyProblems,
   manifestProblems,
@@ -17,6 +18,11 @@ import {
   stepProblems,
   storyGaps,
 } from './check.mjs';
+
+const cleanup = [];
+after(() => {
+  for (const dir of cleanup) rmSync(dir, { recursive: true, force: true });
+});
 
 const manifest = {
   pattern: 1,
@@ -237,6 +243,7 @@ it('fails a deleted or renamed story unless it is retired', () => {
 
 function repoFixture({ tier = 'mvp', retired } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'pattern-'));
+  cleanup.push(root);
   const put = (file, text) => {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), text);
@@ -281,4 +288,27 @@ it('compares stories with the previous release tag in git', () => {
     'accounts/sign-in: macos removed from Platforms without a "macos · not built: <reason>" entry',
     'accounts/sign-in: tui removed from Platforms without a "tui · not built: <reason>" entry',
   ]);
+});
+
+it('refuses history on a shallow clone and passes only when no release tag exists at all', () => {
+  const { root, put } = repoFixture();
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  const commit = message =>
+    git(root, '-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', message);
+  git(root, 'init', '-q');
+  git(root, 'add', '-A');
+  commit('one');
+  assert.deepEqual(history({ root }), { problems: [] });
+  git(root, '-c', 'tag.gpgsign=false', 'tag', 'v0.0.1');
+  put('docs/stories/accounts/extra.md', storyText());
+  git(root, 'add', '-A');
+  commit('two');
+  commit('three');
+  const shallow = mkdtempSync(path.join(tmpdir(), 'pattern-shallow-'));
+  cleanup.push(shallow);
+  git(shallow, 'clone', '-q', '--depth', '1', `file://${root}`, 'repo');
+  assert.deepEqual(history({ root: path.join(shallow, 'repo') }).problems, [
+    'shallow clone: fetch the full history and tags before checking story history',
+  ]);
+  assert.deepEqual(history({ root }), { since: 'v0.0.1', problems: [] });
 });
