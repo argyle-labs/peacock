@@ -3690,8 +3690,14 @@
         "type": "object"
       },
       "LoopbackUpstream": {
-        "description": "A route of an orca-deployed instance that reaches it over loopback. Its\nworkload needs `loopbackPublish`, since core binds publishes to the LAN.",
+        "description": "A route of an orca-deployed instance that reaches it over loopback. Core\nbinds publishes to the LAN, so its workload must be redeployed with\n`fix`.",
         "properties": {
+          "fix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "host": {
             "type": "string"
           },
@@ -6632,8 +6638,8 @@
             "type": "string"
           },
           {
-            "const": "staleBind",
-            "description": "Bound to an address the host no longer has.",
+            "const": "addressUnknown",
+            "description": "Bound to an address outside the host's autodetected set: a removed\ninterface, or one autodetect skips (container bridge, overlay).",
             "type": "string"
           }
         ]
@@ -10960,7 +10966,7 @@
       "name": ""
     },
     "title": "orca API",
-    "version": "0.2.7-rc.1"
+    "version": "0.2.7-rc.2"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
@@ -15173,6 +15179,12 @@
                       },
                       "type": "array"
                     },
+                    "addressUnknownCount": {
+                      "description": "Ports bound to an address outside the host's autodetected set.",
+                      "format": "uint",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "bindUnknownCount": {
                       "description": "Ports whose bind address the runtime did not report.",
                       "format": "uint",
@@ -15199,12 +15211,6 @@
                         "null"
                       ]
                     },
-                    "staleBindCount": {
-                      "description": "Ports bound to an address that is not a current address of the host.",
-                      "format": "uint",
-                      "minimum": 0,
-                      "type": "integer"
-                    },
                     "systemErrors": {
                       "description": "Systems that could not be asked; their ports are unaudited.",
                       "items": {
@@ -15227,7 +15233,7 @@
                     "findings",
                     "wildcardCount",
                     "bindUnknownCount",
-                    "staleBindCount",
+                    "addressUnknownCount",
                     "containersChecked"
                   ],
                   "title": "ContainerPublishAuditOutput",
@@ -25147,6 +25153,11 @@
                         }
                       }
                     ]
+                  },
+                  "loopbackPublish": {
+                    "default": false,
+                    "description": "`deploy`: also publish every port on `127.0.0.1`, for same-host clients\nsuch as a reverse proxy whose upstream is loopback.",
+                    "type": "boolean"
                   },
                   "targetId": {
                     "default": null,

@@ -73,6 +73,11 @@ async function writeFixture() {
   return { root, out, pages, rendered };
 }
 
+const linkRel = link => {
+  const match = /\srel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s/>]+))/i.exec(link);
+  return (match?.[1] ?? match?.[2] ?? match?.[3])?.trim().toLowerCase();
+};
+
 const allEntries = dir =>
   readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter(entry => !entry.isDirectory())
@@ -114,7 +119,11 @@ it('writes only HTML, CSS and PNG files, with no inline style or script, for orc
     assert.ok(regular, `${file} is not a regular file`);
     assert.match(file, /\.(html|css|png)$/, file);
     if (!file.endsWith('.html')) continue;
-    assert.doesNotMatch(readFileSync(path.join(out, file), 'utf8'), /<style|\sstyle=|<script|\son[a-z]+=|javascript:|<iframe|<object|<embed|<base|http-equiv/i, file);
+    const html = readFileSync(path.join(out, file), 'utf8');
+    for (const [link] of html.matchAll(/<link\b[^>]*>/gi)) {
+      assert.equal(linkRel(link), 'stylesheet', `${file}: ${link}`);
+    }
+    assert.doesNotMatch(html, /<style|\sstyle=|<script|\son[a-z]+=|javascript:|<iframe|<object|<embed|<base|http-equiv/i, file);
   }
 });
 
@@ -156,4 +165,12 @@ it('refuses output paths that resolve outside the output directory', () => {
   assert.throws(() => inside(out, '../escape.png'), /outside/);
   assert.throws(() => inside(out, '/etc/escape.png'), /outside/);
   assert.throws(() => inside(out, '.'), /outside/);
+});
+
+it('accepts stylesheet links in any attribute order and refuses other rels', () => {
+  assert.equal(linkRel('<link href="s.css" rel="stylesheet" />'), 'stylesheet');
+  assert.equal(linkRel("<link rel='StyleSheet' href=s.css>"), 'stylesheet');
+  assert.equal(linkRel('<link rel=stylesheet href=s.css/>'), 'stylesheet');
+  assert.equal(linkRel('<link href="x" rel="preconnect">'), 'preconnect');
+  assert.equal(linkRel('<link href="x">'), undefined);
 });
