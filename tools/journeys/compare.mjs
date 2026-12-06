@@ -195,6 +195,12 @@ export function compareStep({
     mismatches: compareContent(contents[a], contents[b]),
   }));
   const present = Object.keys(images).filter(name => images[name]);
+  // A desktop capture is never fitted to a canvas, so its size is checked
+  // even before it has a baseline.
+  const { width, height } = WEB_DESKTOP_VIEWPORT;
+  const wrongSize = present
+    .filter(name => !onCanvas(name) && (images[name].width !== width || images[name].height !== height))
+    .map(name => `${name} is ${images[name].width}×${images[name].height}, not ${width}×${height}`);
   const normalised = Object.fromEntries(present.map(name => [name, normalise(images[name], name)]));
   for (const [name, image] of Object.entries(normalised)) if (onCanvas(name)) blank(image, ignored);
   const unbaselined = present.filter(name => !baselines[name]);
@@ -210,6 +216,7 @@ export function compareStep({
   return {
     missing,
     lacking,
+    wrongSize,
     unbaselined,
     baselineMissing,
     single: present.length < 2,
@@ -219,6 +226,7 @@ export function compareStep({
     failed:
       missing.length > 0 ||
       lacking.length > 0 ||
+      wrongSize.length > 0 ||
       baselineMissing.length > 0 ||
       regressions.some(regression => regression.failed) ||
       structural.some(pair => pair.mismatches.length > 0),
@@ -235,6 +243,7 @@ export function describe(result) {
   return [
     ...result.missing.map(name => `${name} missing`),
     ...result.lacking,
+    ...(result.wrongSize ?? []),
     ...(result.single && !result.failed ? ['single platform, content not compared'] : []),
     ...result.unbaselined.map(name =>
       result.baselineMissing.includes(name)

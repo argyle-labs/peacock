@@ -189,3 +189,14 @@ it('compares a desktop variant against its own baseline at its own size', () => 
   const { failures } = plan([root], ['web.light.mobile'], approved, { requiredImages: webVariants });
   assert.match(failures[0], /web\.dark\.desktop vs baseline 100\.00%/);
 });
+
+it('refuses a desktop variant at the wrong size, even with no baseline yet', () => {
+  const root = tmp('cap-');
+  captureWeb(root);
+  capture(root, 'web.light.desktop', { size: { width: 1280, height: 801 }, structure: false });
+  for (const allowNew of [false, true]) {
+    const { failures, copies } = plan([root], ['web.light.mobile'], '/d', { requiredImages: webVariants, allowNew });
+    assert.match(failures[0], /web\.light\.desktop is 1280×801, not 1280×800/);
+    assert.deepEqual(copies, []);
+  }
+});
