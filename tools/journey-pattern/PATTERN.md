@@ -44,7 +44,7 @@ Scope: mvp · decided · The basic safe actions with plan and confirmation.
 Every step goes through three stages, in this order:
 
 1. **Wireframe**: the shared low-fidelity frame. Same for every platform.
-2. **Design**: the platform's design rendered to PNG, in every declared theme and design viewport. Web renders its design boards with the board renderer (`tools/site/boards.mjs`). Today it renders one PNG per story anchor, with no theme or viewport; slice D extends it to render each theme (a board's `Dark` twin for `dark`) at each design viewport.
+2. **Design**: the platform's design rendered to PNG, in every declared theme and design viewport. Designs are mobile first: the phone frame is the primary design, and every larger size derives from it with the same content in the same order. Every story is drawn at four sizes, `phone` 390×844, `foldable` 690×840 (unfolded book-style), `tablet` 820×1180 (portrait) and `desktop` 1280×860, each as a top-level frame (`_story`) and a frame with its detail drawer or popover open (`detail`). Web renders its design boards with the board renderer (`tools/site/boards.mjs`), each theme from the board or its `Dark` twin, to `design/<step>.<theme>.<viewport>.png`.
 3. **Implementation**: the platform's screenshot of the step, in every declared theme × viewport.
 
 A stage is **complete** for a step when every required image exists, **partial** when some do, and **not started** when none do.
@@ -136,7 +136,7 @@ One table per step. Three columns, always in this order and with these headers. 
 ```markdown
 | Wireframe | Design | Implementation |
 | --- | --- | --- |
-| <img src="…/empty.svg" height="240"> | light<br><img src="sign-in/design/_story.light.mobile.png" height="240"><br>dark<br><img src="sign-in/design/_story.dark.mobile.png" height="240"> | <table><tr><th></th><th>desktop</th><th>mobile</th></tr><tr><th>light</th><td><img … height="120"></td><td>…</td></tr><tr><th>dark</th><td>…</td><td>…</td></tr></table> |
+| <img src="…/empty.svg" height="240"> | light<br><img src="sign-in/design/_story.light.phone.png" height="240"><br>dark<br><img src="sign-in/design/_story.dark.phone.png" height="240"> | <table><tr><th></th><th>desktop</th><th>mobile</th></tr><tr><th>light</th><td><img … height="120"></td><td>…</td></tr><tr><th>dark</th><td>…</td><td>…</td></tr></table> |
 ```
 
 - **Wireframe**: the step's frame, at the height of the story's first design viewport.

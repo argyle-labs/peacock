@@ -9,169 +9,200 @@
 <x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./kit.css">
 <style>
 :root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
-body{margin:0}
-a{color:var(--accent)}
-button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </helmet>
-<span id="control-a-service"></span><span id="run-a-tool-action"></span>
-<div style="width: 1280px; height: 860px; display: flex; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: hidden">
-  <nav aria-label="Main" style="width: 248px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
-    <button aria-label="Switch mesh" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; margin-bottom: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; text-align: left">
-      <span style="width: 24px; height: 24px; border-radius: 6px; background: var(--accent); flex: none"></span>
-      <span style="flex: 1"><span style="display: block; font-weight: 600">home</span><span style="display: block; font-size: 12px; color: var(--muted)">9 systems · 1 down</span></span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
-      <div>
-        <div style="font-size: 12px; color: var(--muted); padding: 10px 12px 4px; letter-spacing: .04em">{{g.name}}</div>
-        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
-          <a href="#" aria-current="{{i.cur}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 12px; border-radius: 8px; background: {{i.bg}}; color: var(--text); text-decoration: none"><span>{{i.n}}</span><span style="font-size: 12px; color: {{i.c}}">{{i.b}}</span></a>
-        </sc-for>
-      </div>
-    </sc-for>
-    <div style="flex: 1"></div>
-    <sc-for list="{{footer}}" as="i" hint-placeholder-count="2">
-      <a href="#" aria-current="{{i.cur}}" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; background: {{i.bg}}; color: var(--text); text-decoration: none">{{i.n}}</a>
-    </sc-for>
-    <button aria-label="Collapse sidebar" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: inherit; text-align: left">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg>
-      <span>Collapse</span>
-    </button>
-  </nav>
-  <main style="flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative">
-    <header style="height: 64px; flex: none; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px">
-      <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; max-width: 680px; box-sizing: border-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-        <input id="q" placeholder="Search or run a command" aria-label="Search or run a command" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
-        <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">Ctrl K</span>
-      </label>
-      <div style="flex: 1"></div>
-      <button aria-label="Notifications, 3 unread" style="width: 44px; height: 44px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); position: relative">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
-        <span style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
-      </button>
-      <button aria-label="Account menu" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600">SK</button>
+<span id="control-a-service"></span>
+<sc-for list="{{controlAService}}" as="f" hint-placeholder-count="8">
+<span id="{{f.anchor}}"></span>
+<div class="{{f.cls}}">
+  <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
+    <nav class="side" aria-label="Main"><div class="brand">orca</div>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+    </nav>
+  </sc-if>
+  <div class="screen">
+    <header class="bar">
+      <sc-if value="{{f.m.back}}" hint-placeholder-val="{{ false }}"><button class="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button></sc-if>
+      <h1>{{f.m.title}}</h1>
+      <sc-for list="{{f.m.top}}" as="a" hint-placeholder-count="1"><button class="btn {{a.c}}">{{a.t}}</button></sc-for>
     </header>
-    <div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 16px 24px 8px">
-      <a href="#" aria-label="Back to Inventory" style="width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
-      </a>
-      <div style="flex: 1; min-width: 0">
-        <div style="display: flex; align-items: center; gap: 10px">
-          <h1 style="margin: 0; font-size: 20px; font-weight: 600">TV downloader · Sonarr</h1>
-          <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--ok); font-size: 12px; font-weight: 500"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Healthy</span>
-        </div>
-        <div style="font-size: 12px; color: var(--muted)">Service on baldur · frigg · Docker · up 6 days</div>
-      </div>
-      <div role="group" aria-label="Service actions" style="display: flex; gap: 8px">
-        <sc-for list="{{controls}}" as="c" hint-placeholder-count="4">
-          <button disabled="{{c.off}}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 13px">{{c.n}}</button>
-        </sc-for>
-      </div>
-      <button style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600">Open</button>
-      <button aria-label="More actions for Sonarr" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
-      </button>
-    </div>
-    <p style="flex: none; margin: 0; padding: 0 24px 8px; font-size: 12px; color: var(--muted); text-align: right">Update to 4.1.0 appears only when the server reports an update.</p>
-    <div role="tablist" aria-label="Service sections" style="flex: none; display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--border)">
-      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
-        <button role="tab" aria-selected="{{t.sel}}" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid {{t.bd}}; background: transparent; color: {{t.fg}}; font: inherit; font-size: 13px">{{t.n}}</button>
-      </sc-for>
-    </div>
-    <section role="tabpanel" aria-label="Overview" style="flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
-      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 16px">
-        <sc-for list="{{attention}}" as="a" hint-placeholder-count="2">
-          <div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: {{a.bt}}">
-            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{a.sb.color}}; font-size: 12px; font-weight: 500">
-              <sc-if value="{{a.sb.ok}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg></sc-if>
-              <sc-if value="{{a.sb.warn}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-              <sc-if value="{{a.sb.err}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg></sc-if>
-              <sc-if value="{{a.sb.info}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></sc-if>
-              {{a.sb.label}}
-            </span>
-            <span style="flex: 1">{{a.msg}}</span>
-            <button style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{a.fix}}</button>
+    <div class="body">
+      <main class="list">
+        <sc-if value="{{f.m.sub}}" hint-placeholder-val="{{ false }}"><p class="text" style="padding: 0 4px">{{f.m.sub}}</p></sc-if>
+        <sc-if value="{{f.m.banner}}" hint-placeholder-val="{{ false }}"><div role="alert" class="banner {{f.m.banner.c}}" style="margin-top: 8px">{{f.m.banner.t}}</div></sc-if>
+        <sc-if value="{{f.m.summary}}" hint-placeholder-val="{{ false }}"><div class="summary"><span><b class="{{f.m.summary.c}}">{{f.m.summary.b}}</b> {{f.m.summary.t}}</span><button class="btn link">{{f.m.summary.act}}</button></div></sc-if>
+        <sc-if value="{{f.m.tabs}}" hint-placeholder-val="{{ false }}"><div class="tabs" role="tablist"><sc-for list="{{f.m.tabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.sel}}">{{t.t}}</button></sc-for></div></sc-if>
+        <sc-if value="{{f.m.chips}}" hint-placeholder-val="{{ false }}"><div class="chips" style="padding-top: 12px"><sc-for list="{{f.m.chips}}" as="c" hint-placeholder-count="4"><button class="chip" aria-pressed="{{c.on}}">{{c.t}}</button></sc-for></div></sc-if>
+        <sc-for list="{{f.m.groups}}" as="g" hint-placeholder-count="2">
+          <sc-if value="{{g.label}}" hint-placeholder-val="{{ false }}"><div class="section" style="display: flex; align-items: center"><span style="flex: 1">{{g.label}}</span><sc-if value="{{g.act}}" hint-placeholder-val="{{ false }}"><button class="btn link">{{g.act}}</button></sc-if></div></sc-if>
+          <div>
+            <sc-for list="{{g.items}}" as="r" hint-placeholder-count="4">
+              <div class="item {{r.cls}}">
+                <sc-if value="{{r.check}}" hint-placeholder-val="{{ false }}"><input type="checkbox" class="check" aria-label="Select {{r.name}}"></sc-if>
+                <sc-if value="{{r.checked}}" hint-placeholder-val="{{ false }}"><input type="checkbox" class="check" checked aria-label="Select {{r.name}}"></sc-if>
+                <span class="dot {{r.dot}}"></span>
+                <div class="lines">
+                  <div class="head"><span class="name">{{r.name}}</span><span class="meta">{{r.kind}}</span><sc-if value="{{r.state}}" hint-placeholder-val="{{ false }}"><span class="pill {{r.sc}}">{{r.state}}</span></sc-if></div>
+                  <sc-if value="{{r.reason}}" hint-placeholder-val="{{ false }}"><div class="reason {{r.rc}}">{{r.reason}}</div></sc-if>
+                  <div class="sigs"><sc-for list="{{r.sigs}}" as="s" hint-placeholder-count="3"><span class="sig {{s.c}}"><sc-if value="{{s.m}}" hint-placeholder-val="{{ false }}"><span class="meter {{s.c}}"><i style="width: {{s.m}}"></i></span></sc-if>{{s.t}}</span></sc-for></div>
+                </div>
+                <sc-if value="{{r.act}}" hint-placeholder-val="{{ false }}"><button class="btn">{{r.act}}</button></sc-if>
+              </div>
+            </sc-for>
           </div>
         </sc-for>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
-        <sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
-          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
-            <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em">{{t.label}}</div>
-            <div style="font-size: 18px; font-weight: 600">{{t.value}}</div>
-            <div style="font-size: 12px; color: var(--muted)">{{t.sub}}</div>
-            <span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{t.sb.color}}; font-size: 12px; font-weight: 500">
-              <sc-if value="{{t.sb.ok}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg></sc-if>
-              <sc-if value="{{t.sb.warn}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-              <sc-if value="{{t.sb.err}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg></sc-if>
-              <sc-if value="{{t.sb.info}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></sc-if>
-              {{t.sb.label}}
-            </span>
+        <sc-if value="{{f.m.sticky}}" hint-placeholder-val="{{ false }}"><div class="sticky"><span>{{f.m.sticky.t}}</span><sc-for list="{{f.m.sticky.a}}" as="a" hint-placeholder-count="2"><button class="btn {{a.c}}">{{a.t}}</button></sc-for></div></sc-if>
+      </main>
+      <sc-if value="{{f.open}}" hint-placeholder-val="{{ false }}">
+        <div class="scrim"></div>
+        <aside class="drawer" aria-label="{{f.d.title}}">
+          <div class="grab"></div>
+          <header><h2>{{f.d.title}}</h2><sc-if value="{{f.d.pill}}" hint-placeholder-val="{{ false }}"><span class="pill {{f.d.pill.c}}">{{f.d.pill.t}}</span></sc-if><button class="back" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></header>
+          <div class="content">
+            <sc-for list="{{f.d.blocks}}" as="b" hint-placeholder-count="3">
+              <sc-if value="{{b.h}}" hint-placeholder-val="{{ false }}"><div class="label" style="padding-left: 0">{{b.h}}</div></sc-if>
+              <sc-if value="{{b.text}}" hint-placeholder-val="{{ false }}"><p class="text" style="font-size: 14px">{{b.text}}</p></sc-if>
+              <sc-if value="{{b.banner}}" hint-placeholder-val="{{ false }}"><div class="banner {{b.banner.c}}">{{b.banner.t}}</div></sc-if>
+              <sc-for list="{{b.kvs}}" as="k" hint-placeholder-count="3"><div class="kv"><span>{{k.k}}</span><span class="sig {{k.c}}" style="font-size: 14px">{{k.v}}</span></div></sc-for>
+              <sc-for list="{{b.steps}}" as="s" hint-placeholder-count="3"><div class="step"><b class="{{s.c}}">{{s.n}}</b><span style="flex: 1">{{s.t}}</span><span class="sig {{s.mc}}">{{s.m}}</span></div></sc-for>
+              <sc-if value="{{b.field}}" hint-placeholder-val="{{ false }}"><div class="field"><label>{{b.field.l}}</label><input class="input" value="{{b.field.v}}" placeholder="{{b.field.p}}"></div></sc-if>
+              <sc-if value="{{b.checkbox}}" hint-placeholder-val="{{ false }}"><label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; font-size: 14px"><input type="checkbox" class="check">{{b.checkbox}}</label></sc-if>
+            </sc-for>
           </div>
-        </sc-for>
-      </div>
-      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px">
-        <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em; min-height: 28px">DETAILS</div>
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px">
-          <sc-for list="{{caps}}" as="c" hint-placeholder-count="6">
-            <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border)">
-              <span style="width: 64px; font-size: 12px; color: var(--muted); flex: none">{{c.n}}</span>
-              <span style="flex: 1; min-width: 0"><span style="display: block">{{c.v}}</span><span style="display: block; font-size: 12px; color: var(--muted)">{{c.sub}}</span></span>
-            </div>
-          </sc-for>
-        </div>
-      </div>
-    </section>
-    <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" style="position: absolute; top: 172px; right: 24px; width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25)">
-      <h2 id="confirm-title" style="margin: 0; font-size: 15px; font-weight: 600">Restart TV downloader · Sonarr?</h2>
-      <p style="margin: 0; font-size: 13px; color: var(--muted)">Restarts the Sonarr container on baldur. Downloads in progress pause until it is back up.</p>
-      <div style="display: flex; justify-content: flex-end; gap: 8px">
-        <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">Cancel</button>
-        <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 600">Restart</button>
-      </div>
+          <footer><sc-for list="{{f.d.actions}}" as="a" hint-placeholder-count="2"><button class="btn wide {{a.c}}">{{a.t}}</button></sc-for></footer>
+        </aside>
+      </sc-if>
     </div>
-  </main>
+  </div>
 </div>
+</sc-for>
+<span id="run-a-tool-action"></span>
+<sc-for list="{{runAToolAction}}" as="f" hint-placeholder-count="8">
+<span id="{{f.anchor}}"></span>
+<div class="{{f.cls}}">
+  <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
+    <nav class="side" aria-label="Main"><div class="brand">orca</div>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+    </nav>
+  </sc-if>
+  <div class="screen">
+    <header class="bar">
+      <sc-if value="{{f.m.back}}" hint-placeholder-val="{{ false }}"><button class="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button></sc-if>
+      <h1>{{f.m.title}}</h1>
+      <sc-for list="{{f.m.top}}" as="a" hint-placeholder-count="1"><button class="btn {{a.c}}">{{a.t}}</button></sc-for>
+    </header>
+    <div class="body">
+      <main class="list">
+        <sc-if value="{{f.m.sub}}" hint-placeholder-val="{{ false }}"><p class="text" style="padding: 0 4px">{{f.m.sub}}</p></sc-if>
+        <sc-if value="{{f.m.banner}}" hint-placeholder-val="{{ false }}"><div role="alert" class="banner {{f.m.banner.c}}" style="margin-top: 8px">{{f.m.banner.t}}</div></sc-if>
+        <sc-if value="{{f.m.summary}}" hint-placeholder-val="{{ false }}"><div class="summary"><span><b class="{{f.m.summary.c}}">{{f.m.summary.b}}</b> {{f.m.summary.t}}</span><button class="btn link">{{f.m.summary.act}}</button></div></sc-if>
+        <sc-if value="{{f.m.tabs}}" hint-placeholder-val="{{ false }}"><div class="tabs" role="tablist"><sc-for list="{{f.m.tabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.sel}}">{{t.t}}</button></sc-for></div></sc-if>
+        <sc-if value="{{f.m.chips}}" hint-placeholder-val="{{ false }}"><div class="chips" style="padding-top: 12px"><sc-for list="{{f.m.chips}}" as="c" hint-placeholder-count="4"><button class="chip" aria-pressed="{{c.on}}">{{c.t}}</button></sc-for></div></sc-if>
+        <sc-for list="{{f.m.groups}}" as="g" hint-placeholder-count="2">
+          <sc-if value="{{g.label}}" hint-placeholder-val="{{ false }}"><div class="section" style="display: flex; align-items: center"><span style="flex: 1">{{g.label}}</span><sc-if value="{{g.act}}" hint-placeholder-val="{{ false }}"><button class="btn link">{{g.act}}</button></sc-if></div></sc-if>
+          <div>
+            <sc-for list="{{g.items}}" as="r" hint-placeholder-count="4">
+              <div class="item {{r.cls}}">
+                <sc-if value="{{r.check}}" hint-placeholder-val="{{ false }}"><input type="checkbox" class="check" aria-label="Select {{r.name}}"></sc-if>
+                <sc-if value="{{r.checked}}" hint-placeholder-val="{{ false }}"><input type="checkbox" class="check" checked aria-label="Select {{r.name}}"></sc-if>
+                <span class="dot {{r.dot}}"></span>
+                <div class="lines">
+                  <div class="head"><span class="name">{{r.name}}</span><span class="meta">{{r.kind}}</span><sc-if value="{{r.state}}" hint-placeholder-val="{{ false }}"><span class="pill {{r.sc}}">{{r.state}}</span></sc-if></div>
+                  <sc-if value="{{r.reason}}" hint-placeholder-val="{{ false }}"><div class="reason {{r.rc}}">{{r.reason}}</div></sc-if>
+                  <div class="sigs"><sc-for list="{{r.sigs}}" as="s" hint-placeholder-count="3"><span class="sig {{s.c}}"><sc-if value="{{s.m}}" hint-placeholder-val="{{ false }}"><span class="meter {{s.c}}"><i style="width: {{s.m}}"></i></span></sc-if>{{s.t}}</span></sc-for></div>
+                </div>
+                <sc-if value="{{r.act}}" hint-placeholder-val="{{ false }}"><button class="btn">{{r.act}}</button></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+        <sc-if value="{{f.m.sticky}}" hint-placeholder-val="{{ false }}"><div class="sticky"><span>{{f.m.sticky.t}}</span><sc-for list="{{f.m.sticky.a}}" as="a" hint-placeholder-count="2"><button class="btn {{a.c}}">{{a.t}}</button></sc-for></div></sc-if>
+      </main>
+      <sc-if value="{{f.open}}" hint-placeholder-val="{{ false }}">
+        <div class="scrim"></div>
+        <aside class="drawer" aria-label="{{f.d.title}}">
+          <div class="grab"></div>
+          <header><h2>{{f.d.title}}</h2><sc-if value="{{f.d.pill}}" hint-placeholder-val="{{ false }}"><span class="pill {{f.d.pill.c}}">{{f.d.pill.t}}</span></sc-if><button class="back" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></header>
+          <div class="content">
+            <sc-for list="{{f.d.blocks}}" as="b" hint-placeholder-count="3">
+              <sc-if value="{{b.h}}" hint-placeholder-val="{{ false }}"><div class="label" style="padding-left: 0">{{b.h}}</div></sc-if>
+              <sc-if value="{{b.text}}" hint-placeholder-val="{{ false }}"><p class="text" style="font-size: 14px">{{b.text}}</p></sc-if>
+              <sc-if value="{{b.banner}}" hint-placeholder-val="{{ false }}"><div class="banner {{b.banner.c}}">{{b.banner.t}}</div></sc-if>
+              <sc-for list="{{b.kvs}}" as="k" hint-placeholder-count="3"><div class="kv"><span>{{k.k}}</span><span class="sig {{k.c}}" style="font-size: 14px">{{k.v}}</span></div></sc-for>
+              <sc-for list="{{b.steps}}" as="s" hint-placeholder-count="3"><div class="step"><b class="{{s.c}}">{{s.n}}</b><span style="flex: 1">{{s.t}}</span><span class="sig {{s.mc}}">{{s.m}}</span></div></sc-for>
+              <sc-if value="{{b.field}}" hint-placeholder-val="{{ false }}"><div class="field"><label>{{b.field.l}}</label><input class="input" value="{{b.field.v}}" placeholder="{{b.field.p}}"></div></sc-if>
+              <sc-if value="{{b.checkbox}}" hint-placeholder-val="{{ false }}"><label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; font-size: 14px"><input type="checkbox" class="check">{{b.checkbox}}</label></sc-if>
+            </sc-for>
+          </div>
+          <footer><sc-for list="{{f.d.actions}}" as="a" hint-placeholder-count="2"><button class="btn wide {{a.c}}">{{a.t}}</button></sc-for></footer>
+        </aside>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</sc-for>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":5000}}'>
 class Component extends DCLogic {
 renderVals() {
-const i = (n, cur, b, c) => ({n, b: b || '', c: c || 'var(--muted)', cur: cur ? 'page' : 'false', bg: cur ? 'var(--surface-2)' : 'transparent'});
-const SB = {Healthy: 'var(--ok)', Warning: 'var(--warn)', Failed: 'var(--err)', Info: 'var(--info)', Idle: 'var(--muted)', Planned: 'var(--muted)'};
-const sb = (label) => ({label, color: SB[label], ok: label === 'Healthy', warn: label === 'Warning', err: label === 'Failed', info: label === 'Info', idle: label === 'Idle', plan: label === 'Planned'});
-const ctl = (n, off) => ({n, off: off ? 'true' : 'false', bg: 'transparent', fg: off ? 'var(--muted)' : 'var(--text)'});
-const tab = (n, sel) => ({n, sel: sel ? 'true' : 'false', bd: sel ? 'var(--accent)' : 'transparent', fg: sel ? 'var(--text)' : 'var(--muted)'});
+const sizes = ['phone', 'foldable', 'tablet', 'desktop'];
+const nav = cur => ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => ({n, cur: n === cur ? 'page' : 'false', b: n === 'Notifications' ? '4' : '', c: 'err', show: n === 'Notifications' ? 'inline-flex' : 'none'}));
+const screen = o => Object.assign({back: false, top: [], sub: '', banner: false, summary: false, tabs: false, chips: false, groups: [], sticky: false}, o);
+const drawer = o => Object.assign({pill: false, blocks: [], actions: []}, o);
+const blk = o => Object.assign({h: '', text: '', banner: false, kvs: [], steps: [], field: false, checkbox: ''}, o);
+const row = o => Object.assign({cls: '', check: false, checked: false, dot: '', kind: '', sc: '', state: '', reason: '', rc: '', sigs: [], act: ''}, o);
+const group = (label, items, act) => ({label, items, act: act || ''});
+const sig = (t, c, m) => ({t, c: c || '', m: m || ''});
+const kv = (k, v, c) => ({k, v, c: c || ''});
+const btn = (t, c) => ({t, c: c || ''});
+const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => ({anchor: story + (open ? '-detail-' : '-') + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: s === 'desktop', nav: nav(cur), m: screen(m), d: drawer(d)})));
 return {
-groups: [
-{name: 'DASHBOARDS', items: [i('Home control'), i('Media')]},
-{name: 'MANAGE', items: [i('Topology'), i('Inventory', true), i('Plugins', false, '2 updates', 'var(--info)'), i('Backups', false, '2 gaps', 'var(--warn)'), i('Jobs'), i('People')]},
-{name: 'SHARED', items: [i('Family')]}
-],
-footer: [i('Account'), i('Settings')],
-controls: [ctl('Start', true), ctl('Stop'), ctl('Restart'), ctl('Update to 4.1.0')],
-tabs: [tab('Overview', true), tab('Connections'), tab('Storage'), tab('Logs'), tab('Metrics'), tab('Backups'), tab('Settings')],
-attention: [
-{sb: sb('Failed'), msg: 'Media player · Jellyfin: scan failed, library path not found', fix: 'Repair', bt: '0'},
-{sb: sb('Info'), msg: 'Update 4.1.0 available', fix: 'Update', bt: '1px solid var(--border)'}
-],
-tiles: [
-{label: 'CONNECTIONS', value: '5', sub: '4 connected · 1 broken', sb: sb('Failed')},
-{label: 'STORAGE', value: '2 mounts', sub: 'TV library · Downloads', sb: sb('Healthy')},
-{label: 'RESOURCES', value: '3% CPU', sub: '412 MB memory · 24h', sb: sb('Healthy')},
-{label: 'BACKUPS', value: 'Today 03:00', sub: 'Nightly services · verified', sb: sb('Healthy')}
-],
-caps: [
-{n: 'Role', v: 'TV downloader', sub: 'Sonarr 4.0.10'},
-{n: 'Host', v: 'baldur', sub: 'LXC on frigg'},
-{n: 'Runtime', v: 'Docker', sub: 'up 6 days'},
-{n: 'Indexers', v: 'Prowlarr', sub: '6 indexers'},
-{n: 'Clients', v: 'qBittorrent, SABnzbd', sub: 'category tv'},
-{n: 'Players', v: 'Plex, Jellyfin', sub: 'scan after import'}
-]
+controlAService: frames('control-a-service', 'Systems', {
+  back: true, title: 'sonarr', sub: 'service on frigg',
+  groups: [
+    group('Status', [
+      row({name: 'sonarr', state: 'running', sc: 'ok', sigs: [sig('0 restarts today'), sig('0 errors')]})
+    ]),
+    group('Actions', [
+      row({name: 'Stop', dot: 'none', cls: 'sel', act: 'Stop'}),
+      row({name: 'Restart', dot: 'none', act: 'Restart'}),
+      row({name: 'Update to 4.0.12', dot: 'none', state: 'available', sc: 'info', act: 'Update'})
+    ])
+  ]
+}, {
+  title: 'Stop sonarr on frigg?',
+  blocks: [
+    blk({text: 'sonarr stops on frigg. Imports pause until it starts again.'}),
+    blk({kvs: [kv('Service', 'sonarr'), kv('System', 'frigg'), kv('Running for', '3 days')]})
+  ],
+  actions: [btn('Cancel'), btn('Stop', 'danger')]
+}),
+runAToolAction: frames('run-a-tool-action', 'Tools', {
+  back: true, title: 'plex', sub: 'tool · 2 instances',
+  summary: {b: '1 instance unreachable', c: 'err', t: '· njord', act: 'Show'},
+  groups: [
+    group('Actions', [
+      row({name: 'Scan library', dot: 'none', kind: 'all instances', cls: 'sel', act: 'Run'}),
+      row({name: 'Add library', dot: 'none', kind: 'one instance', act: 'Run'}),
+      row({name: 'Empty trash', dot: 'none', state: 'high risk', sc: 'err', reason: 'Goes to approval before it runs', act: 'Request'})
+    ]),
+    group('Instances', [
+      row({name: 'njord', dot: 'err', state: 'unreachable', sc: 'err', reason: 'Last seen 20m ago', rc: 'err'}),
+      row({name: 'mimir', state: 'up'})
+    ])
+  ]
+}, {
+  title: 'Scan library',
+  blocks: [
+    blk({h: 'Instances', kvs: [kv('mimir', 'selected'), kv('njord', 'unreachable', 'err')]}),
+    blk({field: {l: 'Library', v: 'All libraries', p: ''}}),
+    blk({h: 'Last run', kvs: [kv('mimir', 'succeeded', ''), kv('njord', 'failed · no route to host', 'err')]})
+  ],
+  actions: [btn('Cancel'), btn('Run on mimir', 'primary')]
+})
 };
 }
 }

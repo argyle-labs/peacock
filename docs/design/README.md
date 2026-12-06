@@ -2,9 +2,28 @@
 
 The approved screens for every user story, kept beside the stories they build, shared by every orca client: web (peacock), iOS and Android.
 
-- `boards/` holds one design-canvas file per screen. Each story has an anchor on its board, and every story in [docs/stories](../stories/README.md) links to it on its `Design:` line.
-- Every board has a dark twin, `<Board>Dark.dc.html`, a wrapper page that imports the light board with the dark palette.
-- Phone boards are 390 by 844 pixels and desktop boards 1280 by 860.
+## Principles
+
+- **Mobile first.** The phone frame is the primary design. The foldable, tablet and desktop frames derive from it: the same content in the same order, using the extra width the way that form factor does.
+- **Four sizes.** Every story is drawn at each design viewport:
+
+  | Viewport | Size | Layout |
+  | --- | --- | --- |
+  | `phone` | 390 × 844 | one column; detail opens as a bottom sheet |
+  | `foldable` | 690 × 840 | unfolded book-style foldable; detail opens as a pane beside the list |
+  | `tablet` | 820 × 1180 | portrait; detail opens as a pane beside the list |
+  | `desktop` | 1280 × 860 | sidebar navigation; detail opens as a right-side drawer |
+
+- **Clear top level.** The top level shows what tells the operator, at a glance, that something is wrong and roughly what: each item's name, its one status, every signal that can indicate a problem (disk or mount pressure, failed or stopped services, update or backup failures, a stale last-seen, errors, pending approvals) and its primary action. Signals sit in the same place on every row, stay neutral while healthy and take a semantic colour only past a threshold. Items with problems come first with a one-line reason, and lists open with a summary such as "2 need attention". A problem signal is never hidden to reduce clutter.
+- **Detail in drawers and popovers.** Explanation, history, raw values, versions, timestamps, configuration, logs, the breakdown behind a signal, remediation steps and every secondary action live in the drawer. Each story has a second frame with its drawer open.
+- **Calm.** Generous spacing, one accent colour, semantic colour only for state that needs attention, few borders and cards, at most two type sizes per row.
+
+## Layout
+
+- `boards/` holds one design-canvas file per screen. Each story has an anchor on its board, and every story in [docs/stories](../stories/README.md) links to it on its `Design:` line. The anchor marks the story's phone frame; each frame carries `<anchor>-<viewport>` and its drawer-open frame `<anchor>-detail-<viewport>`.
+- Every board has a dark twin, `<Board>Dark.dc.html`, a wrapper page that imports the light board with the dark palette, so every frame has a dark twin.
+- `boards/kit.css` holds the shared frame sizes, layouts and components every story board uses, drawn from the design tokens.
+- `npm run journeys:designs` (from `ui/`) renders each story's top-level frame (`_story`) and drawer-open frame (`detail`) in both themes at the four viewports to `docs/journeys/<cat>/<slug>/design/<step>.<theme>.<viewport>.png`.
 - Every board opens from a checkout: the design canvas reads the files in `boards/` and `./support.js`, its runtime, beside them. Open any board in a browser from a static file server rooted at `boards/`. `docs/design` is the only home of the boards.
 - [consolidation.md](consolidation.md) holds the decisions that merged earlier passes into these boards.
 - A story is built on every platform from its design: the web screen and its Storybook story, the iOS and Android screens, then the journeys.
@@ -13,7 +32,7 @@ The approved screens for every user story, kept beside the stories they build, s
 
 Boards evolve in place; git history is their version history.
 
-1. Edit the board in `boards/`, keeping its story anchors (add one for a new story) and keeping its `Dark` twin in step.
+1. Edit the board in `boards/`, phone frame first, keeping its story anchors (add one, with its frames at all four viewports, for a new story) and keeping its `Dark` twin in step.
 2. Update the story's `Design:` link and criteria when they change, and add the board to the table below.
 3. Run `npm run design:accept <file...>` (from `ui/`) for each changed, added or removed file, and commit the board with `boards.sha256`.
 4. Build the changed screens to the new board.
@@ -31,21 +50,21 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | Files | Shows | Stories |
 | --- | --- | --- |
 | `FirstRun.dc.html`, `FirstRunDark.dc.html` | access · First run | none |
-| `SignIn.dc.html`, `SignInDark.dc.html` | access · Sign in + TOTP | [accounts/sign-in](../stories/accounts/sign-in.md) |
+| `SignIn.dc.html`, `SignInDark.dc.html` | access · Sign in + create an account | [accounts/sign-in](../stories/accounts/sign-in.md) |
 | `Search.dc.html`, `SearchDark.dc.html` | nav · Search landing (phone) | none |
 | `Drawer.dc.html`, `DrawerDark.dc.html` | nav · Drawer menu | none |
 | `MyApps.dc.html`, `MyAppsDark.dc.html` | enduser · My apps + credentials | none |
 | `SecretReveal.dc.html`, `SecretRevealDark.dc.html` | data · Reveal secret (step-up) | none |
 | `Main.dc.html`, `MainDark.dc.html` | Desktop shell · Search landing | none |
 | `Notifications.dc.html`, `NotificationsDark.dc.html` | Notifications | [notifications/work-the-inbox](../stories/notifications/work-the-inbox.md) |
-| `Approval.dc.html`, `ApprovalDark.dc.html` | ops · Notification + approve fix | [notifications/approve-a-plan](../stories/notifications/approve-a-plan.md) |
+| `Approval.dc.html`, `ApprovalDark.dc.html` | ops · Approve a plan | [notifications/approve-a-plan](../stories/notifications/approve-a-plan.md) |
 | `Jobs.dc.html`, `JobsDark.dc.html` | Jobs | none |
-| `Topology.dc.html`, `TopologyDark.dc.html` | mesh · Topology tree | [systems/check-mount-health](../stories/systems/check-mount-health.md) |
+| `Topology.dc.html`, `TopologyDark.dc.html` | mesh · Mount health | [systems/check-mount-health](../stories/systems/check-mount-health.md) |
 | `HomeControl.dc.html`, `HomeControlDark.dc.html` | HomeControl | none |
-| `CreateService.dc.html`, `CreateServiceDark.dc.html` | workloads · Create service + mounts | [services/adopt-a-service](../stories/services/adopt-a-service.md) |
+| `CreateService.dc.html`, `CreateServiceDark.dc.html` | workloads · Adopt a service | [services/adopt-a-service](../stories/services/adopt-a-service.md) |
 | `PluginInstall.dc.html`, `PluginInstallDark.dc.html` | plugins · Install plugin | none |
 | `TopologyGraph.dc.html`, `TopologyGraphDark.dc.html` | TopologyGraph | [fleet/see-topology](../stories/fleet/see-topology.md) |
-| `Workloads.dc.html`, `WorkloadsDark.dc.html` | Workloads | [services/place-workloads](../stories/services/place-workloads.md), [systems/see-systems](../stories/systems/see-systems.md) |
+| `Workloads.dc.html`, `WorkloadsDark.dc.html` | Systems roster · Place workloads | [services/place-workloads](../stories/services/place-workloads.md), [systems/see-systems](../stories/systems/see-systems.md) |
 | `ServiceDetail.dc.html`, `ServiceDetailDark.dc.html` | ServiceDetail | [services/control-a-service](../stories/services/control-a-service.md), [tools/run-a-tool-action](../stories/tools/run-a-tool-action.md) |
 | `SystemDetail.dc.html`, `SystemDetailDark.dc.html` | SystemDetail | [systems/change-system-state](../stories/systems/change-system-state.md), [systems/clean-up-disk](../stories/systems/clean-up-disk.md), [systems/open-a-system](../stories/systems/open-a-system.md), [systems/watch-a-workstation](../stories/systems/watch-a-workstation.md) |
 | `DashboardEdit.dc.html`, `DashboardEditDark.dc.html` | DashboardEdit | none |
@@ -63,4 +82,5 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | File | Shows |
 | --- | --- |
 | `canvas.json` | board placement and row titles on the design canvas |
+| `kit.css` | shared frame sizes, layouts and components of the story boards |
 | `support.js` | the design canvas runtime |
