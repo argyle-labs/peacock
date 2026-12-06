@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, it } from 'node:test';
-import { renderWireframe, staleWireframes } from './wireframe.mjs';
+import { cleanLines, columnsOf, renderWireframe, staleWireframes } from './wireframe.mjs';
 
 const cleanup = [];
 after(() => {
@@ -21,6 +21,33 @@ it('renders each line as escaped monospace text sized to the frame', () => {
 
 it('renders the same bytes for the same text, whatever the line endings', () => {
   assert.equal(renderWireframe(frame), renderWireframe(frame.replace(/\n/g, '\r\n')));
+  assert.equal(renderWireframe(frame), renderWireframe(frame.replace(/\n/g, '\r')));
+});
+
+it('treats a lone CR as a line break', () => {
+  assert.deepEqual(cleanLines('a\rb\r\nc'), ['a', 'b', 'c']);
+});
+
+it('expands tabs to the next 4-column stop', () => {
+  assert.deepEqual(cleanLines('\tx\nab\tc\n日\tz'), ['    x', 'ab  c', '日  z']);
+});
+
+it('replaces control characters XML cannot carry', () => {
+  assert.deepEqual(cleanLines('a\u0000b\u0007c\u001bd'), ['a\ufffdb\ufffdc\ufffdd']);
+  assert.doesNotMatch(renderWireframe('a\u0000b'), /[\u0000-\u0008]/);
+});
+
+it('escapes markup characters and leaves quotes as text', () => {
+  const svg = renderWireframe(`| "A" & 'B' <C> |`);
+  assert.match(svg, /<text [^>]*>\| "A" &amp; 'B' &lt;C&gt; \|<\/text>/);
+});
+
+it('counts wide characters as two columns', () => {
+  assert.equal(columnsOf('ab'), 2);
+  assert.equal(columnsOf('●░'), 2);
+  assert.equal(columnsOf('日本'), 4);
+  assert.equal(columnsOf('🙂'), 2);
+  assert.match(renderWireframe('日本'), /width="58"/);
 });
 
 it('reports missing and stale SVGs and accepts fresh ones', () => {

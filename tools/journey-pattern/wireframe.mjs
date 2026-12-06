@@ -7,13 +7,34 @@ const CHAR_WIDTH = 8.4;
 const LINE_HEIGHT = 18;
 const PAD = 12;
 
+const TAB_STOP = 4;
+
 const escape = text => text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+// East Asian wide and fullwidth characters and emoji take two monospace columns.
+const wide = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u;
+export const columnsOf = line => [...line].reduce((sum, char) => sum + (wide.test(char) ? 2 : 1), 0);
+
+const expandTabs = line => {
+  let out = '';
+  for (const char of line) out += char === '\t' ? ' '.repeat(TAB_STOP - (columnsOf(out) % TAB_STOP)) : char;
+  return out;
+};
+
+// Line endings to \n, tabs to spaces, and any other C0 control character to
+// U+FFFD, which XML 1.0 cannot carry.
+export const cleanLines = text =>
+  text
+    .replace(/\r\n?/g, '\n')
+    .replace(/\n+$/, '')
+    .split('\n')
+    .map(line => expandTabs(line).replace(/[\u0000-\u0008\u000b-\u001f]/g, '\ufffd'));
 
 // A frame's text, line for line, as monospace SVG text. The output depends on
 // the text alone, so re-rendering an unchanged frame gives the same bytes.
 export function renderWireframe(text) {
-  const lines = text.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n');
-  const columns = Math.max(1, ...lines.map(line => [...line].length));
+  const lines = cleanLines(text);
+  const columns = Math.max(1, ...lines.map(columnsOf));
   const width = Math.ceil(columns * CHAR_WIDTH + 2 * PAD);
   const height = lines.length * LINE_HEIGHT + 2 * PAD;
   const rows = lines.map(
