@@ -89,6 +89,33 @@ jobs:
           registry-token: ${{ secrets.CI_REGISTRY_TOKEN }}
           github-token: ${{ secrets.GH_TOKEN }}
 
+  journey-bundles:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    container:
+      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      credentials:
+        username: ${{ secrets.CI_REGISTRY_USER }}
+        password: ${{ secrets.CI_REGISTRY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Stage journey inputs and pattern package
+        run: node tools/journey-pattern/pack.mjs --out journey-bundles
+      - uses: argyle-labs/.github/.github/actions/job-plugin-release-extra-artifact@main
+        with:
+          name: journey-inputs
+          path: journey-bundles/journey-inputs
+          release-token: ${{ secrets.ORCA_RELEASE_TOKEN }}
+      - uses: argyle-labs/.github/.github/actions/job-plugin-release-extra-artifact@main
+        with:
+          name: journey-pattern
+          path: journey-bundles/journey-pattern
+          release-token: ${{ secrets.ORCA_RELEASE_TOKEN }}
+
   stable-draft:
     needs: publish
     runs-on: ubuntu-latest

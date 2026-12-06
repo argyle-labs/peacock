@@ -160,6 +160,21 @@ jobs:
           npx -w @peacock/app playwright install --with-deps chromium
           npm run test:boards
           npm run docs:site
+      # Every story line must parse, and a platform dropped from a story, or a
+      # story deleted or renamed, since the previous release must be declared
+      # (PATTERN.md).
+      - name: Story lines and history
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --tags --unshallow origin
+          else
+            git fetch --tags origin
+          fi
+          node tools/journey-pattern/check.mjs history
+          node tools/journey-pattern/check.mjs stories
       # Lists only the journey screenshots this PR changes, before and after.
       - name: Changed journey screenshots
         if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.install.outcome == 'success' }}
@@ -170,7 +185,12 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git fetch --no-tags --unshallow origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+          refspec="+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --no-tags --unshallow origin "$refspec"
+          else
+            git fetch --no-tags origin "$refspec"
+          fi
           npm run --silent journeys:pr-shots -- "origin/$BASE_REF" "$HEAD_SHA" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
       - name: prettier
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
