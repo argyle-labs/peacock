@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { storyIds } from '../journeys/coverage.mjs';
 import { approvedShot, captureName, webContentVariant } from '../journeys/registry.mjs';
-import { designLink, renderBoards } from './boards.mjs';
+import { designLink, inside, renderBoards } from './boards.mjs';
 import { collect, milestones } from '../story/scope.mjs';
 import { parseStory, repoRoot } from '../story/story.mjs';
 

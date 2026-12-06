@@ -70,7 +70,7 @@ Each repo declares itself in `docs/journeys/platform.json`:
   "inputs": "v0.4.0",
   "themes": ["light", "dark"],
   "viewports": ["desktop", "tablet", "foldable", "phone"],
-  "designViewports": ["desktop", "phone"],
+  "designViewports": ["desktop", "tablet", "foldable", "phone"],
   "heights": { "desktop": 180, "tablet": 260, "foldable": 230, "phone": 240 },
   "primaryViewport": "phone",
   "contentTheme": "light",
@@ -84,7 +84,7 @@ Each repo declares itself in `docs/journeys/platform.json`:
 - `platform`: one of the enum names.
 - `inputs`: the peacock release tag whose shared inputs this repo is measured against.
 - `themes`, `viewports`: the variants this platform produces. Web uses `phone` (390×763, the shared canvas), `foldable` (690×840), `tablet` (820×1180) and `desktop` (1280×800); every web viewport but `phone` is compared as captured and fails at any other size. Names match `[a-z0-9-]+`.
-- `designViewports`: the viewports its designs are drawn at, a subset of `viewports`.
+- `designViewports`: the viewports its designs are drawn at, a subset of `viewports`. Web draws every design at all four.
 - `heights`: the display height in pixels of an image of each viewport in the generated docs.
 - `primaryViewport`, `contentTheme`: the viewport and theme whose capture the content check reads, the content variant. `contentTheme` defaults to `light`; the checker requires it to be one of `themes` and `primaryViewport` to be one of `viewports`.
 - `done`: the stories this platform has finished. A done story expects an approved image for every theme × viewport of every step, so deleting any of them is a regression failure at every tier.

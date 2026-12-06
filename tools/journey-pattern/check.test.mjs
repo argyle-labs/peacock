@@ -170,6 +170,21 @@ it('validates the platform, names, design viewports, heights, done and journeys'
   assert.ok(problems.includes('journeys "gone/story" is not a story'));
 });
 
+it('accepts designs at all four viewports and rejects a design viewport that is not captured', () => {
+  const four = {
+    ...manifest,
+    viewports: ['phone', 'foldable', 'tablet', 'desktop'],
+    designViewports: ['phone', 'foldable', 'tablet', 'desktop'],
+    heights: { phone: 240, foldable: 230, tablet: 260, desktop: 180 },
+  };
+  assert.deepEqual(manifestProblems(four, []), []);
+  const problems = manifestProblems({ ...four, viewports: ['phone', 'desktop'], heights: { phone: 240, desktop: 180 } }, []);
+  assert.deepEqual(problems, [
+    'designViewports "foldable" is not one of viewports',
+    'designViewports "tablet" is not one of viewports',
+  ]);
+});
+
 it('passes a story with every stage and variant present', () => {
   assert.deepEqual(gapsOf(allFiles('accounts/sign-in', ['empty'])), { errors: [], warnings: [] });
 });
