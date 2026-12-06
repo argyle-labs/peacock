@@ -312,3 +312,88 @@ it('refuses history on a shallow clone and passes only when no release tag exist
   ]);
   assert.deepEqual(history({ root }), { since: 'v0.0.1', problems: [] });
 });
+
+function tagged(tags) {
+  const { root } = repoFixture();
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  for (const tag of tags) {
+    git('-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', tag);
+    git('-c', 'tag.gpgsign=false', 'tag', tag);
+  }
+  return root;
+}
+
+it('skips a release tag that points at HEAD', () => {
+  assert.equal(previousReleaseTag(tagged(['v0.0.1', 'v0.0.2'])), 'v0.0.1');
+});
+
+it('ignores prerelease tags when finding the previous release', () => {
+  assert.equal(previousReleaseTag(tagged(['v0.0.1', 'v0.0.2-rc.1', 'v0.0.3-rc.2'])), 'v0.0.1');
+});
+
+it('applies the wireframe gate to mvp only', () => {
+  const files = allFiles('accounts/sign-in', ['empty']);
+  files.delete('docs/wireframes/accounts/sign-in/empty.txt');
+  assert.deepEqual(gapsOf(files, { tier: 'post-mvp' }), {
+    errors: [],
+    warnings: ['accounts/sign-in: empty: no wireframe'],
+  });
+});
+
+it('fails a done story missing its content structure at every tier', () => {
+  const files = allFiles('accounts/sign-in', ['empty']);
+  files.delete('docs/journeys/accounts/sign-in/implementation/empty.light.mobile.json');
+  for (const tier of ['post-mvp', '1.0', 'later'])
+    assert.deepEqual(gapsOf(files, { tier, manifest: { ...manifest, done: ['accounts/sign-in'] } }).errors, [
+      'accounts/sign-in: empty: no content structure',
+    ]);
+});
+
+function inputsAndRepo({ tier = 'mvp', platforms, steps = { 'accounts/sign-in': { steps: ['empty'] } } } = {}) {
+  const dir = () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'pattern-'));
+    cleanup.push(root);
+    const put = (file, text) => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+    };
+    return { root, put };
+  };
+  const inputs = dir();
+  const repo = dir();
+  inputs.put('docs/stories/accounts/sign-in.md', storyText(tier, platforms));
+  inputs.put('journeys/steps.json', JSON.stringify(steps));
+  inputs.put('journeys/gates.json', JSON.stringify({ wireframes: 'fail' }));
+  repo.put('docs/journeys/platform.json', JSON.stringify(manifest));
+  for (const file of allFiles('accounts/sign-in', ['empty']))
+    (file.startsWith('docs/wireframes/') ? inputs : repo).put(file, file.endsWith('.json') ? '[]' : '');
+  return { inputs, repo };
+}
+
+const errorsOf = ({ inputs, repo }) => check({ inputs: inputs.root, repo: repo.root }).errors;
+
+it('reads wireframes from the inputs, not the platform repo', () => {
+  assert.deepEqual(errorsOf(inputsAndRepo()), []);
+  const moved = inputsAndRepo();
+  for (const file of ['empty.txt', 'empty.svg']) {
+    rmSync(path.join(moved.inputs.root, 'docs/wireframes/accounts/sign-in', file));
+    moved.repo.put(`docs/wireframes/accounts/sign-in/${file}`, '');
+  }
+  assert.deepEqual(errorsOf(moved), ['accounts/sign-in: empty: no wireframe']);
+});
+
+it('skips stories that do not name the platform', () => {
+  const fixture = inputsAndRepo({ platforms: 'iOS, Android' });
+  rmSync(path.join(fixture.repo.root, 'docs/journeys/accounts'), { recursive: true });
+  assert.deepEqual(check({ inputs: fixture.inputs.root, repo: fixture.repo.root }), { errors: [], warnings: [] });
+});
+
+it('fails an mvp story with no steps entry and warns for a later tier', () => {
+  assert.deepEqual(errorsOf(inputsAndRepo({ steps: {} })), ['accounts/sign-in: no steps in journeys/steps.json']);
+  const later = inputsAndRepo({ tier: '1.0', steps: {} });
+  assert.deepEqual(check({ inputs: later.inputs.root, repo: later.repo.root }), {
+    errors: [],
+    warnings: ['accounts/sign-in: no steps in journeys/steps.json'],
+  });
+});
