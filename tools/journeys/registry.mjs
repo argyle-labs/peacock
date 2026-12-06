@@ -27,7 +27,6 @@ export const contentPlatforms = (manifest = loadWebManifest()) => [webContentVar
 export const imageKeys = (manifest = loadWebManifest()) => [...webVariants(manifest), ...nativePlatforms];
 
 export const coverageKey = key => (key.startsWith('web.') ? 'web' : key);
-export const isDesktop = key => key.endsWith('.desktop');
 
 export function stepContent(entry, step, chrome) {
   return { must: entry?.content?.[step]?.must ?? [], aliases: entry?.aliases ?? {}, chrome };

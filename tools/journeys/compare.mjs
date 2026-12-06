@@ -3,11 +3,15 @@ import { resize } from './png.mjs';
 export const CANVAS = { width: 390, height: 844 };
 export const MASK = { top: 47, bottom: 34 };
 export const INSETS = { web: { top: 0, bottom: 0 }, android: { top: 24, bottom: 24 } };
-export const WEB_PHONE_VIEWPORT = {
-  width: CANVAS.width,
-  height: CANVAS.height - MASK.top - MASK.bottom,
+// The web phone viewport is the shared canvas below the status bar and above
+// the home indicator, so web phone captures line up with iOS and Android.
+export const WEB_VIEWPORTS = {
+  phone: { width: CANVAS.width, height: CANVAS.height - MASK.top - MASK.bottom },
+  foldable: { width: 690, height: 840 },
+  tablet: { width: 820, height: 1180 },
+  desktop: { width: 1280, height: 800 },
 };
-export const WEB_DESKTOP_VIEWPORT = { width: 1280, height: 800 };
+export const WEB_PHONE_VIEWPORT = WEB_VIEWPORTS.phone;
 const PIXEL_TOLERANCE = 0.1;
 export const DIFF_THRESHOLD = 0.03;
 
@@ -17,9 +21,9 @@ const maxDistance = Math.sqrt(3 * 255 * 255);
 export const chromeKey = key => (key.startsWith('web.') ? `web.${key.split('.')[2]}` : key);
 
 // Phone captures are fitted to the shared canvas, whose status bar and home
-// indicator bands are masked. A desktop capture has no canvas and is compared
-// as captured.
-const onCanvas = key => !key.endsWith('.desktop');
+// indicator bands are masked. Every other web viewport has no canvas and is
+// compared as captured.
+const onCanvas = key => !key.startsWith('web.') || key.split('.')[2] === 'phone';
 const isMasked = (image, y) =>
   image.width === CANVAS.width && image.height === CANVAS.height && (y < MASK.top || y >= CANVAS.height - MASK.bottom);
 
@@ -195,12 +199,15 @@ export function compareStep({
     mismatches: compareContent(contents[a], contents[b]),
   }));
   const present = Object.keys(images).filter(name => images[name]);
-  // A desktop capture is never fitted to a canvas, so its size is checked
-  // even before it has a baseline.
-  const { width, height } = WEB_DESKTOP_VIEWPORT;
-  const wrongSize = present
-    .filter(name => !onCanvas(name) && (images[name].width !== width || images[name].height !== height))
-    .map(name => `${name} is ${images[name].width}×${images[name].height}, not ${width}×${height}`);
+  // A capture compared as captured is never fitted to a canvas, so its size is
+  // checked even before it has a baseline.
+  const wrongSize = present.filter(name => !onCanvas(name)).flatMap(name => {
+    const { width, height } = images[name];
+    const expected = WEB_VIEWPORTS[name.split('.')[2]];
+    if (!expected) return [`${name} has no known viewport size`];
+    if (width === expected.width && height === expected.height) return [];
+    return [`${name} is ${width}×${height}, not ${expected.width}×${expected.height}`];
+  });
   const normalised = Object.fromEntries(present.map(name => [name, normalise(images[name], name)]));
   for (const [name, image] of Object.entries(normalised)) if (onCanvas(name)) blank(image, ignored);
   const unbaselined = present.filter(name => !baselines[name]);

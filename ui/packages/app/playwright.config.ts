@@ -1,12 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
-import { WEB_DESKTOP_VIEWPORT, WEB_PHONE_VIEWPORT } from '../../../tools/journeys/compare.mjs';
+import { WEB_VIEWPORTS } from '../../../tools/journeys/compare.mjs';
 import manifest from '../../../docs/journeys/platform.json' with { type: 'json' };
 
 const journeys = /journey-.*\.spec\.ts$/;
-const viewports = { mobile: WEB_PHONE_VIEWPORT, desktop: WEB_DESKTOP_VIEWPORT };
 
 // Story journeys run once per theme × viewport in docs/journeys/platform.json.
-// The mobile viewport is the shared capture canvas below the status bar, so
+// The phone viewport is the shared capture canvas below the status bar, so
 // web captures line up with iOS and Android. PLAYWRIGHT_CHANNEL=chrome runs
 // them on an installed Google Chrome.
 const journeyProjects = manifest.themes.flatMap(theme =>
@@ -17,9 +16,9 @@ const journeyProjects = manifest.themes.flatMap(theme =>
     use: {
       ...devices['Desktop Chrome'],
       channel: process.env.PLAYWRIGHT_CHANNEL,
-      viewport: viewports[viewport as keyof typeof viewports],
+      viewport: WEB_VIEWPORTS[viewport as keyof typeof WEB_VIEWPORTS],
       deviceScaleFactor: 1,
-      hasTouch: viewport === 'mobile',
+      hasTouch: viewport !== 'desktop',
       colorScheme: theme as 'light' | 'dark',
     },
   })),

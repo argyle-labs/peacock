@@ -35,7 +35,7 @@ Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | in progress | [journey-sign-in.spec.ts](../../../ui/packages/app/e2e/journey-sign-in.spec.ts) | [empty](../../journeys/accounts/sign-in/implementation/empty.light.mobile.png), [wrong-password](../../journeys/accounts/sign-in/implementation/wrong-password.light.mobile.png), [signed-in](../../journeys/accounts/sign-in/implementation/signed-in.light.mobile.png) |
+| Web | in progress | [journey-sign-in.spec.ts](../../../ui/packages/app/e2e/journey-sign-in.spec.ts) | [empty](../../journeys/accounts/sign-in/implementation/empty.light.phone.png), [wrong-password](../../journeys/accounts/sign-in/implementation/wrong-password.light.phone.png), [signed-in](../../journeys/accounts/sign-in/implementation/signed-in.light.phone.png) |
 | iOS | pending | `argyle-labs/orca-ios` `sign-in.yaml` | empty, wrong-password, signed-in |
 | Android | pending | `argyle-labs/orca-android` `sign-in.yaml` | empty, wrong-password, signed-in |
 | macOS | pending | none | empty, wrong-password, signed-in |

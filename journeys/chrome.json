@@ -1,5 +1,19 @@
 {
-  "web.mobile": [
+  "web.phone": [
+    { "role": "link", "text": "orca" },
+    { "role": "button", "text": "Theme settings" },
+    { "role": "button", "text": "Open sidebar" },
+    { "role": "button", "text": "Search ⌘K" },
+    { "role": "button", "text": "Close drawer" }
+  ],
+  "web.foldable": [
+    { "role": "link", "text": "orca" },
+    { "role": "button", "text": "Theme settings" },
+    { "role": "button", "text": "Open sidebar" },
+    { "role": "button", "text": "Search ⌘K" },
+    { "role": "button", "text": "Close drawer" }
+  ],
+  "web.tablet": [
     { "role": "link", "text": "orca" },
     { "role": "button", "text": "Theme settings" },
     { "role": "button", "text": "Open sidebar" },

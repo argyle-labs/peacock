@@ -32,10 +32,10 @@ const manifest = {
   repo: 'argyle-labs/peacock',
   inputs: 'v0.1.0',
   themes: ['light', 'dark'],
-  viewports: ['desktop', 'mobile'],
-  designViewports: ['mobile'],
-  heights: { desktop: 180, mobile: 240 },
-  primaryViewport: 'mobile',
+  viewports: ['desktop', 'phone'],
+  designViewports: ['phone'],
+  heights: { desktop: 180, phone: 240 },
+  primaryViewport: 'phone',
   done: [],
   journeys: {},
 };
@@ -54,9 +54,9 @@ const allFiles = (story, steps, { themes = manifest.themes, viewports = manifest
     steps.flatMap(step => [
       `docs/wireframes/${story}/${step}.txt`,
       `docs/wireframes/${story}/${step}.svg`,
-      `docs/journeys/${story}/implementation/${step}.light.mobile.json`,
+      `docs/journeys/${story}/implementation/${step}.light.phone.json`,
       ...themes.flatMap(theme => [
-        `docs/journeys/${story}/design/_story.${theme}.mobile.png`,
+        `docs/journeys/${story}/design/_story.${theme}.phone.png`,
         ...viewports.map(viewport => `docs/journeys/${story}/implementation/${step}.${theme}.${viewport}.png`),
       ]),
     ]),
@@ -165,7 +165,7 @@ it('validates the platform, names, design viewports, heights, done and journeys'
   assert.ok(problems.includes('themes "Light" must match /^[a-z0-9-]+$/'));
   assert.ok(problems.includes('designViewports "tablet" is not one of viewports'));
   assert.ok(problems.includes('heights.desktop must be a positive integer'));
-  assert.ok(problems.includes('heights.mobile must be a positive integer'));
+  assert.ok(problems.includes('heights.phone must be a positive integer'));
   assert.ok(problems.includes('done "gone/story" is not a story'));
   assert.ok(problems.includes('journeys "gone/story" is not a story'));
 });
@@ -176,10 +176,10 @@ it('passes a story with every stage and variant present', () => {
 
 it('fails an mvp story missing a design or implementation variant', () => {
   const files = allFiles('accounts/sign-in', ['empty']);
-  files.delete('docs/journeys/accounts/sign-in/design/_story.dark.mobile.png');
+  files.delete('docs/journeys/accounts/sign-in/design/_story.dark.phone.png');
   files.delete('docs/journeys/accounts/sign-in/implementation/empty.dark.desktop.png');
   assert.deepEqual(gapsOf(files).errors, [
-    'accounts/sign-in: empty: no dark mobile design',
+    'accounts/sign-in: empty: no dark phone design',
     'accounts/sign-in: empty: no dark desktop implementation',
   ]);
 });
@@ -203,9 +203,9 @@ it('fails a done story missing any implementation variant at every tier', () => 
 
 it('uses a step design before the _story fallback, per theme', () => {
   const files = allFiles('accounts/sign-in', ['empty']);
-  files.delete('docs/journeys/accounts/sign-in/design/_story.light.mobile.png');
-  assert.deepEqual(gapsOf(files).errors, ['accounts/sign-in: empty: no light mobile design']);
-  files.add('docs/journeys/accounts/sign-in/design/empty.light.mobile.png');
+  files.delete('docs/journeys/accounts/sign-in/design/_story.light.phone.png');
+  assert.deepEqual(gapsOf(files).errors, ['accounts/sign-in: empty: no light phone design']);
+  files.add('docs/journeys/accounts/sign-in/design/empty.light.phone.png');
   assert.deepEqual(gapsOf(files).errors, []);
 });
 
@@ -228,9 +228,9 @@ it('fails missing required content in the content variant, read from contentThem
       return [{ role: 'text', text: 'Welcome' }];
     },
   });
-  assert.deepEqual(read, ['docs/journeys/accounts/sign-in/implementation/empty.light.mobile.json']);
+  assert.deepEqual(read, ['docs/journeys/accounts/sign-in/implementation/empty.light.phone.json']);
   assert.deepEqual(result.errors, ['accounts/sign-in: empty: required content missing: Sign in']);
-  files.delete('docs/journeys/accounts/sign-in/implementation/empty.light.mobile.json');
+  files.delete('docs/journeys/accounts/sign-in/implementation/empty.light.phone.json');
   assert.deepEqual(gapsOf(files).errors, ['accounts/sign-in: empty: no content structure']);
 });
 
@@ -358,7 +358,7 @@ it('applies the wireframe gate to mvp only', () => {
 
 it('fails a done story missing its content structure at every tier', () => {
   const files = allFiles('accounts/sign-in', ['empty']);
-  files.delete('docs/journeys/accounts/sign-in/implementation/empty.light.mobile.json');
+  files.delete('docs/journeys/accounts/sign-in/implementation/empty.light.phone.json');
   for (const tier of ['post-mvp', '1.0', 'later'])
     assert.deepEqual(gapsOf(files, { tier, manifest: { ...manifest, done: ['accounts/sign-in'] } }).errors, [
       'accounts/sign-in: empty: no content structure',
