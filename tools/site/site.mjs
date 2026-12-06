@@ -61,6 +61,7 @@ export function build({ root, ref, captures }) {
   const exists = file => existsSync(path.join(root, file));
   const steps = JSON.parse(read('journeys/steps.json'));
   const coverage = JSON.parse(read('journeys/coverage.json'));
+  const manifest = JSON.parse(read('docs/journeys/platform.json'));
   const stories = storyIds(root);
   const screens = collect({ stories, read, coverage, steps, exists });
   const files = new Map();
@@ -78,10 +79,10 @@ export function build({ root, ref, captures }) {
     const stepBlocks = names.length
       ? names.map(step => {
           const figures = platforms.map(({ key, label }) => {
-            const variant = key === 'web' ? webContentVariant() : key;
+            const variant = key === 'web' ? webContentVariant(manifest) : key;
             const source = captures
               ? path.relative(root, captureName(path.resolve(root, captures), variant, screen.id, step))
-              : approvedShot(key, screen.id, step);
+              : approvedShot(key, screen.id, step, manifest);
             if (!exists(source)) return `<figure><div class="missing">not built</div><figcaption>${escape(label)}</figcaption></figure>`;
             const target = `shots/${key}/${screen.id}/${step}.png`;
             images.push([source, target]);

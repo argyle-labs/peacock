@@ -33,7 +33,9 @@ function fixtureRepo(markdown = story) {
     '<script src="./support.js"></script><span id="sign-in"></span><div style="width:390px">board</div>',
   );
   put('docs/design/boards/support.js', 'new Function("")');
-  put('docs/journeys/accounts/sign-in/implementation/empty.light.mobile.png', 'png');
+  put('docs/journeys/accounts/sign-in/implementation/empty.light.phone.png', 'png');
+  put('docs/journeys/accounts/sign-in/implementation/empty.dark.tablet.png', 'png');
+  put('docs/journeys/platform.json', JSON.stringify({ themes: ['light', 'dark'], viewports: ['tablet', 'phone'], primaryViewport: 'phone' }));
   put('journeys/steps.json', JSON.stringify({ 'accounts/sign-in': { steps: ['empty'] } }));
   put('journeys/coverage.json', JSON.stringify({ 'accounts/sign-in': { web: { state: 'spec' }, ios: { state: 'pending' } } }));
   return root;
@@ -53,7 +55,18 @@ it('builds a page per story plus milestone and category indexes', () => {
   assert.match(signIn, /href="https:\/\/gitea\.scottkey\.me\/argyle-labs\/peacock\/src\/commit\/abc123\/docs\/design\/boards\/SignIn\.dc\.html"/);
   assert.match(signIn, /<img class="board" src="\.\.\/\.\.\/boards\/SignIn-sign-in\.png"/);
   assert.deepEqual(images, [
-    ['docs/journeys/accounts/sign-in/implementation/empty.light.mobile.png', 'shots/web/accounts/sign-in/empty.png'],
+    ['docs/journeys/accounts/sign-in/implementation/empty.light.phone.png', 'shots/web/accounts/sign-in/empty.png'],
+  ]);
+});
+
+it("reads the content variant from the built repo's web manifest", () => {
+  const root = fixtureRepo();
+  writeFileSync(
+    path.join(root, 'docs/journeys/platform.json'),
+    JSON.stringify({ themes: ['dark'], viewports: ['tablet'], primaryViewport: 'tablet', contentTheme: 'dark' }),
+  );
+  assert.deepEqual(build({ root, ref: 'abc123' }).images, [
+    ['docs/journeys/accounts/sign-in/implementation/empty.dark.tablet.png', 'shots/web/accounts/sign-in/empty.png'],
   ]);
 });
 
@@ -101,7 +114,7 @@ it('writes pages, stylesheet, screenshots and rendered boards to a fresh output 
 
 it('lists only changed screenshots as before and after linked to the story step', () => {
   const changes = changedShots(
-    'M\tdocs/screenshots/ios/accounts/sign-in/empty.png\nA\tdocs/journeys/systems/see-systems/implementation/roster.dark.desktop.png\nA\tdocs/journeys/systems/see-systems/implementation/roster.light.mobile.json\nM\tREADME.md\n',
+    'M\tdocs/screenshots/ios/accounts/sign-in/empty.png\nA\tdocs/journeys/systems/see-systems/implementation/roster.dark.desktop.png\nA\tdocs/journeys/systems/see-systems/implementation/roster.light.phone.json\nM\tREADME.md\n',
   );
   assert.equal(changes.length, 2);
   const text = render(changes, { raw: 'R', docs: 'https://docs.example/journeys', base: 'b', head: 'h' });
