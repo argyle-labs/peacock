@@ -25,6 +25,8 @@ export default defineConfig({
     // site; neither ships in a release binary.
     proxy: {
       '/api': { target: 'http://127.0.0.1:12000', changeOrigin: false, ws: true },
+      // orca's API reference page, linked from the journey docs nav.
+      '^/docs(/|$)': { target: 'http://127.0.0.1:12000', changeOrigin: false },
       '^/storybook(/|$)': {
         target: 'http://127.0.0.1:6006',
         ws: true,
