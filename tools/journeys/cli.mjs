@@ -3,7 +3,14 @@ import { dirname, join, relative } from 'node:path';
 import { compareCaptures, defaultRoot, parseArgs } from './captures.mjs';
 import { describe, verdictOf } from './compare.mjs';
 import { encodePng } from './png.mjs';
-import { stepContent, loadChrome, loadCoverage, loadSteps, requiredPlatforms } from './registry.mjs';
+import {
+  stepContent,
+  loadChrome,
+  loadCoverage,
+  loadSteps,
+  requiredImageKeys,
+  requiredPlatforms,
+} from './registry.mjs';
 import { renderReport } from './report.mjs';
 
 const { roots, story: only } = parseArgs(process.argv.slice(2));
@@ -28,12 +35,14 @@ const save = (name, image) => {
 const results = [];
 for (const story of stories) {
   const required = requiredPlatforms(coverage[story]);
+  const requiredImages = requiredImageKeys(coverage[story]);
   for (const step of steps[story].steps) {
     const result = compareCaptures({
       roots,
       story,
       step,
       required,
+      requiredImages,
       ignored: steps[story].ignored?.[step],
       content: stepContent(steps[story], step, chrome),
       steps: steps[story].steps,
@@ -43,7 +52,7 @@ for (const story of stories) {
     results.push({
       story,
       step,
-      required,
+      required: requiredImages,
       verdict: verdictOf(result),
       detail: describe(result),
       missing: result.missing,

@@ -24,7 +24,7 @@ Platform-neutral, one copy, published by peacock and pinned by release tag (see 
 | Gates | `journeys/gates.json` | which adoption gates are on (see Wireframes) |
 | Retired | `journeys/retired.json` | retired story ids and why (see Retired stories) |
 
-A story id is `<cat>/<slug>`. A step name matches `[a-z0-9-]+`. A platform with one viewport is keyed by its name alone; one with several is keyed `<platform>.<viewport>`. The `web-phone` key used today becomes `web.mobile`.
+A story id is `<cat>/<slug>`. A step name matches `[a-z0-9-]+`. A platform with one viewport is keyed by its name alone; one with several is keyed `<platform>.<viewport>`. Web's keys are `web.desktop` and `web.mobile`.
 
 ### Story lines
 
@@ -194,7 +194,7 @@ Verified on this Gitea (28.2.0) with a throwaway branch: relative `<img>` source
 
 - **`journeys/coverage.json`** ships inside `journey-inputs` until it is retired. A platform's per-story state moves to its `status.json`, its journey test per story to `platform.json` `journeys`, and the `done` status to `platform.json` `done`. Once every repo publishes status, the story tooling reads those instead and the file is deleted.
 - **Generated `## Implementation` sections** in the stories are removed. Each story instead links to `PARITY.md` and to each platform's story doc.
-- **`docs/screenshots/web-phone/`** (the `web.mobile` key) moves to `docs/journeys/<cat>/<slug>/implementation/<step>.light.mobile.png` and `.json` (slice C), and the directory is deleted. The approval and content-compare tools read and write the new paths.
+- **Web baselines** live at `docs/journeys/<cat>/<slug>/implementation/<step>.<theme>.<viewport>.png`, with the content variant's `.json`; the approval and content-compare tools read and write them there. `docs/screenshots/<platform>/` holds only native baselines.
 
 ## Gates
 

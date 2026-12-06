@@ -4,6 +4,7 @@ import {
   CANVAS,
   DIFF_THRESHOLD,
   MASK,
+  chromeKey,
   compareContent,
   compareStep,
   contentOf,
@@ -15,7 +16,7 @@ import {
   pairsOf,
   verdictOf,
 } from './compare.mjs';
-import { requiredPlatforms } from './registry.mjs';
+import { baselineName, captureName, requiredImageKeys, requiredPlatforms } from './registry.mjs';
 
 const solid = (width, height, [r, g, b]) => {
   const data = Buffer.alloc(width * height * 4);
@@ -34,16 +35,17 @@ const SCALE = 2;
 const phone = color => solid(CANVAS.width * SCALE, CANVAS.height * SCALE, color);
 
 it('pairs every platform with every other once', () => {
-  assert.deepEqual(pairsOf(['web-phone', 'ios', 'android']), [
-    ['web-phone', 'ios'],
-    ['web-phone', 'android'],
+  assert.deepEqual(pairsOf(['web.light.mobile', 'ios', 'android']), [
+    ['web.light.mobile', 'ios'],
+    ['web.light.mobile', 'android'],
     ['ios', 'android'],
   ]);
 });
 
 it('requires only the paths the coverage manifest marks spec', () => {
   const entry = { web: { state: 'spec' }, ios: { state: 'pending' }, android: { state: 'spec' } };
-  assert.deepEqual(requiredPlatforms(entry), ['web-phone', 'android']);
+  assert.deepEqual(requiredPlatforms(entry), ['web.light.mobile', 'android']);
+  assert.deepEqual(requiredImageKeys(entry), ['web.light.desktop', 'web.light.mobile', 'web.dark.desktop', 'web.dark.mobile', 'android']);
   assert.deepEqual(requiredPlatforms(undefined), []);
 });
 
@@ -118,67 +120,114 @@ it('lists required content a platform does not show', () => {
 
 const step = (overrides = {}) =>
   compareStep({
-    images: { 'web-phone': phone([1, 2, 3]), ios: phone([1, 2, 3]) },
-    structures: { 'web-phone': signIn, ios: signIn },
-    required: ['web-phone', 'ios'],
+    images: { 'web.light.mobile': phone([1, 2, 3]), ios: phone([1, 2, 3]) },
+    structures: { 'web.light.mobile': signIn, ios: signIn },
+    required: ['web.light.mobile', 'ios'],
     content: { must: ['Username', 'Sign in'] },
     ...overrides,
   });
 
 it('passes platforms that look different but show the same content', () => {
-  const result = step({ images: { 'web-phone': phone([255, 255, 255]), ios: phone([0, 0, 0]) } });
+  const result = step({ images: { 'web.light.mobile': phone([255, 255, 255]), ios: phone([0, 0, 0]) } });
   assert.equal(verdictOf(result), 'PASS');
-  assert.match(describe(result), /web-phone no baseline, ios no baseline/);
+  assert.match(describe(result), /web\.light\.mobile no baseline, ios no baseline/);
 });
 
 it('fails a step when a required platform lacks required content', () => {
-  const result = step({ structures: { 'web-phone': signIn, ios: signIn.slice(0, 2) } });
+  const result = step({ structures: { 'web.light.mobile': signIn, ios: signIn.slice(0, 2) } });
   assert.equal(result.failed, true);
   assert.deepEqual(result.lacking, ['ios lacks "Sign in"']);
 });
 
 it('requires structure JSON from every required platform', () => {
-  const result = step({ structures: { 'web-phone': signIn } });
+  const result = step({ structures: { 'web.light.mobile': signIn } });
   assert.deepEqual(result.missing, ['ios structure']);
   assert.equal(result.failed, true);
 });
 
 it('fails a step when a required platform has no capture', () => {
-  const result = step({ images: { 'web-phone': phone([1, 2, 3]) } });
+  const result = step({ images: { 'web.light.mobile': phone([1, 2, 3]) } });
   assert.deepEqual(result.missing, ['ios']);
   assert.equal(result.failed, true);
 });
 
 it('compares each platform against its own baseline', () => {
   const grey = phone([200, 200, 200]);
-  const same = step({ images: { 'web-phone': grey, ios: grey }, baselines: { ios: grey } });
+  const same = step({ images: { 'web.light.mobile': grey, ios: grey }, baselines: { ios: grey } });
   assert.equal(same.failed, false);
-  assert.deepEqual(same.unbaselined, ['web-phone']);
+  assert.deepEqual(same.unbaselined, ['web.light.mobile']);
   const changed = paint(phone([200, 200, 200]), 0, 400, CANVAS.width * SCALE, 800, [0, 0, 0]);
-  const regressed = step({ images: { 'web-phone': grey, ios: changed }, baselines: { ios: grey } });
+  const regressed = step({ images: { 'web.light.mobile': grey, ios: changed }, baselines: { ios: grey } });
   assert.equal(regressed.failed, true);
   assert.match(describe(regressed), /ios vs baseline \d+\.\d+%/);
 });
 
 it('reports a single-platform step as content not compared', () => {
   const result = compareStep({
-    images: { 'web-phone': phone([1, 2, 3]) },
-    structures: { 'web-phone': signIn },
-    required: ['web-phone'],
+    images: { 'web.light.mobile': phone([1, 2, 3]) },
+    structures: { 'web.light.mobile': signIn },
+    required: ['web.light.mobile'],
     content: { must: ['Sign in'] },
   });
   assert.equal(verdictOf(result), 'SINGLE');
-  assert.equal(describe(result), 'single platform, content not compared, web-phone no baseline');
+  assert.equal(describe(result), 'single platform, content not compared, web.light.mobile no baseline');
 });
 
 it('fails a step with no required content or a required structure with no items', () => {
   assert.deepEqual(step({ content: { must: [] } }).missing, [
     'required content (no must in journeys/steps.json)',
   ]);
-  assert.deepEqual(step({ structures: { 'web-phone': signIn, ios: [] } }).missing, ['ios content']);
+  assert.deepEqual(step({ structures: { 'web.light.mobile': signIn, ios: [] } }).missing, ['ios content']);
 });
 
 it('drops a role-scoped chrome entry only for that role', () => {
   const web = [el('link', 'orca'), el('heading', 'orca')];
   assert.deepEqual(contentOf(web, {}, [{ role: 'link', text: 'orca' }]), ['"orca"']);
+});
+
+it('keeps a desktop capture at its own size and masks none of it', () => {
+  const base = solid(1280, 800, [10, 10, 10]);
+  const kept = normalise(base, 'web.dark.desktop');
+  assert.deepEqual([kept.width, kept.height], [1280, 800]);
+  const changed = normalise(base, 'web.dark.desktop');
+  paint(changed, 0, 0, 1280, 40, [250, 250, 250]);
+  assert.equal(diffImages(kept, changed).ratio, 40 / 800);
+});
+
+it('fits a web mobile capture of any theme to the canvas without an inset', () => {
+  const image = normalise(solid(390, 763, [1, 2, 3]), 'web.dark.mobile');
+  assert.deepEqual([image.width, image.height], [CANVAS.width, CANVAS.height]);
+});
+
+it('keys chrome by web viewport or by platform', () => {
+  assert.equal(chromeKey('web.dark.desktop'), 'web.desktop');
+  assert.equal(chromeKey('web.light.mobile'), 'web.mobile');
+  assert.equal(chromeKey('ios'), 'ios');
+});
+
+it('fails images of different sizes outright', () => {
+  assert.equal(diffImages(solid(2, 2, [0, 0, 0]), solid(3, 2, [0, 0, 0])).ratio, 1);
+});
+
+it('drops web chrome keyed by viewport from the web content variant', () => {
+  const web = [el('link', 'orca'), ...signIn];
+  const content = { must: ['Username', 'Sign in'], chrome: { 'web.mobile': [{ role: 'link', text: 'orca' }] } };
+  assert.equal(step({ structures: { 'web.light.mobile': web, ios: signIn }, content }).structural[0].mismatches.length, 0);
+  assert.notEqual(step({ structures: { 'web.light.mobile': web, ios: signIn } }).structural[0].mismatches.length, 0);
+});
+
+it('names capture and baseline files only from plain story, step and variant names', () => {
+  assert.equal(captureName('/c', 'web.dark.desktop', 'a/b', 'c'), '/c/web/a/b/c.dark.desktop.png');
+  assert.equal(baselineName('/r', 'ios', 'a/b', 'c', 'json'), '/r/docs/screenshots/ios/a/b/c.json');
+  for (const [key, story, step] of [
+    ['web.dark.desktop', '../a/b', 'c'],
+    ['web.dark.desktop', 'a/b/c', 'd'],
+    ['web.dark.desktop', 'a/b', '../c'],
+    ['web.dark', 'a/b', 'c'],
+    ['../ios', 'a/b', 'c'],
+    ['web.dark.desk/top', 'a/b', 'c'],
+  ]) {
+    assert.throws(() => captureName('/c', key, story, step), /unsafe capture name/);
+    assert.throws(() => baselineName('/r', key, story, step), /unsafe capture name/);
+  }
 });

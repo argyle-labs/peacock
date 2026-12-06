@@ -1,0 +1,18 @@
+{
+  "pattern": 1,
+  "platform": "web",
+  "label": "Web",
+  "repo": "argyle-labs/peacock",
+  "inputs": "worktree",
+  "themes": ["light", "dark"],
+  "viewports": ["desktop", "mobile"],
+  "designViewports": ["desktop", "mobile"],
+  "heights": { "desktop": 180, "mobile": 240 },
+  "primaryViewport": "mobile",
+  "contentTheme": "light",
+  "done": [],
+  "journeys": {
+    "accounts/sign-in": "ui/packages/app/e2e/journey-sign-in.spec.ts",
+    "systems/see-systems": "ui/packages/app/e2e/journey-see-systems.spec.ts"
+  }
+}

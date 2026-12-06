@@ -2,15 +2,16 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { storyIds } from '../journeys/coverage.mjs';
+import { approvedShot } from '../journeys/registry.mjs';
 import { parseStory, repoRoot } from './story.mjs';
 
 const scopeDoc = 'docs/scope.md';
 const statuses = ['proposed', 'decided'];
 const platforms = [
-  { key: 'web', label: 'Web', shots: 'web-phone' },
-  { key: 'ios', label: 'iOS', shots: 'ios' },
-  { key: 'android', label: 'Android', shots: 'android' },
-  { key: 'macos', label: 'macOS', shots: 'macos' },
+  { key: 'web', label: 'Web' },
+  { key: 'ios', label: 'iOS' },
+  { key: 'android', label: 'Android' },
+  { key: 'macos', label: 'macOS' },
 ];
 
 export const milestones = [
@@ -58,12 +59,12 @@ export function parseScope(markdown) {
   return { tier, status, rationale };
 }
 
-function platformState(entry, key, steps, exists, id, shots) {
+function platformState(entry, key, steps, exists, id) {
   const built = entry?.[key] && entry[key].state !== 'pending';
   if (!built) return 'pending';
   const names = steps[id]?.steps ?? [];
   const captured =
-    names.length > 0 && names.every(step => exists(`docs/screenshots/${shots}/${id}/${step}.png`));
+    names.length > 0 && names.every(step => exists(approvedShot(key, id, step)));
   return captured ? 'captured' : 'built';
 }
 
@@ -75,9 +76,9 @@ export function collect({ stories, read, coverage, steps, exists }) {
       title: parseStory(markdown).title,
       scope: parseScope(markdown),
       states: Object.fromEntries(
-        platforms.map(({ key, shots }) => [
+        platforms.map(({ key }) => [
           key,
-          platformState(coverage[id], key, steps, exists, id, shots),
+          platformState(coverage[id], key, steps, exists, id),
         ]),
       ),
     };

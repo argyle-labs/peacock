@@ -1,6 +1,6 @@
 # journeys
 
-Per-step captures of every story journey. Platforms are compared by content, not pixels: every platform shows the step's required content and the same texts and actions in the same order, while each looks native to its platform. Pixels are compared only against that platform's own approved baseline in `docs/screenshots`, to catch regressions.
+Per-step captures of every story journey. Platforms are compared by content, not pixels: every platform shows the step's required content and the same texts and actions in the same order, while each looks native to its platform. Pixels are compared only against each capture's own approved baseline, to catch regressions. Web captures every step in each theme × viewport of `docs/journeys/platform.json` (`web.<theme>.<viewport>`); its content variant (`web.light.mobile`) is the one compared by content.
 
 | File | Holds |
 | --- | --- |
@@ -10,7 +10,7 @@ Per-step captures of every story journey. Platforms are compared by content, not
 | `png.mjs` | PNG decode, encode and resize on `node:zlib` |
 | `captures.mjs` | the `--captures <dir>` roots and capture lookup |
 | `cli.mjs` | `npm run journeys:compare [story] [--captures <dir>]...`: writes `journey-captures/compare` (HTML and JSON) and exits non-zero on a failing step |
-| `approve.mjs` | `npm run journeys:approve <story> [--captures <dir>]...`: runs the content and baseline checks and, when every step passes, copies each required platform's captures to `docs/screenshots/<platform>/<story>/<step>.png` |
+| `approve.mjs` | `npm run journeys:approve <story> [--captures <dir>]...`: runs the content and baseline checks and, when every step passes, copies each required capture to its baseline: web's to `docs/journeys/<story>/implementation/<step>.<theme>.<viewport>.png` (with the content variant's `.json`), a native platform's to `docs/screenshots/<platform>/<story>/<step>.png` |
 | `mock-server.mjs`, `dev-ca.mjs` | `npm run journeys:mock-server`: the journey fixtures over HTTPS for the native apps, with a local dev CA; `npm run journeys:ca -- --out <path>` writes its CA certificate |
 | `report.mjs` | the HTML report |
 | `coverage.mjs` | `npm run journeys:coverage`: fails when a story marked done has a pending path, or stories, coverage and steps disagree |
@@ -39,7 +39,7 @@ For each step and each required platform:
 
 1. **Required content.** Every `must` text is the text of some element in the platform's structure JSON.
 2. **Same content across platforms.** Each structure is reduced to the texts of its elements (action labels included) in order. Roles and layout are ignored: Maestro's iOS hierarchy carries no element type, so an iOS button cannot be told from text. Texts that are the platform's chrome (nav bar titles, back buttons), listed per platform in `journeys/chrome.json`, are dropped; an entry is a text (any role) or `{ "role", "text" }` to drop only that role's element, so web's header link `orca` goes while a screen titled `orca` stays. Every pair of platforms must then match: same items, same order.
-3. **No regression.** The PNG is compared against that platform's approved `docs/screenshots/<platform>/<story>/<step>.png` with the platform's masks; more than 3% differing fails. A step with no baseline passes (`no baseline`) only while its platform has no approved step in that story and the story is not done; otherwise the baseline was deleted and the step fails until `npm run journeys:approve -- <story> --new` accepts it.
+3. **No regression.** Each PNG is compared against its own approved baseline (above). Phone captures are fitted to the shared canvas with the platform's masks; a desktop capture is compared as captured, with no masks; more than 3% differing fails. A step with no baseline passes (`no baseline`) only while its platform has no approved step in that story and the story is not done; otherwise the baseline was deleted and the step fails until `npm run journeys:approve -- <story> --new` accepts it.
 
 Text matching is case-insensitive with whitespace collapsed. A story may add `aliases`, mapping a platform's wording to the story's (`{ "Log in": "Sign in" }`), when the platforms' conventions genuinely differ; a label that is simply wrong is fixed on the platform instead.
 
@@ -129,11 +129,11 @@ npm run journeys:approve -- accounts/sign-in --captures ../../orca-ios/journey-c
 - Each `--captures` root is searched for every platform after peacock's own `journey-captures`.
 - A platform is required once its coverage path is `spec`, and a required platform with no PNG or no structure JSON fails the step.
 - Compare prints `PASS`, `FAIL`, or `SINGLE` ("single platform, content not compared") per step, with each platform's difference from its baseline.
-- Approve copies the PNG and its structure JSON into `docs/screenshots/<platform>/<story>/<step>.png` and `.json` only when every step passes both the content checks and the baseline check; otherwise it lists the failing steps and copies nothing.
+- Approve copies every required PNG, and each content platform's structure JSON, to its baseline only when every step passes both the content checks and the baseline check; otherwise it lists the failing steps and copies nothing.
 
 ## Web
 
-`npm run journeys:capture` runs the `journeys-phone` Playwright project (a 390 by 763 viewport: the canvas below the status bar and above the home indicator) with every orca call answered by the shared fixtures (`ui/packages/app/e2e/journeys/fixtures.ts`, typed by the generated client), and writes `journey-captures/web-phone/<story>/<step>.png` and `.json`. Set `PLAYWRIGHT_CHANNEL=chrome` to run on an installed Google Chrome.
+`npm run journeys:capture` runs a `journeys-<theme>-<viewport>` Playwright project per web variant in `docs/journeys/platform.json` (mobile is 390 by 763, the canvas below the status bar and above the home indicator; desktop is 1280 by 800), each with that colour scheme, with every orca call answered by the shared fixtures (`ui/packages/app/e2e/journeys/fixtures.ts`, typed by the generated client), and writes `journey-captures/web/<story>/<step>.<theme>.<viewport>.png`, plus the `.json` structure for the content variant. Set `PLAYWRIGHT_CHANNEL=chrome` to run on an installed Google Chrome.
 
 - Tests: `npm run test:tools`.
 
