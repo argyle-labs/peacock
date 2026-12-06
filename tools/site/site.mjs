@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { storyIds } from '../journeys/coverage.mjs';
-import { renderBoards } from './boards.mjs';
+import { designLink, inside, renderBoards } from './boards.mjs';
 import { collect, milestones } from '../story/scope.mjs';
 import { parseStory, repoRoot } from '../story/story.mjs';
 
@@ -40,20 +40,6 @@ ${body}
 `;
 };
 
-// Board names and anchors become file names and CSS selectors in the render.
-const boardName = /^[A-Za-z0-9]+\.dc\.html$/;
-const anchorName = /^[a-z0-9-]+$/;
-
-function designLink(markdown, id) {
-  const match = /^Design:\s*\[([^\]]+)\]\(([^)#]+)#([^)]+)\)/m.exec(markdown);
-  if (!match) return undefined;
-  const board = path.basename(match[2]);
-  const anchor = match[3];
-  if (!boardName.test(board)) throw new Error(`${id}: design board ${board} must match ${boardName}`);
-  if (!anchorName.test(anchor)) throw new Error(`${id}: design anchor ${anchor} must match ${anchorName}`);
-  return { label: match[1], board, anchor, image: `boards/${board.replace(/\.dc\.html$/, '')}-${anchor}.png` };
-}
-
 export function build({ root, ref, captures = 'docs/screenshots' }) {
   const read = file => readFileSync(path.join(root, file), 'utf8');
   const exists = file => existsSync(path.join(root, file));
@@ -68,7 +54,8 @@ export function build({ root, ref, captures = 'docs/screenshots' }) {
   for (const screen of screens) {
     const markdown = read(`docs/stories/${screen.id}.md`);
     const story = parseStory(markdown);
-    const design = designLink(markdown, screen.id);
+    const link = designLink(markdown, screen.id);
+    const design = link && { ...link, image: `boards/${link.board.replace(/\.dc\.html$/, '')}-${link.anchor}.png` };
     if (design) boards.set(design.image, design);
     const depth = 2;
     const up = '../'.repeat(depth);
@@ -147,11 +134,7 @@ export function build({ root, ref, captures = 'docs/screenshots' }) {
   return { files, images, boards: [...boards.values()] };
 }
 
-export function inside(out, file) {
-  const target = path.resolve(out, file);
-  if (!target.startsWith(`${path.resolve(out)}${path.sep}`)) throw new Error(`${file} resolves outside ${out}`);
-  return target;
-}
+export { inside };
 
 export async function write(root, out, { ref, captures, render = renderBoards }) {
   const { files, images, boards } = build({ root, ref, captures });
