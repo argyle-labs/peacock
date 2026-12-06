@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { missingContent } from '../journeys/compare.mjs';
-import { staleWireframes } from './wireframe.mjs';
+import { staleWireframes, svgState } from './wireframe.mjs';
 
 export const PATTERN = 1;
 export const platformNames = ['web', 'ios', 'android', 'macos', 'tui'];
@@ -118,7 +118,17 @@ export const contentTheme = manifest => manifest.contentTheme ?? 'light';
 
 // Every gap in one story on one platform. MVP gaps are errors and later tiers
 // warnings, except that a done story must keep every implementation image.
-export function storyGaps({ story, tier, steps, manifest, exists, readJson, gates = {}, content = {} }) {
+export function storyGaps({
+  story,
+  tier,
+  steps,
+  manifest,
+  exists,
+  readJson,
+  wireframe = step => (exists(`docs/wireframes/${story}/${step}.txt`) ? 'fresh' : 'none'),
+  gates = {},
+  content = {},
+}) {
   const errors = [];
   const warnings = [];
   const gap = (fail, message) => (fail ? errors : warnings).push(`${story}: ${message}`);
@@ -126,8 +136,9 @@ export function storyGaps({ story, tier, steps, manifest, exists, readJson, gate
   const done = (manifest.done ?? []).includes(story);
   const dir = stage => `docs/journeys/${story}/${stage}`;
   for (const step of steps) {
-    if (!exists(`docs/wireframes/${story}/${step}.txt`) || !exists(`docs/wireframes/${story}/${step}.svg`))
-      gap(mvp && gates.wireframes === 'fail', `${step}: no wireframe`);
+    const frame = wireframe(step);
+    if (frame === 'none') gap(mvp && gates.wireframes === 'fail', `${step}: no wireframe`);
+    else if (frame === 'stale') gap(true, `${step}: stale generated SVG`);
     for (const theme of manifest.themes)
       for (const viewport of manifest.designViewports) {
         const own = `${dir('design')}/${step}.${theme}.${viewport}.png`;
@@ -237,6 +248,10 @@ export function check({ inputs, repo }) {
       manifest,
       exists,
       readJson: readJsonIn(repo),
+      wireframe: step => {
+        const source = `docs/wireframes/${story}/${step}.txt`;
+        return existsSync(path.join(inputs, source)) ? svgState(inputs, source) : 'none';
+      },
       gates,
       content: {
         must: Object.fromEntries(Object.entries(entry.content ?? {}).map(([step, value]) => [step, value.must])),

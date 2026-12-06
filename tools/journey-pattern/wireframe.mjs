@@ -63,19 +63,22 @@ export function wireframeSources(root) {
   );
 }
 
-// Sources whose SVG is missing or differs from a fresh render.
+// A source's generated SVG: `fresh`, or `stale` when missing or different
+// from a fresh render. Drift in a generated file always fails; whether a step
+// may lack a wireframe at all is the wireframes gate's call.
+export function svgState(root, source) {
+  const expected = renderWireframe(readFileSync(path.join(root, source), 'utf8'));
+  try {
+    return readFileSync(path.join(root, source.replace(/\.txt$/, '.svg')), 'utf8') === expected ? 'fresh' : 'stale';
+  } catch {
+    return 'stale';
+  }
+}
+
 export function staleWireframes(root) {
-  return wireframeSources(root).flatMap(source => {
-    const svg = source.replace(/\.txt$/, '.svg');
-    const expected = renderWireframe(readFileSync(path.join(root, source), 'utf8'));
-    let actual;
-    try {
-      actual = readFileSync(path.join(root, svg), 'utf8');
-    } catch {
-      return [`${svg} is missing; run npm run wireframes`];
-    }
-    return actual === expected ? [] : [`${svg} is stale against ${path.basename(source)}; run npm run wireframes`];
-  });
+  return wireframeSources(root)
+    .filter(source => svgState(root, source) === 'stale')
+    .map(source => `${source.replace(/\.txt$/, '.svg')}: stale generated SVG (missing or out of date); run npm run wireframes`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

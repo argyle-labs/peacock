@@ -58,12 +58,12 @@ it('reports missing and stale SVGs and accepts fresh ones', () => {
   writeFileSync(path.join(dir, 'empty.txt'), frame);
   writeFileSync(path.join(dir, 'README.md'), '# notes');
   assert.deepEqual(staleWireframes(root), [
-    'docs/wireframes/accounts/sign-in/empty.svg is missing; run npm run wireframes',
+    'docs/wireframes/accounts/sign-in/empty.svg: stale generated SVG (missing or out of date); run npm run wireframes',
   ]);
   writeFileSync(path.join(dir, 'empty.svg'), renderWireframe(frame));
   assert.deepEqual(staleWireframes(root), []);
   writeFileSync(path.join(dir, 'empty.txt'), `${frame}| more  |\n`);
   assert.deepEqual(staleWireframes(root), [
-    'docs/wireframes/accounts/sign-in/empty.svg is stale against empty.txt; run npm run wireframes',
+    'docs/wireframes/accounts/sign-in/empty.svg: stale generated SVG (missing or out of date); run npm run wireframes',
   ]);
 });
