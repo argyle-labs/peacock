@@ -101,6 +101,8 @@ jobs:
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - name: Stage journey inputs and pattern package
         run: node tools/journey-pattern/pack.mjs --out journey-bundles
       - uses: argyle-labs/.github/.github/actions/job-plugin-release-extra-artifact@main
