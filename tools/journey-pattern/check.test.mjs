@@ -15,6 +15,7 @@ import {
   parseScope,
   previousReleaseTag,
   stepProblems,
+  storyLineProblems,
   storyGaps,
 } from './check.mjs';
 
@@ -435,4 +436,22 @@ it('accepts retired story ids in done and journeys', () => {
     JSON.stringify({ ...manifest, done: ['accounts/old'], journeys: { 'accounts/old': 'old.spec.ts' } }),
   );
   assert.deepEqual(errorsOf(fixture), []);
+});
+
+it('fails every story line problem in the shared stories, whichever platform they name', () => {
+  const clean = inputsAndRepo();
+  assert.deepEqual(storyLineProblems(clean.inputs.root), []);
+  const broken = inputsAndRepo({ tier: 'someday', platforms: 'wbe, iOS' });
+  broken.inputs.put('docs/stories/accounts/no-line.md', '# No lines\n');
+  broken.inputs.put(
+    'docs/stories/accounts/diff.md',
+    `${storyText()}\n## Platform differences\n\n- Watch · empty: no screen.\n`,
+  );
+  assert.deepEqual(storyLineProblems(broken.inputs.root), [
+    'accounts/diff: platform difference names unknown platform "Watch"',
+    'accounts/no-line: no Platforms: line',
+    'accounts/no-line: no Scope: line',
+    'accounts/sign-in: unknown platform "wbe"',
+    'accounts/sign-in: scope tier "someday" is not one of mvp, post-mvp, 1.0, later',
+  ]);
 });

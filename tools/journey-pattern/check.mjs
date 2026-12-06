@@ -183,6 +183,20 @@ export function storyIdsIn(root) {
     .sort();
 }
 
+// Every story line problem in the shared stories. peacock fails on these, so
+// a broken line cannot ship and hide a story from its own platform's gates.
+export function storyLineProblems(inputs) {
+  const steps = readJsonIn(inputs)('journeys/steps.json');
+  return storyIdsIn(inputs).flatMap(story => {
+    const markdown = readFileSync(path.join(inputs, 'docs/stories', `${story}.md`), 'utf8');
+    return [
+      ...parsePlatforms(markdown).errors,
+      ...parseScope(markdown).errors,
+      ...parseDifferences(markdown, steps[story]?.steps).errors,
+    ].map(problem => `${story}: ${problem}`);
+  });
+}
+
 export function check({ inputs, repo }) {
   const errors = [];
   const warnings = [];
@@ -280,6 +294,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     return at === -1 ? undefined : process.argv[at + 1];
   };
   const inputs = path.resolve(flag('inputs') ?? '.');
+  if (process.argv[2] === 'stories') {
+    const problems = storyLineProblems(inputs);
+    for (const problem of problems) console.error(`ERROR ${problem}`);
+    console.log(`story lines: ${problems.length} problem(s)`);
+    process.exit(problems.length ? 1 : 0);
+  }
   if (process.argv[2] === 'history') {
     const { since, problems } = history({ root: inputs, since: flag('since') });
     for (const problem of problems) console.error(`ERROR ${problem}`);

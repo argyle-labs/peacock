@@ -160,9 +160,10 @@ jobs:
           npx -w @peacock/app playwright install --with-deps chromium
           npm run test:boards
           npm run docs:site
-      # A platform dropped from a story, or a story deleted or renamed, since
-      # the previous release must be declared (PATTERN.md).
-      - name: Story history
+      # Every story line must parse, and a platform dropped from a story, or a
+      # story deleted or renamed, since the previous release must be declared
+      # (PATTERN.md).
+      - name: Story lines and history
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         shell: bash
         run: |
@@ -173,6 +174,7 @@ jobs:
             git fetch --tags origin
           fi
           node tools/journey-pattern/check.mjs history
+          node tools/journey-pattern/check.mjs stories
       # Lists only the journey screenshots this PR changes, before and after.
       - name: Changed journey screenshots
         if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.install.outcome == 'success' }}
