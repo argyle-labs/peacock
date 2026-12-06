@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { missingContent } from '../journeys/compare.mjs';
+import { staleWireframes } from './wireframe.mjs';
 
 export const PATTERN = 1;
 export const platformNames = ['web', 'ios', 'android', 'macos', 'tui'];
@@ -295,9 +296,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   };
   const inputs = path.resolve(flag('inputs') ?? '.');
   if (process.argv[2] === 'stories') {
-    const problems = storyLineProblems(inputs);
+    const problems = [...storyLineProblems(inputs), ...staleWireframes(inputs)];
     for (const problem of problems) console.error(`ERROR ${problem}`);
-    console.log(`story lines: ${problems.length} problem(s)`);
+    console.log(`story lines and wireframes: ${problems.length} problem(s)`);
     process.exit(problems.length ? 1 : 0);
   }
   if (process.argv[2] === 'history') {

@@ -48,7 +48,8 @@
     "docs:scope": "node ../tools/story/scope.mjs",
     "docs:site": "node ../tools/site/site.mjs",
     "journeys:pr-shots": "node ../tools/site/shots-diff.mjs",
-    "test:boards": "node --test ../tools/site/boards.browser.mjs"
+    "test:boards": "node --test ../tools/site/boards.browser.mjs",
+    "wireframes": "node ../tools/journey-pattern/wireframe.mjs"
   },
   "overrides": {
     "glob": "^13.0.0"
