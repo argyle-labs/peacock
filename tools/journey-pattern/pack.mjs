@@ -12,6 +12,9 @@ export const inputFiles = [
   'journeys/retired.json',
 ];
 
+// coverage.json is retired once every platform publishes status.json.
+export const optionalFiles = ['journeys/coverage.json'];
+
 export const patternFiles = [
   'tools/journey-pattern',
   'tools/journeys/compare.mjs',
@@ -27,7 +30,10 @@ export function pack(root, out) {
     rmSync(dir, { recursive: true, force: true });
     for (const file of files) {
       const from = path.join(root, file);
-      if (!existsSync(from)) continue;
+      if (!existsSync(from)) {
+        if (optionalFiles.includes(file)) continue;
+        throw new Error(`${file} is missing; the ${bundle} bundle needs it`);
+      }
       mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
       cpSync(from, path.join(dir, file), {
         recursive: true,
