@@ -220,6 +220,7 @@ A story may declare where a platform intentionally differs, in its own section:
 
 - Each entry is `<platform> · <step>: <difference>`, or `<platform> · not built: <reason>`.
 - Removing a platform from a story's `Platforms:` line requires a `not built` entry for it with the reason. peacock's CI owns this rule: it compares every story's `Platforms:` with the previous release tag and fails when a platform was removed without its entry.
+- The parity report shows each declaration beside the cell it explains. An undeclared difference is reported as a difference; nothing is skipped.
 
 ## Retired stories
 
@@ -230,16 +231,24 @@ A story is never silently removed. `journeys/retired.json` lists each retired st
 ```
 
 peacock's CI compares the story files with the previous release tag and fails when a story file was deleted, or its id changed by a rename, without an entry here. A retired story drops out of every platform's checks and shows as retired in `PARITY.md`.
-- The parity report shows each declaration beside the cell it explains. An undeclared difference is reported as a difference; nothing is skipped.
 
 ## Pinning and access
 
-- **Inputs by tag.** Each peacock release attaches `journey-inputs.tar.gz` (the shared inputs above) and `journey-pattern.tar.gz` (the checker, the content compare, the wireframe renderer and the doc generator, versioned together). A repo pins both with `platform.json` `inputs` and fetches them by that tag.
+- **Inputs by tag.** Each peacock release attaches `journey-inputs-<tag>.tar.zst` (the shared inputs above) and `journey-pattern-<tag>.tar.zst` (the checker, the content compare, the wireframe renderer and the doc generator, versioned together), each with a `.sha256`, packed by the shared release-artifact action. A repo pins both with `platform.json` `inputs` and fetches them by that tag.
 - **Recorded.** `status.json` records the `inputs` tag it was measured against.
 - **peacock reads its own working tree.** Web goes first, so peacock's checker reads the inputs in its working tree, not a tag, and records `inputs: "worktree@<git sha>"`. The aggregator treats peacock's working tree as the current inputs: a native repo is behind when its tag is older than the latest release and the inputs have changed since.
-- **Release step.** peacock's release builds both tarballs from the tagged tree and attaches them (slice B).
+- **Release step.** peacock's release job `journey-bundles` stages both bundles from the tagged tree with `tools/journey-pattern/pack.mjs` and attaches them.
 - **Read token.** Native CI and the aggregator read peacock with the token of a dedicated Gitea bot user with read access to peacock, orca-ios, orca-android, the macOS repo and the TUI repo, and nothing else, scoped `read:repository`. The token is kept in orca secrets and provisioned into each repo as the Actions secret `JOURNEYS_READ_TOKEN`.
 - **Home.** The pattern package lives in peacock (`tools/journey-pattern/`) and is released with peacock for now. Moving it to `argyle-labs/.github` as a reusable workflow is a later step; the tag-pinned fetch stays the same.
+
+## Checker
+
+`tools/journey-pattern/check.mjs`:
+
+- `node check.mjs --inputs <shared inputs> --repo <platform repo>` checks one repo's `docs/journeys` against the inputs: the manifest, step names, story lines, and every gate above. It prints each error and warning and exits non-zero on any error. peacock passes its own working tree for both.
+- `node check.mjs history [--since <tag>]` is peacock's not-built and retired-story check against the previous release tag.
+- The reusable workflow a platform repo calls is `tools/journey-pattern/workflows/journey-check.yml`, written for `argyle-labs/.github`: it fetches the pinned bundles with `JOURNEYS_READ_TOKEN`, verifies their checksums and runs the checker.
+- The stale-docs check lands with the doc generator (slice E) and the stale-SVG check with the wireframe renderer (slice F).
 
 ## Parity aggregator
 

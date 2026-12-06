@@ -1,0 +1,59 @@
+# Proposed for argyle-labs/.github as .github/workflows/journey-check.yml.
+# A platform repo calls it to run the journey pattern checker on its own
+# docs/journeys against the shared inputs of the peacock tag it pins.
+#
+#   jobs:
+#     journeys:
+#       uses: argyle-labs/.github/.github/workflows/journey-check.yml@main
+#       secrets:
+#         read-token: ${{ secrets.JOURNEYS_READ_TOKEN }}
+name: Journey check
+
+on:
+  workflow_call:
+    inputs:
+      inputs-repo:
+        description: Repo publishing the shared inputs and the pattern package.
+        type: string
+        default: argyle-labs/peacock
+      tag:
+        description: Release tag to fetch. Empty = the `inputs` tag in docs/journeys/platform.json.
+        type: string
+        default: ''
+    secrets:
+      read-token:
+        description: Read-only token of the journeys bot (orca secrets, provisioned as JOURNEYS_READ_TOKEN).
+        required: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned inputs and pattern package
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.read-token }}
+          REPO: ${{ inputs.inputs-repo }}
+          TAG: ${{ inputs.tag }}
+          API: ${{ github.api_url }}
+        run: |
+          set -euo pipefail
+          tag=${TAG:-$(node -p 'require("./docs/journeys/platform.json").inputs')}
+          release=$(curl -fsSL -H "Authorization: token $TOKEN" "$API/repos/$REPO/releases/tags/$tag")
+          fetch() {
+            local url
+            url=$(node -e 'const a = JSON.parse(process.argv[1]).assets.find(a => a.name === process.argv[2]); if (!a) process.exit(1); console.log(a.browser_download_url)' "$release" "$1") \
+              || { echo "::error::$REPO $tag has no $1 asset" >&2; return 1; }
+            curl -fsSL -H "Authorization: token $TOKEN" -o "$RUNNER_TEMP/$1" "$url"
+          }
+          for bundle in journey-inputs journey-pattern; do
+            asset="$bundle-$tag.tar.zst"
+            fetch "$asset"
+            fetch "$asset.sha256"
+            (cd "$RUNNER_TEMP" && sha256sum -c "$asset.sha256")
+            mkdir -p "$RUNNER_TEMP/$bundle"
+            tar --zstd -xf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/$bundle"
+          done
+      - name: Check docs/journeys
+        run: node "$RUNNER_TEMP/journey-pattern/tools/journey-pattern/check.mjs" --inputs "$RUNNER_TEMP/journey-inputs" --repo .
