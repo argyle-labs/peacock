@@ -1,8 +1,10 @@
+import path from 'node:path';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import { journeys } from './src/dev/journeys';
 
 export default defineConfig({
-  plugins: [sveltekit()],
+  plugins: [journeys(path.resolve(import.meta.dirname, '../../../site-dist')), sveltekit()],
   server: {
     port: 12004,
     host: '127.0.0.1',
@@ -18,9 +20,13 @@ export default defineConfig({
     //     its `/` route to the `dev_upstream` peacock registers (see
     //     src/main.rs) and the browser uses :12000 for everything.
     //
-    // Matches DEV_UPSTREAM in src/main.rs.
+    // Matches DEV_UPSTREAM in src/main.rs. /storybook proxies to Storybook's
+    // own dev server (`npm run storybook`) and /journeys serves the built docs
+    // site; neither ships in a release binary.
     proxy: {
       '/api': { target: 'http://127.0.0.1:12000', changeOrigin: false, ws: true },
+      // orca's API reference page, linked from the journey docs nav.
+      '^/docs(/|$)': { target: 'http://127.0.0.1:12000', changeOrigin: false },
       '^/storybook(/|$)': {
         target: 'http://127.0.0.1:6006',
         ws: true,
