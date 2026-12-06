@@ -1,6 +1,6 @@
-# 05 Notifications inbox — wireframes
+# Notifications inbox — wireframes
 
-Low-fidelity frames for [work-the-inbox](../stories/notifications/work-the-inbox.md).
+Low-fidelity frames for [work-the-inbox](../../../stories/notifications/work-the-inbox.md).
 Desktop frames are 80 columns; the phone frame is 40 columns. Acceptance
 criteria are referenced as AC1–AC8 in story order:
 
@@ -52,24 +52,9 @@ criteria are referenced as AC1–AC8 in story order:
 - AC7: the list subscribes to the notification event; a pushed item replaces
   the EmptyState with F3 without refresh.
 
-## F3 Populated, Open tab (desktop, main state)
+## F3 Populated, Open tab (desktop, main state) — step `open`
 
-```text
-+------------------------------------------------------------------------------+
-| Notifications                                                                |
-| [*Open 4*] [ Resolved 12 ]                                                   |
-|------------------------------------------------------------------------------|
-| [ ] SEV       NOTIFICATION                              COUNT  LAST SEEN     |
-|------------------------------------------------------------------------------|
-| [ ] (●) crit  Mount /data/media stale on thor            x14    2m ago   [>]  |
-|               Proposed action: remount from willow  [RISK: medium]           |
-| [ ] (●) crit  Backup checksum mismatch: gitea            x1     9m ago   [>]  |
-| [ ] (●) warn  Sonarr import failing                      x37    1m ago   [>]  |
-| [ ] (●) info  Plugin update available: plex              x1     3h ago   [>]  |
-|------------------------------------------------------------------------------|
-|                                                   [ Resolve ]  (disabled)    |
-+------------------------------------------------------------------------------+
-```
+![open](open.svg) ([source](open.txt))
 
 - List: DataTable (exists) of NotificationItem (new); Checkbox (new) column.
 - SEV column: StatusDot (exists) + Badge (exists) severity tone.
@@ -78,46 +63,18 @@ criteria are referenced as AC1–AC8 in story order:
 - Proposed-action line: RiskBadge (new) — AC4 entry point; `[>]` opens F5.
 - Footer: Button (exists), enabled when at least one Checkbox is set — AC8.
 
-## F4 Bulk select (desktop)
+## F4 Bulk select (desktop) — step `bulk-select`
 
-```text
-+------------------------------------------------------------------------------+
-| Notifications                                                                |
-| [*Open 4*] [ Resolved 12 ]                                                   |
-|------------------------------------------------------------------------------|
-| [-] SEV       NOTIFICATION                              COUNT  LAST SEEN     |
-|------------------------------------------------------------------------------|
-| [x] (●) crit  Mount /data/media stale on thor            x14    2m ago   [>]  |
-| [ ] (●) crit  Backup checksum mismatch: gitea            x1     9m ago   [>]  |
-| [x] (●) warn  Sonarr import failing                      x37    1m ago   [>]  |
-| [ ] (●) info  Plugin update available: plex              x1     3h ago   [>]  |
-|------------------------------------------------------------------------------|
-| 2 selected                                    [ Clear ]  [ Resolve 2 ]       |
-+------------------------------------------------------------------------------+
-```
+![bulk-select](bulk-select.svg) ([source](bulk-select.txt))
 
 - Header Checkbox (new) in indeterminate state; row Checkbox (new).
 - Footer: Button (exists) x2.
 - AC8: `Resolve 2` forwards `resolve([id1, id3])` as one intent.
 - AC3: SDK removes both rows optimistically; they appear under Resolved (F7).
 
-## F5 Detail drawer with proposed action (desktop)
+## F5 Detail drawer with proposed action (desktop) — step `proposed-action`
 
-```text
-+---------------------------------------------+--------------------------------+
-| Notifications                               | Mount /data/media stale    [x] |
-| [*Open 4*] [ Resolved 12 ]                  | (●) crit   x14   last 2m ago   |
-|---------------------------------------------|                                |
-| [ ] (●) crit  Mount /data/media stale  [>]  | First seen 4h ago on thor      |
-| [ ] (●) crit  Backup checksum mism...  [>]  |--------------------------------|
-| [ ] (●) warn  Sonarr import failing    [>]  | Proposed action [RISK: medium] |
-| [ ] (●) info  Plugin update availa...  [>]  |  1. unmount /data/media (thor) |
-|                                             |  2. mount from willow          |
-|                                             |  3. verify read on thor        |
-|                                             |--------------------------------|
-|                                             | [ Resolve ]        [ Approve ] |
-+---------------------------------------------+--------------------------------+
-```
+![proposed-action](proposed-action.svg) ([source](proposed-action.txt))
 
 - Container: Drawer (exists).
 - Summary: StatusDot, Badge (exist) — AC1.
@@ -125,65 +82,26 @@ criteria are referenced as AC1–AC8 in story order:
 - Actions: ApprovalGate (new) wrapping Button (exists) Approve; Resolve
   Button forwards `resolve([id])` — AC3.
 
-## F6 Approve pending (desktop)
+## F6 Approve pending (desktop) — step `approve-pending`
 
-```text
-+---------------------------------------------+--------------------------------+
-| Notifications                               | Mount /data/media stale    [x] |
-| [*Open 4*] [ Resolved 12 ]                  | (●) crit   x14   last 2m ago   |
-|---------------------------------------------|--------------------------------|
-| [ ] (●) crit  Mount /data/media stale  [>]  | Proposed action [RISK: medium] |
-| [ ] (●) crit  Backup checksum mism...  [>]  |  1. unmount /data/media (thor) |
-| [ ] (●) warn  Sonarr import failing    [>]  |  2. mount from willow          |
-| [ ] (●) info  Plugin update availa...  [>]  |  3. verify read on thor        |
-|                                             |--------------------------------|
-|                                             | [ Resolve ]   [ (o) Pending  ] |
-+---------------------------------------------+--------------------------------+
-                                  +------------------------------------------+
-                                  | Approval sent. Waiting for confirmation. |
-                                  +------------------------------------------+
-```
+![approve-pending](approve-pending.svg) ([source](approve-pending.txt))
 
 - ApprovalGate (new) in pending state: Button disabled with Spinner (exists).
 - Toast (new) confirms the intent was sent.
 - AC5: `approve(id)` sent once; control stays pending until the server event
   confirms, then the item moves to Resolved.
 
-## F7 Populated, Resolved tab (desktop)
+## F7 Populated, Resolved tab (desktop) — step `resolved`
 
-```text
-+------------------------------------------------------------------------------+
-| Notifications                                                                |
-| [ Open 2 ] [*Resolved 14*]                                                   |
-|------------------------------------------------------------------------------|
-| SEV       NOTIFICATION                              COUNT  RESOLVED          |
-|------------------------------------------------------------------------------|
-| (○) crit  Mount /data/media stale on thor            x14    just now        |
-| (○) warn  Sonarr import failing                      x37    just now        |
-| (○) warn  SMB guest session reuse on maple           x3     1d ago          |
-+------------------------------------------------------------------------------+
-```
+![resolved](resolved.svg) ([source](resolved.txt))
 
 - Tabs (new), DataTable (exists), NotificationItem (new) resolved variant,
   StatusDot (exists) muted tone, `relTime` (exists).
 - AC3: resolved items are kept and listed here.
 
-## F8 Degraded: feed disconnected (desktop)
+## F8 Degraded: feed disconnected (desktop) — step `disconnected`
 
-```text
-+------------------------------------------------------------------------------+
-| Notifications                                                                |
-| +--------------------------------------------------------------------------+ |
-| | (!) Live updates disconnected. Showing data from 6m ago.   Reconnecting… | |
-| +--------------------------------------------------------------------------+ |
-| [*Open 4*] [ Resolved 12 ]                                                   |
-|------------------------------------------------------------------------------|
-| [ ] (●) crit  Mount /data/media stale on thor   x14  2m ago  [stale]   [>]   |
-| [ ] (●) crit  Backup checksum mismatch: gitea   x1   9m ago  [stale]   [>]   |
-| [ ] (●) warn  Sonarr import failing             x37  1m ago  [stale]   [>]   |
-| [ ] (●) info  Plugin update available: plex     x1   3h ago  [stale]   [>]   |
-+------------------------------------------------------------------------------+
-```
+![disconnected](disconnected.svg) ([source](disconnected.txt))
 
 - Banner (new) warn tone with Spinner (exists).
 - Stale marker: Badge (exists) on each NotificationItem (new) — AC6.

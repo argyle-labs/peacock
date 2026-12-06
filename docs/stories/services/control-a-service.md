@@ -44,10 +44,10 @@ Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#control-a-serv
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | pending | none | none |
-| iOS | pending | `argyle-labs/orca-ios` `control-a-service.yaml` | none |
-| Android | pending | `argyle-labs/orca-android` `control-a-service.yaml` | none |
-| macOS | pending | none | none |
+| Web | pending | none | running, confirm-stop, busy, stopped, failed |
+| iOS | pending | `argyle-labs/orca-ios` `control-a-service.yaml` | running, confirm-stop, busy, stopped, failed |
+| Android | pending | `argyle-labs/orca-android` `control-a-service.yaml` | running, confirm-stop, busy, stopped, failed |
+| macOS | pending | none | running, confirm-stop, busy, stopped, failed |
 
 - Web screen: none
 - iOS, Android and macOS screen: `ControlAServiceScreen`

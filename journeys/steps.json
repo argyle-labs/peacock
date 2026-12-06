@@ -18,6 +18,133 @@
       }
     }
   },
+  "notifications/work-the-inbox": {
+    "flow": "work-the-inbox",
+    "steps": [
+      "open",
+      "bulk-select",
+      "proposed-action",
+      "approve-pending",
+      "resolved",
+      "disconnected"
+    ],
+    "content": {
+      "open": {
+        "must": ["Notifications", "Resolve"]
+      },
+      "bulk-select": {
+        "must": ["2 selected", "Clear", "Resolve 2"]
+      },
+      "proposed-action": {
+        "must": ["Proposed action", "Resolve", "Approve"]
+      },
+      "approve-pending": {
+        "must": ["Approval sent. Waiting for confirmation."]
+      },
+      "resolved": {
+        "must": ["Mount /data/media stale on thor"]
+      },
+      "disconnected": {
+        "must": ["Live updates disconnected. Showing data from 6m ago."]
+      }
+    }
+  },
+  "plugins/see-plugins": {
+    "flow": "see-plugins",
+    "steps": [
+      "installed",
+      "no-plugins"
+    ],
+    "content": {
+      "installed": {
+        "must": ["Plugins", "plex", "1.4.2", "loaded", "failed", "update 1.5.0"]
+      },
+      "no-plugins": {
+        "must": ["No plugins installed"]
+      }
+    }
+  },
+  "services/control-a-service": {
+    "flow": "control-a-service",
+    "steps": [
+      "running",
+      "confirm-stop",
+      "busy",
+      "stopped",
+      "failed"
+    ],
+    "content": {
+      "running": {
+        "must": ["sonarr", "Stop", "Restart"]
+      },
+      "confirm-stop": {
+        "must": ["Stop sonarr on frigg?", "Cancel", "Stop"]
+      },
+      "busy": {
+        "must": ["stopping"]
+      },
+      "stopped": {
+        "must": ["Start"]
+      },
+      "failed": {
+        "must": ["Stop failed: unit busy"]
+      }
+    }
+  },
+  "systems/change-system-state": {
+    "flow": "change-system-state",
+    "steps": [
+      "actions",
+      "plan",
+      "step-up",
+      "applying",
+      "result"
+    ],
+    "content": {
+      "actions": {
+        "must": ["Reboot", "Sleep"]
+      },
+      "plan": {
+        "must": ["Plan", "Cancel", "Confirm"]
+      },
+      "step-up": {
+        "must": ["Confirm it is you", "Cancel", "Verify"]
+      },
+      "applying": {
+        "must": ["Rebooting frigg"]
+      },
+      "result": {
+        "must": ["Reboot frigg succeeded", "Audit record"]
+      }
+    }
+  },
+  "systems/open-a-system": {
+    "flow": "open-a-system",
+    "steps": [
+      "overview",
+      "resources",
+      "disk",
+      "history-and-logs",
+      "section-error"
+    ],
+    "content": {
+      "overview": {
+        "must": ["Health", "Alerts", "Subscribe"]
+      },
+      "resources": {
+        "must": ["Hardware", "Interfaces", "Workloads"]
+      },
+      "disk": {
+        "must": ["Volumes", "Cleanup policy", "Folder locks"]
+      },
+      "history-and-logs": {
+        "must": ["History", "Logs"]
+      },
+      "section-error": {
+        "must": ["Health", "Retry"]
+      }
+    }
+  },
   "systems/see-systems": {
     "flow": "see-systems",
     "steps": [

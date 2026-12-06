@@ -1,0 +1,20 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| frigg  host  (●) up                  |
+| orca 0.2.5 · up 12d · on thor        |
+| [Overview][Resources][Disk][History] |
+|--------------------------------------|
+| Volumes                              |
+| /      [###-------] 31%           ok |
+| /data  [#########-] 91%         warn |
+|        free floor 10%                |
+|--------------------------------------|
+| Cleanup policy                [Edit] |
+| budgets: media 2 TB, logs 20 GB      |
+| min age 7d                           |
+|--------------------------------------|
+| Folder locks                         |
+| /data/media · backup job             |
+|   held by orca · expires 14:05       |
+|                         [Break lock] |
++--------------------------------------+

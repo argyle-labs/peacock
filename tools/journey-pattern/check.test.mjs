@@ -18,6 +18,7 @@ import {
   storyLineProblems,
   storyGaps,
 } from './check.mjs';
+import { renderWireframe } from './wireframe.mjs';
 
 const cleanup = [];
 after(() => {
@@ -210,7 +211,7 @@ it('uses a step design before the _story fallback, per theme', () => {
 
 it('warns on a missing wireframe until the wireframes gate fails it for mvp', () => {
   const files = allFiles('accounts/sign-in', ['empty']);
-  files.delete('docs/wireframes/accounts/sign-in/empty.svg');
+  files.delete('docs/wireframes/accounts/sign-in/empty.txt');
   assert.deepEqual(gapsOf(files, { gates: {} }), {
     errors: [],
     warnings: ['accounts/sign-in: empty: no wireframe'],
@@ -381,7 +382,9 @@ function inputsAndRepo({ tier = 'mvp', platforms, steps = { 'accounts/sign-in': 
   inputs.put('journeys/gates.json', JSON.stringify({ wireframes: 'fail' }));
   repo.put('docs/journeys/platform.json', JSON.stringify(manifest));
   for (const file of allFiles('accounts/sign-in', ['empty']))
-    (file.startsWith('docs/wireframes/') ? inputs : repo).put(file, file.endsWith('.json') ? '[]' : '');
+    if (file.startsWith('docs/wireframes/'))
+      inputs.put(file, file.endsWith('.svg') ? renderWireframe('+--+\n') : '+--+\n');
+    else repo.put(file, file.endsWith('.json') ? '[]' : '');
   return { inputs, repo };
 }
 
@@ -454,4 +457,26 @@ it('fails every story line problem in the shared stories, whichever platform the
     'accounts/sign-in: unknown platform "wbe"',
     'accounts/sign-in: scope tier "someday" is not one of mvp, post-mvp, 1.0, later',
   ]);
+});
+
+it('fails a stale generated SVG at every tier, whatever the wireframes gate says', () => {
+  const files = allFiles('accounts/sign-in', ['empty']);
+  for (const tier of ['mvp', 'later'])
+    assert.deepEqual(gapsOf(files, { tier, gates: {}, wireframe: () => 'stale' }).errors, [
+      'accounts/sign-in: empty: stale generated SVG',
+    ]);
+});
+
+it('reads a stale or missing SVG beside a wireframe source as stale generated SVG', () => {
+  const fixture = inputsAndRepo({ tier: 'later' });
+  const dir = path.join(fixture.inputs.root, 'docs/wireframes/accounts/sign-in');
+  writeFileSync(path.join(dir, 'empty.txt'), '+----+\n');
+  assert.deepEqual(errorsOf(fixture), ['accounts/sign-in: empty: stale generated SVG']);
+  rmSync(path.join(dir, 'empty.svg'));
+  assert.deepEqual(errorsOf(fixture), ['accounts/sign-in: empty: stale generated SVG']);
+  rmSync(path.join(dir, 'empty.txt'));
+  assert.deepEqual(check({ inputs: fixture.inputs.root, repo: fixture.repo.root }), {
+    errors: [],
+    warnings: ['accounts/sign-in: empty: no wireframe'],
+  });
 });

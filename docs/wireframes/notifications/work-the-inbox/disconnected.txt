@@ -1,0 +1,12 @@
++------------------------------------------------------------------------------+
+| Notifications                                                                |
+| +--------------------------------------------------------------------------+ |
+| | (!) Live updates disconnected. Showing data from 6m ago.   Reconnecting… | |
+| +--------------------------------------------------------------------------+ |
+| [*Open 4*] [ Resolved 12 ]                                                   |
+|------------------------------------------------------------------------------|
+| [ ] (●) crit  Mount /data/media stale on thor   x14  2m ago  [stale]   [>]   |
+| [ ] (●) crit  Backup checksum mismatch: gitea   x1   9m ago  [stale]   [>]   |
+| [ ] (●) warn  Sonarr import failing             x37  1m ago  [stale]   [>]   |
+| [ ] (●) info  Plugin update available: plex     x1   3h ago  [stale]   [>]   |
++------------------------------------------------------------------------------+

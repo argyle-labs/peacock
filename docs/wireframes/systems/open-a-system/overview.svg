@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="312" viewBox="0 0 360 312">
+<rect width="360" height="312" fill="#ffffff"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
+<text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
+<text x="12" y="44" xml:space="preserve">| &lt; Systems                [Actions v] |</text>
+<text x="12" y="62" xml:space="preserve">| frigg  host  (●) up                  |</text>
+<text x="12" y="80" xml:space="preserve">| orca 0.2.5 · up 12d · on thor        |</text>
+<text x="12" y="98" xml:space="preserve">| [Overview][Resources][Disk][History] |</text>
+<text x="12" y="116" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="134" xml:space="preserve">| Health                               |</text>
+<text x="12" y="152" xml:space="preserve">| (●) agent                         ok |</text>
+<text x="12" y="170" xml:space="preserve">| (●) disk pressure               warn |</text>
+<text x="12" y="188" xml:space="preserve">|     /data at 91% of floor            |</text>
+<text x="12" y="206" xml:space="preserve">| (●) backups                       ok |</text>
+<text x="12" y="224" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="242" xml:space="preserve">| Alerts (2)            [Subscribe]    |</text>
+<text x="12" y="260" xml:space="preserve">| (●) crit Mount /data stale        2m |</text>
+<text x="12" y="278" xml:space="preserve">| (●) warn Disk /data 91%           1h |</text>
+<text x="12" y="296" xml:space="preserve">+--------------------------------------+</text>
+</g>
+</svg>

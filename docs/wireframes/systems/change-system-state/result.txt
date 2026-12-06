@@ -1,0 +1,14 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| frigg  host  (●) up                  |
+|--------------------------------------|
+| (●) Reboot frigg succeeded           |
+| 14:03 · 2 min 10 s                   |
+|--------------------------------------|
+| Audit record                         |
+| Rollback for this apply              |
+|--------------------------------------|
+| History                              |
+| 14:03 reboot  ok  operator           |
+| 11:20 update  ok  operator           |
++--------------------------------------+

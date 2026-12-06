@@ -1,6 +1,6 @@
-# 03 Tool actions and instance scope — wireframes
+# Tool actions and instance scope — wireframes
 
-Low-fidelity frames for [run-a-tool-action](../stories/tools/run-a-tool-action.md).
+Low-fidelity frames for [run-a-tool-action](../../../stories/tools/run-a-tool-action.md).
 Desktop frames are about 100 columns wide; F12 is phone width.
 Acceptance criteria are referenced as AC1–AC11, in the order the story lists them:
 

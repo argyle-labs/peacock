@@ -1,0 +1,12 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| frigg  host  (●) up                  |
+|--------------------------------------|
+| Rebooting frigg                      |
+| [##########----------] 2 of 3        |
+| (●) stop guests       done           |
+| (◐) reboot frigg      running        |
+| ( ) start guests      pending        |
+|--------------------------------------|
+| Locked by this job · expires 14:20   |
++--------------------------------------+

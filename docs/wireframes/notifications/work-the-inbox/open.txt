@@ -1,0 +1,14 @@
++------------------------------------------------------------------------------+
+| Notifications                                                                |
+| [*Open 4*] [ Resolved 12 ]                                                   |
+|------------------------------------------------------------------------------|
+| [ ] SEV       NOTIFICATION                              COUNT  LAST SEEN     |
+|------------------------------------------------------------------------------|
+| [ ] (●) crit  Mount /data/media stale on thor            x14    2m ago   [>]  |
+|               Proposed action: remount from willow  [RISK: medium]           |
+| [ ] (●) crit  Backup checksum mismatch: gitea            x1     9m ago   [>]  |
+| [ ] (●) warn  Sonarr import failing                      x37    1m ago   [>]  |
+| [ ] (●) info  Plugin update available: plex              x1     3h ago   [>]  |
+|------------------------------------------------------------------------------|
+|                                                   [ Resolve ]  (disabled)    |
++------------------------------------------------------------------------------+
