@@ -1,47 +1,10 @@
-import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig, type Plugin } from 'vite';
-
-// The journey docs site (`npm run docs:site`, written to the repo's site-dist/)
-// is a dev-only surface: release binaries embed only the app.
-const journeysRoot = path.resolve(import.meta.dirname, '../../../site-dist');
-const journeysTypes: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.png': 'image/png',
-};
-
-function journeys(): Plugin {
-  return {
-    name: 'peacock-journeys',
-    configureServer(server) {
-      server.middlewares.use('/journeys', async (req, res, next) => {
-        const url = new URL(req.url ?? '/', 'http://dev');
-        if (req.originalUrl === '/journeys') {
-          res.writeHead(308, { location: '/journeys/' }).end();
-          return;
-        }
-        const rel = decodeURIComponent(url.pathname).replace(/\/$/, '/index.html');
-        const file = path.resolve(journeysRoot, `.${rel}`);
-        const type = journeysTypes[path.extname(file)];
-        if (
-          !file.startsWith(`${journeysRoot}${path.sep}`) ||
-          !type ||
-          !(await stat(file).catch(() => null))?.isFile()
-        ) {
-          next();
-          return;
-        }
-        res.writeHead(200, { 'content-type': type, 'x-content-type-options': 'nosniff' });
-        res.end(await readFile(file));
-      });
-    },
-  };
-}
+import { defineConfig } from 'vite';
+import { journeys } from './src/dev/journeys';
 
 export default defineConfig({
-  plugins: [journeys(), sveltekit()],
+  plugins: [journeys(path.resolve(import.meta.dirname, '../../../site-dist')), sveltekit()],
   server: {
     port: 12004,
     host: '127.0.0.1',
