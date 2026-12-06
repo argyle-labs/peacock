@@ -25,6 +25,9 @@ on:
         description: Read-only token of the journeys bot (orca secrets, provisioned as JOURNEYS_READ_TOKEN).
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -39,8 +42,17 @@ jobs:
           API: ${{ github.api_url }}
         run: |
           set -euo pipefail
+          if ! command -v zstd >/dev/null; then
+            sudo=""
+            [ "$(id -u)" -eq 0 ] || sudo=sudo
+            $sudo apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive $sudo apt-get install -y --no-install-recommends zstd
+          fi
           tag=${TAG:-$(node -p 'require("./docs/journeys/platform.json").inputs')}
           release=$(curl -fsSL -H "Authorization: token $TOKEN" "$API/repos/$REPO/releases/tags/$tag")
+          # Gitea's API lists release assets but has no route that serves their
+          # bytes, so each asset is fetched from its browser_download_url with
+          # the same token.
           fetch() {
             local url
             url=$(node -e 'const a = JSON.parse(process.argv[1]).assets.find(a => a.name === process.argv[2]); if (!a) process.exit(1); console.log(a.browser_download_url)' "$release" "$1") \
@@ -51,6 +63,8 @@ jobs:
             asset="$bundle-$tag.tar.zst"
             fetch "$asset"
             fetch "$asset.sha256"
+            # The .sha256 comes from the same release, so it proves the download
+            # is intact, not who published it.
             (cd "$RUNNER_TEMP" && sha256sum -c "$asset.sha256")
             mkdir -p "$RUNNER_TEMP/$bundle"
             tar --zstd -xf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/$bundle"
