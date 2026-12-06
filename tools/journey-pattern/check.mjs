@@ -183,7 +183,9 @@ export function check({ inputs, repo }) {
   const gates = readJsonOr(inputs, 'journeys/gates.json', {});
   const retired = readJsonOr(inputs, 'journeys/retired.json', {});
   const stories = storyIdsIn(inputs).filter(story => !retired[story]);
-  errors.push(...manifestProblems(manifest, stories).map(problem => `platform.json: ${problem}`));
+  errors.push(
+    ...manifestProblems(manifest, [...stories, ...Object.keys(retired)]).map(problem => `platform.json: ${problem}`),
+  );
   errors.push(...stepProblems(steps).map(problem => `journeys/steps.json: ${problem}`));
   if (errors.length) return { errors, warnings };
   const exists = file => existsSync(path.join(file.startsWith('docs/wireframes/') ? inputs : repo, file));
@@ -191,8 +193,10 @@ export function check({ inputs, repo }) {
     const markdown = readFileSync(path.join(inputs, 'docs/stories', `${story}.md`), 'utf8');
     const platforms = parsePlatforms(markdown);
     const scope = parseScope(markdown);
-    errors.push(...[...platforms.errors, ...scope.errors].map(problem => `${story}: ${problem}`));
-    if (!platforms.platforms.includes(manifest.platform) || scope.errors.length) continue;
+    // Another platform's story problems are its own to fix; here they only warn.
+    const named = platforms.platforms.includes(manifest.platform);
+    (named ? errors : warnings).push(...[...platforms.errors, ...scope.errors].map(problem => `${story}: ${problem}`));
+    if (!named || scope.errors.length) continue;
     const entry = steps[story];
     if (!entry?.steps?.length) {
       (scope.tier === 'mvp' ? errors : warnings).push(`${story}: no steps in journeys/steps.json`);

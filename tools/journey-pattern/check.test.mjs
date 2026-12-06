@@ -397,3 +397,29 @@ it('fails an mvp story with no steps entry and warns for a later tier', () => {
     warnings: ['accounts/sign-in: no steps in journeys/steps.json'],
   });
 });
+
+it('warns on story line problems in a story that does not name the platform', () => {
+  const other = inputsAndRepo({ tier: 'someday', platforms: 'iOS, Watch' });
+  assert.deepEqual(check({ inputs: other.inputs.root, repo: other.repo.root }), {
+    errors: [],
+    warnings: [
+      'accounts/sign-in: unknown platform "watch"',
+      'accounts/sign-in: scope tier "someday" is not one of mvp, post-mvp, 1.0, later',
+    ],
+  });
+  const own = inputsAndRepo({ tier: 'someday', platforms: 'web, Watch' });
+  assert.deepEqual(errorsOf(own), [
+    'accounts/sign-in: unknown platform "watch"',
+    'accounts/sign-in: scope tier "someday" is not one of mvp, post-mvp, 1.0, later',
+  ]);
+});
+
+it('accepts retired story ids in done and journeys', () => {
+  const fixture = inputsAndRepo();
+  fixture.inputs.put('journeys/retired.json', JSON.stringify({ 'accounts/old': 'merged into sign-in' }));
+  fixture.repo.put(
+    'docs/journeys/platform.json',
+    JSON.stringify({ ...manifest, done: ['accounts/old'], journeys: { 'accounts/old': 'old.spec.ts' } }),
+  );
+  assert.deepEqual(errorsOf(fixture), []);
+});
