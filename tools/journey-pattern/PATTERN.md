@@ -22,6 +22,7 @@ Platform-neutral, one copy, published by peacock and pinned by release tag (see 
 | Coverage | `journeys/coverage.json` | per story and platform, the build state, until it is retired (see What it replaces) |
 | Wireframes | `docs/wireframes/<cat>/<slug>/<step>.txt` and `.svg` | one low-fidelity frame per step |
 | Gates | `journeys/gates.json` | which adoption gates are on (see Wireframes) |
+| Retired | `journeys/retired.json` | retired story ids and why (see Retired stories) |
 
 A story id is `<cat>/<slug>`. A step name matches `[a-z0-9-]+`. A platform with one viewport is keyed by its name alone; one with several is keyed `<platform>.<viewport>`. The `web-phone` key used today becomes `web.mobile`.
 
@@ -43,7 +44,7 @@ Scope: mvp · decided · The basic safe actions with plan and confirmation.
 Every step goes through three stages, in this order:
 
 1. **Wireframe**: the shared low-fidelity frame. Same for every platform.
-2. **Design**: the platform's design rendered to PNG, in every declared theme and design viewport. Web renders its design boards with the board renderer (`tools/site/boards.mjs`), one PNG per theme and design viewport.
+2. **Design**: the platform's design rendered to PNG, in every declared theme and design viewport. Web renders its design boards with the board renderer (`tools/site/boards.mjs`). Today it renders one PNG per story anchor, with no theme or viewport; slice D extends it to render each theme (a board's `Dark` twin for `dark`) at each design viewport.
 3. **Implementation**: the platform's screenshot of the step, in every declared theme × viewport.
 
 A stage is **complete** for a step when every required image exists, **partial** when some do, and **not started** when none do.
@@ -71,6 +72,7 @@ Each repo declares itself in `docs/journeys/platform.json`:
   "designViewports": ["desktop", "mobile"],
   "heights": { "desktop": 180, "mobile": 240 },
   "primaryViewport": "mobile",
+  "contentTheme": "light",
   "done": ["accounts/sign-in"],
   "journeys": {
     "accounts/sign-in": "ui/packages/app/e2e/journey-sign-in.spec.ts"
@@ -83,7 +85,7 @@ Each repo declares itself in `docs/journeys/platform.json`:
 - `themes`, `viewports`: the variants this platform produces. Web uses `desktop`/`mobile`; iOS might use `phone`/`tablet`. Names match `[a-z0-9-]+`.
 - `designViewports`: the viewports its designs are drawn at, a subset of `viewports`.
 - `heights`: the display height in pixels of an image of each viewport in the generated docs.
-- `primaryViewport`: the viewport whose capture the content check reads, always in the `light` theme. That capture is the content variant.
+- `primaryViewport`, `contentTheme`: the viewport and theme whose capture the content check reads, the content variant. `contentTheme` defaults to `light`; the checker requires it to be one of `themes` and `primaryViewport` to be one of `viewports`.
 - `done`: the stories this platform has finished. A done story expects an approved image for every theme × viewport of every step, so deleting any of them is a regression failure at every tier.
 - `journeys`: the repo's journey test (web spec, Maestro flow, …) for each story it implements.
 
@@ -97,11 +99,11 @@ docs/journeys/
   <cat>/<slug>.md                      generated story doc
   <cat>/<slug>/design/<step>.<theme>.<viewport>.png
   <cat>/<slug>/implementation/<step>.<theme>.<viewport>.png
-  <cat>/<slug>/implementation/<step>.light.<primaryViewport>.json
+  <cat>/<slug>/implementation/<step>.<contentTheme>.<primaryViewport>.json
 ```
 
 - **Image names** are `<step>.<theme>.<viewport>.png`, all three parts from the shared steps and the manifest.
-- The content variant's capture (`light.<primaryViewport>`) has a `.json` structure beside its PNG: the ordered elements with role and text that the content check reads.
+- The content variant's capture (`<contentTheme>.<primaryViewport>`) has a `.json` structure beside its PNG: the ordered elements with role and text that the content check reads.
 - **Story-wide design.** A design drawn once for the whole story is named `_story.<theme>.<viewport>.png`. For each step, theme and viewport, the step's own design is used if it exists, else the `_story` one of the same theme and viewport. The fallback is per theme: a step may have its own light design and fall back to `_story` for dark. The checker rejects a step named `_story`.
 - Every link in a generated doc is relative, so Gitea renders images inline from the file view.
 
@@ -218,6 +220,16 @@ A story may declare where a platform intentionally differs, in its own section:
 
 - Each entry is `<platform> · <step>: <difference>`, or `<platform> · not built: <reason>`.
 - Removing a platform from a story's `Platforms:` line requires a `not built` entry for it with the reason. peacock's CI owns this rule: it compares every story's `Platforms:` with the previous release tag and fails when a platform was removed without its entry.
+
+## Retired stories
+
+A story is never silently removed. `journeys/retired.json` lists each retired story id with its reason:
+
+```json
+{ "systems/check-mount-health": "merged into systems/open-a-system" }
+```
+
+peacock's CI compares the story files with the previous release tag and fails when a story file was deleted, or its id changed by a rename, without an entry here. A retired story drops out of every platform's checks and shows as retired in `PARITY.md`.
 - The parity report shows each declaration beside the cell it explains. An undeclared difference is reported as a difference; nothing is skipped.
 
 ## Pinning and access
@@ -226,7 +238,7 @@ A story may declare where a platform intentionally differs, in its own section:
 - **Recorded.** `status.json` records the `inputs` tag it was measured against.
 - **peacock reads its own working tree.** Web goes first, so peacock's checker reads the inputs in its working tree, not a tag, and records `inputs: "worktree@<git sha>"`. The aggregator treats peacock's working tree as the current inputs: a native repo is behind when its tag is older than the latest release and the inputs have changed since.
 - **Release step.** peacock's release builds both tarballs from the tagged tree and attaches them (slice B).
-- **Read token.** Native CI and the aggregator read peacock with the token of a dedicated Gitea bot user that can read peacock only, scoped `read:repository`. The token is kept in orca secrets and provisioned into each repo as the Actions secret `JOURNEYS_READ_TOKEN`. Reading the native repos' default branches needs the same bot to have read access to them.
+- **Read token.** Native CI and the aggregator read peacock with the token of a dedicated Gitea bot user with read access to peacock, orca-ios, orca-android, the macOS repo and the TUI repo, and nothing else, scoped `read:repository`. The token is kept in orca secrets and provisioned into each repo as the Actions secret `JOURNEYS_READ_TOKEN`.
 - **Home.** The pattern package lives in peacock (`tools/journey-pattern/`) and is released with peacock for now. Moving it to `argyle-labs/.github` as a reusable workflow is a later step; the tag-pinned fetch stays the same.
 
 ## Parity aggregator
