@@ -14,7 +14,6 @@ use base64::engine::general_purpose::STANDARD as B64;
 use plugin_toolkit::contract;
 use plugin_toolkit::contract::web::{WebRequest, WebResponse};
 use plugin_toolkit::derive::orca_tool;
-use std::path::{Path, PathBuf};
 
 /// The built frontend (`@peacock/app`) assets, embedded at compile time.
 ///
@@ -28,77 +27,13 @@ use std::path::{Path, PathBuf};
 #[folder = "ui/dist/"]
 struct Assets;
 
-/// Serve one request. `/storybook` and `/journeys` paths come from the
-/// separately installed Storybook and journey docs artifacts on disk; everything else from the
-/// embedded asset tree. An unmatched app path returns a bare 404 so orca
-/// applies SPA fallback.
+/// Serve one request from the embedded asset tree. An unmatched path returns
+/// a bare 404 so orca applies SPA fallback.
 #[orca_tool(domain = "peacock", verb = "render", cli = skip)]
 async fn render(req: WebRequest, _ctx: &contract::ToolCtx) -> anyhow::Result<WebResponse> {
-    if let Some(prefix) = installed_prefix(&req.path) {
-        return Ok(respond_installed(
-            &req.path,
-            prefix,
-            artifact_dir(prefix).as_deref(),
-        ));
-    }
     Ok(respond(&req.path, |rel| {
         Assets::get(rel).map(|a| a.data.into_owned())
     }))
-}
-
-const INSTALLED_PREFIXES: &[&str] = &["storybook", "journeys"];
-
-fn artifact_dir(prefix: &str) -> Option<PathBuf> {
-    contract::config::state_dir()
-        .ok()
-        .map(|d| d.join("plugins").join("peacock").join(prefix))
-}
-
-fn installed_prefix(path: &str) -> Option<&'static str> {
-    let rel = path.trim_start_matches('/');
-    INSTALLED_PREFIXES.iter().copied().find(|prefix| {
-        rel == *prefix
-            || rel
-                .strip_prefix(prefix)
-                .is_some_and(|rest| rest.starts_with('/'))
-    })
-}
-
-fn respond_installed(path: &str, prefix: &str, root: Option<&Path>) -> WebResponse {
-    let Some(root) = root.and_then(|r| r.canonicalize().ok()) else {
-        return installed_not_found(prefix);
-    };
-    let resp = respond(path, |rel| {
-        let sub = rel.strip_prefix(prefix)?.strip_prefix('/')?;
-        read_under(&root, sub)
-    });
-    if resp.status == 404 {
-        installed_not_found(prefix)
-    } else {
-        resp
-    }
-}
-
-/// Canonicalizing then checking `starts_with(root)` is the traversal guard:
-/// it resolves `..` and symlinks. Any decoding of `sub` (such as percent-
-/// decoding) must happen before this check, never after it.
-fn read_under(root: &Path, sub: &str) -> Option<Vec<u8>> {
-    if sub.contains('\\') {
-        return None;
-    }
-    let file = root.join(sub).canonicalize().ok()?;
-    if !file.starts_with(root) || !file.is_file() {
-        return None;
-    }
-    std::fs::read(file).ok()
-}
-
-fn installed_not_found(prefix: &str) -> WebResponse {
-    WebResponse {
-        status: 404,
-        headers: vec![("content-type".to_string(), "text/plain".to_string())],
-        body_b64: B64.encode(format!("{prefix} not installed or not found")),
-    }
 }
 
 fn respond(path: &str, lookup: impl Fn(&str) -> Option<Vec<u8>>) -> WebResponse {
@@ -148,7 +83,7 @@ mod tests {
             "_app/app.js" => Some(b"export {}".to_vec()),
             "style.css" => Some(b"body{}".to_vec()),
             "blob.unknownext" => Some(vec![0, 1, 2]),
-            "storybook/index.html" => Some(b"<html>sb</html>".to_vec()),
+            "guide/index.html" => Some(b"<html>guide</html>".to_vec()),
             "docs/v1.2/index.html" => Some(b"<html>v12</html>".to_vec()),
             _ => None,
         }
@@ -183,20 +118,20 @@ mod tests {
 
     #[test]
     fn directory_path_serves_its_index() {
-        let resp = respond("/storybook/", fixture);
+        let resp = respond("/guide/", fixture);
         assert_eq!(resp.status, 200);
         assert_eq!(content_type(&resp), "text/html");
-        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>sb</html>");
+        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>guide</html>");
     }
 
     #[test]
     fn directory_without_slash_redirects() {
-        for path in ["/storybook", "//storybook"] {
+        for path in ["/guide", "//guide"] {
             let resp = respond(path, fixture);
             assert_eq!(resp.status, 308);
             assert_eq!(
                 resp.headers,
-                vec![("location".to_string(), "/storybook/".to_string())]
+                vec![("location".to_string(), "/guide/".to_string())]
             );
         }
     }
@@ -206,7 +141,7 @@ mod tests {
         let any_dir = |rel: &str| rel.ends_with("/index.html").then(Vec::new);
         assert_eq!(respond("//evil", any_dir).headers[0].1, "/evil/");
         assert_eq!(respond("/\\evil", any_dir).status, 404);
-        assert_eq!(respond("/storybook.js", fixture).status, 404);
+        assert_eq!(respond("/guide.js", fixture).status, 404);
     }
 
     #[test]
@@ -214,139 +149,6 @@ mod tests {
         let resp = respond("/docs/v1.2", fixture);
         assert_eq!(resp.status, 308);
         assert_eq!(resp.headers[0].1, "/docs/v1.2/");
-    }
-
-    struct TempDir(PathBuf);
-
-    impl TempDir {
-        fn new(name: &str) -> Self {
-            let p = std::env::temp_dir().join(format!("peacock-{name}-{}", std::process::id()));
-            let _ = std::fs::remove_dir_all(&p);
-            std::fs::create_dir_all(&p).unwrap();
-            TempDir(p)
-        }
-    }
-
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
-    }
-
-    fn installed(name: &str) -> (TempDir, PathBuf) {
-        let tmp = TempDir::new(name);
-        let sb = tmp.0.join("storybook");
-        std::fs::create_dir_all(sb.join("assets")).unwrap();
-        std::fs::write(sb.join("index.html"), "<html>sb</html>").unwrap();
-        std::fs::write(sb.join("assets/app.js"), "export {}").unwrap();
-        std::fs::write(tmp.0.join("secret.txt"), "secret").unwrap();
-        (tmp, sb)
-    }
-
-    #[test]
-    fn storybook_paths_are_routed() {
-        assert_eq!(installed_prefix("/storybook"), Some("storybook"));
-        assert_eq!(installed_prefix("/storybook/"), Some("storybook"));
-        assert_eq!(
-            installed_prefix("//storybook/assets/a.js"),
-            Some("storybook")
-        );
-        assert_eq!(installed_prefix("/journeys/stories/"), Some("journeys"));
-        assert_eq!(installed_prefix("/docs/"), None);
-        assert_eq!(installed_prefix("/storybook.js"), None);
-        assert_eq!(installed_prefix("/storybooks"), None);
-        assert_eq!(installed_prefix("/journeysite"), None);
-    }
-
-    #[test]
-    fn storybook_not_installed_is_404_without_spa_fallback() {
-        let missing = std::env::temp_dir().join("peacock-sb-missing-xyz");
-        for root in [None, Some(missing.as_path())] {
-            for path in ["/storybook", "/storybook/", "/storybook/index.html"] {
-                let resp = respond_installed(path, "storybook", root);
-                assert_eq!(resp.status, 404);
-                assert!(!resp.body_b64.is_empty());
-            }
-        }
-    }
-
-    #[test]
-    fn storybook_installed_serves_index_and_assets() {
-        let (_tmp, sb) = installed("serve");
-        let resp = respond_installed("/storybook/", "storybook", Some(&sb));
-        assert_eq!(resp.status, 200);
-        assert_eq!(content_type(&resp), "text/html");
-        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>sb</html>");
-        let resp = respond_installed("/storybook/assets/app.js", "storybook", Some(&sb));
-        assert_eq!(resp.status, 200);
-        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"export {}");
-    }
-
-    #[test]
-    fn journeys_installed_serves_its_pages() {
-        let tmp = TempDir::new("journeys");
-        let root = tmp.0.join("journeys");
-        std::fs::create_dir_all(root.join("stories/accounts")).unwrap();
-        std::fs::write(root.join("index.html"), "<html>j</html>").unwrap();
-        std::fs::write(root.join("stories/accounts/sign-in.html"), "<html>s</html>").unwrap();
-        let resp = respond_installed("/journeys/", "journeys", Some(&root));
-        assert_eq!(resp.status, 200);
-        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>j</html>");
-        let resp = respond_installed(
-            "/journeys/stories/accounts/sign-in.html",
-            "journeys",
-            Some(&root),
-        );
-        assert_eq!(B64.decode(&resp.body_b64).unwrap(), b"<html>s</html>");
-        assert_eq!(
-            respond_installed("/journeys", "journeys", Some(&root)).status,
-            308
-        );
-        assert_eq!(
-            respond_installed("/journeys/missing.html", "journeys", Some(&root)).status,
-            404
-        );
-    }
-
-    #[test]
-    fn storybook_installed_redirects_bare_path() {
-        let (_tmp, sb) = installed("redirect");
-        let resp = respond_installed("/storybook", "storybook", Some(&sb));
-        assert_eq!(resp.status, 308);
-        assert_eq!(resp.headers[0].1, "/storybook/");
-    }
-
-    #[test]
-    fn storybook_refuses_traversal() {
-        let (_tmp, sb) = installed("traversal");
-        for path in [
-            "/storybook/../secret.txt",
-            "/storybook/assets/../../secret.txt",
-            "/storybook/..\\secret.txt",
-            "/storybook/assets",
-        ] {
-            assert_eq!(
-                respond_installed(path, "storybook", Some(&sb)).status,
-                404,
-                "{path}"
-            );
-        }
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn storybook_refuses_symlink_escape() {
-        let (tmp, sb) = installed("symlink");
-        std::os::unix::fs::symlink(tmp.0.join("secret.txt"), sb.join("leak.txt")).unwrap();
-        std::os::unix::fs::symlink(&tmp.0, sb.join("up")).unwrap();
-        assert_eq!(
-            respond_installed("/storybook/leak.txt", "storybook", Some(&sb)).status,
-            404
-        );
-        assert_eq!(
-            respond_installed("/storybook/up/secret.txt", "storybook", Some(&sb)).status,
-            404
-        );
     }
 
     #[test]
