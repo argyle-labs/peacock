@@ -115,20 +115,26 @@ it('renders a real design board at its anchor to a PNG', async () => {
 
 const size = png => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
-it('renders a story design in each theme at its board viewport', async () => {
+it('renders a story design in each theme at each of its viewports', async () => {
   const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
   try {
     const boards = path.join(repoRoot, 'docs/design/boards');
     const designs = [
-      { id: 'accounts/sign-in', step: '_story', board: 'SignIn.dc.html', anchor: 'sign-in' },
-      { id: 'systems/open-a-system', step: '_story', board: 'SystemDetail.dc.html', anchor: 'open-a-system' },
+      { id: 'accounts/sign-in', step: '_story', board: 'SignIn.dc.html', anchor: 'sign-in-phone', viewport: 'phone' },
+      { id: 'systems/open-a-system', step: 'detail', board: 'SystemDetail.dc.html', anchor: 'open-a-system-detail-foldable', viewport: 'foldable' },
+      { id: 'systems/open-a-system', step: '_story', board: 'SystemDetail.dc.html', anchor: 'open-a-system-tablet', viewport: 'tablet' },
+      { id: 'systems/open-a-system', step: '_story', board: 'SystemDetail.dc.html', anchor: 'open-a-system-desktop', viewport: 'desktop' },
     ];
     const written = await renderDesigns(boards, out, designs);
     assert.deepEqual(
       written.map(file => path.relative(out, file)),
       [
-        'accounts/sign-in/design/_story.light.mobile.png',
-        'accounts/sign-in/design/_story.dark.mobile.png',
+        'accounts/sign-in/design/_story.light.phone.png',
+        'accounts/sign-in/design/_story.dark.phone.png',
+        'systems/open-a-system/design/detail.light.foldable.png',
+        'systems/open-a-system/design/detail.dark.foldable.png',
+        'systems/open-a-system/design/_story.light.tablet.png',
+        'systems/open-a-system/design/_story.dark.tablet.png',
         'systems/open-a-system/design/_story.light.desktop.png',
         'systems/open-a-system/design/_story.dark.desktop.png',
       ],
@@ -137,7 +143,9 @@ it('renders a story design in each theme at its board viewport', async () => {
     assert.deepEqual(size(light), [390, 844]);
     assert.deepEqual(size(dark), [390, 844]);
     assert.notDeepEqual(light, dark);
-    assert.deepEqual(size(readFileSync(written[2])), [1280, 860]);
+    assert.deepEqual(size(readFileSync(written[2])), [690, 840]);
+    assert.deepEqual(size(readFileSync(written[4])), [820, 1180]);
+    assert.deepEqual(size(readFileSync(written[6])), [1280, 860]);
     const again = await renderDesigns(boards, out, designs.slice(0, 1));
     assert.deepEqual(readFileSync(again[0]), light);
   } finally {
@@ -151,6 +159,32 @@ it('fails a design whose frame is not a design viewport wide', async () => {
     await assert.rejects(
       renderDesigns(fixtures, out, [{ id: 'a/b', step: '_story', board: 'Odd.dc.html', anchor: 'odd' }]),
       /500px wide, not a design viewport/,
+    );
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+it('fails a design whose frame is drawn at another viewport than its anchor declares', async () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
+  try {
+    await assert.rejects(
+      renderDesigns(path.join(repoRoot, 'docs/design/boards'), out, [
+        { id: 'accounts/sign-in', step: '_story', board: 'SignIn.dc.html', anchor: 'sign-in-phone', viewport: 'tablet' },
+      ]),
+      /light frame #sign-in-phone is phone, not tablet/,
+    );
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+it('fails a design whose board has no frame at its anchor', async () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
+  try {
+    await assert.rejects(
+      renderDesigns(fixtures, out, [{ id: 'a/b', step: '_story', board: 'Odd.dc.html', anchor: 'odd-tablet', viewport: 'tablet' }]),
+      /Odd\.dc\.html has no frame #odd-tablet/,
     );
   } finally {
     rmSync(out, { recursive: true, force: true });

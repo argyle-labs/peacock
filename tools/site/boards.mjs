@@ -110,7 +110,13 @@ export const themes = {
 };
 
 // Each board frame is drawn at one design viewport, told apart by its width.
-export const designViewports = { desktop: 1280, mobile: 390 };
+// Mobile first: the phone frame is the primary design and the larger sizes
+// derive from it.
+export const designViewports = { phone: 390, foldable: 690, tablet: 820, desktop: 1280 };
+
+// A story's Design anchor marks its phone frame; each frame carries the anchor
+// suffixed with its viewport.
+export const viewportAnchor = (anchor, viewport) => `${anchor}-${viewport}`;
 
 export function designTarget(out, { id, step }, theme, viewport) {
   if (!storyId.test(id)) throw new Error(`story ${id} must match ${storyId}`);
@@ -120,19 +126,35 @@ export function designTarget(out, { id, step }, theme, viewport) {
   return inside(out, `${id}/design/${step}.${theme}.${viewport}.png`);
 }
 
+// Each story has a top-level frame (`_story`) and a frame with its drawer or
+// popover open (`detail`), at every design viewport.
+export const designSteps = { _story: '', detail: '-detail' };
+
 export function storyDesigns(root) {
   return storyIds(root).flatMap(id => {
     const link = designLink(readFileSync(path.join(root, 'docs/stories', `${id}.md`), 'utf8'), id);
-    return link ? [{ id, step: '_story', board: link.board, anchor: link.anchor }] : [];
+    if (!link) return [];
+    return Object.entries(designSteps).flatMap(([step, suffix]) =>
+      Object.keys(designViewports).map(viewport => ({
+        id,
+        step,
+        board: link.board,
+        anchor: viewportAnchor(`${link.anchor}${suffix}`, viewport),
+        viewport,
+      })),
+    );
   });
 }
 
 async function frameAt(page, url, anchor, refused) {
-  await page.goto(url);
+  if (page.url() !== url) await page.goto(url);
   // Anchors are empty marker spans, possibly several in a row; the board
   // frame is the first following sibling that is not one.
   const frame = page.locator(`[id="${anchor}"] ~ :not(span[id]:empty)`).first();
-  await Promise.race([frame.waitFor(), refused]);
+  const found = frame.waitFor({ timeout: 15_000 }).catch(() => {
+    throw new Error(`${path.basename(new URL(url).pathname)} has no frame #${anchor}`);
+  });
+  await Promise.race([found, refused]);
   await page.evaluate(() => document.fonts.ready);
   return frame;
 }
@@ -143,13 +165,17 @@ export async function renderDesigns(boardsDir, out, designs) {
     if (!anchorName.test(design.anchor)) throw new Error(`${design.id}: design anchor ${design.anchor} must match ${anchorName}`);
   }
   return withBoardPage(boardsDir, async (page, urlOf, refused) => {
+    // One page per theme keeps each board loaded across its consecutive frames.
+    const pages = { light: page, dark: await page.context().newPage() };
     const written = [];
     for (const design of designs)
       for (const [theme, boardOf] of Object.entries(themes)) {
-        const frame = await frameAt(page, urlOf(boardOf(design.board)), design.anchor, refused);
+        const frame = await frameAt(pages[theme], urlOf(boardOf(design.board)), design.anchor, refused);
         const { width } = await frame.boundingBox();
         const viewport = Object.keys(designViewports).find(name => designViewports[name] === Math.round(width));
         if (!viewport) throw new Error(`${design.id}: ${theme} frame is ${width}px wide, not a design viewport`);
+        if (design.viewport && design.viewport !== viewport)
+          throw new Error(`${design.id}: ${theme} frame #${design.anchor} is ${viewport}, not ${design.viewport}`);
         const target = designTarget(out, design, theme, viewport);
         mkdirSync(path.dirname(target), { recursive: true });
         await frame.screenshot({ path: target, animations: 'disabled' });
