@@ -84,10 +84,10 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | pending | none | none |
-| iOS | pending | `argyle-labs/orca-ios` `open-a-system.yaml` | none |
-| Android | pending | `argyle-labs/orca-android` `open-a-system.yaml` | none |
-| macOS | pending | none | none |
+| Web | pending | none | overview, resources, disk, history-and-logs, section-error |
+| iOS | pending | `argyle-labs/orca-ios` `open-a-system.yaml` | overview, resources, disk, history-and-logs, section-error |
+| Android | pending | `argyle-labs/orca-android` `open-a-system.yaml` | overview, resources, disk, history-and-logs, section-error |
+| macOS | pending | none | overview, resources, disk, history-and-logs, section-error |
 
 - Web screen: none
 - iOS, Android and macOS screen: `OpenASystemScreen`

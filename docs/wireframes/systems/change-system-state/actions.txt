@@ -1,0 +1,13 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| frigg  host  (●) up                  |
+|--------------------------------------|
+| Actions                              |
+| [ Update to 0.2.6 ]                  |
+| [ Reboot ]                           |
+| [ Sleep ]                            |
+| (Wake hidden: system is up)          |
+|--------------------------------------|
+| Elevated · 12 min left               |
+|                     [Drop elevation] |
++--------------------------------------+

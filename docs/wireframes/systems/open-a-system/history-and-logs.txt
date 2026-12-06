@@ -1,0 +1,17 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| frigg  host  (●) up                  |
+| orca 0.2.5 · up 12d · on thor        |
+| [Overview][Resources][Disk][History] |
+|--------------------------------------|
+| History                [1h][24h][7d] |
+| CPU    ▁▂▃▅▃▂▁▂▃▂                    |
+| Memory ▃▃▄▄▅▅▄▄▃▃                    |
+| Disk   ▅▅▅▅▆▆▆▆▇▇                    |
+|--------------------------------------|
+| Logs                                 |
+| 14:02 sonarr import ok               |
+| 14:01 backup started                 |
+| 13:58 mount check ok                 |
+|                              [Older] |
++--------------------------------------+

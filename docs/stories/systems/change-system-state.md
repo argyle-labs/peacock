@@ -82,10 +82,10 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-st
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | pending | none | none |
-| iOS | pending | `argyle-labs/orca-ios` `change-system-state.yaml` | none |
-| Android | pending | `argyle-labs/orca-android` `change-system-state.yaml` | none |
-| macOS | pending | none | none |
+| Web | pending | none | actions, plan, step-up, applying, result |
+| iOS | pending | `argyle-labs/orca-ios` `change-system-state.yaml` | actions, plan, step-up, applying, result |
+| Android | pending | `argyle-labs/orca-android` `change-system-state.yaml` | actions, plan, step-up, applying, result |
+| macOS | pending | none | actions, plan, step-up, applying, result |
 
 - Web screen: none
 - iOS, Android and macOS screen: `ChangeSystemStateScreen`

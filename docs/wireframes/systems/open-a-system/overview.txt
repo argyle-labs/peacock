@@ -1,0 +1,16 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| frigg  host  (●) up                  |
+| orca 0.2.5 · up 12d · on thor        |
+| [Overview][Resources][Disk][History] |
+|--------------------------------------|
+| Health                               |
+| (●) agent                         ok |
+| (●) disk pressure               warn |
+|     /data at 91% of floor            |
+| (●) backups                       ok |
+|--------------------------------------|
+| Alerts (2)            [Subscribe]    |
+| (●) crit Mount /data stale        2m |
+| (●) warn Disk /data 91%           1h |
++--------------------------------------+

@@ -43,10 +43,10 @@ Design: [Plugins](../../design/boards/Plugins.dc.html#see-plugins)
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | pending | none | none |
-| iOS | pending | `argyle-labs/orca-ios` `see-plugins.yaml` | none |
-| Android | pending | `argyle-labs/orca-android` `see-plugins.yaml` | none |
-| macOS | pending | none | none |
+| Web | pending | none | installed, no-plugins |
+| iOS | pending | `argyle-labs/orca-ios` `see-plugins.yaml` | installed, no-plugins |
+| Android | pending | `argyle-labs/orca-android` `see-plugins.yaml` | installed, no-plugins |
+| macOS | pending | none | installed, no-plugins |
 
 - Web screen: none
 - iOS, Android and macOS screen: `SeePluginsScreen`

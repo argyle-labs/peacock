@@ -1,0 +1,19 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| frigg  host  (●) up                  |
+| orca 0.2.5 · up 12d · on thor        |
+| [Overview][Resources][Disk][History] |
+|--------------------------------------|
+| Hardware                             |
+| Debian 13 · 8 cores · 32 GB          |
+| GPU: none                            |
+|--------------------------------------|
+| Interfaces                           |
+| eth0 10.0.0.5                     up |
+| wg0  10.8.0.5                     up |
+|--------------------------------------|
+| Workloads                            |
+| > baldur  lxc                     up |
+| > sonarr  service                 up |
+| > plex    container             busy |
++--------------------------------------+
