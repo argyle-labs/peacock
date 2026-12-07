@@ -209,6 +209,26 @@ export function storyLineProblems(inputs) {
   });
 }
 
+// Every registered step needs a story-surface mapping, and every mapping a
+// registered step, so a story cannot land without its live check.
+export function storySurfaceProblems(inputs) {
+  const mapping = 'tools/parity/surfaces.json';
+  const steps = readJsonIn(inputs)('journeys/steps.json');
+  const mapped = readJsonIn(inputs)(mapping).stories;
+  return [
+    ...Object.entries(steps).flatMap(([story, entry]) =>
+      entry.steps
+        .filter(step => !mapped[story]?.steps?.[step])
+        .map(step => `${story}: ${step} has no mapping in ${mapping}`),
+    ),
+    ...Object.entries(mapped).flatMap(([story, entry]) =>
+      Object.keys(entry.steps)
+        .filter(step => !steps[story]?.steps.includes(step))
+        .map(step => `${story}: ${step} is mapped in ${mapping} but not in journeys/steps.json`),
+    ),
+  ];
+}
+
 export function check({ inputs, repo }) {
   const errors = [];
   const warnings = [];
@@ -311,9 +331,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   };
   const inputs = path.resolve(flag('inputs') ?? '.');
   if (process.argv[2] === 'stories') {
-    const problems = [...storyLineProblems(inputs), ...staleWireframes(inputs)];
+    const problems = [...storyLineProblems(inputs), ...staleWireframes(inputs), ...storySurfaceProblems(inputs)];
     for (const problem of problems) console.error(`ERROR ${problem}`);
-    console.log(`story lines and wireframes: ${problems.length} problem(s)`);
+    console.log(`story lines, wireframes and story-surface mappings: ${problems.length} problem(s)`);
     process.exit(problems.length ? 1 : 0);
   }
   if (process.argv[2] === 'history') {

@@ -1,6 +1,41 @@
 {
   "target": "mint",
   "stories": {
+    "accounts/hand-off-a-cli-sign-in": {
+      "screen": "/signin",
+      "steps": {
+        "signed-out": {
+          "verb": "auth.signin",
+          "shape": ["username", "role"],
+          "missing": "auth.device.detail",
+          "handoff": ["cli", "mcp"],
+          "web": { "signedOut": true }
+        },
+        "confirm-code": {
+          "missing": "auth.device.detail",
+          "handoff": ["cli", "mcp"]
+        },
+        "step-up": {
+          "interaction": "confirm identity before a high-risk action",
+          "missing": "auth.step_up",
+          "handoff": ["cli", "mcp"]
+        },
+        "approved": {
+          "mutates": true,
+          "missing": "auth.device.approve",
+          "handoff": ["cli", "mcp"]
+        },
+        "denied": {
+          "mutates": true,
+          "missing": "auth.device.deny",
+          "handoff": ["cli", "mcp"]
+        },
+        "expired": {
+          "missing": "auth.device.detail",
+          "handoff": ["cli", "mcp"]
+        }
+      }
+    },
     "accounts/sign-in": {
       "screen": "/signin",
       "steps": {
@@ -30,6 +65,112 @@
           "screen": "/",
           "web": { "region": "header" },
           "must": []
+        }
+      }
+    },
+    "accounts/sign-up": {
+      "screen": "/signup",
+      "steps": {
+        "form": {
+          "verb": "auth.signup.status",
+          "shape": ["allowed"],
+          "missing": "invite requirement on auth.signup.status",
+          "only": ["web"],
+          "web": { "signedOut": true }
+        },
+        "invalid": {
+          "interaction": "submit the form with an expired invite code",
+          "missing": "invite code on auth.signup (its check and its error)",
+          "mutates": true,
+          "only": ["web"],
+          "web": { "signedOut": true }
+        },
+        "enroll-mfa": {
+          "missing": "auth.mfa.enroll",
+          "mutates": true,
+          "only": ["web"]
+        },
+        "created": {
+          "verb": "auth.me",
+          "shape": ["username", "role"],
+          "mutates": true,
+          "only": ["web"]
+        },
+        "closed": {
+          "verb": "auth.signup.status",
+          "shape": ["allowed"],
+          "only": ["web"],
+          "web": { "signedOut": true }
+        }
+      }
+    },
+    "fleet/manage-ups-power": {
+      "screen": "/power",
+      "steps": {
+        "fleet-ups": {
+          "verb": "ups.state",
+          "shape": ["length"],
+          "missing": "USB attachment (host or VM passthrough) on ups.state, ups.changed event"
+        },
+        "ups-detail": {
+          "verb": "ups.config",
+          "shape": ["length"],
+          "missing": "ups.shutdown_chain (ordered systems and shutdown times)"
+        },
+        "move-plan": {
+          "mutates": true,
+          "missing": "ups.move (one dry-run plan), vm.usb.detach"
+        },
+        "step-up": {
+          "interaction": "confirm identity before a high-risk action",
+          "missing": "auth.step_up"
+        },
+        "moved": {
+          "verb": "ups.state",
+          "shape": ["length"]
+        },
+        "thresholds": {
+          "verb": "ups.config",
+          "shape": ["length"]
+        },
+        "thresholds-saved": {
+          "verb": "ups.configure",
+          "mutates": true,
+          "shape": ["id", "provider", "ok", "message"],
+          "missing": "dry run on ups.configure"
+        }
+      }
+    },
+    "fleet/roll-out-an-update": {
+      "screen": "/",
+      "steps": {
+        "available": {
+          "verb": "system.update",
+          "args": { "dryRun": true },
+          "mutates": true,
+          "shape": ["dryRun", "systems", "plugins"],
+          "equals": { "dryRun": true }
+        },
+        "preview": {
+          "verb": "system.update",
+          "args": { "dryRun": true },
+          "mutates": true,
+          "shape": ["dryRun", "systems", "plugins"],
+          "equals": { "dryRun": true },
+          "missing": "fleet order and per-system skip reason in the system.update dry run"
+        },
+        "step-up": {
+          "interaction": "confirm identity before a high-risk action",
+          "missing": "auth.step_up"
+        },
+        "rolling": {
+          "verb": "system.update.status",
+          "shape": ["run.systems"],
+          "missing": "job.progress event"
+        },
+        "done": {
+          "verb": "system.update.status",
+          "shape": ["run.systems"]
         }
       }
     },
@@ -76,6 +217,53 @@
         },
         "disconnected": {
           "fixture": "live updates disconnected"
+        }
+      }
+    },
+    "plugins/install-a-plugin": {
+      "screen": "/plugins",
+      "steps": {
+        "catalog": {
+          "verb": "plugin.list",
+          "args": { "limit": 200 },
+          "items": "plugins",
+          "id": "name",
+          "shape": ["plugins", "total"]
+        },
+        "choose-system": {
+          "verb": "system.list",
+          "args": { "limit": 200 },
+          "items": "members",
+          "id": "id",
+          "shape": ["members", "total"],
+          "missing": "per-system fit with reason"
+        },
+        "plan": {
+          "verb": "plugin.create",
+          "args": { "action": "install" },
+          "mutates": true,
+          "shape": ["software", "version", "tools"],
+          "missing": "install dry run"
+        },
+        "step-up": {
+          "interaction": "confirm identity before a high-risk action",
+          "missing": "auth.step_up"
+        },
+        "installing": {
+          "verb": "plugin.create",
+          "args": { "action": "install" },
+          "mutates": true,
+          "shape": ["software", "version", "tools"],
+          "missing": "job.progress event"
+        },
+        "working": {
+          "verb": "plugin.detail",
+          "shape": ["name", "tools", "status"],
+          "missing": "plugin.health (tools respond, checks pass)"
+        },
+        "failing": {
+          "verb": "diagnostics.diagnose",
+          "shape": ["findings"]
         }
       }
     },
@@ -157,6 +345,36 @@
         }
       }
     },
+    "systems/check-sleep-and-resume": {
+      "screen": "/systems/{target}",
+      "steps": {
+        "resume-ok": {
+          "verb": "system.power.inspect",
+          "shape": ["sleepStates", "sleepEvents"],
+          "missing": "display mode before sleep and after resume per output"
+        },
+        "resume-failed": {
+          "verb": "system.power.inspect",
+          "shape": ["sleepStates", "sleepEvents"],
+          "missing": "resume outcome (ok or failed with reason) on system.power.inspect"
+        },
+        "display-degraded": {
+          "verb": "diagnostics.diagnose",
+          "shape": ["findings"],
+          "missing": "display-restore finding (HDR, refresh rate)"
+        },
+        "repair-plan": {
+          "verb": "system.remediation.get",
+          "shape": ["policy"]
+        },
+        "repaired": {
+          "verb": "diagnostics.repair",
+          "mutates": true,
+          "shape": ["id", "provider", "ok", "message"],
+          "missing": "display-restore finding (HDR, refresh rate)"
+        }
+      }
+    },
     "systems/open-a-system": {
       "screen": "/systems/{target}",
       "steps": {
@@ -181,6 +399,93 @@
         }
       }
     },
+    "systems/reboot-to-apply": {
+      "screen": "/systems/{target}",
+      "steps": {
+        "signal": {
+          "verb": "system.list",
+          "args": { "limit": 200 },
+          "items": "members",
+          "id": "id",
+          "shape": ["members", "total"],
+          "missing": "system.health pending-reboot field with reason"
+        },
+        "detail": {
+          "verb": "diagnostics.diagnose",
+          "shape": ["findings"],
+          "missing": "kernel and driver mismatch finding (running vs installed, module vs userspace)"
+        },
+        "plan": {
+          "mutates": true,
+          "missing": "system.restart (dry run with blast radius and post-checks)"
+        },
+        "step-up": {
+          "interaction": "confirm identity before a high-risk action",
+          "missing": "auth.step_up"
+        },
+        "rebooting": {
+          "mutates": true,
+          "missing": "system.restart, system.changed event"
+        },
+        "verified": {
+          "mutates": true,
+          "missing": "system.restart post-reboot verification result"
+        },
+        "still-pending": {
+          "verb": "diagnostics.diagnose",
+          "shape": ["findings"]
+        }
+      }
+    },
+    "systems/restart-the-orca-daemon": {
+      "screen": "/systems/{target}",
+      "steps": {
+        "running": {
+          "verb": "system.health",
+          "args": { "id": "{target}" },
+          "shape": ["machineId", "healthy", "daemon"],
+          "equals": { "machineId": "{target}" }
+        },
+        "confirm": {
+          "verb": "system.service.restart",
+          "args": { "name": "orca-daemon", "dryRun": true },
+          "mutates": true,
+          "shape": ["name", "init", "steps", "restarted"],
+          "missing": "dry run on system.service.restart listing what it interrupts, auth.step_up"
+        },
+        "restarting": {
+          "verb": "system.service.restart",
+          "args": { "name": "orca-daemon", "dryRun": true },
+          "mutates": true,
+          "shape": ["name", "init", "steps", "restarted"],
+          "missing": "system.changed event"
+        },
+        "back-up": {
+          "verb": "system.health",
+          "args": { "id": "{target}" },
+          "shape": ["machineId", "healthy", "daemon"],
+          "equals": { "machineId": "{target}" }
+        },
+        "daemon-down": {
+          "verb": "system.health",
+          "args": { "id": "{target}" },
+          "shape": ["machineId", "healthy", "daemon"],
+          "equals": { "machineId": "{target}" },
+          "missing": "system.health liveness class"
+        },
+        "recovering": {
+          "verb": "guest.exec",
+          "mutates": true,
+          "shape": ["stdout", "stderr"],
+          "missing": "system.daemon.restart"
+        },
+        "no-route": {
+          "verb": "diagnostics.diagnose",
+          "shape": ["findings"],
+          "missing": "system.daemon.restart (refusal with reason)"
+        }
+      }
+    },
     "systems/see-systems": {
       "screen": "/systems",
       "steps": {
@@ -193,6 +498,84 @@
           "shape": ["members", "total"],
           "show": ["hostname", "version"],
           "must": []
+        }
+      }
+    },
+    "systems/triage-an-unreachable-system": {
+      "screen": "/systems",
+      "steps": {
+        "roster": {
+          "verb": "system.list",
+          "args": { "limit": 200 },
+          "items": "members",
+          "id": "id",
+          "shape": ["members", "total"],
+          "missing": "system.health liveness class (asleep, daemon-down, gone) with evidence"
+        },
+        "asleep": {
+          "verb": "system.power.status",
+          "shape": ["supported", "wol", "asleepSystems"]
+        },
+        "daemon-down": {
+          "verb": "system.health",
+          "args": { "id": "{target}" },
+          "shape": ["machineId", "healthy", "daemon"],
+          "equals": { "machineId": "{target}" },
+          "missing": "system.daemon.restart"
+        },
+        "gone": {
+          "verb": "system.health",
+          "args": { "id": "{target}" },
+          "shape": ["machineId", "healthy", "daemon"],
+          "equals": { "machineId": "{target}" },
+          "missing": "host reachability probe from a neighbour on system.health"
+        },
+        "diagnose": {
+          "verb": "diagnostics.diagnose",
+          "shape": ["findings"],
+          "missing": "diagnostics.diagnose for a target system run from a neighbour"
+        }
+      }
+    },
+    "systems/wake-a-system": {
+      "screen": "/systems/{target}",
+      "steps": {
+        "wol-off": {
+          "verb": "system.power.status",
+          "shape": ["supported", "wol", "asleepSystems"]
+        },
+        "arm-plan": {
+          "verb": "system.power.arm",
+          "args": { "dryRun": true },
+          "mutates": true,
+          "shape": ["interfaces"]
+        },
+        "step-up": {
+          "interaction": "confirm identity before a high-risk action",
+          "missing": "auth.step_up"
+        },
+        "armed": {
+          "verb": "system.power.arm",
+          "args": { "dryRun": true },
+          "mutates": true,
+          "shape": ["interfaces"]
+        },
+        "asleep": {
+          "verb": "system.power.status",
+          "shape": ["supported", "wol", "asleepSystems"]
+        },
+        "waking": {
+          "verb": "system.power.wake",
+          "args": { "id": "{target}", "dryRun": true },
+          "mutates": true,
+          "shape": ["id", "macs", "sentTo"],
+          "missing": "system.changed event"
+        },
+        "awake": {
+          "verb": "system.health",
+          "args": { "id": "{target}" },
+          "shape": ["machineId", "healthy", "daemon"],
+          "equals": { "machineId": "{target}" }
         }
       }
     }

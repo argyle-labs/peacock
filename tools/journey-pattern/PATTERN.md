@@ -249,7 +249,7 @@ peacock's CI compares the story files with the previous release tag and fails wh
 - `node check.mjs --inputs <shared inputs> --repo <platform repo>` checks one repo's `docs/journeys` against the inputs: the manifest, step names, story lines, and every gate above. It prints each error and warning and exits non-zero on any error. peacock passes its own working tree for both.
 - `node check.mjs history [--since <tag>]` is peacock's not-built and retired-story check against the previous release tag.
 - The reusable workflow a platform repo calls is `tools/journey-pattern/workflows/journey-check.yml`, written for `argyle-labs/.github`: it fetches the pinned bundles with `JOURNEYS_READ_TOKEN`, verifies their checksums and runs the checker.
-- `node check.mjs stories` also fails every stale generated SVG in the shared inputs, so peacock cannot ship one; the repo check reports `<step>: stale generated SVG` (always an error) separately from `<step>: no wireframe` (per the wireframes gate).
+- `node check.mjs stories` also fails every stale generated SVG in the shared inputs, so peacock cannot ship one; the repo check reports `<step>: stale generated SVG` (always an error) separately from `<step>: no wireframe` (per the wireframes gate). It also fails every step in `journeys/steps.json` without a mapping in `tools/parity/surfaces.json`, and every mapping without a registered step, so a story cannot land without its [story-surface check](../parity/README.md).
 - The stale-docs check lands with the doc generator (slice E).
 
 ## Parity aggregator

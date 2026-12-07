@@ -15,7 +15,7 @@ It writes `tools/parity/out/matrix.json`, `index.html` and a screenshot per web 
 
 ## Mapping
 
-`tools/parity/surfaces.json` maps each step of `journeys/steps.json` to what it exercises. `matrix.test.mjs` checks that every registered step is mapped and nothing else is, that every verb has a `shape`, and that every `{name}` is one the runner provides.
+`tools/parity/surfaces.json` maps each step of `journeys/steps.json` to what it exercises. `matrix.test.mjs` checks that every registered step is mapped and nothing else is, that every verb has a `shape`, and that every `{name}` is one the runner provides. `node tools/journey-pattern/check.mjs stories` reports an unmapped step, or a mapped step that is not registered, as a story problem, so a story PR adds its steps here alongside `journeys/steps.json`.
 
 | Field | Meaning |
 | --- | --- |
