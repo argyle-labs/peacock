@@ -33,16 +33,15 @@ Exit criteria:
 1. MVP is complete.
 2. Every post-mvp screen (admin depth, high-risk approvals, fleet-wide and diagnostic tools) is built and journey-captured on every platform, with the content compare passing.
 
-Captured: 0/16 Web, 0/16 iOS, 0/16 Android, 0/16 macOS.
+Captured: 0/15 Web, 0/15 iOS, 0/15 Android, 0/15 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Hand off a CLI sign-in to the web](stories/accounts/hand-off-a-cli-sign-in.md) | Browser hand-off for CLI and MCP sign-in. | proposed | pending | pending | pending | pending |
 | [Sign up](stories/accounts/sign-up.md) | Account creation with MFA enrolment; sign-in covers existing accounts. | proposed | pending | pending | pending | pending |
-| [Manage UPS power](stories/fleet/manage-ups-power.md) | Fleet UPS state, NUT placement and shutdown thresholds. | proposed | pending | pending | pending | pending |
+| [Manage UPS power](stories/fleet/manage-ups-power.md) | Fleet UPS state, where each UPS is monitored from, and shutdown thresholds. | proposed | pending | pending | pending | pending |
 | [Roll out an update](stories/fleet/roll-out-an-update.md) | Fleet-wide bulk update; single-system update is in MVP. | decided | pending | pending | pending | pending |
 | [See the topology](stories/fleet/see-topology.md) | Down-propagation insight beyond the MVP health tree. | decided | pending | pending | pending | pending |
-| [Update everything](stories/fleet/update-everything.md) | One-tap fleet roll of orca and plugins; roll-out-an-update covers a chosen set of hosts. | proposed | pending | pending | pending | pending |
 | [Approve a plan](stories/notifications/approve-a-plan.md) | Super-admin consent for high-risk actions; MVP actions are the safe ones. | decided | pending | pending | pending | pending |
 | [Install a plugin](stories/plugins/install-a-plugin.md) | Installing a plugin with a working check; see-plugins covers the installed list. | proposed | pending | pending | pending | pending |
 | [Back up and restore a system](stories/systems/back-up-and-restore.md) | Admin depth: restore is destructive and needs its own review. | decided | pending | pending | pending | pending |

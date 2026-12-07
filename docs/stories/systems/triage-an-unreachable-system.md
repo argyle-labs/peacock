@@ -6,14 +6,16 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a system is not a
 
 Scope: post-mvp · proposed · One-tap recovery for the three not-answering states; extends see-systems.
 
-Design: [Workloads](../../design/boards/Workloads.dc.html#see-systems)
+Design: [Workloads](../../design/boards/Workloads.dc.html#triage-an-unreachable-system)
+
+Layouts: phone, the roster as stacked rows with the attention chip on top and the evidence as a full-height sheet · foldable, the same rows at a wider measure · tablet, the roster with the evidence in a side sheet · desktop, the roster tree with the evidence sheet open beside it.
 
 ## Acceptance criteria
 
 1. The systems roster shows a not-answering system's state at the top level as one of asleep, daemon down or gone. The server classifies it; the UI does not derive it.
 2. The roster header shows how many systems need attention; tapping the count filters the roster to them.
 3. Each such row carries the one fix for its state as a button: Wake for asleep, Restart orca for daemon down, Diagnose for gone.
-4. Tapping the row opens a sheet with the server's evidence: when it was last seen, when it announced sleep, whether a member on its network reaches the host, and the daemon's status.
+4. Tapping the row opens a sheet with the server's evidence: when it was last seen, when it announced sleep, whether a member on its network reaches the host, the daemon's status, and for daemon down the route a restart would use (container exec on its host for an LXC, the guest agent for a VM).
 5. Wake continues in [wake-a-system](wake-a-system.md); Restart orca continues in [restart-the-orca-daemon](restart-the-orca-daemon.md).
 6. Diagnose runs from a member on the same network and lists each finding with its fix. A fix that changes a system shows its plan and asks first.
 7. A system marked asleep that is in fact gone offers "Stop treating as asleep", so members contact it again.
@@ -44,7 +46,7 @@ Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
 - roster: `system.list`, `system.health`; gap: `system.health` liveness class (`asleep`, `daemon-down`, `gone`) with evidence
 - asleep: `system.power.status`, `system.power.wake`, `system.power.forget_asleep`
-- daemon-down: `system.health`; gap: `system.daemon.restart`
+- daemon-down: `system.health`, `guest.exec` (the route); gap: `system.daemon.restart`
 - gone: `system.health`; gap: host reachability probe from a neighbour on `system.health`
 - diagnose: `diagnostics.diagnose`, `diagnostics.repair`; gap: `diagnostics.diagnose` for a target system run from a neighbour
 - every step, by push: gap: `system.changed` event

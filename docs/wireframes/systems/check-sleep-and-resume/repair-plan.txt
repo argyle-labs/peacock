@@ -8,5 +8,5 @@
 | 2. turn HDR on for DP-1              |
 | Remediation      ask first (fleet)   |
 |--------------------------------------|
-| [Cancel]                     [Apply] |
+| [Cancel]                   [Confirm] |
 +--------------------------------------+

@@ -8,5 +8,5 @@
 | (!) 120 s is less than the chain's   |
 |     190 s shutdown time              |
 |--------------------------------------|
-| [Cancel]                      [Save] |
+| [Cancel]                   [Confirm] |
 +--------------------------------------+

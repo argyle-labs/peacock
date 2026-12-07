@@ -1,30 +1,31 @@
 # Manage UPS power
 
-As an operator, I want to see every UPS in the fleet live, move a UPS from a VM's USB passthrough to its host's NUT, and set its shutdown thresholds, seeing the guest shutdown chain so that a power cut shuts everything down in order and nothing depends on a guest staying up.
+As an operator, I want to see every UPS in the fleet live, move a UPS that is passed through to a VM so its host monitors it, and set its shutdown thresholds, seeing the guest shutdown chain so that a power cut shuts everything down in order and nothing depends on a guest staying up.
 
 Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a UPS is connected to a system
 
-Scope: post-mvp · proposed · Fleet UPS state, NUT placement and shutdown thresholds.
+Scope: post-mvp · proposed · Fleet UPS state, where each UPS is monitored from, and shutdown thresholds.
 
-Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#manage-ups-power) · placeholder anchor; this story needs its own Power board.
+
+Layouts: phone, the UPS list as stacked rows with problem chips on top and the UPS detail as a full-height sheet · foldable, the same list at a wider measure · tablet, the list with the detail in a side sheet · desktop, the list as a table with the detail sheet open beside it.
 
 ## Acceptance criteria
 
 1. A Power view lists every UPS across the fleet, live: status (online, on battery, low battery), charge, runtime left and load, with the system it is connected to.
-2. A UPS on battery or low battery shows at the top of the Power view and as a fleet alert, without opening anything.
-3. Opening a UPS shows a sheet: how it is connected (USB to a host, or USB passed through to a VM), which NUT monitors it, its clients, and the shutdown chain: each system that shuts down on low power, in order, with its expected shutdown time.
-4. A UPS passed through to a VM shows that its host depends on the guest to learn of a power cut, and offers "Move to host NUT".
-5. "Move to host NUT" opens the server's plan: install the nut plugin on the host if missing, detach the USB device from the VM, run NUT on the host as the server, make the VM a client, and the shutdown chain after the move.
-6. The move is high risk: confirming asks for an MFA step-up unless the session is already elevated. Privileged steps run through orca's exact-privilege helpers; no step asks for a terminal password.
-7. After the move the sheet shows the host's NUT monitoring the UPS and each client connected.
-8. Shutdown thresholds (charge and runtime left), and whether to cut UPS power after shutdown, are editable on the sheet. The server checks them against the chain's total shutdown time and shows each problem before saving.
-9. Saving thresholds goes through a plan with step-up, and the result shows the values NUT now uses.
-10. State updates arrive by push.
+2. These show at the top of the Power view and as fleet alerts, without opening anything: a UPS on battery or low battery, and a UPS behind a VM (its host learns of a power cut only through the guest). A UPS behind a VM carries "Move to host" on its row.
+3. Opening a UPS shows a sheet: how it is connected (USB to a host, or USB passed through to a VM), which provider monitors it and from where, its clients, and the shutdown chain: each system that shuts down on low power, in order, with its expected shutdown time.
+4. "Move to host" opens the server's plan, titled "Monitor <ups> from <host>": it names the provider, installs it on the host if missing, detaches the USB device from the VM, monitors the UPS on the host, makes the guests clients, and shows the shutdown chain after the move.
+5. The move is high risk: confirming asks for an MFA step-up unless the session is already elevated. Privileged steps run through orca's exact-privilege helpers; no step asks for a terminal password.
+6. After the move the sheet shows the UPS monitored from the host, the provider, and each client connected.
+7. Shutdown thresholds (charge and runtime left), and whether to cut UPS power after shutdown, are editable on the sheet. The server checks them against the chain's total shutdown time and shows each problem before confirming.
+8. Confirming thresholds goes through a plan with step-up, and the result shows the values the provider now uses.
+9. State updates arrive by push.
 
 ## Preconditions
 
 - Operator holds `systems:view` to see UPSes; moving and configuring need `ups:configure` (admin).
-- A NUT or Unraid UPS provider is loaded on at least one system.
+- A UPS provider (for example nut or unraid) is loaded on at least one system.
 
 ## Screen states
 
@@ -43,17 +44,17 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
 
 Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
-- fleet-ups: `ups.state`; gap: `ups.changed` event
-- ups-detail: `ups.config`, `system.topology`; gap: `ups.shutdown_chain` (ordered systems and shutdown times), USB attachment (host or VM passthrough) on `ups.state`
-- move-plan: `plugin.create` (install nut), `service.create`, `ups.configure`; gap: `ups.move` (one dry-run plan), `vm.usb.detach`
+- fleet-ups: `ups.state`; gap: USB attachment (host or VM passthrough) on `ups.state`, `ups.changed` event
+- ups-detail: `ups.config`, `system.topology`; gap: `ups.shutdown_chain` (ordered systems and shutdown times)
+- move-plan: `plugin.create` (install the provider), `service.create`, `ups.configure`; gap: `ups.move` (one dry-run plan), `vm.usb.detach`
 - step-up: gap: `auth.step_up`
 - moved: `ups.state`, `ups.config`
-- thresholds: `ups.config`, `diagnostics.diagnose` (nut `battery-thresholds`, `kill-power`)
-- thresholds-saved: `ups.configure`
+- thresholds: `ups.config`, `diagnostics.diagnose` (provider findings such as nut's `battery-thresholds`, `kill-power`)
+- thresholds-saved: `ups.configure`; gap: dry run on `ups.configure`
 
 ## Logic placement
 
-- Server: UPS state, connection, shutdown chain and timing, move plan, threshold validation, privilege.
+- Server: UPS state, connection, provider choice, shutdown chain and timing, move plan, threshold validation, privilege.
 - SDK: subscription, pending state.
 - UI: renders; forwards `move(upsId, hostId)`, `configure(upsId, thresholds)`.
 
@@ -61,10 +62,11 @@ Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
 - `ups.shutdown_chain`: the ordered systems that shut down on low power with expected shutdown times.
 - USB attachment of a UPS (host or passed through to which VM) on `ups.state`.
-- `ups.move`: one plan that installs NUT on the host, detaches the device from the VM, configures server and clients.
+- `ups.move`: one plan that installs the provider on the host, detaches the device from the VM, and configures the host and its clients.
 - `vm.usb.detach` (and attach): USB passthrough management for VMs (`lxc.dev_passthrough` covers LXC only).
 - Dry run on `ups.configure`.
 - `auth.step_up` and push event `ups.changed`.
+- A Power board for this story's design.
 
 ## Implementation
 

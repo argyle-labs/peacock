@@ -11,7 +11,7 @@
 <text x="12" y="152" xml:space="preserve">| (!) 120 s is less than the chain's   |</text>
 <text x="12" y="170" xml:space="preserve">|     190 s shutdown time              |</text>
 <text x="12" y="188" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="206" xml:space="preserve">| [Cancel]                      [Save] |</text>
+<text x="12" y="206" xml:space="preserve">| [Cancel]                   [Confirm] |</text>
 <text x="12" y="224" xml:space="preserve">+--------------------------------------+</text>
 </g>
 </svg>

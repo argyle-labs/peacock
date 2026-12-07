@@ -14,7 +14,7 @@
 <text x="12" y="206" xml:space="preserve">| Asks for your authenticator code     |</text>
 <text x="12" y="224" xml:space="preserve">| when the session is not elevated     |</text>
 <text x="12" y="242" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="260" xml:space="preserve">| [Cancel]                   [Restart] |</text>
+<text x="12" y="260" xml:space="preserve">| [Cancel]                   [Confirm] |</text>
 <text x="12" y="278" xml:space="preserve">+--------------------------------------+</text>
 </g>
 </svg>

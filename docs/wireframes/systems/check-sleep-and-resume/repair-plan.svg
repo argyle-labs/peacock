@@ -11,7 +11,7 @@
 <text x="12" y="152" xml:space="preserve">| 2. turn HDR on for DP-1              |</text>
 <text x="12" y="170" xml:space="preserve">| Remediation      ask first (fleet)   |</text>
 <text x="12" y="188" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="206" xml:space="preserve">| [Cancel]                     [Apply] |</text>
+<text x="12" y="206" xml:space="preserve">| [Cancel]                   [Confirm] |</text>
 <text x="12" y="224" xml:space="preserve">+--------------------------------------+</text>
 </g>
 </svg>

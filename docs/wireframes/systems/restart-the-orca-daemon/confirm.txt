@@ -11,5 +11,5 @@
 | Asks for your authenticator code     |
 | when the session is not elevated     |
 |--------------------------------------|
-| [Cancel]                   [Restart] |
+| [Cancel]                   [Confirm] |
 +--------------------------------------+

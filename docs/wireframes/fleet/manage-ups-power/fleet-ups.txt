@@ -1,10 +1,12 @@
 +--------------------------------------+
 | Power                                |
 | [(!) 1 on battery]                   |
+| [(!) 1 behind a VM]                  |
 |--------------------------------------|
 | (!) officeups   thor    on battery   |
 |     64% · 12 min left · load 18%     |
-| (●) serverups   frigg   online       |
+| (!) serverups   frigg   online       |
 |     100% · 42 min left · load 31%    |
-|     (!) behind vidar (vm)            |
+|     behind vidar (vm)                |
+|                       [Move to host] |
 +--------------------------------------+

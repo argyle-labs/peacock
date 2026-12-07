@@ -6,7 +6,9 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a system
 
 Scope: post-mvp · proposed · Wake-on-LAN arming and one-tap wake; extends the wake action of change-system-state.
 
-Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-state)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#wake-a-system)
+
+Layouts: phone, Wake now at the top of the system page and the arm plan as a bottom sheet · foldable, the same at a wider measure · tablet, the system page with the plan in a side sheet · desktop, the system page with the Power section and the plan sheet side by side.
 
 ## Acceptance criteria
 

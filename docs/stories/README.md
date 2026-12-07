@@ -52,7 +52,6 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | --- | --- | --- | --- | --- | --- |
 | [Roll out an update](fleet/roll-out-an-update.md) | operator | pending | pending | pending | pending |
 | [See the topology](fleet/see-topology.md) | operator | pending | pending | pending | pending |
-| [Update everything](fleet/update-everything.md) | operator | pending | pending | pending | pending |
 | [Manage UPS power](fleet/manage-ups-power.md) | operator | pending | pending | pending | pending |
 
 ## Services

@@ -1,7 +1,7 @@
 +--------------------------------------+
-| orca                      [operator] |
+| orca                           [ana] |
 |--------------------------------------|
 | (●) orca CLI on odin is signed in    |
-|     as operator.                     |
+|     as ana.                          |
 | You can close this tab.              |
 +--------------------------------------+

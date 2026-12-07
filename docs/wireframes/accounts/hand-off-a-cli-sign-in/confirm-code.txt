@@ -1,5 +1,5 @@
 +--------------------------------------+
-| orca                      [operator] |
+| orca                           [ana] |
 |--------------------------------------|
 | Sign in orca CLI on odin?            |
 | Does this code match your terminal?  |

@@ -3,7 +3,9 @@
 | Plan                    [RISK: high] |
 |--------------------------------------|
 | 1. freyr   0.2.5 > 0.2.6  +2 plugins |
-| 2. thor    asleep       [Wake first] |
+| 2. thor    0.2.5 > 0.2.6  +1 plugin  |
+|            asleep: deferred until    |
+|            wake         [Wake first] |
 | 3. baldur  0.2.5 > 0.2.6  +1 plugin  |
 | 4. frigg   0.2.5 > 0.2.6  +2 plugins |
 |            gateway, goes last        |
@@ -12,5 +14,5 @@
 |    odin    pinned to 0.2.4 by policy |
 | Expires in 14:32                     |
 |--------------------------------------|
-| [Cancel]                  [Update 4] |
+| [Cancel]                   [Confirm] |
 +--------------------------------------+

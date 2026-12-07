@@ -1,5 +1,5 @@
 +--------------------------------------+
-| (i) orca 0.2.6 and 5 plugin updates  |
+| (i) orca 0.2.6 and 6 plugin updates  |
 |                  [Update everything] |
 |--------------------------------------|
 | Systems                              |

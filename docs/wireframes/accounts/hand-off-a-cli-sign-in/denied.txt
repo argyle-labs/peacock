@@ -1,5 +1,5 @@
 +--------------------------------------+
-| orca                      [operator] |
+| orca                           [ana] |
 |--------------------------------------|
 | orca CLI on odin was refused.        |
 | You can close this tab.              |

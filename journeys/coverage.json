@@ -143,30 +143,6 @@
       "screen": "SeeTopologyScreen"
     }
   },
-  "fleet/update-everything": {
-    "status": "in-progress",
-    "web": {
-      "state": "pending",
-      "journey": "ui/packages/app/e2e/journey-update-everything.spec.ts",
-      "screen": "UpdateEverythingScreen"
-    },
-    "ios": {
-      "state": "pending",
-      "repo": "argyle-labs/orca-ios",
-      "flow": "update-everything.yaml",
-      "screen": "UpdateEverythingScreen"
-    },
-    "android": {
-      "state": "pending",
-      "repo": "argyle-labs/orca-android",
-      "flow": "update-everything.yaml",
-      "screen": "UpdateEverythingScreen"
-    },
-    "macos": {
-      "state": "pending",
-      "screen": "UpdateEverythingScreen"
-    }
-  },
   "notifications/approve-a-plan": {
     "status": "in-progress",
     "web": {

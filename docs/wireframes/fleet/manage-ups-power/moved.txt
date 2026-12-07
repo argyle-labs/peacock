@@ -1,8 +1,9 @@
 +--------------------------------------+
 | Power                                |
 |--------------------------------------|
-| (●) serverups is monitored by NUT    |
-|     on frigg                         |
+| (●) serverups is monitored from      |
+|     frigg                            |
+| Provider    nut                      |
 | Connected   USB to frigg             |
 | Clients     vidar (●)  baldur (●)    |
 | Audit record                         |

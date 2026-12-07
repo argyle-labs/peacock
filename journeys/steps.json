@@ -4,6 +4,7 @@
     "steps": [
       "signed-out",
       "confirm-code",
+      "step-up",
       "approved",
       "denied",
       "expired"
@@ -15,8 +16,11 @@
       "confirm-code": {
         "must": ["Does this code match your terminal?", "WDJB-MJHT", "Deny", "Approve"]
       },
+      "step-up": {
+        "must": ["Confirm it is you", "Cancel", "Verify"]
+      },
       "approved": {
-        "must": ["orca CLI on odin is signed in as operator.", "You can close this tab."]
+        "must": ["orca CLI on odin is signed in as ana.", "You can close this tab."]
       },
       "denied": {
         "must": ["orca CLI on odin was refused."]
@@ -65,7 +69,7 @@
         "must": ["Set up your authenticator", "Code from your app", "Confirm"]
       },
       "created": {
-        "must": ["ana"]
+        "must": ["Account created", "Signed in as ana", "Systems"]
       },
       "closed": {
         "must": ["Sign-up is closed on this orca.", "Back to sign in"]
@@ -85,30 +89,30 @@
     ],
     "content": {
       "fleet-ups": {
-        "must": ["Power", "1 on battery", "officeups", "on battery", "serverups", "online"]
+        "must": ["Power", "1 on battery", "1 behind a VM", "officeups", "on battery", "serverups", "online", "behind vidar (vm)", "Move to host"]
       },
       "ups-detail": {
-        "must": ["serverups", "Shutdown chain", "Move to host NUT", "Thresholds"]
+        "must": ["serverups", "Shutdown chain", "Move to host", "Thresholds"]
       },
       "move-plan": {
-        "must": ["Move serverups to frigg's NUT", "Plan", "Shutdown chain after", "Cancel", "Confirm"]
+        "must": ["Monitor serverups from frigg", "Plan", "Shutdown chain after", "Cancel", "Confirm"]
       },
       "step-up": {
         "must": ["Confirm it is you", "Cancel", "Verify"]
       },
       "moved": {
-        "must": ["serverups is monitored by NUT on frigg", "Clients", "Audit record"]
+        "must": ["serverups is monitored from frigg", "Clients", "Audit record"]
       },
       "thresholds": {
-        "must": ["Shutdown thresholds", "Battery below", "Runtime below", "Cut UPS power after", "Save"]
+        "must": ["Shutdown thresholds", "Battery below", "Runtime below", "Cut UPS power after", "Cancel", "Confirm"]
       },
       "thresholds-saved": {
         "must": ["Thresholds saved for serverups", "Audit record"]
       }
     }
   },
-  "fleet/update-everything": {
-    "flow": "update-everything",
+  "fleet/roll-out-an-update": {
+    "flow": "roll-out-an-update",
     "steps": [
       "available",
       "preview",
@@ -118,10 +122,10 @@
     ],
     "content": {
       "available": {
-        "must": ["orca 0.2.6 and 5 plugin updates", "Update everything"]
+        "must": ["orca 0.2.6 and 6 plugin updates", "Update everything"]
       },
       "preview": {
-        "must": ["Update everything", "Wake first", "pinned to 0.2.4 by policy", "Update 4"]
+        "must": ["Update everything", "asleep: deferred until wake", "Wake first", "gateway, goes last", "pinned to 0.2.4 by policy", "Cancel", "Confirm"]
       },
       "step-up": {
         "must": ["Confirm it is you", "Cancel", "Verify"]
@@ -178,7 +182,7 @@
     ],
     "content": {
       "catalog": {
-        "must": ["penguin", "nut", "Install"]
+        "must": ["penguin", "0.4.1", "Linux workstation care", "signed by argyle-labs", "Install"]
       },
       "choose-system": {
         "must": ["Install penguin on", "odin", "fits", "No graphical seat", "Next"]
@@ -289,7 +293,7 @@
         "must": ["Display not restored", "60 Hz", "Repair"]
       },
       "repair-plan": {
-        "must": ["Restore display on odin", "Remediation", "Cancel", "Apply"]
+        "must": ["Restore display on odin", "Remediation", "Cancel", "Confirm"]
       },
       "repaired": {
         "must": ["Display restored on odin", "Audit record"]
@@ -374,7 +378,7 @@
         "must": ["Restart orca", "Reboot"]
       },
       "confirm": {
-        "must": ["Restart orca on freyr?", "Interrupts", "Cancel", "Restart"]
+        "must": ["Restart orca on freyr?", "Interrupts", "Cancel", "Confirm"]
       },
       "restarting": {
         "must": ["Restarting orca on freyr", "Waiting for the daemon to report up"]
@@ -383,7 +387,7 @@
         "must": ["orca on freyr is up", "Audit record"]
       },
       "daemon-down": {
-        "must": ["daemon down", "Restart orca", "Host up, orca daemon down", "frigg guest agent"]
+        "must": ["daemon down", "Restart orca", "Host up, orca daemon down", "container exec on frigg"]
       },
       "recovering": {
         "must": ["Restarting orca on freyr via frigg"]

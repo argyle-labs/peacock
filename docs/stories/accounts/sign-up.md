@@ -2,11 +2,13 @@
 
 As a new operator, I want to create my account on the web form and set up my authenticator so that I can sign in and pass the MFA step-up that privileged actions ask for.
 
-Platforms: web, iOS, Android, macOS, TUI · Starts: signed out, has an invite or sign-up is open
+Platforms: web, iOS, Android, macOS · Starts: signed out, has an invite or sign-up is open
 
 Scope: post-mvp · proposed · Account creation with MFA enrolment; sign-in covers existing accounts.
 
-Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
+Design: [SignIn](../../design/boards/SignIn.dc.html#sign-up)
+
+Layouts: phone, one centred column with the action at the bottom · foldable, the same column at a wider measure · tablet, a centred card · desktop, a centred card with the QR code and key side by side during set-up.
 
 ## Acceptance criteria
 
@@ -31,8 +33,8 @@ Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
 
 Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
-- form: `auth.signup.status`
-- invalid: `auth.signup`
+- form: `auth.signup.status`; gap: invite requirement on `auth.signup.status`
+- invalid: gap: invite code on `auth.signup` (its check and its error)
 - enroll-mfa: gap: `auth.mfa.enroll`
 - created: `auth.me`
 - closed: `auth.signup.status`
@@ -44,7 +46,12 @@ Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
 ## Missing in orca
 
+- Invite codes: `auth.signup.status` reports whether an invite is required, and `auth.signup` takes and checks an invite code (today it takes only `username` and `password`).
 - `auth.mfa.enroll`: create and confirm a TOTP or WebAuthn factor for the signed-in user (the factor store exists; no verb does).
+
+## Platform differences
+
+- TUI · not built: account creation happens in a web, iOS, Android or macOS client; the TUI only prints its link.
 
 ## Implementation
 

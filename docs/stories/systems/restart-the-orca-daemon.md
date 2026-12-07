@@ -6,7 +6,9 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a system
 
 Scope: post-mvp · proposed · Daemon restart and daemon-down recovery; extends change-system-state.
 
-Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-state)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#restart-the-orca-daemon)
+
+Layouts: phone, the fix at the top of the system page and the confirm as a bottom sheet · foldable, the same at a wider measure · tablet, the system page with the confirm in a side sheet · desktop, the system page with the confirm sheet beside its actions.
 
 ## Acceptance criteria
 
@@ -15,7 +17,7 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-st
 3. Restart is privileged: it asks for an MFA step-up unless the session is already elevated.
 4. While restarting, the page shows pending until the daemon reports up by push, then the version and the time it came back.
 5. A member whose daemon is down (host reachable, daemon not answering) shows "Restart orca" at the top of its page and on its roster row ([triage-an-unreachable-system](triage-an-unreachable-system.md)).
-6. For a daemon-down member the server picks a route that does not need that daemon, such as the hypervisor's guest agent or a neighbour's exact-privilege helper, and the UI names the route.
+6. For a daemon-down member the server picks a route that does not need that daemon and the UI names it: container exec on its host for an LXC, the guest agent on its hypervisor for a VM.
 7. When the server has no route, the page says so with the reason and offers Diagnose.
 8. A restart that does not bring the daemon up shows the last daemon log lines the server read and offers Diagnose.
 
@@ -42,12 +44,12 @@ Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-st
 Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
 - running: `system.health`, `system.detail`
-- confirm: `system.service.restart` (dry run); gap: `auth.step_up`
+- confirm: `system.service.restart`; gap: dry run on `system.service.restart` listing what it interrupts, `auth.step_up`
 - restarting: `system.service.restart`; gap: `system.changed` event
 - back-up: `system.health`
 - daemon-down: `system.health`; gap: `system.health` liveness class
-- recovering: gap: `system.daemon.restart`
-- no-route: gap: `system.daemon.restart` (refusal with reason), `diagnostics.diagnose`, `system.logs`
+- recovering: `guest.exec` (container exec for an LXC, guest agent for a VM); gap: `system.daemon.restart`
+- no-route: `diagnostics.diagnose`, `system.logs`; gap: `system.daemon.restart` (refusal with reason)
 
 ## Logic placement
 
@@ -57,7 +59,7 @@ Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
 ## Missing in orca
 
-- `system.daemon.restart`: restart a member's daemon through its parent's guest agent or a neighbour's exact-privilege helper when the daemon is down, with a dry run naming the route.
+- `system.daemon.restart`: choose the route for a daemon-down member (its parent through `guest.exec`, which already reaches LXCs by container exec and VMs by guest agent) and run the daemon restart there, with that restart command on the `guest.exec` allowlist and a dry run naming the route. `guest.exec` itself exists; the route choice and the allowlisted restart do not.
 - A dry run on `system.service.restart` listing the jobs and sessions it interrupts.
 - `auth.step_up` and push event `system.changed`.
 

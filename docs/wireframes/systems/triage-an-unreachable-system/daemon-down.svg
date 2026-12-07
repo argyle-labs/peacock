@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
-<rect width="360" height="240" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="258" viewBox="0 0 360 258">
+<rect width="360" height="258" fill="#ffffff"/>
 <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
 <text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
 <text x="12" y="44" xml:space="preserve">| Systems                              |</text>
@@ -9,9 +9,10 @@
 <text x="12" y="116" xml:space="preserve">| Last seen        13:51 today         |</text>
 <text x="12" y="134" xml:space="preserve">| Host reachable   yes, from frigg     |</text>
 <text x="12" y="152" xml:space="preserve">| Daemon           not answering       |</text>
-<text x="12" y="170" xml:space="preserve">| Route            frigg guest agent   |</text>
-<text x="12" y="188" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="206" xml:space="preserve">| [Restart orca]                       |</text>
-<text x="12" y="224" xml:space="preserve">+--------------------------------------+</text>
+<text x="12" y="170" xml:space="preserve">| Route            container exec on   |</text>
+<text x="12" y="188" xml:space="preserve">|                  frigg               |</text>
+<text x="12" y="206" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="224" xml:space="preserve">| [Restart orca]                       |</text>
+<text x="12" y="242" xml:space="preserve">+--------------------------------------+</text>
 </g>
 </svg>

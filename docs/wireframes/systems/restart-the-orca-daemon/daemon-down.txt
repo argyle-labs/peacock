@@ -6,5 +6,6 @@
 | Host up, orca daemon down            |
 |--------------------------------------|
 | Last seen        13:51               |
-| Route            frigg guest agent   |
+| Route            container exec on   |
+|                  frigg               |
 +--------------------------------------+

@@ -6,7 +6,9 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a workstation 
 
 Scope: post-mvp · proposed · Resume outcome and display restore; extends watch-a-workstation.
 
-Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#watch-a-workstation)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#check-sleep-and-resume)
+
+Layouts: phone, the Power section stacked with before and after as two columns and the plan as a bottom sheet · foldable, the same at a wider measure · tablet, the system page with the plan in a side sheet · desktop, the Power section beside the display comparison with the plan sheet open.
 
 ## Acceptance criteria
 

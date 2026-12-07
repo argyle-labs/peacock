@@ -6,7 +6,9 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on Plugins
 
 Scope: post-mvp · proposed · Installing a plugin with a working check; see-plugins covers the installed list.
 
-Design: [Plugins](../../design/boards/Plugins.dc.html#see-plugins)
+Design: [PluginInstall](../../design/boards/PluginInstall.dc.html#install-a-plugin)
+
+Layouts: phone, the catalog as stacked cards and each install step as a full-height sheet · foldable, the same at a wider measure · tablet, the catalog as a grid with the install flow in a side sheet · desktop, the catalog grid with the install sheet open beside it.
 
 ## Acceptance criteria
 

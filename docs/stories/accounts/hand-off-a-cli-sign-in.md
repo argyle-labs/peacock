@@ -2,24 +2,29 @@
 
 As an operator, I want `orca auth login` or an MCP client to send me to the web sign-in with a link and a short code so that I sign in where my password manager and MFA work, and never type a password into a terminal.
 
-Platforms: web, iOS, Android, macOS, TUI · Starts: signed out or signed in, a CLI or MCP client printed a link and code
+Platforms: web, iOS, Android, macOS · Starts: signed out or signed in, a CLI or MCP client printed a link and code
 
 Scope: post-mvp · proposed · Browser hand-off for CLI and MCP sign-in.
 
-Design: [SignIn](../../design/boards/SignIn.dc.html#sign-in)
+Design: [SignIn](../../design/boards/SignIn.dc.html#hand-off-a-cli-sign-in)
+
+Layouts: phone, one centred column for the form, the code and its buttons · foldable, the same column at a wider measure · tablet, a centred card · desktop, a centred card with the waiting client's details beside the code.
 
 ## Acceptance criteria
 
 1. Opening the link signed out shows the sign-in form with a line naming the client waiting on it (for example "orca CLI on odin").
 2. After sign-in, or straight away when already signed in, the page shows the code and asks whether it matches the one in the terminal, with the client, the system it runs on and when it asked.
-3. Approve signs that client in as the operator; the page says it is done and the tab can be closed.
-4. Deny refuses the client and says so.
-5. An expired or used link says so and tells the operator to run the sign-in again.
-6. The client's session is scoped to the operator who approved it.
+3. Approve asks for an MFA step-up unless the session is already elevated. No step asks for a password in a terminal.
+4. After step-up the client is signed in as the approving operator; the page says it is done and the tab can be closed.
+5. Deny refuses the client and says so.
+6. An expired or used link says so and tells the operator to run the sign-in again.
+7. The client's session is scoped to the operator who approved it.
+8. The hand-off is the only way the CLI and MCP clients sign in; neither takes a username or password.
 
 ## Preconditions
 
 - A CLI or MCP client started a hand-off and printed its link and code.
+- An MFA factor is enrolled for step-up ([sign-up](sign-up.md)).
 
 ## Screen states
 
@@ -33,18 +38,25 @@ Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
 - signed-out: `auth.signin`; gap: `auth.device.detail` (the waiting client)
 - confirm-code: gap: `auth.device.detail`
+- step-up: gap: `auth.step_up`
 - approved: gap: `auth.device.approve`
 - denied: gap: `auth.device.deny`
 - expired: gap: `auth.device.detail`
 
 ## Logic placement
 
-- Server: issues link and code (`auth.login` browser flow), expiry, approval, session for the client.
+- Server: issues link and code (`auth.login` browser flow), expiry, step-up, approval, session for the client.
 - Client: renders; forwards `approve(code)`, `deny(code)`.
 
 ## Missing in orca
 
 - `auth.device.create`, `auth.device.detail`, `auth.device.approve`, `auth.device.deny`: a device-code hand-off shared by the CLI's `auth.login` browser flow and MCP clients.
+- `auth.login` without `username` and `password` on CLI, REST and MCP: the hand-off becomes the only sign-in for CLI and MCP clients.
+- `auth.step_up`: MFA step-up challenge and verify, with the session's elevation window.
+
+## Platform differences
+
+- TUI · not built: the TUI only prints the link and code; the operator approves in a web, iOS, Android or macOS client.
 
 ## Implementation
 
@@ -52,10 +64,10 @@ Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | pending | none | signed-out, confirm-code, approved, denied, expired |
-| iOS | pending | `argyle-labs/orca-ios` `hand-off-a-cli-sign-in.yaml` | signed-out, confirm-code, approved, denied, expired |
-| Android | pending | `argyle-labs/orca-android` `hand-off-a-cli-sign-in.yaml` | signed-out, confirm-code, approved, denied, expired |
-| macOS | pending | none | signed-out, confirm-code, approved, denied, expired |
+| Web | pending | none | signed-out, confirm-code, step-up, approved, denied, expired |
+| iOS | pending | `argyle-labs/orca-ios` `hand-off-a-cli-sign-in.yaml` | signed-out, confirm-code, step-up, approved, denied, expired |
+| Android | pending | `argyle-labs/orca-android` `hand-off-a-cli-sign-in.yaml` | signed-out, confirm-code, step-up, approved, denied, expired |
+| macOS | pending | none | signed-out, confirm-code, step-up, approved, denied, expired |
 
 - Web screen: none
 - iOS, Android and macOS screen: `HandOffACliSignInScreen`

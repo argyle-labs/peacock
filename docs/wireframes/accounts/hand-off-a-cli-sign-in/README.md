@@ -14,20 +14,26 @@ Low-fidelity frames for [hand-off-a-cli-sign-in](../../../stories/accounts/hand-
 
 - The code to match against the terminal, with the client and when it asked (AC2).
 
+## step-up
+
+![step-up](step-up.svg) ([source](step-up.txt))
+
+- Approve asks for MFA step-up outside the elevated window (AC3).
+
 ## approved
 
 ![approved](approved.svg) ([source](approved.txt))
 
-- The client is signed in as the approving operator (AC3, AC6).
+- The client is signed in as the approving operator (AC4, AC7).
 
 ## denied
 
 ![denied](denied.svg) ([source](denied.txt))
 
-- The client was refused (AC4).
+- The client was refused (AC5).
 
 ## expired
 
 ![expired](expired.svg) ([source](expired.txt))
 
-- An expired or used link, and how to start again (AC5).
+- An expired or used link, and how to start again (AC6).

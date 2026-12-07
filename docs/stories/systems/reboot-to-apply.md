@@ -6,7 +6,9 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a system has upda
 
 Scope: post-mvp · proposed · Pending-reboot signal and verified reboot; extends change-system-state.
 
-Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-state)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#reboot-to-apply)
+
+Layouts: phone, the badge on the roster row and the detail as a full-height sheet with the plan below it · foldable, the same at a wider measure · tablet, the roster with the detail in a side sheet · desktop, the roster with the detail and plan sheet open beside it.
 
 ## Acceptance criteria
 
