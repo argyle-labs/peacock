@@ -1,0 +1,216 @@
+{
+  "target": "mint",
+  "stories": {
+    "accounts/sign-in": {
+      "screen": "/signin",
+      "steps": {
+        "empty": {
+          "verb": "auth.signup.status",
+          "shape": ["allowed"],
+          "handoff": ["cli", "mcp"],
+          "web": { "signedOut": true },
+          "must": ["Username", "Password", "Sign in", "Create one"]
+        },
+        "wrong-password": {
+          "verb": "auth.signin",
+          "args": { "username": "parity-probe-{run}", "password": "parity-probe-{run}" },
+          "expect": { "status": 401, "error": "invalid username or password" },
+          "handoff": ["cli", "mcp"],
+          "web": {
+            "signedOut": true,
+            "actions": [
+              { "fill": { "Username": "parity-probe-{run}", "Password": "parity-probe-{run}" } },
+              { "click": "Sign in" }
+            ]
+          },
+          "must": ["invalid username or password"]
+        },
+        "signed-in": {
+          "verb": "auth.me",
+          "shape": ["username", "role"],
+          "show": ["username"],
+          "handoff": ["cli", "mcp"],
+          "screen": "/",
+          "must": []
+        },
+        "sign-up": {
+          "only": ["web"],
+          "handoff": ["cli", "mcp"],
+          "mutates": true,
+          "screen": "/signup",
+          "web": {
+            "signedOut": true,
+            "actions": [
+              { "fill": { "Username": "parity-{run}", "Password": "{secret}" } },
+              { "click": "Create account" }
+            ]
+          },
+          "must": ["parity-{run}"]
+        }
+      }
+    },
+    "notifications/work-the-inbox": {
+      "screen": "/notifications",
+      "steps": {
+        "open": {
+          "verb": "notify.list",
+          "args": { "limit": 200 },
+          "items": "notifications",
+          "id": "key",
+          "show": ["title"],
+          "capture": { "notification": "notifications.0.key" },
+          "must": ["Notifications"]
+        },
+        "bulk-select": {
+          "interaction": "select two notifications",
+          "must": ["2 selected", "Clear", "Resolve 2"]
+        },
+        "proposed-action": {
+          "interaction": "open a notification with a proposed action",
+          "missing": "proposed-action detail and approve tool (TBD in the story)",
+          "must": ["Proposed action", "Resolve", "Approve"]
+        },
+        "approve-pending": {
+          "mutates": true,
+          "missing": "proposed-action approve tool (TBD in the story)",
+          "must": ["Approval sent. Waiting for confirmation."]
+        },
+        "resolved": {
+          "verb": "notify.update",
+          "args": { "action": "dismiss", "key": "{notification}" },
+          "mutates": true,
+          "must": []
+        },
+        "disconnected": {
+          "fixture": "live updates disconnected"
+        }
+      }
+    },
+    "plugins/see-plugins": {
+      "screen": "/plugins",
+      "steps": {
+        "installed": {
+          "verb": "plugin.list",
+          "args": { "limit": 200 },
+          "items": "plugins",
+          "id": "name",
+          "show": ["name"],
+          "must": ["Plugins"]
+        },
+        "no-plugins": {
+          "fixture": "a system with no plugins"
+        }
+      }
+    },
+    "services/control-a-service": {
+      "screen": "/systems",
+      "steps": {
+        "running": {
+          "verb": "container.list",
+          "args": { "allSystems": true, "limit": 200 },
+          "cli": ["container", "list", "--all-systems", "true", "--limit", "200"],
+          "items": "containers",
+          "id": "id",
+          "show": ["name"],
+          "must": ["Stop", "Restart"]
+        },
+        "confirm-stop": {
+          "interaction": "choose Stop on a running service",
+          "must": ["Cancel", "Stop"]
+        },
+        "busy": {
+          "mutates": true,
+          "missing": "start, stop and restart for one service or container (container.update offers only reconcile, unhold and unwedge)",
+          "must": ["stopping"]
+        },
+        "stopped": {
+          "mutates": true,
+          "missing": "start, stop and restart for one service or container (container.update offers only reconcile, unhold and unwedge)",
+          "must": ["Start"]
+        },
+        "failed": {
+          "fixture": "a stop that fails"
+        }
+      }
+    },
+    "systems/change-system-state": {
+      "screen": "/systems/{target}",
+      "steps": {
+        "actions": {
+          "verb": "system.power.status",
+          "shape": ["id", "supported"],
+          "must": ["Reboot", "Sleep"]
+        },
+        "plan": {
+          "verb": "system.update",
+          "args": { "id": "{target}", "dryRun": true },
+          "cli": ["system", "update", "--id", "{target}", "--dry-run"],
+          "mutates": true,
+          "must": ["Plan", "Cancel", "Confirm"]
+        },
+        "step-up": {
+          "interaction": "confirm identity before a high-risk action",
+          "missing": "session elevation (step-up) state and verb",
+          "must": ["Confirm it is you", "Cancel", "Verify"]
+        },
+        "applying": {
+          "mutates": true,
+          "missing": "system.restart (reboot) with a dry-run plan",
+          "must": ["Rebooting"]
+        },
+        "result": {
+          "mutates": true,
+          "missing": "system.restart result linked to its audit record",
+          "must": ["Audit record"]
+        }
+      }
+    },
+    "systems/open-a-system": {
+      "screen": "/systems/{target}",
+      "steps": {
+        "overview": {
+          "verb": "system.health",
+          "args": { "id": "{target}" },
+          "shape": ["machineId", "healthy", "disk"],
+          "show": ["displayName"],
+          "must": ["Health", "Alerts", "Subscribe"]
+        },
+        "resources": {
+          "verb": "system.info.detail",
+          "shape": ["host.hostname", "host.interfaces"],
+          "show": ["host.hostname"],
+          "must": ["Hardware", "Interfaces", "Workloads"]
+        },
+        "disk": {
+          "verb": "storage.quota.list",
+          "items": "volumes",
+          "id": "mount",
+          "show": ["mount"],
+          "must": ["Volumes", "Cleanup policy", "Folder locks"]
+        },
+        "history-and-logs": {
+          "verb": "system.history",
+          "args": { "limit": 5 },
+          "items": "points",
+          "must": ["History", "Logs"]
+        },
+        "section-error": {
+          "fixture": "a section that fails to load"
+        }
+      }
+    },
+    "systems/see-systems": {
+      "screen": "/systems",
+      "steps": {
+        "roster": {
+          "verb": "system.list",
+          "args": { "limit": 200 },
+          "items": "members",
+          "id": "id",
+          "show": ["hostname", "version"],
+          "must": ["Systems"]
+        }
+      }
+    }
+  }
+}
