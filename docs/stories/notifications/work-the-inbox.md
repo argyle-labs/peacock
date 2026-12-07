@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, notifications are
 
 Scope: mvp · decided · See and act on alerts and findings.
 
-Design: [Notifications](../../design/boards/Notifications.dc.html#work-the-inbox)
+Design: [Notifications](../../design/boards/Notifications.dc.html#work-the-inbox) · steps: approve-pending, disconnected
 
 ## Acceptance criteria
 

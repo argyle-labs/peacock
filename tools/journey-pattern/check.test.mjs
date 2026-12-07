@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, it } from 'node:test';
@@ -18,6 +18,7 @@ import {
   storyLineProblems,
   storyGaps,
 } from './check.mjs';
+import { designViewports } from '../site/boards.mjs';
 import { renderWireframe } from './wireframe.mjs';
 
 const cleanup = [];
@@ -170,19 +171,10 @@ it('validates the platform, names, design viewports, heights, done and journeys'
   assert.ok(problems.includes('journeys "gone/story" is not a story'));
 });
 
-it('accepts designs at all four viewports and rejects a design viewport that is not captured', () => {
-  const four = {
-    ...manifest,
-    viewports: ['phone', 'foldable', 'tablet', 'desktop'],
-    designViewports: ['phone', 'foldable', 'tablet', 'desktop'],
-    heights: { phone: 240, foldable: 230, tablet: 260, desktop: 180 },
-  };
-  assert.deepEqual(manifestProblems(four, []), []);
-  const problems = manifestProblems({ ...four, viewports: ['phone', 'desktop'], heights: { phone: 240, desktop: 180 } }, []);
-  assert.deepEqual(problems, [
-    'designViewports "foldable" is not one of viewports',
-    'designViewports "tablet" is not one of viewports',
-  ]);
+it('declares every viewport the board renderer draws as a web design viewport', () => {
+  const web = JSON.parse(readFileSync(new URL('../../docs/journeys/platform.json', import.meta.url), 'utf8'));
+  assert.deepEqual([...web.designViewports].sort(), Object.keys(designViewports).sort());
+  assert.deepEqual(manifestProblems(web, Object.keys(web.journeys)), []);
 });
 
 it('passes a story with every stage and variant present', () => {

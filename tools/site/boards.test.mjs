@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, it } from 'node:test';
-import { designLink, designTarget, designViewports, renderDesigns, storyDesigns, themes } from './boards.mjs';
+import { designLink, designTarget, renderDesigns, storyDesigns, themes, viewportOfWidth } from './boards.mjs';
 
 const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
 after(() => rmSync(out, { recursive: true, force: true }));
@@ -38,10 +38,18 @@ it('reads a story design link and refuses unsafe boards and anchors', () => {
     label: 'SignIn',
     board: 'SignIn.dc.html',
     anchor: 'sign-in',
+    steps: [],
   });
   assert.equal(designLink('no design', 'a/b'), undefined);
   assert.throws(() => designLink('Design: [X](../X.html#x)', 'a/b'), /must match/);
   assert.throws(() => designLink('Design: [X](../X.dc.html#../x)', 'a/b'), /must match/);
+});
+
+it('reads the journey steps a Design line draws in frames of their own and refuses unsafe or reserved ones', () => {
+  assert.deepEqual(designLink('Design: [X](../X.dc.html#x) · steps: busy, stopped', 'a/b').steps, ['busy', 'stopped']);
+  assert.throws(() => designLink('Design: [X](../X.dc.html#x) · steps: ../busy', 'a/b'), /design step \.\.\/busy must match/);
+  assert.throws(() => designLink('Design: [X](../X.dc.html#x) · steps: detail', 'a/b'), /design step detail is reserved/);
+  assert.throws(() => designLink('Design: [X](../X.dc.html#x) · steps: _story', 'a/b'), /must match/);
 });
 
 it('lists the top-level and detail frame of each story at every viewport, phone first', () => {
@@ -65,8 +73,40 @@ it('lists the top-level and detail frame of each story at every viewport, phone 
   ]);
 });
 
-it('tells the four design viewports apart by width, phone first', () => {
-  assert.deepEqual(designViewports, { phone: 390, foldable: 690, tablet: 820, desktop: 1280 });
+it('names the design viewport a frame is drawn at from its measured width', () => {
+  assert.equal(viewportOfWidth(390), 'phone');
+  assert.equal(viewportOfWidth(690.4), 'foldable');
+  assert.equal(viewportOfWidth(819.6), 'tablet');
+  assert.equal(viewportOfWidth(1280), 'desktop');
+  for (const width of [0, 389, 500, 821, 1440]) assert.equal(viewportOfWidth(width), undefined, String(width));
+});
+
+it('adds a frame at every viewport for each journey step a story draws on its own', () => {
+  const root = mkdtempSync(path.join(out, 'root-'));
+  const put = (file, text) => {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), text);
+  };
+  const link = steps => `# Control\n\nDesign: [S](../../design/boards/S.dc.html#control) · steps: ${steps}\n`;
+  put('journeys/steps.json', JSON.stringify({ 'services/control': { steps: ['running', 'busy', 'failed'] } }));
+  put('docs/stories/services/control.md', link('busy, failed'));
+  const designs = storyDesigns(root);
+  assert.deepEqual(
+    designs.slice(8).map(({ step, anchor }) => `${step} ${anchor}`),
+    [
+      'busy control-busy-phone',
+      'busy control-busy-foldable',
+      'busy control-busy-tablet',
+      'busy control-busy-desktop',
+      'failed control-failed-phone',
+      'failed control-failed-foldable',
+      'failed control-failed-tablet',
+      'failed control-failed-desktop',
+    ],
+  );
+  assert.equal(designs.length, 16);
+  put('docs/stories/services/control.md', link('busy, gone'));
+  assert.throws(() => storyDesigns(root), /services\/control: design step gone is not one of the story's journey steps/);
 });
 
 it('refuses an unsafe board or anchor before opening a browser', async () => {

@@ -8,14 +8,11 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./inter.css">
 <link rel="stylesheet" href="./kit.css">
-<style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
-</style>
 </helmet>
 <span id="work-the-inbox"></span>
-<sc-for list="{{frames}}" as="f" hint-placeholder-count="8">
+<sc-for list="{{frames}}" as="f" hint-placeholder-count="16">
 <span id="{{f.anchor}}"></span>
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
@@ -80,7 +77,7 @@
 </div>
 </sc-for>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":7768}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":15536}}'>
 class Component extends DCLogic {
 renderVals() {
 const sizes = ['phone', 'foldable', 'tablet', 'desktop'];
@@ -94,27 +91,49 @@ const sig = (t, c, m) => ({t, c: c || '', m: m || ''});
 const kv = (k, v, c) => ({k, v, c: c || ''});
 const step = (n, t, m, c, mc) => ({n, t, m: m || '', c: c || '', mc: mc || ''});
 const btn = (t, c) => ({t, c: c || ''});
-const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => ({anchor: story + (open ? '-detail-' : '-') + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: s === 'desktop', nav: nav(cur), m: screen(m), d: drawer(d)})));
+const frame = (prefix, s, open, cur, m, d) => ({anchor: prefix + '-' + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: true, nav: nav(cur), m: screen(m), d: drawer(d)});
+const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => frame(story + (open ? '-detail' : ''), s, open, cur, m, d)));
+const stepFrames = (story, step, cur, m, d) => sizes.map(s => frame(story + '-' + step, s, Boolean(d), cur, m, d));
+const tabs = [{t: 'Open 4', sel: 'true'}, {t: 'Resolved 12', sel: 'false'}];
+const stale = o => row(Object.assign({name: 'Mount /data/media stale on thor', dot: 'err', state: 'crit', sc: 'err', reason: 'Proposed action: remount from willow', rc: 'info', cls: 'sel', sigs: [sig('×14'), sig('2m ago')]}, o));
+const others = select => [
+  row({check: select, name: 'Backup checksum mismatch: gitea', dot: 'err', state: 'crit', sc: 'err', sigs: [sig('×1'), sig('9m ago')]}),
+  row({checked: select, name: 'Sonarr import failing', dot: 'warn', state: 'warn', sc: 'warn', sigs: [sig('×37'), sig('1m ago')]}),
+  row({check: select, name: 'Plugin update available: plex', dot: 'info', state: 'info', sigs: [sig('×1'), sig('3h ago')]})
+];
+const staleDrawer = o => Object.assign({title: 'Mount /data/media stale', pill: {t: 'crit', c: 'err'}}, o);
+const occurrences = blk({kvs: [kv('Occurrences', '×14 · last 2m ago'), kv('First seen', '4h ago on thor')]});
 return {
 frames: frames('work-the-inbox', 'Notifications', {
-  title: 'Notifications',
-  tabs: [{t: 'Open 4', sel: 'true'}, {t: 'Resolved 12', sel: 'false'}],
-  groups: [group('', [
-    row({checked: true, name: 'Mount /data/media stale on thor', dot: 'err', state: 'crit', sc: 'err', reason: 'Proposed action: remount from willow', rc: 'info', cls: 'sel', sigs: [sig('×14'), sig('2m ago')]}),
-    row({check: true, name: 'Backup checksum mismatch: gitea', dot: 'err', state: 'crit', sc: 'err', sigs: [sig('×1'), sig('9m ago')]}),
-    row({checked: true, name: 'Sonarr import failing', dot: 'warn', state: 'warn', sc: 'warn', sigs: [sig('×37'), sig('1m ago')]}),
-    row({check: true, name: 'Plugin update available: plex', dot: 'info', state: 'info', sigs: [sig('×1'), sig('3h ago')]})
-  ])],
+  title: 'Notifications', tabs,
+  groups: [group('', [stale({checked: true}), ...others(true)])],
   sticky: {t: '2 selected', a: [btn('Clear'), btn('Resolve 2', 'primary')]}
-}, {
-  title: 'Mount /data/media stale', pill: {t: 'crit', c: 'err'},
+}, staleDrawer({
   blocks: [
-    blk({kvs: [kv('Occurrences', '×14 · last 2m ago'), kv('First seen', '4h ago on thor')]}),
+    occurrences,
     blk({h: 'Proposed action', steps: [step('1', 'Unmount /data/media on thor'), step('2', 'Mount from willow'), step('3', 'Verify read on thor')]}),
     blk({kvs: [kv('Risk', 'medium', 'warn'), kv('Alerts for thor', 'Subscribed')]})
   ],
   actions: [btn('Resolve'), btn('Approve', 'primary')]
-})
+})).concat(
+  stepFrames('work-the-inbox', 'approve-pending', 'Notifications', {
+    title: 'Notifications', tabs,
+    groups: [group('', [stale({state: 'pending', sc: 'info', reason: 'Approval sent. Waiting for confirmation.'}), ...others(false)])]
+  }, staleDrawer({
+    blocks: [
+      blk({banner: {t: 'Approval sent. Waiting for confirmation.', c: 'info'}}),
+      occurrences,
+      blk({h: 'Proposed action', steps: [step('1', 'Unmount /data/media on thor', 'waiting'), step('2', 'Mount from willow'), step('3', 'Verify read on thor')]}),
+      blk({kvs: [kv('Approved by', 'scott · just now')]})
+    ],
+    actions: [btn('Resolve')]
+  })),
+  stepFrames('work-the-inbox', 'disconnected', 'Notifications', {
+    title: 'Notifications', tabs,
+    banner: {t: 'Live updates disconnected. Showing data from 6m ago.', c: 'warn'},
+    groups: [group('', [stale({cls: '', sigs: [sig('×14'), sig('8m ago')]}), ...others(false)])]
+  })
+)
 };
 }
 }

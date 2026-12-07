@@ -113,6 +113,16 @@ it('renders a real design board at its anchor to a PNG', async () => {
   assert.ok(png.length > 10_000);
 });
 
+it('sets a real design board in the bundled Inter', async () => {
+  const fonts = await withBoardPage(path.join(repoRoot, 'docs/design/boards'), async (page, urlOf, refused) => {
+    await page.goto(urlOf('SignIn.dc.html'));
+    await Promise.race([page.locator('[id="sign-in-phone"] ~ .frame').first().waitFor(), refused]);
+    await page.evaluate(() => document.fonts.ready);
+    return page.evaluate(() => [...document.fonts].map(font => `${font.family} ${font.status}`));
+  });
+  assert.deepEqual(fonts, ['Inter loaded']);
+});
+
 const size = png => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
 it('renders a story design in each theme at each of its viewports', async () => {

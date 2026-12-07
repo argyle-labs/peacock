@@ -8,11 +8,8 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./inter.css">
 <link rel="stylesheet" href="./kit.css">
-<style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
-</style>
 </helmet>
 <span id="approve-a-plan"></span>
 <sc-for list="{{frames}}" as="f" hint-placeholder-count="8">
@@ -92,7 +89,7 @@ const row = o => Object.assign({cls: '', check: false, checked: false, dot: '', 
 const group = (label, items, act) => ({label, items, act: act || ''});
 const kv = (k, v, c) => ({k, v, c: c || ''});
 const btn = (t, c) => ({t, c: c || ''});
-const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => ({anchor: story + (open ? '-detail-' : '-') + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: s === 'desktop', nav: nav(cur), m: screen(m), d: drawer(d)})));
+const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => ({anchor: story + (open ? '-detail-' : '-') + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: true, nav: nav(cur), m: screen(m), d: drawer(d)})));
 return {
 frames: frames('approve-a-plan', 'Notifications', {
   back: true, title: 'Switch storage to maple', sub: 'Requested by Alex',

@@ -8,14 +8,11 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./inter.css">
 <link rel="stylesheet" href="./kit.css">
-<style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
-</style>
 </helmet>
 <span id="open-a-system"></span>
-<sc-for list="{{openASystem}}" as="f" hint-placeholder-count="8">
+<sc-for list="{{openASystem}}" as="f" hint-placeholder-count="20">
 <span id="{{f.anchor}}"></span>
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
@@ -80,7 +77,7 @@
 </div>
 </sc-for>
 <span id="change-system-state"></span>
-<sc-for list="{{changeSystemState}}" as="f" hint-placeholder-count="8">
+<sc-for list="{{changeSystemState}}" as="f" hint-placeholder-count="20">
 <span id="{{f.anchor}}"></span>
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
@@ -275,7 +272,7 @@
 </div>
 </sc-for>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":31072}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":54376}}'>
 class Component extends DCLogic {
 renderVals() {
 const sizes = ['phone', 'foldable', 'tablet', 'desktop'];
@@ -290,11 +287,33 @@ const kv = (k, v, c) => ({k, v, c: c || ''});
 const step = (n, t, m, c, mc) => ({n, t, m: m || '', c: c || '', mc: mc || ''});
 const btn = (t, c) => ({t, c: c || ''});
 const tabs = sel => ['Overview', 'Resources', 'Disk', 'History'].map(t => ({t, sel: t === sel ? 'true' : 'false'}));
-const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => ({anchor: story + (open ? '-detail-' : '-') + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: s === 'desktop', nav: nav(cur), m: screen(m), d: drawer(d)})));
+const frame = (prefix, s, open, cur, m, d) => ({anchor: prefix + '-' + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: true, nav: nav(cur), m: screen(m), d: drawer(d)});
+const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => frame(story + (open ? '-detail' : ''), s, open, cur, m, d)));
+const stepFrames = (story, step, cur, m, d) => sizes.map(s => frame(story + '-' + step, s, Boolean(d), cur, m, d));
 const frigg = {back: true, title: 'frigg', top: [btn('Actions')], sub: 'host · up'};
+const attention = {b: '1 needs attention', c: 'warn', t: '· disk /data at 91%', act: 'Show'};
+const alerts = group('Alerts · 2', [
+  row({name: 'Mount /data stale', dot: 'err', state: 'crit', sc: 'err'}),
+  row({name: 'Disk /data 91%', dot: 'warn', state: 'warn', sc: 'warn'})
+], 'Subscribe');
+const systemActions = (summary, reboot, history) => Object.assign({}, frigg, {
+  summary,
+  groups: [
+    group('Actions', [
+      row(Object.assign({name: 'Reboot', dot: 'none', state: 'high risk', sc: 'err', reason: 'frigg is the gateway · 3 guests go down with it', rc: 'warn', cls: 'sel', act: 'Reboot'}, reboot)),
+      row({name: 'Update to 0.2.6', dot: 'none', reason: 'Running 0.2.5', act: 'Update'}),
+      row({name: 'Sleep', dot: 'none', state: 'unavailable', reason: 'Kept awake: plex is transcoding', rc: 'warn'})
+    ]),
+    group('History', history.concat([
+      row({name: 'Update to 0.2.5', state: 'succeeded', sc: 'ok'})
+    ]), 'All history')
+  ]
+});
+const elevated = {b: 'Elevated', c: 'info', t: '· 12 min left', act: 'Drop elevation'};
+const rebootPlan = (states = []) => blk({h: 'Plan', steps: ['Stop 3 guests', 'Reboot frigg', 'Start guests'].map((t, i) => step(String(i + 1), t, states[i] === 'run' ? 'running' : '', states[i] || '', 'info'))});
 return {
 openASystem: frames('open-a-system', 'Systems', Object.assign({}, frigg, {
-  summary: {b: '1 needs attention', c: 'warn', t: '· disk /data at 91%', act: 'Show'},
+  summary: attention,
   tabs: tabs('Overview'),
   groups: [
     group('Health', [
@@ -302,10 +321,7 @@ openASystem: frames('open-a-system', 'Systems', Object.assign({}, frigg, {
       row({name: 'Agent', state: 'ok'}),
       row({name: 'Backups', state: 'ok'})
     ]),
-    group('Alerts · 2', [
-      row({name: 'Mount /data stale', dot: 'err', state: 'crit', sc: 'err'}),
-      row({name: 'Disk /data 91%', dot: 'warn', state: 'warn', sc: 'warn'})
-    ], 'Subscribe')
+    alerts
   ]
 }), {
   title: 'Disk pressure', pill: {t: 'warn', c: 'warn'},
@@ -317,30 +333,94 @@ openASystem: frames('open-a-system', 'Systems', Object.assign({}, frigg, {
     blk({h: 'Folder locks', kvs: [kv('/data/media/incoming', 'scott · until 18:00')]})
   ],
   actions: [btn('Plan cleanup', 'primary')]
-}),
-changeSystemState: frames('change-system-state', 'Systems', Object.assign({}, frigg, {
-  summary: {b: 'Elevated', c: 'info', t: '· 12 min left', act: 'Drop elevation'},
-  groups: [
-    group('Actions', [
-      row({name: 'Reboot', dot: 'none', state: 'high risk', sc: 'err', reason: 'frigg is the gateway · 3 guests go down with it', rc: 'warn', cls: 'sel', act: 'Reboot'}),
-      row({name: 'Update to 0.2.6', dot: 'none', reason: 'Running 0.2.5', act: 'Update'}),
-      row({name: 'Sleep', dot: 'none', state: 'unavailable', reason: 'Kept awake: plex is transcoding', rc: 'warn'})
-    ]),
-    group('History', [
-      row({name: 'Update to 0.2.5', state: 'succeeded', sc: 'ok'})
-    ], 'All history')
-  ]
-}), {
+}).concat(
+  stepFrames('open-a-system', 'resources', 'Systems', Object.assign({}, frigg, {
+    summary: attention,
+    tabs: tabs('Resources'),
+    groups: [
+      group('Hardware', [
+        row({name: 'CPU', kind: '8 cores', state: 'ok', sigs: [sig('12%', '', '12%')]}),
+        row({name: 'Memory', kind: '64 GB', state: 'ok', sigs: [sig('41%', '', '41%')]}),
+        row({name: 'Disk /data', kind: '2 TB', dot: 'warn', state: 'warn', sc: 'warn', sigs: [sig('91%', 'warn', '91%')]})
+      ]),
+      group('Interfaces', [
+        row({name: 'eth0', kind: 'ethernet', state: 'up', sigs: [sig('1 Gb/s')]}),
+        row({name: 'wg0', kind: 'mesh', state: 'up', sigs: [sig('3 peers')]})
+      ]),
+      group('Workloads · 3', [
+        row({name: 'baldur', kind: 'lxc', state: 'running'}),
+        row({name: 'sonarr', kind: 'service', state: 'running'}),
+        row({name: 'plex', kind: 'container', state: 'running'})
+      ], 'All workloads')
+    ]
+  })),
+  stepFrames('open-a-system', 'history-and-logs', 'Systems', Object.assign({}, frigg, {
+    summary: attention,
+    tabs: tabs('History'),
+    groups: [
+      group('History', [
+        row({name: 'Update to 0.2.5', state: 'succeeded', sc: 'ok', sigs: [sig('2 days ago'), sig('by scott')]}),
+        row({name: 'Cleanup /data', dot: 'warn', state: 'partial', sc: 'warn', reason: '2 items skipped: locked', rc: 'warn', sigs: [sig('5 days ago')]}),
+        row({name: 'Reboot', state: 'succeeded', sc: 'ok', sigs: [sig('9 days ago'), sig('by scott')]})
+      ], 'All history'),
+      group('Logs', [
+        row({name: 'mount: /data stale handle, retrying', dot: 'err', kind: '18:02'}),
+        row({name: 'disk: /data crossed 90%', dot: 'warn', kind: '17:40'}),
+        row({name: 'agent: heartbeat ok', dot: 'muted', kind: '17:39'})
+      ], 'Open logs')
+    ]
+  })),
+  stepFrames('open-a-system', 'section-error', 'Systems', Object.assign({}, frigg, {
+    tabs: tabs('Overview'),
+    groups: [
+      group('Health', [
+        row({name: 'Health did not load', dot: 'err', reason: 'frigg did not answer in 10s · 30s ago', rc: 'err', act: 'Retry'})
+      ]),
+      alerts
+    ]
+  }))
+),
+changeSystemState: frames('change-system-state', 'Systems', systemActions(elevated, {}, []), {
   title: 'Reboot frigg', pill: {t: 'high risk', c: 'err'},
   blocks: [
     blk({banner: {t: 'frigg is the gateway. This session may drop while it reboots.', c: 'warn'}}),
-    blk({h: 'Plan', steps: [step('1', 'Stop 3 guests'), step('2', 'Reboot frigg'), step('3', 'Start guests')]}),
+    rebootPlan(),
     blk({h: 'Goes down with it', kvs: [kv('baldur', 'lxc'), kv('sonarr', 'service'), kv('plex', 'container')]}),
     blk({kvs: [kv('Downtime', 'about 2 min', 'warn'), kv('Plan expires in', '14:32')]}),
     blk({checkbox: 'Reboot the gateway'})
   ],
   actions: [btn('Cancel'), btn('Confirm', 'danger')]
-}),
+}).concat(
+  stepFrames('change-system-state', 'step-up', 'Systems', systemActions(false, {}, []), {
+    title: 'Confirm it is you', pill: {t: 'high risk', c: 'err'},
+    blocks: [
+      blk({text: 'Rebooting the gateway is high risk. Enter the code from your authenticator to apply the plan.'}),
+      blk({field: {l: 'Authenticator code', v: '', p: '6-digit code'}}),
+      blk({kvs: [kv('Plan', 'Reboot frigg · expires in 14:05')]})
+    ],
+    actions: [btn('Cancel'), btn('Verify', 'primary')]
+  }),
+  stepFrames('change-system-state', 'applying', 'Systems', systemActions(elevated, {dot: 'info', state: 'rebooting', sc: 'info', reason: 'Step 2 of 3 · started 40s ago', rc: 'info', act: ''}, []), {
+    title: 'Rebooting frigg', pill: {t: 'running', c: 'info'},
+    blocks: [
+      blk({banner: {t: 'This session may drop while frigg reboots; the result shows here when it reconnects.', c: 'info'}}),
+      rebootPlan(['ok', 'run']),
+      blk({kvs: [kv('Started', '18:02 by scott'), kv('Expected downtime', 'about 2 min')]})
+    ],
+    actions: []
+  }),
+  stepFrames('change-system-state', 'result', 'Systems', systemActions(elevated, {cls: ''}, [
+    row({name: 'Reboot frigg', state: 'succeeded', sc: 'ok', sigs: [sig('just now'), sig('by scott')]})
+  ]), {
+    title: 'Reboot frigg succeeded', pill: {t: 'succeeded', c: 'ok'},
+    blocks: [
+      rebootPlan(['ok', 'ok', 'ok']),
+      blk({kvs: [kv('Finished', '18:04 · took 1 min 52 s'), kv('Guests', '3 of 3 back up', 'ok'), kv('Rollback', 'none for a reboot')]}),
+      blk({h: 'Audit record', kvs: [kv('Plan', 'reboot frigg · confirmed by scott'), kv('Step-up', 'authenticator · 18:01')]})
+    ],
+    actions: [btn('Audit record'), btn('Done', 'primary')]
+  })
+),
 cleanUpDisk: frames('clean-up-disk', 'Systems', Object.assign({}, frigg, {
   title: 'Disk on frigg', sub: '',
   summary: {b: 'Cleanup plan ready', c: 'warn', t: '· frees 180 GB on /data', act: 'Review'},

@@ -15,15 +15,17 @@ The approved screens for every user story, kept beside the stories they build, s
   | `desktop` | 1280 × 860 | sidebar navigation; detail opens as a right-side drawer |
 
 - **Clear top level.** The top level shows what tells the operator, at a glance, that something is wrong and roughly what: each item's name, its one status, every signal that can indicate a problem (disk or mount pressure, failed or stopped services, update or backup failures, a stale last-seen, errors, pending approvals) and its primary action. Signals sit in the same place on every row, stay neutral while healthy and take a semantic colour only past a threshold. Items with problems come first with a one-line reason, and lists open with a summary such as "2 need attention". A problem signal is never hidden to reduce clutter.
-- **Detail in drawers and popovers.** Explanation, history, raw values, versions, timestamps, configuration, logs, the breakdown behind a signal, remediation steps and every secondary action live in the drawer. Each story has a second frame with its drawer open.
+- **Detail in drawers and popovers.** Explanation, history, raw values, versions, timestamps, configuration, logs, the breakdown behind a signal, remediation steps and every secondary action live in the drawer. Each story has a second frame with its drawer open, and a journey step whose state the two frames cannot show (a confirmation, progress, a result, a failure, a disconnect) gets a frame of its own.
 - **Calm.** Generous spacing, one accent colour, semantic colour only for state that needs attention, few borders and cards, at most two type sizes per row.
+- **Material 3.** The story boards use Material 3 (Material You), the language of the Android app: colour roles from tonal palettes, tonal surfaces and cards, rounded shapes, filled, tonal and outlined buttons, chips, a navigation bar on phone and foldable, a navigation rail on tablet and a navigation drawer on desktop, a bottom sheet for detail on phone and a side sheet on the larger sizes.
 
 ## Layout
 
-- `boards/` holds one design-canvas file per screen. Each story has an anchor on its board, and every story in [docs/stories](../stories/README.md) links to it on its `Design:` line. The anchor marks the story's phone frame; each frame carries `<anchor>-<viewport>` and its drawer-open frame `<anchor>-detail-<viewport>`.
+- `boards/` holds one design-canvas file per screen. Each story has an anchor on its board, and every story in [docs/stories](../stories/README.md) links to it on its `Design:` line. The anchor marks the story's phone frame; each frame carries `<anchor>-<viewport>`, its drawer-open frame `<anchor>-detail-<viewport>` and the frame of a journey step named on its `Design:` line (` · steps: <step>, …`) `<anchor>-<step>-<viewport>`.
 - Every board has a dark twin, `<Board>Dark.dc.html`, a wrapper page that imports the light board with the dark palette, so every frame has a dark twin.
-- `boards/kit.css` holds the shared frame sizes, layouts and components every story board uses, drawn from the design tokens.
-- `npm run journeys:designs` (from `ui/`) renders each story's top-level frame (`_story`) and drawer-open frame (`detail`) in both themes at the four viewports to `docs/journeys/<cat>/<slug>/design/<step>.<theme>.<viewport>.png`.
+- `boards/kit.css` holds the shared frame sizes, layouts and components every story board uses. Its colour tokens (`--md-*`, light in `kit.css`, dark in `kit-dark.css`) are Material 3 roles generated with [`@material/material-color-utilities`](https://github.com/material-foundation/material-color-utilities) 0.3.0: the vibrant scheme of seed `#0A8FC2`, plus `ok` (`#2E9D57`) and `warn` (`#D99A00`) as custom colours harmonised with the seed. Errors use the scheme's error role and informational state its tertiary role.
+- `npm run journeys:designs` (from `ui/`) renders each story's top-level frame (`_story`), drawer-open frame (`detail`) and the frames of its named journey steps in both themes at the four viewports to `docs/journeys/<cat>/<slug>/design/<step>.<theme>.<viewport>.png`.
+- Boards set their type in Inter from `boards/inter.css` and `InterVariable.woff2` beside it, so a render looks the same on every machine.
 - Every board opens from a checkout: the design canvas reads the files in `boards/` and `./support.js`, its runtime, beside them. Open any board in a browser from a static file server rooted at `boards/`. `docs/design` is the only home of the boards.
 - [consolidation.md](consolidation.md) holds the decisions that merged earlier passes into these boards.
 - A story is built on every platform from its design: the web screen and its Storybook story, the iOS and Android screens, then the journeys.
@@ -82,5 +84,8 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | File | Shows |
 | --- | --- |
 | `canvas.json` | board placement and row titles on the design canvas |
-| `kit.css` | shared frame sizes, layouts and components of the story boards |
+| `kit.css` | the light Material 3 colour tokens and the shared frame sizes, layouts and components of the story boards |
+| `kit-dark.css` | the dark Material 3 colour tokens, linked by the story boards' `Dark` twins |
+| `inter.css`, `InterVariable.woff2` | the Inter typeface every board uses ([Inter](https://github.com/rsms/inter) 4.1) |
+| `InterVariable.LICENSE.txt` | the Inter licence (SIL Open Font License 1.1) |
 | `support.js` | the design canvas runtime |

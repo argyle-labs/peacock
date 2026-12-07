@@ -11,8 +11,8 @@ const localCdn = {
   'https://cdn.jsdelivr.net/npm/@babel/standalone@7.29.0/babel.min.js': '@babel/standalone/babel.min.js',
 };
 
-// Boards load Babel from a CDN and Inter from Google Fonts; the render serves
-// Babel from node_modules, stubs the font CSS and refuses every other request.
+// Boards load Babel from a CDN; the render serves it from node_modules and
+// refuses every request beyond that and the boards' own files.
 // page.route misses WebSockets, service workers, preconnects and WebRTC, so
 // those are blocked on the context and at launch: no hostname resolves, every
 // connection goes to a dead proxy, and RTCPeerConnection does not exist.
@@ -45,7 +45,6 @@ async function offline(context, boardsDir, refuse, stubWebRtc) {
     const url = route.request().url();
     if (localCdn[url])
       return route.fulfill({ contentType: 'text/javascript', body: readFileSync(require.resolve(localCdn[url])) });
-    if (url.startsWith('https://fonts.googleapis.com/')) return route.fulfill({ contentType: 'text/css', body: '' });
     if (url.startsWith(`${origin}/`)) {
       const file = path.join(boardsDir, path.basename(new URL(url).pathname));
       return route.fulfill({ path: file });
@@ -67,8 +66,8 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [], stubWebRt
       deviceScaleFactor: 1,
       serviceWorkers: 'block',
     });
-    // A board that needs anything beyond its own files, Babel and the font
-    // renders wrong or not at all; fail as soon as a request is refused.
+    // A board that needs anything beyond its own files and Babel renders
+    // wrong or not at all; fail as soon as a request is refused.
     let refuse;
     const refused = new Promise((_, reject) => {
       refuse = url => reject(new Error(`board requested a resource the offline render refuses: ${url}`));
@@ -88,14 +87,21 @@ const anchorName = /^[a-z0-9-]+$/;
 const storyId = /^[a-z0-9-]+\/[a-z0-9-]+$/;
 const stepName = /^(_story|[a-z0-9-]+)$/;
 
+// `Design: [Board](…/Board.dc.html#anchor)`, optionally followed by
+// ` · steps: a, b` naming the journey steps drawn in frames of their own.
 export function designLink(markdown, id) {
-  const match = /^Design:\s*\[([^\]]+)\]\(([^)#]+)#([^)]+)\)/m.exec(markdown);
+  const match = /^Design:\s*\[([^\]]+)\]\(([^)#]+)#([^)]+)\)(?:\s*·\s*steps:\s*(.+))?/m.exec(markdown);
   if (!match) return undefined;
   const board = path.basename(match[2]);
   const anchor = match[3];
+  const steps = match[4] ? match[4].split(',').map(step => step.trim()) : [];
   if (!boardName.test(board)) throw new Error(`${id}: design board ${board} must match ${boardName}`);
   if (!anchorName.test(anchor)) throw new Error(`${id}: design anchor ${anchor} must match ${anchorName}`);
-  return { label: match[1], board, anchor };
+  for (const step of steps) {
+    if (!anchorName.test(step)) throw new Error(`${id}: design step ${step} must match ${anchorName}`);
+    if (step in designSteps) throw new Error(`${id}: design step ${step} is reserved`);
+  }
+  return { label: match[1], board, anchor, steps };
 }
 
 export function inside(out, file) {
@@ -114,6 +120,9 @@ export const themes = {
 // derive from it.
 export const designViewports = { phone: 390, foldable: 690, tablet: 820, desktop: 1280 };
 
+export const viewportOfWidth = width =>
+  Object.keys(designViewports).find(name => designViewports[name] === Math.round(width));
+
 // A story's Design anchor marks its phone frame; each frame carries the anchor
 // suffixed with its viewport.
 export const viewportAnchor = (anchor, viewport) => `${anchor}-${viewport}`;
@@ -127,14 +136,20 @@ export function designTarget(out, { id, step }, theme, viewport) {
 }
 
 // Each story has a top-level frame (`_story`) and a frame with its drawer or
-// popover open (`detail`), at every design viewport.
+// popover open (`detail`), at every design viewport, plus a frame for each
+// journey step its Design line names.
 export const designSteps = { _story: '', detail: '-detail' };
 
 export function storyDesigns(root) {
+  const journeySteps = id => JSON.parse(readFileSync(path.join(root, 'journeys/steps.json'), 'utf8'))[id]?.steps ?? [];
   return storyIds(root).flatMap(id => {
     const link = designLink(readFileSync(path.join(root, 'docs/stories', `${id}.md`), 'utf8'), id);
     if (!link) return [];
-    return Object.entries(designSteps).flatMap(([step, suffix]) =>
+    const known = link.steps.length ? journeySteps(id) : [];
+    for (const step of link.steps)
+      if (!known.includes(step)) throw new Error(`${id}: design step ${step} is not one of the story's journey steps`);
+    const steps = [...Object.entries(designSteps), ...link.steps.map(step => [step, `-${step}`])];
+    return steps.flatMap(([step, suffix]) =>
       Object.keys(designViewports).map(viewport => ({
         id,
         step,
@@ -172,7 +187,7 @@ export async function renderDesigns(boardsDir, out, designs) {
       for (const [theme, boardOf] of Object.entries(themes)) {
         const frame = await frameAt(pages[theme], urlOf(boardOf(design.board)), design.anchor, refused);
         const { width } = await frame.boundingBox();
-        const viewport = Object.keys(designViewports).find(name => designViewports[name] === Math.round(width));
+        const viewport = viewportOfWidth(width);
         if (!viewport) throw new Error(`${design.id}: ${theme} frame is ${width}px wide, not a design viewport`);
         if (design.viewport && design.viewport !== viewport)
           throw new Error(`${design.id}: ${theme} frame #${design.anchor} is ${viewport}, not ${design.viewport}`);

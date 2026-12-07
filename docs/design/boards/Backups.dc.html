@@ -8,11 +8,8 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./inter.css">
 <link rel="stylesheet" href="./kit.css">
-<style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
-</style>
 </helmet>
 <span id="back-up-and-restore"></span>
 <sc-for list="{{frames}}" as="f" hint-placeholder-count="8">
@@ -93,7 +90,7 @@ const group = (label, items, act) => ({label, items, act: act || ''});
 const sig = (t, c, m) => ({t, c: c || '', m: m || ''});
 const kv = (k, v, c) => ({k, v, c: c || ''});
 const btn = (t, c) => ({t, c: c || ''});
-const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => ({anchor: story + (open ? '-detail-' : '-') + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: s === 'desktop', nav: nav(cur), m: screen(m), d: drawer(d)})));
+const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => ({anchor: story + (open ? '-detail-' : '-') + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: true, nav: nav(cur), m: screen(m), d: drawer(d)})));
 return {
 frames: frames('back-up-and-restore', 'Backups', {
   back: true, title: 'Backups of frigg', top: [btn('Back up now', 'primary')],

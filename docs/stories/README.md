@@ -7,7 +7,7 @@ Every user story, one small file each, shared by every orca client: web (peacock
 - `# Title`, then one line `As a <role>, I want to <task> so that <outcome>.`
 - `Platforms: web, iOS, Android, macOS, TUI · Starts: <state the journey starts from>`.
 - `Scope: <mvp|post-mvp|1.0|later> · <proposed|decided> · <one-line rationale>`: the story's milestone; [`docs/scope.md`](../scope.md) is generated from it.
-- `Design: [Board](../../design/boards/Board.dc.html#<slug>)`, the story's anchor on its board ([design](../design/README.md)).
+- `Design: [Board](../../design/boards/Board.dc.html#<slug>)`, the story's anchor on its board ([design](../design/README.md)), optionally followed by ` · steps: <step>, <step>` naming the journey steps drawn in frames of their own.
 - `## Acceptance criteria`: numbered steps. Each is one journey step on every platform.
 - Optional sections after the criteria: preconditions, screen states, orca tools and events, logic placement, missing in orca.
 - `## Implementation`: generated per platform; never edit it by hand.

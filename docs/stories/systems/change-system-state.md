@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a system
 
 Scope: mvp · decided · The basic safe actions (update, reboot, sleep, wake) with plan and confirmation.
 
-Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-state)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#change-system-state) · steps: step-up, applying, result
 
 ## Acceptance criteria
 

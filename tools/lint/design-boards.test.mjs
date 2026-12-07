@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { check, formatManifest, hashOf } from './design-boards.mjs';
+import { accept, check, formatManifest, hashOf, load } from './design-boards.mjs';
 
 const board = '<span id="sign-in"></span>';
 const dark = '<dc-import name="SignIn" theme="dark"></dc-import>';
@@ -48,4 +51,25 @@ test('a Design link must resolve to the board from the story file', () => {
     'docs/stories/accounts/sign-in.md': story.replace('../../design/', '../design/'),
   };
   assert.match(check(fixture({ stories })).join('\n'), /missing board \.\.\/design\/boards/);
+});
+
+test('a changed font fails until accepted, even where the text decoding of its bytes is unchanged', () => {
+  const root = mkdtempSync(join(tmpdir(), 'design-boards-'));
+  try {
+    const put = (file, data) => {
+      mkdirSync(join(root, file, '..'), { recursive: true });
+      writeFileSync(join(root, file), data);
+    };
+    put('docs/design/boards/SignIn.dc.html', board);
+    put('docs/design/boards/SignInDark.dc.html', dark);
+    put('docs/design/boards/Inter.woff2', Buffer.from([0x77, 0x4f, 0xff]));
+    put('docs/design/README.md', '`SignIn.dc.html`, `SignInDark.dc.html`');
+    put('docs/stories/accounts/sign-in.md', story);
+    accept(root, ['SignIn.dc.html', 'SignInDark.dc.html', 'Inter.woff2']);
+    assert.deepEqual(check(load(root)), []);
+    put('docs/design/boards/Inter.woff2', Buffer.from([0x77, 0x4f, 0xfe]));
+    assert.match(check(load(root)).join('\n'), /Inter.woff2: this board changed/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

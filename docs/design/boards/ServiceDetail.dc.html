@@ -8,14 +8,11 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./inter.css">
 <link rel="stylesheet" href="./kit.css">
-<style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
-</style>
 </helmet>
 <span id="control-a-service"></span>
-<sc-for list="{{controlAService}}" as="f" hint-placeholder-count="8">
+<sc-for list="{{controlAService}}" as="f" hint-placeholder-count="20">
 <span id="{{f.anchor}}"></span>
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
@@ -145,7 +142,7 @@
 </div>
 </sc-for>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":15536}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":27188}}'>
 class Component extends DCLogic {
 renderVals() {
 const sizes = ['phone', 'foldable', 'tablet', 'desktop'];
@@ -158,10 +155,13 @@ const group = (label, items, act) => ({label, items, act: act || ''});
 const sig = (t, c, m) => ({t, c: c || '', m: m || ''});
 const kv = (k, v, c) => ({k, v, c: c || ''});
 const btn = (t, c) => ({t, c: c || ''});
-const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => ({anchor: story + (open ? '-detail-' : '-') + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: s === 'desktop', nav: nav(cur), m: screen(m), d: drawer(d)})));
+const frame = (prefix, s, open, cur, m, d) => ({anchor: prefix + '-' + s, cls: 'frame ' + s + (s === 'phone' ? '' : ' wide') + (open ? ' open' : ''), open, side: true, nav: nav(cur), m: screen(m), d: drawer(d)});
+const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => frame(story + (open ? '-detail' : ''), s, open, cur, m, d)));
+const stepFrames = (story, step, cur, m, d) => sizes.map(s => frame(story + '-' + step, s, Boolean(d), cur, m, d));
+const sonarr = o => Object.assign({back: true, title: 'sonarr', sub: 'service on frigg'}, o);
+const update = row({name: 'Update to 4.0.12', dot: 'none', state: 'available', sc: 'info', act: 'Update'});
 return {
-controlAService: frames('control-a-service', 'Systems', {
-  back: true, title: 'sonarr', sub: 'service on frigg',
+controlAService: frames('control-a-service', 'Systems', sonarr({
   groups: [
     group('Status', [
       row({name: 'sonarr', state: 'running', sc: 'ok', sigs: [sig('0 restarts today'), sig('0 errors')]})
@@ -169,17 +169,41 @@ controlAService: frames('control-a-service', 'Systems', {
     group('Actions', [
       row({name: 'Stop', dot: 'none', cls: 'sel', act: 'Stop'}),
       row({name: 'Restart', dot: 'none', act: 'Restart'}),
-      row({name: 'Update to 4.0.12', dot: 'none', state: 'available', sc: 'info', act: 'Update'})
+      update
     ])
   ]
-}, {
+}), {
   title: 'Stop sonarr on frigg?',
   blocks: [
     blk({text: 'sonarr stops on frigg. Imports pause until it starts again.'}),
     blk({kvs: [kv('Service', 'sonarr'), kv('System', 'frigg'), kv('Running for', '3 days')]})
   ],
   actions: [btn('Cancel'), btn('Stop', 'danger')]
-}),
+}).concat(
+  stepFrames('control-a-service', 'busy', 'Systems', sonarr({
+    groups: [
+      group('Status', [row({name: 'sonarr', dot: 'info', state: 'stopping', sc: 'info', reason: 'Stop requested by scott · 4s ago', sigs: [sig('Imports paused')]})]),
+      group('Actions', [row({name: 'Start', dot: 'none', reason: 'Available once sonarr has stopped'})])
+    ]
+  })),
+  stepFrames('control-a-service', 'stopped', 'Systems', sonarr({
+    groups: [
+      group('Status', [row({name: 'sonarr', dot: 'off', state: 'stopped', reason: 'Stopped by scott · 1m ago', sigs: [sig('Imports paused')]})]),
+      group('Actions', [row({name: 'Start', dot: 'none', cls: 'sel', act: 'Start'}), update])
+    ]
+  })),
+  stepFrames('control-a-service', 'failed', 'Systems', sonarr({
+    banner: {t: 'Stop failed: unit busy', c: 'err'},
+    groups: [
+      group('Status', [row({name: 'sonarr', state: 'running', sc: 'ok', reason: 'Still running · systemd refused the stop while an import holds the unit', rc: 'err', sigs: [sig('0 restarts today'), sig('0 errors')]})]),
+      group('Actions', [
+        row({name: 'Stop', dot: 'none', cls: 'sel', act: 'Stop'}),
+        row({name: 'Restart', dot: 'none', act: 'Restart'}),
+        update
+      ])
+    ]
+  }))
+),
 runAToolAction: frames('run-a-tool-action', 'Tools', {
   back: true, title: 'plex', sub: 'tool · 2 instances',
   summary: {b: '1 instance unreachable', c: 'err', t: '· njord', act: 'Show'},

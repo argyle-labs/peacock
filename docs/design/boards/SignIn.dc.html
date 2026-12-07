@@ -8,11 +8,8 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./inter.css">
 <link rel="stylesheet" href="./kit.css">
-<style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
-</style>
 </helmet>
 <span id="sign-in"></span>
 <sc-for list="{{frames}}" as="f" hint-placeholder-count="8">
@@ -26,7 +23,7 @@
           <div style="font-size: 24px; font-weight: 600">Sign in to orca</div>
           <div role="alert" class="banner err">invalid username or password</div>
           <div class="field"><label for="u">Username</label><input id="u" class="input" value="operator" autocomplete="username"></div>
-          <div class="field"><label for="p">Password</label><input id="p" class="input" type="password" value="password" autocomplete="current-password" aria-invalid="true" style="border-color: var(--err)"></div>
+          <div class="field"><label for="p">Password</label><input id="p" class="input" type="password" value="password" autocomplete="current-password" aria-invalid="true" style="border-color: var(--md-error)"></div>
           <button class="btn primary" style="min-height: 50px">Sign in</button>
           <p class="text">No account? <a href="#">Create one</a></p>
         </form>

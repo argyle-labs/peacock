@@ -92,7 +92,10 @@ export function check({ boards, readme: index, manifest, stories }) {
 export function load(root) {
   const dir = join(root, boardsDir);
   const boards = Object.fromEntries(
-    readdirSync(dir).map(name => [name, readFileSync(join(dir, name), 'utf8')]),
+    readdirSync(dir).map(name => [
+      name,
+      readFileSync(join(dir, name), name.endsWith('.woff2') ? undefined : 'utf8'),
+    ]),
   );
   const stories = {};
   const walk = d => {

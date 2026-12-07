@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on a service
 
 Scope: mvp · decided · The safe start, stop, restart and update actions on a service or container, with confirmation.
 
-Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#control-a-service)
+Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#control-a-service) · steps: busy, stopped, failed
 
 ## Acceptance criteria
 

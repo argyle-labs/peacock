@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on the systems li
 
 Scope: mvp · decided · Drill into one system's health, workloads and its alerts.
 
-Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#open-a-system) · steps: resources, history-and-logs, section-error
 
 ## Acceptance criteria
 
