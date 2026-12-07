@@ -176,6 +176,26 @@ async function frameAt(page, url, anchor, refused) {
   return frame;
 }
 
+// A board's list clips what does not fit above the frame's bottom or its
+// navigation bar. A frame has to end on a block edge: no block may cross the
+// clip, and no section heading may be left showing without its content.
+function clippedBlock(frame) {
+  const describe = block => block.textContent.trim().replace(/\s+/g, ' ').slice(0, 60);
+  for (const list of frame.querySelectorAll('.list')) {
+    const edge = list.getBoundingClientRect().bottom;
+    for (const block of list.querySelectorAll(':scope > *, .item, .row')) {
+      const { top, bottom, height } = block.getBoundingClientRect();
+      if (height && top < edge - 1 && bottom > edge + 1) return describe(block);
+    }
+    for (const heading of list.querySelectorAll(':scope > .section')) {
+      const content = heading.nextElementSibling;
+      if (heading.getBoundingClientRect().bottom <= edge && content && content.getBoundingClientRect().top >= edge - 1)
+        return describe(heading);
+    }
+  }
+  return undefined;
+}
+
 export async function renderDesigns(boardsDir, out, designs) {
   for (const design of designs) {
     if (!boardName.test(design.board)) throw new Error(`${design.id}: design board ${design.board} must match ${boardName}`);
@@ -193,6 +213,8 @@ export async function renderDesigns(boardsDir, out, designs) {
         if (!viewport) throw new Error(`${design.id}: ${theme} frame is ${width}px wide, not a design viewport`);
         if (design.viewport && design.viewport !== viewport)
           throw new Error(`${design.id}: ${theme} frame #${design.anchor} is ${viewport}, not ${design.viewport}`);
+        const cut = await frame.evaluate(clippedBlock);
+        if (cut) throw new Error(`${design.id}: ${theme} frame #${design.anchor} cuts "${cut}" at the bottom of its list`);
         const target = designTarget(out, design, theme, viewport);
         mkdirSync(path.dirname(target), { recursive: true });
         await frame.screenshot({ path: target, animations: 'disabled' });

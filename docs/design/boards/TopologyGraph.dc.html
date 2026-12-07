@@ -99,7 +99,7 @@ const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s =
 return {
 frames: frames('see-topology', 'Topology', {
   title: 'Topology',
-  summary: {b: 'willow is down', c: 'err', t: '· takes 3 down with it', act: 'Highlight'},
+  summary: {b: 'willow is down', c: 'err', t: '· takes 3 down with it · 3 up', act: 'Highlight'},
   chips: [{t: 'List', on: 'true'}, {t: 'Graph', on: 'false'}],
   groups: [
     group('Root cause', [
@@ -112,11 +112,6 @@ frames: frames('see-topology', 'Topology', {
     ]),
     group('Stale', [
       row({name: 'hemlock', kind: 'host', dot: 'muted', state: 'stale', reason: 'Last report 40m ago'})
-    ]),
-    group('Up', [
-      row({name: 'frigg', kind: 'host', state: 'up'}),
-      row({name: 'thor', kind: 'host', state: 'up'}),
-      row({name: 'maple', kind: 'storage', state: 'up'})
     ])
   ]
 }, {

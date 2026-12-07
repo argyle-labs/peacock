@@ -189,6 +189,18 @@ it('fails a design whose frame is drawn at another viewport than its anchor decl
   }
 });
 
+it('fails a design whose list cuts a block or leaves a heading without its content', async () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
+  const design = anchor => [{ id: 'a/b', step: '_story', board: 'Cut.dc.html', anchor, viewport: 'phone' }];
+  try {
+    await assert.rejects(renderDesigns(fixtures, out, design('cut-row')), /light frame #cut-row cuts "crosses the edge" at the bottom of its list/);
+    await assert.rejects(renderDesigns(fixtures, out, design('cut-heading')), /cuts "Orphan heading"/);
+    assert.equal((await renderDesigns(fixtures, out, design('cut-none'))).length, 2);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
 it('fails a design whose board has no frame at its anchor', async () => {
   const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
   try {

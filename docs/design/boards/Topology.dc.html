@@ -110,9 +110,6 @@ frames: frames('check-mount-health', 'Topology', {
     ]),
     group('hemlock', [
       row({name: '/home/media', dot: 'muted', state: 'stale', reason: 'hemlock last reported 2h ago', sigs: [sig('maple:/media')]})
-    ]),
-    group('thor', [
-      row({name: '/data/media', state: 'ok', sigs: [sig('maple:/media')]})
     ])
   ]
 }, {

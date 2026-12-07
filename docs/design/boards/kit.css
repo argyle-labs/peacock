@@ -145,11 +145,13 @@ button:disabled{opacity:.38;cursor:not-allowed}
 .tabs button[aria-selected=true]::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--md-primary)}
 .sticky{margin-top:auto;display:flex;align-items:center;gap:8px;padding:12px 12px 12px 20px;border-radius:20px;background:var(--md-surface-container-high);box-shadow:0 2px 6px 2px color-mix(in srgb,var(--md-shadow) 12%,transparent)}
 .sticky>span{flex:1;font-weight:600}
-.phone .sticky{flex-wrap:wrap;padding:12px}
-.phone .sticky>span{flex-basis:100%;padding:4px 8px 0}
-.phone .sticky .btn{flex:1}
+.phone .sticky,.open.foldable .sticky{flex-wrap:wrap;padding:12px}
+.phone .sticky>span,.open.foldable .sticky>span{flex-basis:100%;padding:4px 8px 0}
+.phone .sticky .btn,.open.foldable .sticky .btn{flex:1}
 .check{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--md-primary)}
 .item .btn{min-height:40px;padding:0 16px}
 .open.foldable .list{padding:0 16px 16px}
 .open.foldable .head .meta,.open.foldable .item .btn{display:none}
+.open.foldable .name{-webkit-line-clamp:3}
+.open.foldable .item{padding:10px 0}
 .code{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--md-on-surface-variant)}

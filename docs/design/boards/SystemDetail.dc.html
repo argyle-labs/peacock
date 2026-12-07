@@ -439,15 +439,12 @@ cleanUpDisk: frames('clean-up-disk', 'Systems', Object.assign({}, frigg, {
     ]),
     group('Folder locks', [
       row({name: '/data/media/incoming', dot: 'none', kind: 'yours', reason: 'Until 18:00 · import in progress', act: 'Remove'})
-    ]),
-    group('Auto cleanup', [
-      row({name: 'Off', dot: 'none', reason: 'Set by fleet policy · plans need a grant holder to apply'})
     ])
   ]
 }), {
   title: 'Cleanup dry run', pill: {t: 'high risk', c: 'err'},
   blocks: [
-    blk({kvs: [kv('Frees', '180 GB'), kv('Items', '3 to delete · 2 skipped')]}),
+    blk({kvs: [kv('Frees', '180 GB'), kv('Items', '3 to delete · 2 skipped'), kv('Auto cleanup', 'off · fleet policy')]}),
     blk({h: 'Will delete', kvs: [kv('media/tv/.trash', '120 GB · 30 d'), kv('downloads/done', '52 GB · 12 d'), kv('log/old', '8 GB · 40 d')]}),
     blk({h: 'Skipped', kvs: [kv('media/incoming', 'locked by scott', 'warn'), kv('builds/cache', 'held by a build', 'warn')]}),
     blk({text: 'Running asks for your authenticator code.'})

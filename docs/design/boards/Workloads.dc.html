@@ -172,10 +172,8 @@ seeSystems: frames('see-systems', 'Systems', {
   groups: [group('', [
     row({name: 'loki', kind: 'host', dot: 'err', state: 'unreachable', sc: 'crit', reason: 'Last seen 3h ago', rc: 'err', sigs: [sig('disk —'), sig('0 alerts'), sig('0.2.5')]}),
     row({name: 'frigg', kind: 'host', dot: 'warn', state: 'up', reason: 'Disk 91% on /data', rc: 'warn', cls: 'sel', sigs: [sig('disk 91%', 'warn', '91%'), sig('2 alerts', 'err'), sig('0.2.5'), sig('update 0.2.6-rc.3', 'info')]}),
-    row({name: 'baldur', kind: 'lxc', state: 'up', cls: 'sub', sigs: [sig('disk 40%', '', '40%'), sig('0 alerts')]}),
     row({name: 'thor', kind: 'host', state: 'up', sigs: [sig('disk 38%', '', '38%'), sig('0 alerts'), sig('0.2.6-rc.3')]}),
-    row({name: 'freyr', kind: 'lxc', state: 'up', cls: 'sub', sigs: [sig('disk 22%', '', '22%'), sig('0 alerts')]}),
-    row({name: 'mint', kind: 'host · workstation', dot: 'off', state: 'asleep', sigs: [sig('disk 55%', '', '55%'), sig('0 alerts'), sig('0.2.6-rc.3')]})
+    row({name: 'freyr', kind: 'lxc', state: 'up', cls: 'sub', sigs: [sig('disk 22%', '', '22%'), sig('0 alerts')]})
   ])]
 }, {
   title: 'frigg', pill: {t: 'up', c: ''},
