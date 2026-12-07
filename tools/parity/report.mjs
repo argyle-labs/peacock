@@ -1,4 +1,4 @@
-import { SURFACES, failures } from './matrix.mjs';
+import { SURFACES, failures, warnings } from './matrix.mjs';
 
 const escapeHtml = text =>
   String(text).replace(
@@ -23,6 +23,14 @@ const stepCell = (row, surface) => {
 const header = first =>
   `<tr>${first.map(name => `<th>${escapeHtml(name)}</th>`).join('')}${SURFACES.map(surface => `<th>${surface}</th>`).join('')}</tr>`;
 
+const list = items =>
+  items
+    .map(
+      item =>
+        `<li><b>${escapeHtml(`${item.story} / ${item.step} / ${item.surface}`)}</b>: ${escapeHtml(item.cause)}</li>`,
+    )
+    .join('') || '<li>none</li>';
+
 export function renderReport({ meta, rows, summary }) {
   const verdictRows = Object.entries(summary.verdicts)
     .map(
@@ -33,20 +41,15 @@ export function renderReport({ meta, rows, summary }) {
   const stepRows = rows
     .map(
       row =>
-        `<tr><td>${escapeHtml(row.story)}</td><td>${escapeHtml(row.step)}${row.mutates ? ' <em>mutates</em>' : ''}</td><td><code>${escapeHtml(row.verb ?? '')}</code></td>${SURFACES.map(surface => stepCell(row, surface)).join('')}</tr>`,
+        `<tr><td>${escapeHtml(row.story)}${row.tier ? ` <em>${escapeHtml(row.tier)}</em>` : ''}</td><td>${escapeHtml(row.step)}${row.mutates ? ' <em>mutates</em>' : ''}</td><td><code>${escapeHtml(row.verb ?? '')}</code></td>${SURFACES.map(surface => stepCell(row, surface)).join('')}</tr>`,
     )
     .join('');
-  const failed = failures(rows)
-    .map(
-      failure =>
-        `<li><b>${escapeHtml(`${failure.story} / ${failure.step} / ${failure.surface}`)}</b>: ${escapeHtml(failure.cause)}</li>`,
-    )
-    .join('');
-  return `<!doctype html><meta charset="utf-8"><title>Story parity</title>
-<style>body{font:14px system-ui;margin:24px;background:#111;color:#eee}table{border-collapse:collapse;margin-bottom:32px}th,td{border:1px solid #333;padding:6px 8px;vertical-align:top;text-align:left}td small{display:block;color:#9ab;max-width:260px}img{display:block;width:200px;margin-top:6px;border:1px solid #333;border-radius:4px}.s{font-weight:600}.pass{color:#4caf50}.fail{color:#ff5070}.skip,.partial{color:#e0b040}.n-a,.pending{color:#888}.handoff-web{color:#7ab0ff}em{color:#e0b040;font-size:12px}</style>
-<h1>Story parity</h1>
+  return `<!doctype html><meta charset="utf-8"><title>Story-surface check</title>
+<style>body{font:14px system-ui;margin:24px;background:#111;color:#eee}table{border-collapse:collapse;margin-bottom:32px}th,td{border:1px solid #333;padding:6px 8px;vertical-align:top;text-align:left}td small{display:block;color:#9ab;max-width:260px}img{display:block;width:200px;margin-top:6px;border:1px solid #333;border-radius:4px}.s{font-weight:600}.pass{color:#4caf50}.fail{color:#ff5070}.warn,.skip,.partial{color:#e0b040}.n-a,.pending{color:#888}.handoff-web{color:#7ab0ff}em{color:#e0b040;font-size:12px}</style>
+<h1>Story-surface check</h1>
 <p>${escapeHtml(`${meta.base} · target ${meta.target} · ${meta.execute ? 'execute' : 'read-only'} · ${meta.startedAt}`)}</p>
 <h2>Stories</h2><table>${header(['story'])}${verdictRows}</table>
 <h2>Steps</h2><table>${header(['story', 'step', 'verb'])}${stepRows}</table>
-<h2>Failures</h2><ul>${failed || '<li>none</li>'}</ul>`;
+<h2>Failures</h2><ul>${list(failures(rows))}</ul>
+<h2>Warnings</h2><ul>${list(warnings(rows))}</ul>`;
 }

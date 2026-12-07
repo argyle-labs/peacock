@@ -27,7 +27,7 @@
     "journeys:approve": "node ../tools/journeys/approve.mjs",
     "journeys:ca": "node ../tools/journeys/dev-ca.mjs",
     "journeys:hierarchy": "node ../tools/journeys/hierarchy.mjs",
-    "parity": "node ../tools/parity/run.mjs",
+    "story-surfaces": "node ../tools/parity/run.mjs",
     "journeys:mock-server":"node --experimental-strip-types --no-warnings ../tools/journeys/mock-server.mjs",
     "test:tools": "node --experimental-strip-types --no-warnings --test \"../tools/**/*.test.mjs\"",
     "lint": "eslint . && npm run lint:design && npm run journeys:coverage && npm run lint:stories && npm run lint:scope",

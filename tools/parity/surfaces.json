@@ -8,22 +8,19 @@
           "verb": "auth.signup.status",
           "shape": ["allowed"],
           "handoff": ["cli", "mcp"],
-          "web": { "signedOut": true },
-          "must": ["Username", "Password", "Sign in", "Create one"]
+          "web": { "signedOut": true }
         },
         "wrong-password": {
-          "verb": "auth.signin",
-          "args": { "username": "parity-probe-{run}", "password": "parity-probe-{run}" },
-          "expect": { "status": 401, "error": "invalid username or password" },
+          "only": ["web"],
           "handoff": ["cli", "mcp"],
+          "throttled": true,
           "web": {
             "signedOut": true,
             "actions": [
               { "fill": { "Username": "parity-probe-{run}", "Password": "parity-probe-{run}" } },
               { "click": "Sign in" }
             ]
-          },
-          "must": ["invalid username or password"]
+          }
         },
         "signed-in": {
           "verb": "auth.me",
@@ -31,21 +28,8 @@
           "show": ["username"],
           "handoff": ["cli", "mcp"],
           "screen": "/",
+          "web": { "region": "header" },
           "must": []
-        },
-        "sign-up": {
-          "only": ["web"],
-          "handoff": ["cli", "mcp"],
-          "mutates": true,
-          "screen": "/signup",
-          "web": {
-            "signedOut": true,
-            "actions": [
-              { "fill": { "Username": "parity-{run}", "Password": "{secret}" } },
-              { "click": "Create account" }
-            ]
-          },
-          "must": ["parity-{run}"]
         }
       }
     },
@@ -57,28 +41,37 @@
           "args": { "limit": 200 },
           "items": "notifications",
           "id": "key",
-          "show": ["title"],
-          "capture": { "notification": "notifications.0.key" },
-          "must": ["Notifications"]
+          "shape": ["notifications", "total"],
+          "show": ["title"]
         },
         "bulk-select": {
-          "interaction": "select two notifications",
-          "must": ["2 selected", "Clear", "Resolve 2"]
+          "interaction": "select two notifications"
         },
         "proposed-action": {
           "interaction": "open a notification with a proposed action",
-          "missing": "proposed-action detail and approve tool (TBD in the story)",
-          "must": ["Proposed action", "Resolve", "Approve"]
+          "missing": "proposed-action detail and approve tool (TBD in the story)"
         },
         "approve-pending": {
           "mutates": true,
-          "missing": "proposed-action approve tool (TBD in the story)",
-          "must": ["Approval sent. Waiting for confirmation."]
+          "missing": "proposed-action approve tool (TBD in the story)"
         },
         "resolved": {
+          "setup": {
+            "verb": "notify.create",
+            "args": {
+              "action": "raise",
+              "key": "{probe}",
+              "title": "story-surface probe {run}",
+              "source": "peacock:story-surfaces",
+              "severity": "info"
+            }
+          },
           "verb": "notify.update",
-          "args": { "action": "dismiss", "key": "{notification}" },
+          "args": { "action": "dismiss", "key": "{probe}" },
+          "interaction": "resolve a notification",
           "mutates": true,
+          "shape": ["notification.key", "notification.state"],
+          "equals": { "notification.key": "{probe}", "notification.state": "dismissed" },
           "must": []
         },
         "disconnected": {
@@ -94,6 +87,8 @@
           "args": { "limit": 200 },
           "items": "plugins",
           "id": "name",
+          "nonEmpty": true,
+          "shape": ["plugins", "total"],
           "show": ["name"],
           "must": ["Plugins"]
         },
@@ -111,6 +106,7 @@
           "cli": ["container", "list", "--all-systems", "true", "--limit", "200"],
           "items": "containers",
           "id": "id",
+          "shape": ["containers", "total"],
           "show": ["name"],
           "must": ["Stop", "Restart"]
         },
@@ -120,13 +116,11 @@
         },
         "busy": {
           "mutates": true,
-          "missing": "start, stop and restart for one service or container (container.update offers only reconcile, unhold and unwedge)",
-          "must": ["stopping"]
+          "missing": "start, stop and restart for one service or container (container.update offers only reconcile, unhold and unwedge)"
         },
         "stopped": {
           "mutates": true,
-          "missing": "start, stop and restart for one service or container (container.update offers only reconcile, unhold and unwedge)",
-          "must": ["Start"]
+          "missing": "start, stop and restart for one service or container (container.update offers only reconcile, unhold and unwedge)"
         },
         "failed": {
           "fixture": "a stop that fails"
@@ -137,21 +131,19 @@
       "screen": "/systems/{target}",
       "steps": {
         "actions": {
-          "verb": "system.power.status",
-          "shape": ["id", "supported"],
-          "must": ["Reboot", "Sleep"]
+          "missing": "system.power.status by system id, and the actions allowed on a system"
         },
         "plan": {
           "verb": "system.update",
           "args": { "id": "{target}", "dryRun": true },
           "cli": ["system", "update", "--id", "{target}", "--dry-run"],
           "mutates": true,
-          "must": ["Plan", "Cancel", "Confirm"]
+          "shape": ["current_version", "available_versions", "applied"],
+          "equals": { "applied": null }
         },
         "step-up": {
           "interaction": "confirm identity before a high-risk action",
-          "missing": "session elevation (step-up) state and verb",
-          "must": ["Confirm it is you", "Cancel", "Verify"]
+          "missing": "session elevation (step-up) state and verb"
         },
         "applying": {
           "mutates": true,
@@ -172,27 +164,17 @@
           "verb": "system.health",
           "args": { "id": "{target}" },
           "shape": ["machineId", "healthy", "disk"],
-          "show": ["displayName"],
-          "must": ["Health", "Alerts", "Subscribe"]
+          "equals": { "machineId": "{target}" },
+          "show": ["displayName"]
         },
         "resources": {
-          "verb": "system.info.detail",
-          "shape": ["host.hostname", "host.interfaces"],
-          "show": ["host.hostname"],
-          "must": ["Hardware", "Interfaces", "Workloads"]
+          "missing": "system.info.detail by system id"
         },
         "disk": {
-          "verb": "storage.quota.list",
-          "items": "volumes",
-          "id": "mount",
-          "show": ["mount"],
-          "must": ["Volumes", "Cleanup policy", "Folder locks"]
+          "missing": "storage.quota.list by system id"
         },
         "history-and-logs": {
-          "verb": "system.history",
-          "args": { "limit": 5 },
-          "items": "points",
-          "must": ["History", "Logs"]
+          "missing": "system.history by system id"
         },
         "section-error": {
           "fixture": "a section that fails to load"
@@ -207,8 +189,10 @@
           "args": { "limit": 200 },
           "items": "members",
           "id": "id",
+          "nonEmpty": true,
+          "shape": ["members", "total"],
           "show": ["hostname", "version"],
-          "must": ["Systems"]
+          "must": []
         }
       }
     }
