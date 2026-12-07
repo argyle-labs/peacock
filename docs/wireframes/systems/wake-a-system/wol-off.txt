@@ -1,0 +1,10 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| odin  workstation  (●) up            |
+|--------------------------------------|
+| Power                                |
+| Wake-on-LAN      off                 |
+| Wired interface  enp5s0              |
+|                                      |
+| [Arm wake-on-LAN]                    |
++--------------------------------------+

@@ -1,0 +1,11 @@
++--------------------------------------+
+| < Systems                            |
+| odin  workstation  (○) asleep        |
+|--------------------------------------|
+| [Wake now]                           |
+| Sent from thor on the same LAN       |
+|--------------------------------------|
+| Power                                |
+| Went to sleep    02:14               |
+| Wake-on-LAN      armed · enp5s0      |
++--------------------------------------+

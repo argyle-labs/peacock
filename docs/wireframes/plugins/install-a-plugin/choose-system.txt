@@ -1,0 +1,11 @@
++--------------------------------------+
+| Plugins          [ Installed | Add ] |
+|--------------------------------------|
+| Install penguin on                   |
+| (o) odin    workstation    fits      |
+| ( ) thor    host           fits      |
+| (-) frigg   hypervisor               |
+|     No graphical seat                |
+|--------------------------------------|
+| [Cancel]                      [Next] |
++--------------------------------------+

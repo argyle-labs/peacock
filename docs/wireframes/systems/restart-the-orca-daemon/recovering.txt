@@ -1,0 +1,9 @@
++--------------------------------------+
+| < Systems                            |
+| freyr  lxc  (◐) restarting           |
+|--------------------------------------|
+| Restarting orca on freyr via frigg   |
+| 1. (●) reach freyr through frigg     |
+| 2. (◐) start orca-daemon             |
+| 3. ( ) wait for daemon to report up  |
++--------------------------------------+

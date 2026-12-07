@@ -1,0 +1,11 @@
++--------------------------------------+
+| Plugins          [ Installed | Add ] |
+|--------------------------------------|
+| penguin   0.4.1                      |
+| Linux workstation care               |
+| signed by argyle-labs     [Install]  |
+|--------------------------------------|
+| nut   0.3.0                          |
+| UPS monitoring with NUT              |
+| signed by argyle-labs     [Install]  |
++--------------------------------------+

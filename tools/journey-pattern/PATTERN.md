@@ -21,7 +21,7 @@ Platform-neutral, one copy, published by peacock and pinned by release tag (see 
 | Chrome | `journeys/chrome.json` | the navigation chrome texts the content check drops, keyed by `web.desktop`, `web.tablet`, `web.foldable`, `web.phone`, `ios`, `android`, `macos`, `tui` |
 | Coverage | `journeys/coverage.json` | per story and platform, the build state, until it is retired (see What it replaces) |
 | Wireframes | `docs/wireframes/<cat>/<slug>/<step>.txt` and `.svg` | one low-fidelity frame per step |
-| Gates | `journeys/gates.json` | which adoption gates are on (see Wireframes) |
+| Gates | `journeys/gates.json` | which adoption gates are on (see Wireframes and Design) |
 | Retired | `journeys/retired.json` | retired story ids and why (see Retired stories) |
 
 A story id is `<cat>/<slug>`. A step name matches `[a-z0-9-]+`. A platform with one viewport is keyed by its name alone; one with several is keyed `<platform>.<viewport>`. Web's keys are `web.phone`, `web.foldable`, `web.tablet` and `web.desktop`.
@@ -48,6 +48,8 @@ Every step goes through three stages, in this order:
 3. **Implementation**: the platform's screenshot of the step, in every declared theme × viewport.
 
 A stage is **complete** for a step when every required image exists, **partial** when some do, and **not started** when none do.
+
+**Design adoption.** While `journeys/gates.json` sets `"designs": "warn"`, a missing MVP design warns instead of failing, and the web board renderer reports a story whose board has its anchor but no frames yet as *design pending* and skips it. A story that has frames, or names step frames on its `Design:` line, still fails on any missing or cut frame. Without the key, or at `"fail"`, missing designs fail.
 
 ## Wireframes
 

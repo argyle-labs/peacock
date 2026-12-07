@@ -54,7 +54,9 @@ it('reads the journey steps a Design line draws in frames of their own and refus
   assert.throws(() => designLink('Design: [X](../X.dc.html#x) · steps: busy, failed, busy', 'a/b'), /design step busy is named twice/);
 });
 
-it('lists a design for every committed design image and an image for every listed design', () => {
+// A story with no committed design at all is design pending; the renderer
+// decides that from the board and gates.json.
+it('lists a design for every committed design image, and a story with any design has them all', () => {
   const journeys = path.join(repoRoot, 'docs/journeys');
   const committed = readdirSync(journeys, { recursive: true })
     .filter(file => /\/design\/[^/]+\.png$/.test(file))
@@ -64,8 +66,10 @@ it('lists a design for every committed design image and an image for every liste
     .flatMap(design => Object.keys(themes).map(theme => path.relative(journeys, designTarget(journeys, design, theme, design.viewport))))
     .map(file => file.split(path.sep).join('/'))
     .sort();
-  assert.ok(listed.length > 0);
-  assert.deepEqual(committed, listed);
+  const story = file => file.split('/design/')[0];
+  const drawn = new Set(committed.map(story));
+  assert.ok(drawn.size > 0);
+  assert.deepEqual(committed, listed.filter(file => drawn.has(story(file))));
 });
 
 it('lists the top-level and detail frame of each story at every viewport, phone first', () => {
@@ -76,7 +80,15 @@ it('lists the top-level and detail frame of each story at every viewport, phone 
   };
   put('docs/stories/accounts/sign-in.md', '# Sign in\n\nDesign: [SignIn](../../design/boards/SignIn.dc.html#sign-in)\n');
   put('docs/stories/fleet/no-design.md', '# None\n');
-  const design = (step, anchor, viewport) => ({ id: 'accounts/sign-in', step, board: 'SignIn.dc.html', anchor, viewport });
+  const design = (step, anchor, viewport) => ({
+    id: 'accounts/sign-in',
+    step,
+    board: 'SignIn.dc.html',
+    anchor,
+    viewport,
+    story: 'sign-in',
+    declared: false,
+  });
   assert.deepEqual(storyDesigns(root), [
     design('_story', 'sign-in-phone', 'phone'),
     design('_story', 'sign-in-foldable', 'foldable'),
@@ -121,6 +133,7 @@ it('adds a frame at every viewport for each journey step a story draws on its ow
     ],
   );
   assert.equal(designs.length, 16);
+  assert.ok(designs.every(design => design.story === 'control' && design.declared));
   put('docs/stories/services/control.md', link('busy, gone'));
   assert.throws(() => storyDesigns(root), /services\/control: design step gone is not one of the story's journey steps/);
 });

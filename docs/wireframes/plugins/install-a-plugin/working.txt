@@ -1,0 +1,9 @@
++--------------------------------------+
+| Plugins          [ Installed | Add ] |
+|--------------------------------------|
+| (●) penguin 0.4.1 on odin: working   |
+| Tools      14 of 14 respond          |
+| Checks     9 of 9 pass               |
+| Helper     trusted                   |
+| Audit record                         |
++--------------------------------------+

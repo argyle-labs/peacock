@@ -1,0 +1,12 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| odin  workstation  (●) up            |
+|--------------------------------------|
+| (●) Reboot applied on odin           |
+| 07:31 · 1 min 50 s                   |
+|--------------------------------------|
+| (●) Kernel 6.12.1 running            |
+| (●) NVIDIA module and userspace      |
+|     both 570.86                      |
+| Audit record                         |
++--------------------------------------+

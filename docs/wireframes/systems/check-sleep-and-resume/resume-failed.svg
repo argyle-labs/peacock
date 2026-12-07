@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="312" viewBox="0 0 360 312">
+<rect width="360" height="312" fill="#ffffff"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
+<text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
+<text x="12" y="44" xml:space="preserve">| &lt; Systems                [Actions v] |</text>
+<text x="12" y="62" xml:space="preserve">| odin  workstation  (●) up            |</text>
+<text x="12" y="80" xml:space="preserve">| [Resume failed]                      |</text>
+<text x="12" y="98" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="116" xml:space="preserve">| Power                                |</text>
+<text x="12" y="134" xml:space="preserve">| Last resume      failed · 07:42      |</text>
+<text x="12" y="152" xml:space="preserve">| Reason           GPU did not resume; |</text>
+<text x="12" y="170" xml:space="preserve">|                  rebooted at 07:44   |</text>
+<text x="12" y="188" xml:space="preserve">| Events                               |</text>
+<text x="12" y="206" xml:space="preserve">|   07:42  resume started              |</text>
+<text x="12" y="224" xml:space="preserve">|   07:43  GPU timeout                 |</text>
+<text x="12" y="242" xml:space="preserve">|   07:44  boot                        |</text>
+<text x="12" y="260" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="278" xml:space="preserve">| [Diagnose]                           |</text>
+<text x="12" y="296" xml:space="preserve">+--------------------------------------+</text>
+</g>
+</svg>

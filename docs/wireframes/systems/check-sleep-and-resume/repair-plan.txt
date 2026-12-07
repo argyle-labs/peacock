@@ -1,0 +1,12 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| odin  workstation  (●) up            |
+|--------------------------------------|
+| Restore display on odin              |
+| Plan                     [RISK: low] |
+| 1. set DP-1 to 144 Hz                |
+| 2. turn HDR on for DP-1              |
+| Remediation      ask first (fleet)   |
+|--------------------------------------|
+| [Cancel]                   [Confirm] |
++--------------------------------------+

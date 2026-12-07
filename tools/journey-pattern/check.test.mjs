@@ -216,6 +216,16 @@ it('uses a step design before the _story fallback, per theme', () => {
   assert.deepEqual(gapsOf(files).errors, []);
 });
 
+it('warns on a missing mvp design while the designs gate is warn', () => {
+  const files = allFiles('accounts/sign-in', ['empty']);
+  files.delete('docs/journeys/accounts/sign-in/design/_story.dark.phone.png');
+  assert.deepEqual(gapsOf(files, { gates: { designs: 'warn' } }), {
+    errors: [],
+    warnings: ['accounts/sign-in: empty: no dark phone design'],
+  });
+  assert.deepEqual(gapsOf(files, { gates: { designs: 'fail' } }).errors, ['accounts/sign-in: empty: no dark phone design']);
+});
+
 it('warns on a missing wireframe until the wireframes gate fails it for mvp', () => {
   const files = allFiles('accounts/sign-in', ['empty']);
   files.delete('docs/wireframes/accounts/sign-in/empty.txt');

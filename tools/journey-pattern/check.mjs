@@ -143,7 +143,7 @@ export function storyGaps({
       for (const viewport of manifest.designViewports) {
         const own = `${dir('design')}/${step}.${theme}.${viewport}.png`;
         const shared = `${dir('design')}/${STORY_DESIGN}.${theme}.${viewport}.png`;
-        if (!exists(own) && !exists(shared)) gap(mvp, `${step}: no ${theme} ${viewport} design`);
+        if (!exists(own) && !exists(shared)) gap(mvp && gates.designs !== 'warn', `${step}: no ${theme} ${viewport} design`);
       }
     for (const theme of manifest.themes)
       for (const viewport of manifest.viewports)

@@ -1,0 +1,8 @@
++--------------------------------------+
+| < Systems                            |
+| freyr  lxc  (◐) restarting           |
+|--------------------------------------|
+| Restarting orca on freyr             |
+| Waiting for the daemon to report up  |
+| [ ......                         ]   |
++--------------------------------------+

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="258" viewBox="0 0 360 258">
+<rect width="360" height="258" fill="#ffffff"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
+<text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
+<text x="12" y="44" xml:space="preserve">| Plugins          [ Installed | Add ] |</text>
+<text x="12" y="62" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="80" xml:space="preserve">| Install penguin 0.4.1 on odin        |</text>
+<text x="12" y="98" xml:space="preserve">| Plan                    [RISK: high] |</text>
+<text x="12" y="116" xml:space="preserve">| 1. fetch and verify signature        |</text>
+<text x="12" y="134" xml:space="preserve">| 2. trust its privileged helper       |</text>
+<text x="12" y="152" xml:space="preserve">| 3. load and register 14 tools        |</text>
+<text x="12" y="170" xml:space="preserve">| 4. run its checks                    |</text>
+<text x="12" y="188" xml:space="preserve">| Expires in 14:32                     |</text>
+<text x="12" y="206" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="224" xml:space="preserve">| [Cancel]                   [Confirm] |</text>
+<text x="12" y="242" xml:space="preserve">+--------------------------------------+</text>
+</g>
+</svg>

@@ -158,6 +158,8 @@ export function storyDesigns(root) {
         board: link.board,
         anchor: viewportAnchor(`${link.anchor}${suffix}`, viewport),
         viewport,
+        story: link.anchor,
+        declared: link.steps.length > 0,
       })),
     );
   });
@@ -174,6 +176,27 @@ async function frameAt(page, url, anchor, refused) {
   await Promise.race([found, refused]);
   await page.evaluate(() => document.fonts.ready);
   return frame;
+}
+
+// Whether the board draws any frame for a story: an anchor followed by
+// `<story>-…-<viewport>` frames. The story's own anchor is static markup in the
+// same template as its frames, so once it is attached the frames are too.
+async function storyDrawn(page, url, story, refused) {
+  if (page.url() !== url) await page.goto(url);
+  const found = page
+    .locator(`[id="${story}"]`)
+    .waitFor({ state: 'attached', timeout: 15_000 })
+    .catch(() => {
+      throw new Error(`${path.basename(new URL(url).pathname)} has no anchor #${story}`);
+    });
+  await Promise.race([found, refused]);
+  return page.evaluate(
+    ({ story, viewports }) =>
+      [...document.querySelectorAll('[id]')].some(
+        element => element.id.startsWith(`${story}-`) && viewports.some(viewport => element.id.endsWith(`-${viewport}`)),
+      ),
+    { story, viewports: Object.keys(designViewports) },
+  );
 }
 
 // A board's list clips what does not fit above the frame's bottom or its
@@ -196,7 +219,11 @@ function clippedBlock(frame) {
   return undefined;
 }
 
-export async function renderDesigns(boardsDir, out, designs) {
+// A story whose board has its anchor but no frames yet is design pending:
+// with the designs gate at `warn` it is reported and skipped, at `fail` it
+// fails the render. A story that is drawn, or declares step frames on its
+// Design line, fails on any missing frame whatever the gate.
+export async function renderDesigns(boardsDir, out, designs, { gate = 'fail', warn = () => {} } = {}) {
   for (const design of designs) {
     if (!boardName.test(design.board)) throw new Error(`${design.id}: design board ${design.board} must match ${boardName}`);
     if (!anchorName.test(design.anchor)) throw new Error(`${design.id}: design anchor ${design.anchor} must match ${anchorName}`);
@@ -205,8 +232,22 @@ export async function renderDesigns(boardsDir, out, designs) {
     // One page per theme keeps each board loaded across its consecutive frames.
     const pages = { light: page, dark: await page.context().newPage() };
     const written = [];
+    const pending = new Set();
     for (const design of designs)
       for (const [theme, boardOf] of Object.entries(themes)) {
+        if (pending.has(design.id)) continue;
+        if (design.story) {
+          const url = urlOf(boardOf(design.board));
+          if (!(await storyDrawn(pages[theme], url, design.story, refused))) {
+            const reason = `${design.id}: design pending, ${boardOf(design.board)} has no frames for #${design.story}`;
+            if (design.declared || gate !== 'warn') throw new Error(reason);
+            warn(reason);
+            pending.add(design.id);
+            continue;
+          }
+          if (!(await pages[theme].locator(`[id="${design.anchor}"]`).count()))
+            throw new Error(`${boardOf(design.board)} has no frame #${design.anchor}`);
+        }
         const frame = await frameAt(pages[theme], urlOf(boardOf(design.board)), design.anchor, refused);
         const { width } = await frame.boundingBox();
         const viewport = viewportOfWidth(width);
@@ -235,6 +276,10 @@ export function renderBoards(boardsDir, shots) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const out = path.join(repoRoot, 'docs/journeys');
-  const written = await renderDesigns(path.join(repoRoot, 'docs/design/boards'), out, storyDesigns(repoRoot));
+  const gates = JSON.parse(readFileSync(path.join(repoRoot, 'journeys/gates.json'), 'utf8'));
+  const written = await renderDesigns(path.join(repoRoot, 'docs/design/boards'), out, storyDesigns(repoRoot), {
+    gate: gates.designs,
+    warn: message => console.warn(`WARN ${message}`),
+  });
   console.log(`rendered ${written.length} designs to ${out}`);
 }

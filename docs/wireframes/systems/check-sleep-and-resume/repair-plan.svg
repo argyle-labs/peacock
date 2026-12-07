@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+<rect width="360" height="240" fill="#ffffff"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
+<text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
+<text x="12" y="44" xml:space="preserve">| &lt; Systems                [Actions v] |</text>
+<text x="12" y="62" xml:space="preserve">| odin  workstation  (●) up            |</text>
+<text x="12" y="80" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="98" xml:space="preserve">| Restore display on odin              |</text>
+<text x="12" y="116" xml:space="preserve">| Plan                     [RISK: low] |</text>
+<text x="12" y="134" xml:space="preserve">| 1. set DP-1 to 144 Hz                |</text>
+<text x="12" y="152" xml:space="preserve">| 2. turn HDR on for DP-1              |</text>
+<text x="12" y="170" xml:space="preserve">| Remediation      ask first (fleet)   |</text>
+<text x="12" y="188" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="206" xml:space="preserve">| [Cancel]                   [Confirm] |</text>
+<text x="12" y="224" xml:space="preserve">+--------------------------------------+</text>
+</g>
+</svg>

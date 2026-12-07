@@ -33,15 +33,24 @@ Exit criteria:
 1. MVP is complete.
 2. Every post-mvp screen (admin depth, high-risk approvals, fleet-wide and diagnostic tools) is built and journey-captured on every platform, with the content compare passing.
 
-Captured: 0/6 Web, 0/6 iOS, 0/6 Android, 0/6 macOS.
+Captured: 0/15 Web, 0/15 iOS, 0/15 Android, 0/15 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
+| [Hand off a CLI sign-in to the web](stories/accounts/hand-off-a-cli-sign-in.md) | Browser hand-off for CLI and MCP sign-in. | proposed | pending | pending | pending | pending |
+| [Sign up](stories/accounts/sign-up.md) | Account creation with MFA enrolment; sign-in covers existing accounts. | proposed | pending | pending | pending | pending |
+| [Manage UPS power](stories/fleet/manage-ups-power.md) | Fleet UPS state, where each UPS is monitored from, and shutdown thresholds. | proposed | pending | pending | pending | pending |
 | [Roll out an update](stories/fleet/roll-out-an-update.md) | Fleet-wide bulk update; single-system update is in MVP. | decided | pending | pending | pending | pending |
 | [See the topology](stories/fleet/see-topology.md) | Down-propagation insight beyond the MVP health tree. | decided | pending | pending | pending | pending |
 | [Approve a plan](stories/notifications/approve-a-plan.md) | Super-admin consent for high-risk actions; MVP actions are the safe ones. | decided | pending | pending | pending | pending |
+| [Install a plugin](stories/plugins/install-a-plugin.md) | Installing a plugin with a working check; see-plugins covers the installed list. | proposed | pending | pending | pending | pending |
 | [Back up and restore a system](stories/systems/back-up-and-restore.md) | Admin depth: restore is destructive and needs its own review. | decided | pending | pending | pending | pending |
 | [Check mount health](stories/systems/check-mount-health.md) | Storage diagnostics for power users. | decided | pending | pending | pending | pending |
+| [Check sleep and resume](stories/systems/check-sleep-and-resume.md) | Resume outcome and display restore; extends watch-a-workstation. | proposed | pending | pending | pending | pending |
+| [Reboot to apply updates](stories/systems/reboot-to-apply.md) | Pending-reboot signal and verified reboot; extends change-system-state. | proposed | pending | pending | pending | pending |
+| [Restart the orca daemon](stories/systems/restart-the-orca-daemon.md) | Daemon restart and daemon-down recovery; extends change-system-state. | proposed | pending | pending | pending | pending |
+| [Triage a system that is not answering](stories/systems/triage-an-unreachable-system.md) | One-tap recovery for the three not-answering states; extends see-systems. | proposed | pending | pending | pending | pending |
+| [Wake a system](stories/systems/wake-a-system.md) | Wake-on-LAN arming and one-tap wake; extends the wake action of change-system-state. | proposed | pending | pending | pending | pending |
 | [Run a tool action](stories/tools/run-a-tool-action.md) | Tool-specific actions such as a library scan; start, stop, restart and update are in control-a-service. | decided | pending | pending | pending | pending |
 
 ## 1.0 release (`1.0`)

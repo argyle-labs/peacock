@@ -1,20 +1,42 @@
-# Fleet update rollout — wireframes
+# Roll out an update — wireframes
 
-Low-fidelity frames for [roll-out-an-update](../../../stories/fleet/roll-out-an-update.md).
-Desktop frames are ~100 columns; the phone frame is ~40 columns.
+Low-fidelity frames for [roll-out-an-update](../../../stories/fleet/roll-out-an-update.md), one per step in [`journeys/steps.json`](../../../../journeys/steps.json). Each `.svg` is rendered from the `.txt` beside it by `npm run wireframes`; edit the `.txt`.
 
-Acceptance criteria keys:
+## available
 
-- AC1 Preview lists each host with current and target version before anything runs.
-- AC2 Apply is disabled until a preview exists and is not stale.
-- AC3 While applying, each host shows its own progress state.
-- AC4 After apply, each host shows success or failure with a reason.
-- AC5 A failed host does not mark the rollout as fully successful.
-- AC6 Hosts skipped by server policy show the skip reason.
-- AC7 Progress updates arrive from pushed events without polling.
-- AC8 A high-risk rollout goes through the approval gate (story 02).
+![available](available.svg) ([source](available.txt))
 
-## F1 Empty — fleet up to date
+- Available updates at the top of the app with Update everything (AC1).
+
+## preview
+
+![preview](preview.svg) ([source](preview.txt))
+
+- Every system in the server's order with its changes; the asleep system stays in the roll, deferred until wake, with Wake first; the gateway goes last; skipped systems show why (AC2, AC4, AC5).
+
+## step-up
+
+![step-up](step-up.svg) ([source](step-up.txt))
+
+- MFA step-up outside the elevated window; no terminal password (AC6).
+
+## rolling
+
+![rolling](rolling.svg) ([source](rolling.txt))
+
+- Each system's state and plugin progress by push, from the server's run record (AC7, AC8, AC9).
+
+## done
+
+![done](done.svg) ([source](done.txt))
+
+- Each system's result with its reason and Retry; the rollup is not a full success (AC10, AC11).
+
+## Earlier frames
+
+Desktop frames are ~100 columns; the phone frame is ~40 columns. AC numbers refer to the story's current criteria.
+
+### F1 Empty — fleet up to date
 
 ```text
 +--------------------------------------------------------------------------------------------------+
@@ -31,9 +53,9 @@ Acceptance criteria keys:
 
 - Header: SectionHead, Button (Preview update, disabled), Stepper (new).
 - Body: EmptyState (new).
-- AC2: Apply step not reachable; no preview exists.
+- AC3: Apply step not reachable; no preview exists.
 
-## F2 Loading — preview being computed
+### F2 Loading — preview being computed
 
 ```text
 +--------------------------------------------------------------------------------------------------+
@@ -51,9 +73,9 @@ Acceptance criteria keys:
 
 - Header: SectionHead, Stepper (new), Button (Apply, disabled).
 - Body: DataTable with Skeleton (new) rows, Spinner.
-- AC2: Apply disabled while no preview exists.
+- AC3: Apply disabled while no preview exists.
 
-## F3 Populated — preview ready
+### F3 Populated — preview ready
 
 ```text
 +--------------------------------------------------------------------------------------------------+
@@ -75,11 +97,11 @@ Acceptance criteria keys:
 - Header: SectionHead, Stepper (new), Button (Refresh, Apply).
 - Plan strip: PlanView (new), Badge (risk tone).
 - Table: DataTable, Checkbox (new), StatusDot (system.health), Badge, Cell.
-- AC1: Current and Target columns per host, rendered before any run.
-- AC2: Apply enabled; preview exists and is fresh.
-- AC6: host-d row shows skip Badge and server-supplied reason; checkbox disabled.
+- AC2: Current and Target columns per host, rendered before any run.
+- AC3: Apply enabled; preview exists and is fresh.
+- AC5: host-d row shows skip Badge and server-supplied reason; checkbox disabled.
 
-## F4 Populated — preview stale
+### F4 Populated — preview stale
 
 ```text
 +--------------------------------------------------------------------------------------------------+
@@ -95,30 +117,9 @@ Acceptance criteria keys:
 ```
 
 - Banner (new, warning), Button, DataTable.
-- AC2: Apply disabled because the server marks the preview stale.
+- AC3: Apply disabled because the server marks the preview stale.
 
-## F5 Approval gate — high-risk rollout
-
-```text
-+--------------------------------------------------------------------------------------------------+
-| Fleet updates (dimmed)                                                                           |
-|        +------------------------------------------------------------------------------+          |
-|        | Approval required                                              [Risk: high]  |          |
-|        |------------------------------------------------------------------------------|          |
-|        | Plan: 6 hosts, includes gateway host-gw, parallel 3                          |          |
-|        |  host-gw   orca 0.14.2 -> 0.15.0                                             |          |
-|        |  host-a    orca 0.14.2 -> 0.15.0   ...                                       |          |
-|        |------------------------------------------------------------------------------|          |
-|        | Reason from server: rollout touches the gateway host.                        |          |
-|        |                                        [ Cancel ]  [ Request approval ]      |          |
-|        +------------------------------------------------------------------------------+          |
-+--------------------------------------------------------------------------------------------------+
-```
-
-- Modal, PlanView (new), RiskBadge (Badge variant), ApprovalGate (story 02), Button.
-- AC8: Apply on a high-risk preview opens the approval gate instead of running.
-
-## F6 Applying — in progress
+### F6 Applying — in progress
 
 ```text
 +--------------------------------------------------------------------------------------------------+
@@ -137,11 +138,11 @@ Acceptance criteria keys:
 
 - Header: SectionHead, Stepper (new), ProgressBar (rollup from server).
 - Body: HostResultList (new) with StatusDot, Badge, per-row ProgressBar.
-- AC3: each host row carries its own state and progress.
-- AC6: skipped host keeps its reason.
-- AC7: rows change on pushed progress events; no refresh control, no poll.
+- AC7: each host row carries its own state and progress.
+- AC5: skipped host keeps its reason.
+- AC8: rows change on pushed progress events; no refresh control, no poll.
 
-## F7 Degraded — finished with mixed results
+### F7 Degraded — finished with mixed results
 
 ```text
 +--------------------------------------------------------------------------------------------------+
@@ -162,11 +163,11 @@ Acceptance criteria keys:
 - Header: SectionHead, Stepper (new), Badge (warning rollup).
 - Banner (new, error), Button.
 - Body: HostResultList (new), StatusDot, Badge.
-- AC4: every host shows success or failure; failures carry a server reason.
-- AC5: rollup Badge reads Partial, not Success, when any host failed.
-- AC6: skip reason retained in result.
+- AC10: every host shows success or failure; failures carry a server reason.
+- AC11: rollup Badge reads Partial, not Success, when any host failed.
+- AC5: skip reason retained in result.
 
-## F8 Healthy — finished, all succeeded
+### F8 Healthy — finished, all succeeded
 
 ```text
 +--------------------------------------------------------------------------------------------------+
@@ -180,9 +181,9 @@ Acceptance criteria keys:
 ```
 
 - SectionHead, Stepper (new), Badge (success), HostResultList (new).
-- AC4: per-host success. AC5: Success rollup only when no host failed.
+- AC10: per-host success. AC11: Success rollup only when no host failed.
 
-## F9 Error — preview or apply request fails
+### F9 Error — preview or apply request fails
 
 ```text
 +--------------------------------------------------------------------------------------------------+
@@ -197,10 +198,10 @@ Acceptance criteria keys:
 ```
 
 - Banner (new, error) with server message, Button (Retry), EmptyState (new).
-- AC2: Apply disabled; no valid preview. Apply failure uses the same Banner
+- AC3: Apply disabled; no valid preview. Apply failure uses the same Banner
   above the preview table, which stays visible.
 
-## F10 Host detail drawer
+### F10 Host detail drawer
 
 ```text
 +------------------------------------------------------------+-------------------------------------+
@@ -217,44 +218,12 @@ Acceptance criteria keys:
 ```
 
 - Drawer, StatusDot, MetricRow, Badge.
-- AC4: full failure reason and step outcome per host.
-
-## F11 Phone — preview ready (main state)
-
-```text
-+--------------------------------------+
-| Fleet updates                        |
-| (1 Preview*)-(2)-(3)                 |
-| Plan: 3 update, 1 skipped [Risk:low] |
-|--------------------------------------|
-| [x] (o) host-a                       |
-|     0.14.2 -> 0.15.0  [will update]  |
-| [x] (o) host-b                       |
-|     0.14.2 -> 0.15.0  [will update]  |
-| [x] (o) host-c                       |
-|     0.14.1 -> 0.15.0  [will update]  |
-| [ ] (o) host-d          [skipped]    |
-|     Policy: maintenance window       |
-|     closed until 02:00               |
-|--------------------------------------|
-| [ Refresh ]        [   Apply 3    ]  |
-+--------------------------------------+
-```
-
-- Stepper (new, compact), PlanView (new), Badge, Checkbox (new), StatusDot,
-  DataTable in stacked-row layout, Button bar pinned bottom.
-- AC1, AC2, AC6 as in F3.
+- AC10: full failure reason and step outcome per host.
 
 ## Flow
 
-1. F1 Empty or F3 entry. `Preview update` sends `preview()` (update preview tool: TBD) -> F2.
-2. F2 -> F3 when the preview arrives, or F9 on failure. `Retry` sends `preview()`.
-3. F3: checkbox toggles adjust the selection; server-skipped hosts are not selectable.
-   A pushed fleet change marks the preview stale -> F4; `Refresh` sends `preview()`.
-4. F3 `Apply` sends `apply(previewId)` (update apply tool: TBD).
-   - High-risk preview -> F5; `Request approval` hands off to the story 02 gate;
-     once approved the rollout starts -> F6. `Cancel` returns to F3.
-   - Otherwise -> F6.
-5. F6 rows update from the update progress event (TBD) over WS -> F7 or F8 on completion.
-   Apply request failure -> F9 Banner over F3.
-6. F7/F8: selecting a host row opens F10. `New preview` sends `preview()` -> F2.
+1. The available banner's Update everything sends the `system.update` dry run -> preview.
+2. A pushed fleet change marks the preview stale (F4); Refresh sends the dry run again.
+3. Confirm asks for step-up outside the elevated window, then sends `system.update` with the plan id -> rolling.
+4. Rolling rows update from `job.progress` over WS; reopening reads `system.update.status` -> done.
+5. Done: selecting a system opens F10; Retry sends `system.update` for that system.
