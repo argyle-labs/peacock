@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="150" viewBox="0 0 360 150">
+<rect width="360" height="150" fill="#ffffff"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
+<text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
+<text x="12" y="44" xml:space="preserve">| orca                                 |</text>
+<text x="12" y="62" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="80" xml:space="preserve">| This sign-in link has expired or     |</text>
+<text x="12" y="98" xml:space="preserve">| was already used.                    |</text>
+<text x="12" y="116" xml:space="preserve">| Run orca auth login again.           |</text>
+<text x="12" y="134" xml:space="preserve">+--------------------------------------+</text>
+</g>
+</svg>

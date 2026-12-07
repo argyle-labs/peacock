@@ -1,0 +1,12 @@
++--------------------------------------+
+| Power                                |
+|--------------------------------------|
+| Shutdown thresholds · serverups      |
+| Battery below        [ 20  ] %       |
+| Runtime below        [ 120 ] s       |
+| Cut UPS power after  [on]            |
+| (!) 120 s is less than the chain's   |
+|     190 s shutdown time              |
+|--------------------------------------|
+| [Cancel]                      [Save] |
++--------------------------------------+

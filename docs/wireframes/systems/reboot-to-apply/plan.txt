@@ -1,0 +1,16 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| odin  workstation  (●) up            |
+|--------------------------------------|
+| Reboot odin                          |
+| Plan                    [RISK: high] |
+| 1. reboot odin                       |
+| 2. verify kernel 6.12.1 running      |
+| 3. verify NVIDIA module 570.86       |
+| Goes down with it: nothing           |
+| Downtime about 2 min                 |
+| (i) Someone is using odin            |
+| Expires in 14:32                     |
+|--------------------------------------|
+| [Cancel]                   [Confirm] |
++--------------------------------------+

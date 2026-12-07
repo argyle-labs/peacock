@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="186" viewBox="0 0 360 186">
+<rect width="360" height="186" fill="#ffffff"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
+<text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
+<text x="12" y="44" xml:space="preserve">| Power                                |</text>
+<text x="12" y="62" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="80" xml:space="preserve">| (●) serverups is monitored by NUT    |</text>
+<text x="12" y="98" xml:space="preserve">|     on frigg                         |</text>
+<text x="12" y="116" xml:space="preserve">| Connected   USB to frigg             |</text>
+<text x="12" y="134" xml:space="preserve">| Clients     vidar (●)  baldur (●)    |</text>
+<text x="12" y="152" xml:space="preserve">| Audit record                         |</text>
+<text x="12" y="170" xml:space="preserve">+--------------------------------------+</text>
+</g>
+</svg>

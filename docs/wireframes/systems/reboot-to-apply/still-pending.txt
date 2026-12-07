@@ -1,0 +1,12 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| odin  workstation  (●) up            |
+| [Reboot to apply]                    |
+|--------------------------------------|
+| odin is up, reboot still pending     |
+| (●) Kernel 6.12.1 running            |
+| (x) NVIDIA module 565.57 loaded,     |
+|     userspace 570.86                 |
+|--------------------------------------|
+| [Diagnose]                           |
++--------------------------------------+

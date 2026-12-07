@@ -1,0 +1,16 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| odin  workstation  (●) up            |
+| [Resume failed]                      |
+|--------------------------------------|
+| Power                                |
+| Last resume      failed · 07:42      |
+| Reason           GPU did not resume; |
+|                  rebooted at 07:44   |
+| Events                               |
+|   07:42  resume started              |
+|   07:43  GPU timeout                 |
+|   07:44  boot                        |
+|--------------------------------------|
+| [Diagnose]                           |
++--------------------------------------+

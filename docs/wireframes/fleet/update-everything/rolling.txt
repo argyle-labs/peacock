@@ -1,0 +1,8 @@
++--------------------------------------+
+| Updating 4 systems            1 of 4 |
+|--------------------------------------|
+| (●) freyr    0.2.6 · plugins 2/2     |
+| (○) thor     deferred until wake     |
+| (◐) baldur   updating · plugins 0/1  |
+| ( ) frigg    waiting, gateway last   |
++--------------------------------------+

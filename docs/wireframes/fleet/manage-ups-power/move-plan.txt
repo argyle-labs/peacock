@@ -1,0 +1,15 @@
++--------------------------------------+
+| Power                                |
+|--------------------------------------|
+| Move serverups to frigg's NUT        |
+| Plan                    [RISK: high] |
+| 1. install nut on frigg              |
+| 2. detach USB 051d:0002 from vidar   |
+| 3. run NUT on frigg as the server    |
+| 4. vidar and baldur as NUT clients   |
+| Shutdown chain after                 |
+|   1. baldur  2. vidar  3. frigg      |
+| Expires in 14:32                     |
+|--------------------------------------|
+| [Cancel]                   [Confirm] |
++--------------------------------------+

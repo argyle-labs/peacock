@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="294" viewBox="0 0 360 294">
+<rect width="360" height="294" fill="#ffffff"/>
+<g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
+<text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
+<text x="12" y="44" xml:space="preserve">| Power                                |</text>
+<text x="12" y="62" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="80" xml:space="preserve">| Move serverups to frigg's NUT        |</text>
+<text x="12" y="98" xml:space="preserve">| Plan                    [RISK: high] |</text>
+<text x="12" y="116" xml:space="preserve">| 1. install nut on frigg              |</text>
+<text x="12" y="134" xml:space="preserve">| 2. detach USB 051d:0002 from vidar   |</text>
+<text x="12" y="152" xml:space="preserve">| 3. run NUT on frigg as the server    |</text>
+<text x="12" y="170" xml:space="preserve">| 4. vidar and baldur as NUT clients   |</text>
+<text x="12" y="188" xml:space="preserve">| Shutdown chain after                 |</text>
+<text x="12" y="206" xml:space="preserve">|   1. baldur  2. vidar  3. frigg      |</text>
+<text x="12" y="224" xml:space="preserve">| Expires in 14:32                     |</text>
+<text x="12" y="242" xml:space="preserve">|--------------------------------------|</text>
+<text x="12" y="260" xml:space="preserve">| [Cancel]                   [Confirm] |</text>
+<text x="12" y="278" xml:space="preserve">+--------------------------------------+</text>
+</g>
+</svg>

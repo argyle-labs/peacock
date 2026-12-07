@@ -1,0 +1,7 @@
++--------------------------------------+
+| orca                                 |
+|--------------------------------------|
+| This sign-in link has expired or     |
+| was already used.                    |
+| Run orca auth login again.           |
++--------------------------------------+

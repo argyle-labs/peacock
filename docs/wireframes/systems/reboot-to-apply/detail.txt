@@ -1,0 +1,15 @@
++--------------------------------------+
+| Systems                              |
+|--------------------------------------|
+| Pending reboot on odin          [x]  |
+| Since update at 03:10 today          |
+|--------------------------------------|
+| Kernel    running 6.11.4             |
+|           installed 6.12.1           |
+| NVIDIA    module 565.57              |
+|           userspace 570.86           |
+|           (!) mismatch               |
+| (i) Someone is using odin            |
+|--------------------------------------|
+| [Reboot to apply]                    |
++--------------------------------------+

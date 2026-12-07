@@ -1,0 +1,11 @@
++--------------------------------------+
+| (i) orca 0.2.6 and 5 plugin updates  |
+|                  [Update everything] |
+|--------------------------------------|
+| Systems                              |
+| (●) freyr   lxc          up   0.2.5  |
+| (○) thor    host     asleep   0.2.5  |
+| (●) baldur  lxc          up   0.2.5  |
+| (●) frigg   hypervisor   up   0.2.5  |
+| (●) odin    workstation  up   0.2.4  |
++--------------------------------------+

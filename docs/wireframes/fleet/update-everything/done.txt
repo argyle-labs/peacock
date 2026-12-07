@@ -1,0 +1,11 @@
++--------------------------------------+
+| Updated 2 of 4 systems               |
+|--------------------------------------|
+| (●) freyr    0.2.6                   |
+| (●) baldur   0.2.6                   |
+| (x) frigg    nut 0.3.0: signature    |
+|              check failed    [Retry] |
+| (○) thor     runs when it wakes      |
+| (-) odin     pinned to 0.2.4         |
+| Audit record                         |
++--------------------------------------+

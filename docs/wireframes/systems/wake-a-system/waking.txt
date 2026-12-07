@@ -1,0 +1,9 @@
++--------------------------------------+
+| < Systems                            |
+| odin  workstation  (◐) waking        |
+|--------------------------------------|
+| Waking odin                          |
+| Magic packet sent from thor 07:30:02 |
+| Waiting for odin to report up        |
+| [ ......                         ]   |
++--------------------------------------+

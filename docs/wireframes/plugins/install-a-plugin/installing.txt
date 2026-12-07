@@ -1,0 +1,9 @@
++--------------------------------------+
+| Plugins          [ Installed | Add ] |
+|--------------------------------------|
+| Installing penguin on odin           |
+| 1. (●) signature verified            |
+| 2. (●) helper trusted                |
+| 3. (◐) registering tools  9/14       |
+| 4. ( ) checks                        |
++--------------------------------------+

@@ -31,7 +31,7 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | Files | Shows | Stories |
 | --- | --- | --- |
 | `FirstRun.dc.html`, `FirstRunDark.dc.html` | access · First run | none |
-| `SignIn.dc.html`, `SignInDark.dc.html` | access · Sign in + TOTP | [accounts/sign-in](../stories/accounts/sign-in.md) |
+| `SignIn.dc.html`, `SignInDark.dc.html` | access · Sign in + TOTP | [accounts/hand-off-a-cli-sign-in](../stories/accounts/hand-off-a-cli-sign-in.md), [accounts/sign-in](../stories/accounts/sign-in.md), [accounts/sign-up](../stories/accounts/sign-up.md) |
 | `Search.dc.html`, `SearchDark.dc.html` | nav · Search landing (phone) | none |
 | `Drawer.dc.html`, `DrawerDark.dc.html` | nav · Drawer menu | none |
 | `MyApps.dc.html`, `MyAppsDark.dc.html` | enduser · My apps + credentials | none |
@@ -45,14 +45,14 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | `CreateService.dc.html`, `CreateServiceDark.dc.html` | workloads · Create service + mounts | [services/adopt-a-service](../stories/services/adopt-a-service.md) |
 | `PluginInstall.dc.html`, `PluginInstallDark.dc.html` | plugins · Install plugin | none |
 | `TopologyGraph.dc.html`, `TopologyGraphDark.dc.html` | TopologyGraph | [fleet/see-topology](../stories/fleet/see-topology.md) |
-| `Workloads.dc.html`, `WorkloadsDark.dc.html` | Workloads | [services/place-workloads](../stories/services/place-workloads.md), [systems/see-systems](../stories/systems/see-systems.md) |
+| `Workloads.dc.html`, `WorkloadsDark.dc.html` | Workloads | [services/place-workloads](../stories/services/place-workloads.md), [systems/see-systems](../stories/systems/see-systems.md), [systems/triage-an-unreachable-system](../stories/systems/triage-an-unreachable-system.md) |
 | `ServiceDetail.dc.html`, `ServiceDetailDark.dc.html` | ServiceDetail | [services/control-a-service](../stories/services/control-a-service.md), [tools/run-a-tool-action](../stories/tools/run-a-tool-action.md) |
-| `SystemDetail.dc.html`, `SystemDetailDark.dc.html` | SystemDetail | [systems/change-system-state](../stories/systems/change-system-state.md), [systems/clean-up-disk](../stories/systems/clean-up-disk.md), [systems/open-a-system](../stories/systems/open-a-system.md), [systems/watch-a-workstation](../stories/systems/watch-a-workstation.md) |
+| `SystemDetail.dc.html`, `SystemDetailDark.dc.html` | SystemDetail | [fleet/manage-ups-power](../stories/fleet/manage-ups-power.md), [systems/change-system-state](../stories/systems/change-system-state.md), [systems/check-sleep-and-resume](../stories/systems/check-sleep-and-resume.md), [systems/clean-up-disk](../stories/systems/clean-up-disk.md), [systems/open-a-system](../stories/systems/open-a-system.md), [systems/reboot-to-apply](../stories/systems/reboot-to-apply.md), [systems/restart-the-orca-daemon](../stories/systems/restart-the-orca-daemon.md), [systems/wake-a-system](../stories/systems/wake-a-system.md), [systems/watch-a-workstation](../stories/systems/watch-a-workstation.md) |
 | `DashboardEdit.dc.html`, `DashboardEditDark.dc.html` | DashboardEdit | none |
 | `Kiosk.dc.html`, `KioskDark.dc.html` | Kiosk | none |
-| `Plugins.dc.html`, `PluginsDark.dc.html` | Plugins · Installed | [plugins/see-plugins](../stories/plugins/see-plugins.md) |
+| `Plugins.dc.html`, `PluginsDark.dc.html` | Plugins · Installed | [plugins/install-a-plugin](../stories/plugins/install-a-plugin.md), [plugins/see-plugins](../stories/plugins/see-plugins.md) |
 | `PluginsDiscover.dc.html`, `PluginsDiscoverDark.dc.html` | Plugins · Discover | none |
-| `UpdatePolicy.dc.html`, `UpdatePolicyDark.dc.html` | UpdatePolicy | [fleet/roll-out-an-update](../stories/fleet/roll-out-an-update.md) |
+| `UpdatePolicy.dc.html`, `UpdatePolicyDark.dc.html` | UpdatePolicy | [fleet/roll-out-an-update](../stories/fleet/roll-out-an-update.md), [fleet/update-everything](../stories/fleet/update-everything.md) |
 | `Backups.dc.html`, `BackupsDark.dc.html` | Backups | [systems/back-up-and-restore](../stories/systems/back-up-and-restore.md) |
 | `People.dc.html`, `PeopleDark.dc.html` | People | none |
 | `GrantEditor.dc.html`, `GrantEditorDark.dc.html` | GrantEditor | none |

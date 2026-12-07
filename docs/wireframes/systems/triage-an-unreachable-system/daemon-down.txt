@@ -1,0 +1,12 @@
++--------------------------------------+
+| Systems                              |
+|--------------------------------------|
+| freyr: host up, orca daemon down [x] |
+|--------------------------------------|
+| Last seen        13:51 today         |
+| Host reachable   yes, from frigg     |
+| Daemon           not answering       |
+| Route            frigg guest agent   |
+|--------------------------------------|
+| [Restart orca]                       |
++--------------------------------------+

@@ -1,0 +1,15 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| freyr  lxc  (●) up  orca 0.2.5       |
+|--------------------------------------|
+| Restart orca on freyr?               |
+| Interrupts                           |
+|   1 job: backup media-db (resumes)   |
+|   2 open sessions                    |
+| Runs through   orca's restart grant  |
+|                for orca-daemon       |
+| Asks for your authenticator code     |
+| when the session is not elevated     |
+|--------------------------------------|
+| [Cancel]                   [Restart] |
++--------------------------------------+

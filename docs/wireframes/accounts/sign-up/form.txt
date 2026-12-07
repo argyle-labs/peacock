@@ -1,0 +1,12 @@
++--------------------------------------+
+| orca                                 |
+|--------------------------------------|
+| Create an account                    |
+| Invite code       [               ]  |
+| Username          [               ]  |
+| Password          [               ]  |
+| Confirm password  [               ]  |
+| [Create account]                     |
+|--------------------------------------|
+| Have an account? Sign in             |
++--------------------------------------+
