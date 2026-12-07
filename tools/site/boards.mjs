@@ -101,6 +101,8 @@ export function designLink(markdown, id) {
     if (!anchorName.test(step)) throw new Error(`${id}: design step ${step} must match ${anchorName}`);
     if (step in designSteps) throw new Error(`${id}: design step ${step} is reserved`);
   }
+  const repeated = steps.find((step, at) => steps.indexOf(step) !== at);
+  if (repeated) throw new Error(`${id}: design step ${repeated} is named twice`);
   return { label: match[1], board, anchor, steps };
 }
 

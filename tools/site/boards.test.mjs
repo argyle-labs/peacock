@@ -1,8 +1,9 @@
 import { strict as assert } from 'node:assert';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, it } from 'node:test';
+import { repoRoot } from '../story/story.mjs';
 import { designLink, designTarget, renderDesigns, storyDesigns, themes, viewportOfWidth } from './boards.mjs';
 
 const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
@@ -50,6 +51,21 @@ it('reads the journey steps a Design line draws in frames of their own and refus
   assert.throws(() => designLink('Design: [X](../X.dc.html#x) · steps: ../busy', 'a/b'), /design step \.\.\/busy must match/);
   assert.throws(() => designLink('Design: [X](../X.dc.html#x) · steps: detail', 'a/b'), /design step detail is reserved/);
   assert.throws(() => designLink('Design: [X](../X.dc.html#x) · steps: _story', 'a/b'), /must match/);
+  assert.throws(() => designLink('Design: [X](../X.dc.html#x) · steps: busy, failed, busy', 'a/b'), /design step busy is named twice/);
+});
+
+it('lists a design for every committed design image and an image for every listed design', () => {
+  const journeys = path.join(repoRoot, 'docs/journeys');
+  const committed = readdirSync(journeys, { recursive: true })
+    .filter(file => /\/design\/[^/]+\.png$/.test(file))
+    .map(file => file.split(path.sep).join('/'))
+    .sort();
+  const listed = storyDesigns(repoRoot)
+    .flatMap(design => Object.keys(themes).map(theme => path.relative(journeys, designTarget(journeys, design, theme, design.viewport))))
+    .map(file => file.split(path.sep).join('/'))
+    .sort();
+  assert.ok(listed.length > 0);
+  assert.deepEqual(committed, listed);
 });
 
 it('lists the top-level and detail frame of each story at every viewport, phone first', () => {

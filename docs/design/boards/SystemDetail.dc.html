@@ -17,7 +17,7 @@
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
     <nav class="side" aria-label="Main"><div class="brand">orca</div>
-      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="8"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
     </nav>
   </sc-if>
   <div class="screen">
@@ -82,7 +82,7 @@
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
     <nav class="side" aria-label="Main"><div class="brand">orca</div>
-      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="8"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
     </nav>
   </sc-if>
   <div class="screen">
@@ -147,7 +147,7 @@
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
     <nav class="side" aria-label="Main"><div class="brand">orca</div>
-      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="8"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
     </nav>
   </sc-if>
   <div class="screen">
@@ -212,7 +212,7 @@
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
     <nav class="side" aria-label="Main"><div class="brand">orca</div>
-      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="8"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
     </nav>
   </sc-if>
   <div class="screen">
@@ -276,7 +276,13 @@
 class Component extends DCLogic {
 renderVals() {
 const sizes = ['phone', 'foldable', 'tablet', 'desktop'];
-const nav = cur => ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => ({n, cur: n === cur ? 'page' : 'false', b: n === 'Notifications' ? '4' : '', c: 'err', show: n === 'Notifications' ? 'inline-flex' : 'none'}));
+const navItem = (n, cur, b) => ({n, cur: cur ? 'page' : 'false', b, c: 'err', show: b ? 'inline-flex' : 'none'});
+const nav = cur => {
+  const items = ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => navItem(n, n === cur, n === 'Notifications' ? '4' : ''));
+  const hidden = items.slice(4);
+  const badge = hidden.map(i => i.b).filter(Boolean).sort((a, b) => b - a)[0] || '';
+  return items.concat(navItem('More', hidden.some(i => i.cur === 'page'), badge));
+};
 const screen = o => Object.assign({back: false, top: [], sub: '', banner: false, summary: false, tabs: false, chips: false, groups: [], sticky: false}, o);
 const drawer = o => Object.assign({pill: false, blocks: [], actions: []}, o);
 const blk = o => Object.assign({h: '', text: '', banner: false, kvs: [], steps: [], field: false, checkbox: ''}, o);
@@ -291,9 +297,9 @@ const frame = (prefix, s, open, cur, m, d) => ({anchor: prefix + '-' + s, cls: '
 const frames = (story, cur, m, d) => [false, true].flatMap(open => sizes.map(s => frame(story + (open ? '-detail' : ''), s, open, cur, m, d)));
 const stepFrames = (story, step, cur, m, d) => sizes.map(s => frame(story + '-' + step, s, Boolean(d), cur, m, d));
 const frigg = {back: true, title: 'frigg', top: [btn('Actions')], sub: 'host · up'};
-const attention = {b: '1 needs attention', c: 'warn', t: '· disk /data at 91%', act: 'Show'};
+const attention = {b: '2 need attention', c: 'err', t: '· mount /data stale, disk /data at 91%', act: 'Show'};
 const alerts = group('Alerts · 2', [
-  row({name: 'Mount /data stale', dot: 'err', state: 'crit', sc: 'err'}),
+  row({name: 'Mount /data stale', dot: 'err', state: 'crit', sc: 'crit'}),
   row({name: 'Disk /data 91%', dot: 'warn', state: 'warn', sc: 'warn'})
 ], 'Subscribe');
 const systemActions = (summary, reboot, history) => Object.assign({}, frigg, {
@@ -340,17 +346,14 @@ openASystem: frames('open-a-system', 'Systems', Object.assign({}, frigg, {
     groups: [
       group('Hardware', [
         row({name: 'CPU', kind: '8 cores', state: 'ok', sigs: [sig('12%', '', '12%')]}),
-        row({name: 'Memory', kind: '64 GB', state: 'ok', sigs: [sig('41%', '', '41%')]}),
-        row({name: 'Disk /data', kind: '2 TB', dot: 'warn', state: 'warn', sc: 'warn', sigs: [sig('91%', 'warn', '91%')]})
+        row({name: 'Memory', kind: '64 GB', state: 'ok', sigs: [sig('41%', '', '41%')]})
       ]),
       group('Interfaces', [
-        row({name: 'eth0', kind: 'ethernet', state: 'up', sigs: [sig('1 Gb/s')]}),
-        row({name: 'wg0', kind: 'mesh', state: 'up', sigs: [sig('3 peers')]})
+        row({name: 'eth0', kind: 'ethernet · 1 Gb/s', state: 'up'}),
+        row({name: 'wg0', kind: 'mesh · 3 peers', state: 'up'})
       ]),
       group('Workloads · 3', [
-        row({name: 'baldur', kind: 'lxc', state: 'running'}),
-        row({name: 'sonarr', kind: 'service', state: 'running'}),
-        row({name: 'plex', kind: 'container', state: 'running'})
+        row({name: 'baldur, sonarr, plex', kind: 'lxc, service, container', state: 'running'})
       ], 'All workloads')
     ]
   })),
@@ -371,6 +374,7 @@ openASystem: frames('open-a-system', 'Systems', Object.assign({}, frigg, {
     ]
   })),
   stepFrames('open-a-system', 'section-error', 'Systems', Object.assign({}, frigg, {
+    summary: attention,
     tabs: tabs('Overview'),
     groups: [
       group('Health', [

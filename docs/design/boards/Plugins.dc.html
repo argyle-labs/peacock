@@ -17,7 +17,7 @@
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
     <nav class="side" aria-label="Main"><div class="brand">orca</div>
-      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="8"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
     </nav>
   </sc-if>
   <div class="screen">
@@ -81,7 +81,13 @@
 class Component extends DCLogic {
 renderVals() {
 const sizes = ['phone', 'foldable', 'tablet', 'desktop'];
-const nav = cur => ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => ({n, cur: n === cur ? 'page' : 'false', b: n === 'Notifications' ? '4' : '', c: 'err', show: n === 'Notifications' ? 'inline-flex' : 'none'}));
+const navItem = (n, cur, b) => ({n, cur: cur ? 'page' : 'false', b, c: 'err', show: b ? 'inline-flex' : 'none'});
+const nav = cur => {
+  const items = ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => navItem(n, n === cur, n === 'Notifications' ? '4' : ''));
+  const hidden = items.slice(4);
+  const badge = hidden.map(i => i.b).filter(Boolean).sort((a, b) => b - a)[0] || '';
+  return items.concat(navItem('More', hidden.some(i => i.cur === 'page'), badge));
+};
 const screen = o => Object.assign({back: false, top: [], sub: '', banner: false, summary: false, tabs: false, chips: false, groups: [], sticky: false}, o);
 const drawer = o => Object.assign({pill: false, blocks: [], actions: []}, o);
 const blk = o => Object.assign({h: '', text: '', banner: false, kvs: [], steps: [], field: false, checkbox: ''}, o);
@@ -96,7 +102,7 @@ frames: frames('see-plugins', 'Plugins', {
   summary: {b: '1 failed', c: 'err', t: '· kavita on frigg', act: 'Show'},
   groups: [
     group('frigg', [
-      row({name: 'kavita', dot: 'err', state: 'failed', sc: 'err', reason: 'config missing: library path', rc: 'err', cls: 'sel', sigs: [sig('0.3.1'), sig('0 tools')]}),
+      row({name: 'kavita', dot: 'err', state: 'failed', sc: 'crit', reason: 'config missing: library path', rc: 'err', cls: 'sel', sigs: [sig('0.3.1'), sig('0 tools')]}),
       row({name: 'plex', state: 'loaded', sigs: [sig('1.4.2'), sig('12 tools'), sig('update 1.5.0', 'info')]}),
       row({name: 'gitea', state: 'loaded', sigs: [sig('0.9.0'), sig('8 tools')]})
     ]),
@@ -108,7 +114,7 @@ frames: frames('see-plugins', 'Plugins', {
     ])
   ]
 }, {
-  title: 'kavita on frigg', pill: {t: 'failed', c: 'err'},
+  title: 'kavita on frigg', pill: {t: 'failed', c: 'crit'},
   blocks: [
     blk({banner: {t: 'config missing: library path', c: 'err'}}),
     blk({kvs: [kv('Version', '0.3.1'), kv('Tools', '0'), kv('Failed', 'today 14:02')]}),

@@ -17,7 +17,7 @@
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
     <nav class="side" aria-label="Main"><div class="brand">orca</div>
-      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="8"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
     </nav>
   </sc-if>
   <div class="screen">
@@ -82,7 +82,7 @@
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
     <nav class="side" aria-label="Main"><div class="brand">orca</div>
-      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="8"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
     </nav>
   </sc-if>
   <div class="screen">
@@ -146,7 +146,13 @@
 class Component extends DCLogic {
 renderVals() {
 const sizes = ['phone', 'foldable', 'tablet', 'desktop'];
-const nav = cur => ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => ({n, cur: n === cur ? 'page' : 'false', b: n === 'Notifications' ? '4' : '', c: 'err', show: n === 'Notifications' ? 'inline-flex' : 'none'}));
+const navItem = (n, cur, b) => ({n, cur: cur ? 'page' : 'false', b, c: 'err', show: b ? 'inline-flex' : 'none'});
+const nav = cur => {
+  const items = ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => navItem(n, n === cur, n === 'Notifications' ? '4' : ''));
+  const hidden = items.slice(4);
+  const badge = hidden.map(i => i.b).filter(Boolean).sort((a, b) => b - a)[0] || '';
+  return items.concat(navItem('More', hidden.some(i => i.cur === 'page'), badge));
+};
 const screen = o => Object.assign({back: false, top: [], sub: '', banner: false, summary: false, tabs: false, chips: false, groups: [], sticky: false}, o);
 const drawer = o => Object.assign({pill: false, blocks: [], actions: []}, o);
 const blk = o => Object.assign({h: '', text: '', banner: false, kvs: [], steps: [], field: false, checkbox: ''}, o);
@@ -164,7 +170,7 @@ seeSystems: frames('see-systems', 'Systems', {
   summary: {b: '2 need attention', c: 'warn', t: '· loki unreachable, frigg disk', act: 'Show'},
   chips: [{t: 'All', on: 'true'}, {t: 'Hosts', on: 'false'}, {t: 'Workloads', on: 'false'}, {t: 'Services', on: 'false'}, {t: 'kind: host ×', on: 'false'}],
   groups: [group('', [
-    row({name: 'loki', kind: 'host', dot: 'err', state: 'unreachable', sc: 'err', reason: 'Last seen 3h ago', rc: 'err', sigs: [sig('disk —'), sig('0 alerts'), sig('0.2.5')]}),
+    row({name: 'loki', kind: 'host', dot: 'err', state: 'unreachable', sc: 'crit', reason: 'Last seen 3h ago', rc: 'err', sigs: [sig('disk —'), sig('0 alerts'), sig('0.2.5')]}),
     row({name: 'frigg', kind: 'host', dot: 'warn', state: 'up', reason: 'Disk 91% on /data', rc: 'warn', cls: 'sel', sigs: [sig('disk 91%', 'warn', '91%'), sig('2 alerts', 'err'), sig('0.2.5'), sig('update 0.2.6-rc.3', 'info')]}),
     row({name: 'baldur', kind: 'lxc', state: 'up', cls: 'sub', sigs: [sig('disk 40%', '', '40%'), sig('0 alerts')]}),
     row({name: 'thor', kind: 'host', state: 'up', sigs: [sig('disk 38%', '', '38%'), sig('0 alerts'), sig('0.2.6-rc.3')]}),

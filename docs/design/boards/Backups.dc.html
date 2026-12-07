@@ -17,7 +17,7 @@
 <div class="{{f.cls}}">
   <sc-if value="{{f.side}}" hint-placeholder-val="{{ false }}">
     <nav class="side" aria-label="Main"><div class="brand">orca</div>
-      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="7"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
+      <sc-for list="{{f.nav}}" as="n" hint-placeholder-count="8"><a href="#" aria-current="{{n.cur}}"><span>{{n.n}}</span><span class="pill {{n.c}}" style="display: {{n.show}}">{{n.b}}</span></a></sc-for>
     </nav>
   </sc-if>
   <div class="screen">
@@ -81,7 +81,13 @@
 class Component extends DCLogic {
 renderVals() {
 const sizes = ['phone', 'foldable', 'tablet', 'desktop'];
-const nav = cur => ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => ({n, cur: n === cur ? 'page' : 'false', b: n === 'Notifications' ? '4' : '', c: 'err', show: n === 'Notifications' ? 'inline-flex' : 'none'}));
+const navItem = (n, cur, b) => ({n, cur: cur ? 'page' : 'false', b, c: 'err', show: b ? 'inline-flex' : 'none'});
+const nav = cur => {
+  const items = ['Systems', 'Topology', 'Notifications', 'Plugins', 'Backups', 'Updates', 'Tools'].map(n => navItem(n, n === cur, n === 'Notifications' ? '4' : ''));
+  const hidden = items.slice(4);
+  const badge = hidden.map(i => i.b).filter(Boolean).sort((a, b) => b - a)[0] || '';
+  return items.concat(navItem('More', hidden.some(i => i.cur === 'page'), badge));
+};
 const screen = o => Object.assign({back: false, top: [], sub: '', banner: false, summary: false, tabs: false, chips: false, groups: [], sticky: false}, o);
 const drawer = o => Object.assign({pill: false, blocks: [], actions: []}, o);
 const blk = o => Object.assign({h: '', text: '', banner: false, kvs: [], steps: [], field: false, checkbox: ''}, o);
@@ -101,7 +107,7 @@ frames: frames('back-up-and-restore', 'Backups', {
     ]),
     group('Backups', [
       row({name: 'Today', dot: 'info', state: 'running', sc: 'info', sigs: [sig('62%', 'info', '62%')]}),
-      row({name: 'Nov 28', dot: 'err', state: 'checksum failed', sc: 'err', reason: 'Not restorable without a server override', rc: 'err', act: 'Verify'}),
+      row({name: 'Nov 28', dot: 'err', state: 'checksum failed', sc: 'crit', reason: 'Not restorable without a server override', rc: 'err', act: 'Verify'}),
       row({name: 'Nov 21', state: 'verified', sc: 'ok', cls: 'sel', act: 'Restore'}),
       row({name: 'Nov 14', state: 'verified', sc: 'ok', act: 'Restore'})
     ])
