@@ -17,6 +17,7 @@ import {
   stepProblems,
   storyLineProblems,
   storyGaps,
+  storySurfaceProblems,
 } from './check.mjs';
 import { renderWireframe } from './wireframe.mjs';
 
@@ -456,6 +457,18 @@ it('fails every story line problem in the shared stories, whichever platform the
     'accounts/no-line: no Scope: line',
     'accounts/sign-in: unknown platform "wbe"',
     'accounts/sign-in: scope tier "someday" is not one of mvp, post-mvp, 1.0, later',
+  ]);
+});
+
+it('fails a registered step with no story-surface mapping, and a mapping with no registered step', () => {
+  const { inputs } = inputsAndRepo({ steps: { 'accounts/sign-in': { steps: ['empty', 'signed-in'] } } });
+  inputs.put(
+    'tools/parity/surfaces.json',
+    JSON.stringify({ stories: { 'accounts/sign-in': { steps: { empty: {}, gone: {} } } } }),
+  );
+  assert.deepEqual(storySurfaceProblems(inputs.root), [
+    'accounts/sign-in: signed-in has no mapping in tools/parity/surfaces.json',
+    'accounts/sign-in: gone is mapped in tools/parity/surfaces.json but not in journeys/steps.json',
   ]);
 });
 
