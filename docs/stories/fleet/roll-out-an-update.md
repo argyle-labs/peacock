@@ -1,6 +1,6 @@
 # Roll out an update
 
-As an operator, I want to preview an update, apply it, and see the per-host result so that I know exactly which hosts changed and which failed.
+As an operator, I want one action that previews and rolls orca and plugin updates across every system in fleet order, with live per-system progress and the reason any system is asleep, skipped or failed so that the whole fleet stays current without my working host by host.
 
 Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, an update is available
 
@@ -8,47 +8,63 @@ Scope: post-mvp · decided · Fleet-wide bulk update; single-system update is in
 
 Design: [UpdatePolicy](../../design/boards/UpdatePolicy.dc.html#roll-out-an-update)
 
+Layouts: phone, a banner on top and the preview as stacked rows with the action bar pinned to the bottom · foldable, the same stacked rows at a wider measure · tablet, the preview as a table with a system's detail in a side sheet · desktop, the table with the detail sheet open beside it.
+
 ## Acceptance criteria
 
-1. Preview lists each host with current and target version before anything runs.
-2. Apply is disabled until a preview exists and is not stale.
-3. While applying, each host shows its own progress state.
-4. After apply, each host shows success or failure with a reason.
-5. A failed host does not mark the rollout as fully successful.
-6. Hosts skipped by server policy show the skip reason.
-7. Progress updates arrive from pushed events without polling.
-8. A high-risk rollout goes through the approval gate ([approve-a-plan](../notifications/approve-a-plan.md)).
+1. When any orca or plugin update is available, the top of the app shows it with "Update everything", which opens the preview.
+2. The preview lists every system in the order the server will roll them, with current and target orca version and its plugin changes, before anything runs. The gateway and the orca serving this session are marked and come last.
+3. Apply is disabled until a preview exists and is not stale.
+4. An asleep system stays in the roll: it offers "Wake first", and otherwise is deferred and updates when it wakes. The screen says which.
+5. Systems skipped by server policy (pinned, offline, not compatible) show the skip reason.
+6. Applying is high risk: confirming asks for an MFA step-up unless the session is already elevated. Privileged steps run through orca's exact-privilege helpers; no step asks for a terminal password.
+7. While applying, each system shows its own state (waiting, updating, done, failed, deferred) and its plugin progress.
+8. Progress updates arrive from pushed events without polling.
+9. Leaving and coming back shows the same rollout from the server's record.
+10. After apply, each system shows success or failure with a reason, and a failed system offers Retry.
+11. A failed system does not mark the rollout as fully successful.
 
 ## Preconditions
 
-- At least one host has an available update (or none, for empty).
-- Operator has permission to apply updates.
+- At least one system has an available update (or none, for empty).
+- Operator holds `systems:update` and `plugins:update`.
+- An MFA factor is enrolled for step-up ([sign-up](../accounts/sign-up.md)).
 
 ## Screen states
 
-- empty: fleet up to date.
+- empty: fleet up to date; no banner.
 - loading: preview being computed.
-- populated: preview listing hosts and version changes.
+- populated: ordered preview with versions, plugin changes and reasons.
 - error: preview or apply request fails.
-- degraded: apply in progress or finished with mixed per-host results.
+- degraded: rolling, or finished with deferred, skipped or failed systems.
 
 ## Primitives and patterns
 
 - exists: DataTable, ProgressBar, Badge, Button, StatusDot, SectionHead
-- new: Stepper, Checkbox, Banner, EmptyState, Skeleton, PlanView, HostResultList
+- new: Stepper, Checkbox, Banner, EmptyState, Skeleton, PlanView, RiskBadge, HostResultList
 
 ## Orca tools and events
 
-- update preview tool: TBD
-- update apply tool: TBD
-- update progress event: TBD
-- system.health (named in brief) for host state
+Each step and the orca verb it uses. `gap:` marks a verb orca does not have yet.
+
+- available: `system.update` (dry run), `plugin.update` (dry run)
+- preview: `system.update` (dry run); gap: fleet order and per-system skip reason (asleep, pinned, offline, not compatible) in the dry run
+- step-up: gap: `auth.step_up`
+- rolling: `system.update`, `system.update.status`, `system.power.wake`; gap: `job.progress` event
+- done: `system.update.status`, `system.update` (retry one system)
 
 ## Logic placement
 
-- Server: preview computation, ordering, concurrency, policy skips, per-host execution and rollup.
+- Server: preview, order, concurrency, policy skips, deferral until wake, per-system execution, the run record and rollup.
 - SDK: event subscription, pending state.
-- UI: renders preview and per-host results; forwards `apply(previewId)`.
+- UI: renders preview and per-system results; forwards `apply(previewId)`, `wake(systemId)`, `retry(systemId)`.
+
+## Missing in orca
+
+- Fleet order and per-system skip reason in the `system.update` dry run.
+- Deferred update that runs on wake, reported per system.
+- `auth.step_up`: MFA step-up challenge and verify, with the session's elevation window.
+- Push event `job.progress`.
 
 ## Implementation
 
@@ -56,10 +72,10 @@ Design: [UpdatePolicy](../../design/boards/UpdatePolicy.dc.html#roll-out-an-upda
 
 | Platform | Status | Test | Screenshots |
 | --- | --- | --- | --- |
-| Web | pending | none | none |
-| iOS | pending | `argyle-labs/orca-ios` `roll-out-an-update.yaml` | none |
-| Android | pending | `argyle-labs/orca-android` `roll-out-an-update.yaml` | none |
-| macOS | pending | none | none |
+| Web | pending | none | available, preview, step-up, rolling, done |
+| iOS | pending | `argyle-labs/orca-ios` `roll-out-an-update.yaml` | available, preview, step-up, rolling, done |
+| Android | pending | `argyle-labs/orca-android` `roll-out-an-update.yaml` | available, preview, step-up, rolling, done |
+| macOS | pending | none | available, preview, step-up, rolling, done |
 
 - Web screen: none
 - iOS, Android and macOS screen: `RollOutAnUpdateScreen`

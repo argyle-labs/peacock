@@ -1,4 +1,28 @@
 {
+  "accounts/hand-off-a-cli-sign-in": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-hand-off-a-cli-sign-in.spec.ts",
+      "screen": "HandOffACliSignInScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "hand-off-a-cli-sign-in.yaml",
+      "screen": "HandOffACliSignInScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "hand-off-a-cli-sign-in.yaml",
+      "screen": "HandOffACliSignInScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "HandOffACliSignInScreen"
+    }
+  },
   "accounts/sign-in": {
     "status": "in-progress",
     "web": {
@@ -21,6 +45,54 @@
     "macos": {
       "state": "pending",
       "screen": "SignInScreen"
+    }
+  },
+  "accounts/sign-up": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-sign-up.spec.ts",
+      "screen": "SignUpScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "sign-up.yaml",
+      "screen": "SignUpScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "sign-up.yaml",
+      "screen": "SignUpScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SignUpScreen"
+    }
+  },
+  "fleet/manage-ups-power": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-manage-ups-power.spec.ts",
+      "screen": "ManageUpsPowerScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "manage-ups-power.yaml",
+      "screen": "ManageUpsPowerScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "manage-ups-power.yaml",
+      "screen": "ManageUpsPowerScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "ManageUpsPowerScreen"
     }
   },
   "fleet/roll-out-an-update": {
@@ -117,6 +189,30 @@
     "macos": {
       "state": "pending",
       "screen": "WorkTheInboxScreen"
+    }
+  },
+  "plugins/install-a-plugin": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-install-a-plugin.spec.ts",
+      "screen": "InstallAPluginScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "install-a-plugin.yaml",
+      "screen": "InstallAPluginScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "install-a-plugin.yaml",
+      "screen": "InstallAPluginScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "InstallAPluginScreen"
     }
   },
   "plugins/see-plugins": {
@@ -287,6 +383,30 @@
       "screen": "CheckMountHealthScreen"
     }
   },
+  "systems/check-sleep-and-resume": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-check-sleep-and-resume.spec.ts",
+      "screen": "CheckSleepAndResumeScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "check-sleep-and-resume.yaml",
+      "screen": "CheckSleepAndResumeScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "check-sleep-and-resume.yaml",
+      "screen": "CheckSleepAndResumeScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "CheckSleepAndResumeScreen"
+    }
+  },
   "systems/clean-up-disk": {
     "status": "in-progress",
     "web": {
@@ -335,6 +455,54 @@
       "screen": "OpenASystemScreen"
     }
   },
+  "systems/reboot-to-apply": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-reboot-to-apply.spec.ts",
+      "screen": "RebootToApplyScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "reboot-to-apply.yaml",
+      "screen": "RebootToApplyScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "reboot-to-apply.yaml",
+      "screen": "RebootToApplyScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "RebootToApplyScreen"
+    }
+  },
+  "systems/restart-the-orca-daemon": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-restart-the-orca-daemon.spec.ts",
+      "screen": "RestartTheOrcaDaemonScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "restart-the-orca-daemon.yaml",
+      "screen": "RestartTheOrcaDaemonScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "restart-the-orca-daemon.yaml",
+      "screen": "RestartTheOrcaDaemonScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "RestartTheOrcaDaemonScreen"
+    }
+  },
   "systems/see-systems": {
     "status": "in-progress",
     "web": {
@@ -357,6 +525,54 @@
     "macos": {
       "state": "pending",
       "screen": "SeeSystemsScreen"
+    }
+  },
+  "systems/triage-an-unreachable-system": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-triage-an-unreachable-system.spec.ts",
+      "screen": "TriageAnUnreachableSystemScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "triage-an-unreachable-system.yaml",
+      "screen": "TriageAnUnreachableSystemScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "triage-an-unreachable-system.yaml",
+      "screen": "TriageAnUnreachableSystemScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "TriageAnUnreachableSystemScreen"
+    }
+  },
+  "systems/wake-a-system": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-wake-a-system.spec.ts",
+      "screen": "WakeASystemScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "wake-a-system.yaml",
+      "screen": "WakeASystemScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "wake-a-system.yaml",
+      "screen": "WakeASystemScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "WakeASystemScreen"
     }
   },
   "systems/watch-a-workstation": {

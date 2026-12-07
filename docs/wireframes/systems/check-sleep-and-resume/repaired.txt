@@ -1,0 +1,9 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| odin  workstation  (●) up            |
+|--------------------------------------|
+| (●) Display restored on odin         |
+| DP-1   144 Hz · HDR on               |
+| Checked 07:51                        |
+| Audit record                         |
++--------------------------------------+

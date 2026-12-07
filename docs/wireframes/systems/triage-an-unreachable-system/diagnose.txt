@@ -1,0 +1,13 @@
++--------------------------------------+
+| Systems                              |
+|--------------------------------------|
+| Diagnose loki                   [x]  |
+| Run from frigg                       |
+|--------------------------------------|
+| (x) No reply to ping                 |
+| (x) No ARP entry on the LAN          |
+| (●) Last DHCP lease 3 days ago       |
+|     Fix: check power and network     |
+|--------------------------------------|
+| [Run again]                          |
++--------------------------------------+

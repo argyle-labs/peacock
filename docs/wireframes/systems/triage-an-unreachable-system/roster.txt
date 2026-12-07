@@ -1,0 +1,12 @@
++--------------------------------------+
+| Systems                              |
+| [(!) 3 need attention]               |
+|--------------------------------------|
+| (●) frigg   host   up       0.2.5    |
+| (○) thor    host   asleep            |
+|     Last seen 02:14          [Wake]  |
+| (!) freyr   lxc    daemon down       |
+|     Last seen 13:51  [Restart orca]  |
+| (x) loki    host   gone              |
+|     Last seen 3 days ago [Diagnose]  |
++--------------------------------------+

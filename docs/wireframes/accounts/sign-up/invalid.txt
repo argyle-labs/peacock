@@ -1,0 +1,13 @@
++--------------------------------------+
+| orca                                 |
+|--------------------------------------|
+| Create an account                    |
+| (!) invite code expired              |
+| Invite code       [ 7KQ2-PX ]        |
+| Username          [ ana     ]        |
+| Password          [ ••••••• ]        |
+| Confirm password  [ ••••••• ]        |
+| [Create account]                     |
+|--------------------------------------|
+| Have an account? Sign in             |
++--------------------------------------+

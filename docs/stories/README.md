@@ -26,6 +26,8 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | Story | As a… | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- |
 | [Sign in](accounts/sign-in.md) | operator | in progress | pending | pending | pending |
+| [Sign up](accounts/sign-up.md) | new operator | pending | pending | pending | pending |
+| [Hand off a CLI sign-in to the web](accounts/hand-off-a-cli-sign-in.md) | operator | pending | pending | pending | pending |
 
 ## Systems
 
@@ -38,6 +40,11 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | [Check mount health](systems/check-mount-health.md) | operator | pending | pending | pending | pending |
 | [Clean up disk](systems/clean-up-disk.md) | operator | pending | pending | pending | pending |
 | [Watch a workstation](systems/watch-a-workstation.md) | operator | pending | pending | pending | pending |
+| [Triage a system that is not answering](systems/triage-an-unreachable-system.md) | operator | pending | pending | pending | pending |
+| [Wake a system](systems/wake-a-system.md) | operator | pending | pending | pending | pending |
+| [Restart the orca daemon](systems/restart-the-orca-daemon.md) | operator | pending | pending | pending | pending |
+| [Reboot to apply updates](systems/reboot-to-apply.md) | operator | pending | pending | pending | pending |
+| [Check sleep and resume](systems/check-sleep-and-resume.md) | operator | pending | pending | pending | pending |
 
 ## Fleet
 
@@ -45,6 +52,7 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | --- | --- | --- | --- | --- | --- |
 | [Roll out an update](fleet/roll-out-an-update.md) | operator | pending | pending | pending | pending |
 | [See the topology](fleet/see-topology.md) | operator | pending | pending | pending | pending |
+| [Manage UPS power](fleet/manage-ups-power.md) | operator | pending | pending | pending | pending |
 
 ## Services
 
@@ -59,6 +67,7 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | Story | As a… | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- |
 | [See plugins](plugins/see-plugins.md) | operator | pending | pending | pending | pending |
+| [Install a plugin](plugins/install-a-plugin.md) | operator | pending | pending | pending | pending |
 
 ## Tools
 

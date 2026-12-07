@@ -1,0 +1,13 @@
++--------------------------------------+
+| < Systems                [Actions v] |
+| odin  workstation  (●) up            |
+|--------------------------------------|
+| (●) Wake-on-LAN armed on odin        |
+|--------------------------------------|
+| Power                                |
+| Wake-on-LAN      armed               |
+| Interface        enp5s0              |
+| Mode             magic packet only   |
+| Persists         yes, NetworkManager |
+| Audit record                         |
++--------------------------------------+

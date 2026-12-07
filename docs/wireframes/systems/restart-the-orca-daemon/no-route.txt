@@ -1,0 +1,10 @@
++--------------------------------------+
+| < Systems                            |
+| tyr  host  (!) daemon down           |
+|--------------------------------------|
+| No route to restart orca on tyr      |
+| tyr runs on bare metal and no member |
+| can reach its init system.           |
+|--------------------------------------|
+| [Diagnose]                           |
++--------------------------------------+
