@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseScope } from '../journey-pattern/check.mjs';
 import { storyIds } from '../journeys/coverage.mjs';
 import { repoRoot } from '../story/story.mjs';
 
@@ -145,8 +146,10 @@ export const designSteps = { _story: '', detail: '-detail' };
 export function storyDesigns(root) {
   const journeySteps = id => JSON.parse(readFileSync(path.join(root, 'journeys/steps.json'), 'utf8'))[id]?.steps ?? [];
   return storyIds(root).flatMap(id => {
-    const link = designLink(readFileSync(path.join(root, 'docs/stories', `${id}.md`), 'utf8'), id);
+    const markdown = readFileSync(path.join(root, 'docs/stories', `${id}.md`), 'utf8');
+    const link = designLink(markdown, id);
     if (!link) return [];
+    const mvp = parseScope(markdown).tier === 'mvp';
     const known = link.steps.length ? journeySteps(id) : [];
     for (const step of link.steps)
       if (!known.includes(step)) throw new Error(`${id}: design step ${step} is not one of the story's journey steps`);
@@ -160,6 +163,7 @@ export function storyDesigns(root) {
         viewport,
         story: link.anchor,
         declared: link.steps.length > 0,
+        mvp,
       })),
     );
   });
@@ -219,10 +223,10 @@ function clippedBlock(frame) {
   return undefined;
 }
 
-// A story whose board has its anchor but no frames yet is design pending:
-// with the designs gate at `warn` it is reported and skipped, at `fail` it
-// fails the render. A story that is drawn, or declares step frames on its
-// Design line, fails on any missing frame whatever the gate.
+// A later-tier story whose board has its anchor but no frames yet is design
+// pending: with the designs gate at `warn` it is reported and skipped, at
+// `fail` it fails the render. A story that is MVP, drawn, or declares step
+// frames on its Design line fails on any missing frame whatever the gate.
 export async function renderDesigns(boardsDir, out, designs, { gate = 'fail', warn = () => {} } = {}) {
   for (const design of designs) {
     if (!boardName.test(design.board)) throw new Error(`${design.id}: design board ${design.board} must match ${boardName}`);
@@ -240,7 +244,7 @@ export async function renderDesigns(boardsDir, out, designs, { gate = 'fail', wa
           const url = urlOf(boardOf(design.board));
           if (!(await storyDrawn(pages[theme], url, design.story, refused))) {
             const reason = `${design.id}: design pending, ${boardOf(design.board)} has no frames for #${design.story}`;
-            if (design.declared || gate !== 'warn') throw new Error(reason);
+            if (design.mvp || design.declared || gate !== 'warn') throw new Error(reason);
             warn(reason);
             pending.add(design.id);
             continue;

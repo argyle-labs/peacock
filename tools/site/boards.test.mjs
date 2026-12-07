@@ -88,6 +88,7 @@ it('lists the top-level and detail frame of each story at every viewport, phone 
     viewport,
     story: 'sign-in',
     declared: false,
+    mvp: false,
   });
   assert.deepEqual(storyDesigns(root), [
     design('_story', 'sign-in-phone', 'phone'),
@@ -115,7 +116,7 @@ it('adds a frame at every viewport for each journey step a story draws on its ow
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), text);
   };
-  const link = steps => `# Control\n\nDesign: [S](../../design/boards/S.dc.html#control) · steps: ${steps}\n`;
+  const link = steps => `# Control\n\nScope: mvp · decided · x\n\nDesign: [S](../../design/boards/S.dc.html#control) · steps: ${steps}\n`;
   put('journeys/steps.json', JSON.stringify({ 'services/control': { steps: ['running', 'busy', 'failed'] } }));
   put('docs/stories/services/control.md', link('busy, failed'));
   const designs = storyDesigns(root);
@@ -133,7 +134,7 @@ it('adds a frame at every viewport for each journey step a story draws on its ow
     ],
   );
   assert.equal(designs.length, 16);
-  assert.ok(designs.every(design => design.story === 'control' && design.declared));
+  assert.ok(designs.every(design => design.story === 'control' && design.declared && design.mvp));
   put('docs/stories/services/control.md', link('busy, gone'));
   assert.throws(() => storyDesigns(root), /services\/control: design step gone is not one of the story's journey steps/);
 });

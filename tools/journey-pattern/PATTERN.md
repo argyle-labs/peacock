@@ -49,7 +49,7 @@ Every step goes through three stages, in this order:
 
 A stage is **complete** for a step when every required image exists, **partial** when some do, and **not started** when none do.
 
-**Design adoption.** While `journeys/gates.json` sets `"designs": "warn"`, a missing MVP design warns instead of failing, and the web board renderer reports a story whose board has its anchor but no frames yet as *design pending* and skips it. A story that has frames, or names step frames on its `Design:` line, still fails on any missing or cut frame. Without the key, or at `"fail"`, missing designs fail.
+**Design adoption.** A missing MVP design fails at every setting of the designs gate; the gate never weakens MVP. While `journeys/gates.json` sets `"designs": "warn"`, the web board renderer reports a later-tier story whose board has its anchor but no frames yet as *design pending* and skips it, and the checker warns on its missing designs as it does for every later tier. A story that is MVP, has frames, or names step frames on its `Design:` line fails on any missing or cut frame. Without the key, or at `"fail"`, the renderer fails a pending story too.
 
 ## Wireframes
 

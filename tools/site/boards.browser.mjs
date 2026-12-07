@@ -201,18 +201,33 @@ it('fails a design whose list cuts a block or leaves a heading without its conte
   }
 });
 
-it('skips a story with no frames yet while the designs gate warns, and fails it otherwise', async () => {
+it('skips a later-tier story with no frames yet while the designs gate warns, and fails it otherwise', async () => {
   const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
-  const pending = declared => [
-    { id: 'a/pending', step: '_story', board: 'Pending.dc.html', anchor: 'pending-phone', viewport: 'phone', story: 'pending', declared },
-    { id: 'a/pending', step: '_story', board: 'Pending.dc.html', anchor: 'pending-tablet', viewport: 'tablet', story: 'pending', declared },
+  const pending = ({ declared = false, mvp = false } = {}) => [
+    { id: 'a/pending', step: '_story', board: 'Pending.dc.html', anchor: 'pending-phone', viewport: 'phone', story: 'pending', declared, mvp },
+    { id: 'a/pending', step: '_story', board: 'Pending.dc.html', anchor: 'pending-tablet', viewport: 'tablet', story: 'pending', declared, mvp },
   ];
   try {
     const warnings = [];
-    assert.deepEqual(await renderDesigns(fixtures, out, pending(false), { gate: 'warn', warn: message => warnings.push(message) }), []);
+    assert.deepEqual(await renderDesigns(fixtures, out, pending(), { gate: 'warn', warn: message => warnings.push(message) }), []);
     assert.deepEqual(warnings, ['a/pending: design pending, Pending.dc.html has no frames for #pending']);
-    await assert.rejects(renderDesigns(fixtures, out, pending(false)), /a\/pending: design pending, Pending\.dc\.html has no frames for #pending/);
-    await assert.rejects(renderDesigns(fixtures, out, pending(true), { gate: 'warn' }), /design pending/);
+    await assert.rejects(renderDesigns(fixtures, out, pending()), /a\/pending: design pending, Pending\.dc\.html has no frames for #pending/);
+    await assert.rejects(renderDesigns(fixtures, out, pending({ declared: true }), { gate: 'warn' }), /design pending/);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+it('fails an mvp story with no frames even while the designs gate warns', async () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'designs-'));
+  const design = { id: 'a/pending', step: '_story', board: 'Pending.dc.html', anchor: 'pending-phone', viewport: 'phone', story: 'pending', declared: false, mvp: true };
+  try {
+    const warnings = [];
+    await assert.rejects(
+      renderDesigns(fixtures, out, [design], { gate: 'warn', warn: message => warnings.push(message) }),
+      /a\/pending: design pending, Pending\.dc\.html has no frames for #pending/,
+    );
+    assert.deepEqual(warnings, []);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
