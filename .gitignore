@@ -18,5 +18,8 @@ journey-captures/
 # Local dev CA and certificate for npm run journeys:mock-server.
 .journeys-ca/
 
+# Story-surface check matrix, report and screenshots (npm run story-surfaces).
+tools/parity/out/
+
 # Static journey docs site (npm run docs:site).
 site-dist/

@@ -1,0 +1,200 @@
+{
+  "target": "mint",
+  "stories": {
+    "accounts/sign-in": {
+      "screen": "/signin",
+      "steps": {
+        "empty": {
+          "verb": "auth.signup.status",
+          "shape": ["allowed"],
+          "handoff": ["cli", "mcp"],
+          "web": { "signedOut": true }
+        },
+        "wrong-password": {
+          "only": ["web"],
+          "handoff": ["cli", "mcp"],
+          "throttled": true,
+          "web": {
+            "signedOut": true,
+            "actions": [
+              { "fill": { "Username": "parity-probe-{run}", "Password": "parity-probe-{run}" } },
+              { "click": "Sign in" }
+            ]
+          }
+        },
+        "signed-in": {
+          "verb": "auth.me",
+          "shape": ["username", "role"],
+          "show": ["username"],
+          "handoff": ["cli", "mcp"],
+          "screen": "/",
+          "web": { "region": "header" },
+          "must": []
+        }
+      }
+    },
+    "notifications/work-the-inbox": {
+      "screen": "/notifications",
+      "steps": {
+        "open": {
+          "verb": "notify.list",
+          "args": { "limit": 200 },
+          "items": "notifications",
+          "id": "key",
+          "shape": ["notifications", "total"],
+          "show": ["title"]
+        },
+        "bulk-select": {
+          "interaction": "select two notifications"
+        },
+        "proposed-action": {
+          "interaction": "open a notification with a proposed action",
+          "missing": "proposed-action detail and approve tool (TBD in the story)"
+        },
+        "approve-pending": {
+          "mutates": true,
+          "missing": "proposed-action approve tool (TBD in the story)"
+        },
+        "resolved": {
+          "setup": {
+            "verb": "notify.create",
+            "args": {
+              "action": "raise",
+              "key": "{probe}",
+              "title": "story-surface probe {run}",
+              "source": "peacock:story-surfaces",
+              "severity": "info"
+            }
+          },
+          "verb": "notify.update",
+          "args": { "action": "dismiss", "key": "{probe}" },
+          "interaction": "resolve a notification",
+          "mutates": true,
+          "shape": ["notification.key", "notification.state"],
+          "equals": { "notification.key": "{probe}", "notification.state": "dismissed" },
+          "must": []
+        },
+        "disconnected": {
+          "fixture": "live updates disconnected"
+        }
+      }
+    },
+    "plugins/see-plugins": {
+      "screen": "/plugins",
+      "steps": {
+        "installed": {
+          "verb": "plugin.list",
+          "args": { "limit": 200 },
+          "items": "plugins",
+          "id": "name",
+          "nonEmpty": true,
+          "shape": ["plugins", "total"],
+          "show": ["name"],
+          "must": ["Plugins"]
+        },
+        "no-plugins": {
+          "fixture": "a system with no plugins"
+        }
+      }
+    },
+    "services/control-a-service": {
+      "screen": "/systems",
+      "steps": {
+        "running": {
+          "verb": "container.list",
+          "args": { "allSystems": true, "limit": 200 },
+          "cli": ["container", "list", "--all-systems", "true", "--limit", "200"],
+          "items": "containers",
+          "id": "id",
+          "shape": ["containers", "total"],
+          "show": ["name"],
+          "must": ["Stop", "Restart"]
+        },
+        "confirm-stop": {
+          "interaction": "choose Stop on a running service",
+          "must": ["Cancel", "Stop"]
+        },
+        "busy": {
+          "mutates": true,
+          "missing": "start, stop and restart for one service or container (container.update offers only reconcile, unhold and unwedge)"
+        },
+        "stopped": {
+          "mutates": true,
+          "missing": "start, stop and restart for one service or container (container.update offers only reconcile, unhold and unwedge)"
+        },
+        "failed": {
+          "fixture": "a stop that fails"
+        }
+      }
+    },
+    "systems/change-system-state": {
+      "screen": "/systems/{target}",
+      "steps": {
+        "actions": {
+          "missing": "system.power.status by system id, and the actions allowed on a system"
+        },
+        "plan": {
+          "verb": "system.update",
+          "args": { "id": "{target}", "dryRun": true },
+          "cli": ["system", "update", "--id", "{target}", "--dry-run"],
+          "mutates": true,
+          "shape": ["current_version", "available_versions", "applied"],
+          "equals": { "applied": null }
+        },
+        "step-up": {
+          "interaction": "confirm identity before a high-risk action",
+          "missing": "session elevation (step-up) state and verb"
+        },
+        "applying": {
+          "mutates": true,
+          "missing": "system.restart (reboot) with a dry-run plan",
+          "must": ["Rebooting"]
+        },
+        "result": {
+          "mutates": true,
+          "missing": "system.restart result linked to its audit record",
+          "must": ["Audit record"]
+        }
+      }
+    },
+    "systems/open-a-system": {
+      "screen": "/systems/{target}",
+      "steps": {
+        "overview": {
+          "verb": "system.health",
+          "args": { "id": "{target}" },
+          "shape": ["machineId", "healthy", "disk"],
+          "equals": { "machineId": "{target}" },
+          "show": ["displayName"]
+        },
+        "resources": {
+          "missing": "system.info.detail by system id"
+        },
+        "disk": {
+          "missing": "storage.quota.list by system id"
+        },
+        "history-and-logs": {
+          "missing": "system.history by system id"
+        },
+        "section-error": {
+          "fixture": "a section that fails to load"
+        }
+      }
+    },
+    "systems/see-systems": {
+      "screen": "/systems",
+      "steps": {
+        "roster": {
+          "verb": "system.list",
+          "args": { "limit": 200 },
+          "items": "members",
+          "id": "id",
+          "nonEmpty": true,
+          "shape": ["members", "total"],
+          "show": ["hostname", "version"],
+          "must": []
+        }
+      }
+    }
+  }
+}
