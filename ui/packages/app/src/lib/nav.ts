@@ -24,7 +24,10 @@ export interface NavSection {
 export const NAV_SECTIONS: NavSection[] = [
   {
     label: 'Fleet',
-    items: [{ label: 'Systems', href: '/systems', icon: '🖧', enabled: true }],
+    items: [
+      { label: 'Systems', href: '/systems', icon: '🖧', enabled: true },
+      { label: 'Actions', href: '/actions', icon: '✋', enabled: true },
+    ],
   },
   {
     label: 'Delivery',
