@@ -55,7 +55,7 @@ function item(over: Partial<ActionItem> = {}): ActionItem {
       },
     },
     ...over,
-  } as ActionItem;
+  };
 }
 
 describe('actions page', () => {
@@ -82,7 +82,7 @@ describe('actions page', () => {
           retry: { tool: 'proxmox.post_create_vm_nodes_node_lxc', args: { node: 'thor' } },
         },
       },
-    } as Partial<ActionItem>);
+    });
 
   it('says when nothing is pending', async () => {
     vi.mocked(actionList).mockResolvedValue({ data: { items: [] } } as never);
@@ -114,11 +114,11 @@ describe('actions page', () => {
     await fireEvent.input(screen.getByLabelText('Guest password'), { target: { value: 'pw' } });
     expect(done).toBeEnabled();
     await fireEvent.click(done);
-    await waitFor(() =>
+    await waitFor(() => {
       expect(actionComplete).toHaveBeenCalledWith({
         body: { id: 'a1', values: [], secretValues: ['password=pw'] },
-      }),
-    );
+      });
+    });
   });
 
   it('shows the call Done retries before it runs', async () => {
@@ -135,7 +135,9 @@ describe('actions page', () => {
     vi.mocked(actionDismiss).mockResolvedValue({ data: { dismissed: true } } as never);
     render(Page);
     await fireEvent.click(await screen.findByRole('button', { name: dismissName }));
-    await waitFor(() => expect(actionDismiss).toHaveBeenCalledWith({ body: { id: 'a1' } }));
+    await waitFor(() => {
+      expect(actionDismiss).toHaveBeenCalledWith({ body: { id: 'a1' } });
+    });
   });
 
   it('lists pending and running items with their state', async () => {
@@ -158,15 +160,15 @@ describe('actions page', () => {
   });
 
   it('shows loading before the first response', async () => {
-    vi.mocked(actionList).mockReturnValue(new Promise(() => {}) as never);
+    vi.mocked(actionList).mockReturnValue(new Promise(() => undefined) as never);
     render(Page);
     expect(await screen.findByText('Loading…')).toBeInTheDocument();
   });
 
   it('shows the load error', async () => {
-    vi.mocked(actionList).mockRejectedValue(new Error('boom'));
+    vi.mocked(actionList).mockRejectedValue({ error: 'boom' });
     render(Page);
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('boom');
   });
 
   it('passes plain values in values', async () => {
@@ -178,11 +180,11 @@ describe('actions page', () => {
     await fireEvent.input(await screen.findByLabelText('Host'), { target: { value: 'thor' } });
     await fireEvent.input(screen.getByLabelText('Guest password'), { target: { value: 'pw' } });
     await fireEvent.click(screen.getByRole('button', { name: doneName }));
-    await waitFor(() =>
+    await waitFor(() => {
       expect(actionComplete).toHaveBeenCalledWith({
         body: { id: 'a1', values: ['host=thor'], secretValues: ['password=pw'] },
-      }),
-    );
+      });
+    });
   });
 
   it('toasts success, refreshes and clears the input on completion', async () => {
@@ -191,13 +193,17 @@ describe('actions page', () => {
       data: { item: item({ state: 'completed' }) },
     } as never);
     render(Page);
-    const input = (await screen.findByLabelText('Guest password')) as HTMLInputElement;
+    const input = await screen.findByLabelText<HTMLInputElement>('Guest password');
     expect(input).toHaveAttribute('autocomplete', 'new-password');
     await fireEvent.input(input, { target: { value: 'pw' } });
     await fireEvent.click(screen.getByRole('button', { name: doneName }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Done'));
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('Done');
+    });
     expect(actionList).toHaveBeenCalledTimes(2);
-    await waitFor(() => expect(input.value).toBe(''));
+    await waitFor(() => {
+      expect(input.value).toBe('');
+    });
   });
 
   it('toasts the outcome when the item is still pending', async () => {
@@ -210,20 +216,24 @@ describe('actions page', () => {
       target: { value: 'pw' },
     });
     await fireEvent.click(screen.getByRole('button', { name: doneName }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('still lacks SDN.Use'));
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith('still lacks SDN.Use');
+    });
   });
 
   it('toasts the error and shows the outcome banner when completion fails', async () => {
     vi.mocked(actionList)
       .mockResolvedValueOnce({ data: { items: [item()] } } as never)
       .mockResolvedValue({ data: { items: [item({ outcome: 'retry failed' })] } } as never);
-    vi.mocked(actionComplete).mockRejectedValue(new Error('nope'));
+    vi.mocked(actionComplete).mockRejectedValue({ error: 'nope' });
     render(Page);
     await fireEvent.input(await screen.findByLabelText('Guest password'), {
       target: { value: 'pw' },
     });
     await fireEvent.click(screen.getByRole('button', { name: doneName }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('nope'));
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith('nope');
+    });
     expect(await screen.findByRole('alert')).toHaveTextContent('retry failed');
   });
 
@@ -239,16 +249,18 @@ describe('actions page', () => {
 
   it('toasts when dismiss fails', async () => {
     vi.mocked(actionList).mockResolvedValue({ data: { items: [item()] } } as never);
-    vi.mocked(actionDismiss).mockRejectedValue(new Error('gone'));
+    vi.mocked(actionDismiss).mockRejectedValue({ error: 'gone' });
     render(Page);
     await fireEvent.click(await screen.findByRole('button', { name: dismissName }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith('gone');
+    });
     expect(screen.getByText(grant)).toBeInTheDocument();
   });
 
   it('disables the buttons while busy', async () => {
     vi.mocked(actionList).mockResolvedValue({ data: { items: [item()] } } as never);
-    vi.mocked(actionDismiss).mockReturnValue(new Promise(() => {}) as never);
+    vi.mocked(actionDismiss).mockReturnValue(new Promise(() => undefined) as never);
     render(Page);
     const dismiss = await screen.findByRole('button', { name: dismissName });
     await fireEvent.input(screen.getByLabelText('Guest password'), { target: { value: 'pw' } });
@@ -264,7 +276,9 @@ describe('actions page', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Copy command for Grant the role to the token' }),
     );
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalled();
+    });
   });
 
   it('toasts when the clipboard rejects', async () => {
@@ -277,6 +291,8 @@ describe('actions page', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Copy command for Grant the role to the token' }),
     );
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Copy failed: denied'));
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith('Copy failed: denied');
+    });
   });
 });

@@ -13,6 +13,7 @@ import {
   authSignupStatus,
 } from '$lib/client/sdk.gen';
 import type { MeOk, SignupStatus } from '$lib/client/types.gen';
+import { errorMessage } from '$lib/utils/error';
 
 type State = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'signed-in'; user: MeOk };
 
@@ -45,7 +46,7 @@ export async function signupStatus(): Promise<SignupStatus | null> {
 export async function signIn(username: string, password: string): Promise<void> {
   const res = await authSignin({ body: { username, password }, throwOnError: false });
   if (!res.response?.ok || !res.data) {
-    const msg = (res.error as { error?: string } | undefined)?.error ?? 'sign-in failed';
+    const msg = res.error ? errorMessage(res.error) : 'sign-in failed';
     throw new Error(msg);
   }
   await refreshSession();
@@ -54,7 +55,7 @@ export async function signIn(username: string, password: string): Promise<void> 
 export async function signUp(username: string, password: string): Promise<void> {
   const res = await authSignup({ body: { username, password }, throwOnError: false });
   if (!res.response?.ok || !res.data) {
-    const msg = (res.error as { error?: string } | undefined)?.error ?? 'sign-up failed';
+    const msg = res.error ? errorMessage(res.error) : 'sign-up failed';
     throw new Error(msg);
   }
   await refreshSession();
