@@ -7,6 +7,7 @@
   import { toast } from '$lib/stores/notifications';
   import { createPoller } from '$lib/utils/polling';
   import { relTime } from '$lib/utils/format';
+  import { errorMessage } from '$lib/utils/error';
 
   let items = $state<ActionItem[]>([]);
   let loading = $state(true);
@@ -14,18 +15,13 @@
   let values = $state<Record<string, Record<string, string>>>({});
   let busy = $state<Record<string, boolean>>({});
 
-  function message(e: unknown): string {
-    if (e && typeof e === 'object' && 'message' in e) return String(e.message);
-    return e instanceof Error ? e.message : String(e);
-  }
-
   async function refresh() {
     try {
       const out = await unwrap(actionList({ body: { state: 'all' } }));
-      items = (out?.items ?? []).filter(i => i.state === 'pending' || i.state === 'running');
+      items = out.items.filter(i => i.state === 'pending' || i.state === 'running');
       error = null;
     } catch (e) {
-      error = message(e);
+      error = errorMessage(e);
     } finally {
       loading = false;
     }
@@ -45,11 +41,12 @@
 
   async function copy(command: string) {
     try {
-      if (!navigator.clipboard) throw new Error('Clipboard is not available');
-      await navigator.clipboard.writeText(command);
+      const clipboard = navigator.clipboard as Clipboard | undefined;
+      if (!clipboard) throw new Error('Clipboard is not available');
+      await clipboard.writeText(command);
       toast.success('Copied');
     } catch (e) {
-      toast.error(`Copy failed: ${message(e)}`);
+      toast.error(`Copy failed: ${errorMessage(e)}`);
     }
   }
 
@@ -70,10 +67,10 @@
         actionComplete({ body: { id: item.id, values: plain, secretValues: secret } }),
       );
       announce(out.item);
-      delete values[item.id];
+      values = Object.fromEntries(Object.entries(values).filter(([id]) => id !== item.id));
       await refresh();
     } catch (e) {
-      toast.error(message(e));
+      toast.error(errorMessage(e));
       await refresh();
     } finally {
       busy[item.id] = false;
@@ -87,7 +84,7 @@
       items = items.filter(i => i.id !== item.id);
       await refresh();
     } catch (e) {
-      toast.error(message(e));
+      toast.error(errorMessage(e));
     } finally {
       busy[item.id] = false;
     }
@@ -158,7 +155,7 @@
                   >
                 </div>
               {/if}
-              {#if step.host || step.runAs}
+              {#if [step.host, step.runAs].some(Boolean)}
                 <p class="dim">
                   {[step.host, step.runAs && `as ${step.runAs}`].filter(Boolean).join(' · ')}
                 </p>
@@ -173,7 +170,9 @@
               type={input.secret ? 'password' : 'text'}
               autocomplete={input.secret ? 'new-password' : 'off'}
               value={valueOf(item.id, input.name)}
-              oninput={e => setValue(item.id, input.name, e.currentTarget.value)}
+              oninput={e => {
+                setValue(item.id, input.name, e.currentTarget.value);
+              }}
             />
           </label>
         {/each}
@@ -193,14 +192,14 @@
             variant="primary"
             ariaLabel="{item.steps.completion?.retry ? 'Done, retry' : 'Done'} {item.code ??
               item.tool}"
-            disabled={busy[item.id] || item.state === 'running' || !ready(item)}
+            disabled={busy[item.id] === true || item.state === 'running' || !ready(item)}
             onclick={() => complete(item)}
           >
             {item.steps.completion?.retry ? 'Done, retry' : 'Done'}
           </Button>
           <Button
             ariaLabel="Dismiss {item.code ?? item.tool}"
-            disabled={busy[item.id]}
+            disabled={busy[item.id] === true}
             onclick={() => dismiss(item)}>Dismiss</Button
           >
         </div>
@@ -262,7 +261,8 @@
   .command code {
     flex: 1 1 16rem;
   }
-  .command :global(.btn) {
+  .command :global(.btn),
+  .actions :global(.btn) {
     min-height: 44px;
     min-width: 44px;
   }
