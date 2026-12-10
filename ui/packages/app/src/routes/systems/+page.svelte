@@ -411,7 +411,8 @@
     <span class="dim">—</span>
   {:else}
     {@const hr = healthRowFor(r.m)}
-    {#if hr?.health?.daemon.uptime_seconds != null}
+    <!-- eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- health arrives over the wire unvalidated, so daemon may be absent -->
+    {#if hr?.health?.daemon?.uptime_seconds != null}
       {fmtUptime(hr.health.daemon.uptime_seconds)}
     {:else}
       <span class="dim">—</span>
