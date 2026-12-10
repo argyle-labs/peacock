@@ -38,7 +38,16 @@
   function scalar(v: unknown): string {
     if (typeof v === 'string') return v;
     if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
-    return JSON.stringify(v);
+    try {
+      const json = JSON.stringify(v) as string | undefined;
+      return json ?? String(v);
+    } catch {
+      return String(v);
+    }
+  }
+
+  function firstSet<T extends string>(...values: (T | undefined)[]): T | undefined {
+    return values.find(v => v !== undefined && v !== '');
   }
 
   function text(v: unknown): string {
@@ -84,8 +93,9 @@
   {@const r = resolve(spec.field)}
   {#if r.ok}
     {@const key = r.value == null ? undefined : scalar(r.value)}
-    {@const tone = (key === undefined ? undefined : spec.toneMap?.[key]) ?? spec.tone ?? 'neutral'}
-    {@const label = (key === undefined ? undefined : spec.labelMap?.[key]) ?? text(r.value)}
+    {@const tone =
+      firstSet(key === undefined ? undefined : spec.toneMap?.[key], spec.tone) ?? 'neutral'}
+    {@const label = firstSet(key === undefined ? undefined : spec.labelMap?.[key]) ?? text(r.value)}
     <Badge {tone}>{label}</Badge>
   {:else}
     {@render pathError(spec.field)}
@@ -111,7 +121,7 @@
   {:else}
     {@render pathError(spec.field)}
   {/if}
-{:else}
+{:else if (spec.kind as string) === 'addr'}
   {@const hostR = resolve(spec.hostField)}
   {@const portR = resolve(spec.portField)}
   {#if !hostR.ok || !portR.ok}

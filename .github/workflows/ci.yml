@@ -141,8 +141,13 @@ jobs:
         uses: argyle-labs/.github/.github/actions/node-install@main
         with:
           working-directory: ui
-      - name: eslint
+      - name: SvelteKit sync
+        id: sync
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui/packages/app
+        run: npx svelte-kit sync
+      - name: eslint
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         uses: argyle-labs/.github/.github/actions/eslint@main
         with:
           working-directory: ui

@@ -41,8 +41,10 @@
     });
 
     return () => {
-      stopHealth();
-      stopBp();
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- teardown must not throw if a stopper is missing at runtime
+      stopHealth?.();
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- teardown must not throw if a stopper is missing at runtime
+      stopBp?.();
     };
   });
 

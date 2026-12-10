@@ -103,7 +103,7 @@
       >{r.repo} #{r.runId}</a
     >{:else}{r.repo} #{r.runId}{/if}
 {/snippet}
-{#snippet runTagCell(r: ReleaseRun)}<span class="mono">{r.tag ?? '—'}</span>{/snippet}
+{#snippet runTagCell(r: ReleaseRun)}<span class="mono">{r.tag === '' ? '—' : r.tag}</span>{/snippet}
 {#snippet runStatusCell(r: ReleaseRun)}
   <Badge tone={r.phase === 'running' ? 'info' : 'neutral'}>{r.status}</Badge>
 {/snippet}
