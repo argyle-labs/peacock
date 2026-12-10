@@ -1,11 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 
 vi.mock('$lib/client/client.gen', () => ({ client: { post: vi.fn() } }));
 
 import { client } from '$lib/client/client.gen';
 import { fetchReleases } from './releasesAdapter';
 
-const post = client.post as unknown as ReturnType<typeof vi.fn>;
+const post = client.post as unknown as Mock<
+  (options: { url: string }) => Promise<{ data: unknown }>
+>;
 
 const releaseList = {
   org: 'argyle-labs',
@@ -195,9 +197,9 @@ describe('releasesAdapter', () => {
 
   it('attaches setup failures to runners and collects starved labels and notes', async () => {
     route();
-    const fleet = (await fetchReleases())!.fleet;
-    expect(fleet.runners[0].setupFailures).toEqual(['2 setup failures']);
-    expect(fleet.starved).toEqual([{ labels: ['macos'], detail: '1 job queued' }]);
-    expect(fleet.notes).toEqual(['instance runners not visible to this token', 'fleet note']);
+    const fleet = (await fetchReleases())?.fleet;
+    expect(fleet?.runners[0]?.setupFailures).toEqual(['2 setup failures']);
+    expect(fleet?.starved).toEqual([{ labels: ['macos'], detail: '1 job queued' }]);
+    expect(fleet?.notes).toEqual(['instance runners not visible to this token', 'fleet note']);
   });
 });

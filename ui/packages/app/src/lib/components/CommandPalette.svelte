@@ -7,7 +7,12 @@
   import { NAV_SECTIONS } from '$lib/nav';
   import { isCommandPaletteOpen, closeCommandPalette } from '$lib/stores/commandPalette.svelte';
 
-  type Entry = { label: string; href: RouteId; section: string; enabled: boolean };
+  interface Entry {
+    label: string;
+    href: RouteId;
+    section: string;
+    enabled: boolean;
+  }
 
   const open = $derived(isCommandPaletteOpen());
   const overlayToken = {};
@@ -15,7 +20,7 @@
   // Registering as the topmost overlay keeps an open Drawer's Escape and Tab
   // trap from acting while the palette is up.
   $effect(() => {
-    if (open) return pushOverlay(overlayToken);
+    return open ? pushOverlay(overlayToken) : undefined;
   });
 
   let query = $state('');
@@ -39,14 +44,8 @@
     if (open) {
       query = '';
       activeIdx = 0;
-      tick().then(() => inputEl?.focus());
+      void tick().then(() => inputEl?.focus());
     }
-  });
-
-  $effect(() => {
-    // reset selection when filter changes
-    void query;
-    activeIdx = 0;
   });
 
   function filterAndRank(entries: Entry[], q: string): Entry[] {
@@ -102,12 +101,12 @@
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const entry = filtered[activeIdx];
-      if (entry) execute(entry);
+      if (entry) void execute(entry);
     }
   }
 
   function scrollActiveIntoView() {
-    tick().then(() => {
+    void tick().then(() => {
       const el = document.querySelector('.cmd-result.active');
       el?.scrollIntoView({ block: 'nearest' });
     });
@@ -126,6 +125,7 @@
       <input
         bind:this={inputEl}
         bind:value={query}
+        oninput={() => (activeIdx = 0)}
         onkeydown={handleKey}
         type="text"
         class="cmd-input"

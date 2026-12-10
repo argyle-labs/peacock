@@ -13,7 +13,9 @@ function createNotifications() {
   function add(message: string, type: Toast['type'] = 'info', ms = 4000) {
     const id = next++;
     update(t => [...t, { id, message, type }]);
-    setTimeout(() => remove(id), ms);
+    setTimeout(() => {
+      remove(id);
+    }, ms);
   }
 
   function remove(id: number) {
@@ -22,9 +24,15 @@ function createNotifications() {
 
   return {
     subscribe,
-    success: (m: string) => add(m, 'success'),
-    error: (m: string) => add(m, 'error', 6000),
-    info: (m: string) => add(m, 'info'),
+    success: (m: string) => {
+      add(m, 'success');
+    },
+    error: (m: string) => {
+      add(m, 'error', 6000);
+    },
+    info: (m: string) => {
+      add(m, 'info');
+    },
     remove,
   };
 }

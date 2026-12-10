@@ -29,20 +29,26 @@ beforeEach(() => {
 // surface the server's message instead of the thrown error body.
 describe('session store', () => {
   it('signIn calls without throwing and surfaces the server error', async () => {
-    vi.mocked(authSignin).mockResolvedValue(refused('invalid username or password') as never);
+    vi.mocked(authSignin).mockResolvedValue(refused('invalid username or password'));
     await expect(signIn('operator', 'wrong')).rejects.toThrow('invalid username or password');
-    expect(vi.mocked(authSignin).mock.calls[0][0]).toMatchObject({ throwOnError: false });
+    expect(vi.mocked(authSignin)).toHaveBeenCalledWith(
+      expect.objectContaining({ throwOnError: false }),
+    );
   });
 
   it('signUp calls without throwing and surfaces the server error', async () => {
-    vi.mocked(authSignup).mockResolvedValue(refused('username taken') as never);
+    vi.mocked(authSignup).mockResolvedValue(refused('username taken'));
     await expect(signUp('operator', 'secret')).rejects.toThrow('username taken');
-    expect(vi.mocked(authSignup).mock.calls[0][0]).toMatchObject({ throwOnError: false });
+    expect(vi.mocked(authSignup)).toHaveBeenCalledWith(
+      expect.objectContaining({ throwOnError: false }),
+    );
   });
 
   it('changePassword calls without throwing and surfaces the server error', async () => {
-    vi.mocked(authChangePassword).mockResolvedValue(refused('current password is wrong') as never);
+    vi.mocked(authChangePassword).mockResolvedValue(refused('current password is wrong'));
     await expect(changePassword('old', 'new')).rejects.toThrow('current password is wrong');
-    expect(vi.mocked(authChangePassword).mock.calls[0][0]).toMatchObject({ throwOnError: false });
+    expect(vi.mocked(authChangePassword)).toHaveBeenCalledWith(
+      expect.objectContaining({ throwOnError: false }),
+    );
   });
 });

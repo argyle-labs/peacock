@@ -32,7 +32,10 @@
     color = 'var(--color-accent)',
   }: Props = $props();
 
-  type Segment = { line: string; area: string };
+  interface Segment {
+    line: string;
+    area: string;
+  }
 
   // Group points into contiguous segments separated by `gaps` indices.
   // `gaps[i] = N` means break the path between points[N-1] and points[N].
@@ -56,9 +59,8 @@
       segStartX = null;
       segLastX = null;
     };
-    for (let i = 0; i < points.length; i++) {
+    for (const [i, { x, y }] of points.entries()) {
       if (gapSet.has(i)) flush();
-      const { x, y } = points[i];
       if (line === '') {
         line = `M ${x.toFixed(1)} ${y.toFixed(1)} `;
         area = `M ${x.toFixed(1)} ${y.toFixed(1)} `;

@@ -53,15 +53,24 @@
   // orca's default disk warn threshold (`DEFAULT_DISK_WARN_PCT`).
   const DISK_WARN_PCT = 85;
 
-  type HealthView = {
+  interface HealthView {
     label: string;
     ok: boolean | null;
     degraded: boolean;
     title?: string;
-  };
+  }
 
-  type MemberRow = { kind: 'member'; key: string; m: MeshInstance };
-  type StaleRow = { kind: 'stale'; key: string; s: MeshStaleRow; selfIdentity: boolean };
+  interface MemberRow {
+    kind: 'member';
+    key: string;
+    m: MeshInstance;
+  }
+  interface StaleRow {
+    kind: 'stale';
+    key: string;
+    s: MeshStaleRow;
+    selfIdentity: boolean;
+  }
   type UnifiedRow = MemberRow | StaleRow;
 
   // Every `system.health` row is keyed by system id; the local row's machine id
@@ -142,7 +151,7 @@
   function hostOf(addr: string): string {
     if (addr.startsWith('[')) return addr.slice(1, addr.indexOf(']'));
     const parts = addr.split(':');
-    return parts.length === 2 ? parts[0] : addr;
+    return parts.length === 2 ? (parts[0] ?? addr) : addr;
   }
 
   const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])(:\d+)?$/;
@@ -402,7 +411,7 @@
     <span class="dim">—</span>
   {:else}
     {@const hr = healthRowFor(r.m)}
-    {#if hr?.health?.daemon?.uptime_seconds != null}
+    {#if hr?.health?.daemon.uptime_seconds != null}
       {fmtUptime(hr.health.daemon.uptime_seconds)}
     {:else}
       <span class="dim">—</span>
@@ -451,7 +460,7 @@
         { key: 'health', label: 'Health', width: '110px', cell: healthCell },
       ] satisfies Column<UnifiedRow>[])}
       rows={unifiedRows}
-      rowKey={r => r.key}
+      rowKey={(r: UnifiedRow) => r.key}
       {loading}
       emptyText="No known systems"
     />

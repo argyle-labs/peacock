@@ -15,7 +15,7 @@ const journeyProjects = manifest.themes.flatMap(theme =>
     metadata: { theme, viewport },
     use: {
       ...devices['Desktop Chrome'],
-      channel: process.env.PLAYWRIGHT_CHANNEL,
+      channel: process.env['PLAYWRIGHT_CHANNEL'],
       viewport: WEB_VIEWPORTS[viewport as keyof typeof WEB_VIEWPORTS],
       deviceScaleFactor: 1,
       hasTouch: viewport !== 'desktop',

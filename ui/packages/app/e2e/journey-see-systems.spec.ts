@@ -19,7 +19,7 @@ test.describe('See every system', () => {
       notAsserted(1, `row kind and the workstation badge: ${missing}`);
     });
 
-    await test.step('criteria 2 and 3: one nested tree with saved views', async () => {
+    await test.step('criteria 2 and 3: one nested tree with saved views', () => {
       notAsserted(2, missing);
       notAsserted(3, missing);
     });
@@ -39,11 +39,11 @@ test.describe('See every system', () => {
       notAsserted(7, 'the update-available badge is not rendered');
     });
 
-    await test.step('criteria 8 to 14: disk pressure, alerts, filters, grants, failover, push', async () => {
+    await test.step('criteria 8 to 14: disk pressure, alerts, filters, grants, failover, push', () => {
       for (const criterion of [8, 9, 10, 11, 12, 13, 14]) notAsserted(criterion, missing);
     });
 
-    await test.step('criterion 15: selecting a row opens the system', async () => {
+    await test.step('criterion 15: selecting a row opens the system', () => {
       notAsserted(15, 'system detail is its own story (systems/open-a-system)');
     });
 

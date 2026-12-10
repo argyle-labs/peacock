@@ -51,7 +51,7 @@
     <SegmentedControl
       ariaLabel="Disabled"
       value="b"
-      onchange={() => {}}
+      onchange={() => undefined}
       disabled
       items={[
         { label: 'A', value: 'a' },

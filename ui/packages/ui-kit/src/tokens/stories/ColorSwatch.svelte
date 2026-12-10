@@ -8,9 +8,6 @@
 
   function measure(node: HTMLElement) {
     resolved = getComputedStyle(node).getPropertyValue(token).trim();
-    return {
-      destroy() {},
-    };
   }
 </script>
 

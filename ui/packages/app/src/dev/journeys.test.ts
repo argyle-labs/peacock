@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import type { ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -29,7 +29,7 @@ async function serve(root: string, originalUrl: string) {
   } as unknown as ServerResponse;
   const url = originalUrl.replace(/^\/journeys/, '').replace(/^(?=\?|$)/, '/');
   await journeysMiddleware(root)(
-    Object.assign(Object.create(null), { url, originalUrl }),
+    Object.assign(Object.create(null) as IncomingMessage, { url, originalUrl }),
     res,
     () => {
       sent.next = true;

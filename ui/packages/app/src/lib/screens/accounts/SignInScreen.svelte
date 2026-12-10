@@ -1,9 +1,9 @@
 <script lang="ts">
-  export type SignInView = {
+  export interface SignInView {
     error: string | null;
     submitting: boolean;
     signUpHref: string;
-  };
+  }
 
   let {
     view,

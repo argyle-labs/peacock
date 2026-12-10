@@ -35,8 +35,14 @@
     return result;
   }
 
+  function scalar(v: unknown): string {
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
+    return JSON.stringify(v);
+  }
+
   function text(v: unknown): string {
-    return v == null || v === '' ? '—' : String(v);
+    return v == null || v === '' ? '—' : scalar(v);
   }
 
   function statusOk(v: unknown): boolean | null {
@@ -77,9 +83,9 @@
 {:else if spec.kind === 'badge'}
   {@const r = resolve(spec.field)}
   {#if r.ok}
-    {@const key = r.value == null ? undefined : String(r.value)}
-    {@const tone = (key !== undefined && spec.toneMap?.[key]) || spec.tone || 'neutral'}
-    {@const label = (key !== undefined && spec.labelMap?.[key]) || text(r.value)}
+    {@const key = r.value == null ? undefined : scalar(r.value)}
+    {@const tone = (key === undefined ? undefined : spec.toneMap?.[key]) ?? spec.tone ?? 'neutral'}
+    {@const label = (key === undefined ? undefined : spec.labelMap?.[key]) ?? text(r.value)}
     <Badge {tone}>{label}</Badge>
   {:else}
     {@render pathError(spec.field)}
@@ -91,7 +97,7 @@
     {#if result.ok}
       {result.text}
     {:else}
-      <span class="path-error" title={`implausible timestamp: ${String(r.value)}`}
+      <span class="path-error" title={`implausible timestamp: ${scalar(r.value)}`}
         ><span aria-hidden="true">⚠</span> {result.text}</span
       >
     {/if}
@@ -105,14 +111,16 @@
   {:else}
     {@render pathError(spec.field)}
   {/if}
-{:else if spec.kind === 'addr'}
+{:else}
   {@const hostR = resolve(spec.hostField)}
   {@const portR = resolve(spec.portField)}
   {#if !hostR.ok || !portR.ok}
     {@render pathError(!hostR.ok ? spec.hostField : spec.portField)}
   {:else}
     <span class="mono"
-      >{hostR.value == null || portR.value == null ? '—' : `${hostR.value}:${portR.value}`}</span
+      >{hostR.value == null || portR.value == null
+        ? '—'
+        : `${scalar(hostR.value)}:${scalar(portR.value)}`}</span
     >
   {/if}
 {/if}

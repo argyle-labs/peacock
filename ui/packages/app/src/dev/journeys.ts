@@ -11,7 +11,7 @@ const types: Record<string, string> = {
 
 // Mounted at /journeys, so `req.url` is the path below it and `originalUrl`
 // is the full request path.
-type Request = IncomingMessage & { originalUrl?: string };
+type Request = IncomingMessage & { originalUrl?: string | undefined };
 
 export function journeysMiddleware(root: string) {
   return async (req: Request, res: ServerResponse, next: () => void) => {
@@ -49,7 +49,10 @@ export function journeys(root: string): Plugin {
   return {
     name: 'peacock-journeys',
     configureServer(server) {
-      server.middlewares.use('/journeys', journeysMiddleware(root));
+      const serve = journeysMiddleware(root);
+      server.middlewares.use('/journeys', (req, res, next) => {
+        serve(req, res, next).catch(next);
+      });
     },
   };
 }

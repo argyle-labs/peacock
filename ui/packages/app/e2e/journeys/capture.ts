@@ -44,7 +44,11 @@ const leafRoles = [
 function structureOf(page: Page) {
   return page.evaluate(
     ({ roles, leaves, top }) => {
-      type Item = { role: string; text: string; box: DOMRect };
+      interface Item {
+        role: string;
+        text: string;
+        box: DOMRect;
+      }
       const items: Item[] = [];
       const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
       const visibleText = (node: Node): string => {
@@ -111,14 +115,14 @@ export async function captureStep(page: Page, story: string, step: string) {
   if (!captureSteps[story]?.steps.includes(step)) {
     throw new Error(`${story} has no capture step "${step}" in journeys/steps.json`);
   }
-  const root = process.env.JOURNEYS_CAPTURE;
+  const root = process.env['JOURNEYS_CAPTURE'];
   const { theme, viewport } = test.info().project.metadata as { theme?: string; viewport?: string };
   if (!root || !theme || !viewport) return;
   const path = join(root, 'web', story, `${step}.${theme}.${viewport}.png`);
   mkdirSync(dirname(path), { recursive: true });
   await page.mouse.move(0, 0);
   await page.screenshot({ path, animations: 'disabled', caret: 'hide' });
-  if (theme === (manifest.contentTheme ?? 'light') && viewport === manifest.primaryViewport)
+  if (theme === manifest.contentTheme && viewport === manifest.primaryViewport)
     writeFileSync(
       path.replace(/\.png$/, '.json'),
       JSON.stringify(await structureOf(page), null, 2),

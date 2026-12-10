@@ -6,7 +6,7 @@
 
 import type { CellSpec } from '@peacock/ui-kit';
 
-export const candidateSpecs: Record<string, CellSpec> = {
+export const candidateSpecs = {
   hostname: { kind: 'text', field: 'hostname' },
   addr: { kind: 'addr', hostField: 'addr', portField: 'port' },
   invite: {
@@ -16,7 +16,7 @@ export const candidateSpecs: Record<string, CellSpec> = {
     labelMap: { true: 'yes', false: 'no' },
   },
   fp: { kind: 'mono', field: 'pubkeyFp' },
-};
+} satisfies Record<string, CellSpec>;
 
 // Labels for `MeshStaleRow.reason`, shown in the Health cell tooltip.
 export const staleReasonLabels: Record<string, string> = {
@@ -25,9 +25,9 @@ export const staleReasonLabels: Record<string, string> = {
   'stale self identity': "This system's former identity",
 };
 
-export const offerSpecs: Record<string, CellSpec> = {
+export const offerSpecs = {
   hostname: { kind: 'text', field: 'peerHostname' },
   addr: { kind: 'addr', hostField: 'peerAddr', portField: 'peerPort' },
   inviter: { kind: 'mono', field: 'inviterPeerId' },
   ttl: { kind: 'uptime', field: 'ttlSecs' },
-};
+} satisfies Record<string, CellSpec>;

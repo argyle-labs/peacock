@@ -103,7 +103,7 @@
       >{r.repo} #{r.runId}</a
     >{:else}{r.repo} #{r.runId}{/if}
 {/snippet}
-{#snippet runTagCell(r: ReleaseRun)}<span class="mono">{r.tag || '—'}</span>{/snippet}
+{#snippet runTagCell(r: ReleaseRun)}<span class="mono">{r.tag ?? '—'}</span>{/snippet}
 {#snippet runStatusCell(r: ReleaseRun)}
   <Badge tone={r.phase === 'running' ? 'info' : 'neutral'}>{r.status}</Badge>
 {/snippet}
@@ -150,7 +150,7 @@
     <DataTable
       columns={draftColumns}
       rows={rcDrafts}
-      rowKey={d => `${d.repo}:${d.tag}`}
+      rowKey={(d: ReleaseDraft) => `${d.repo}:${d.tag}`}
       {loading}
       emptyText="No RC drafts awaiting approval"
     />
@@ -158,7 +158,7 @@
     <DataTable
       columns={draftColumns}
       rows={stableDrafts}
-      rowKey={d => `${d.repo}:${d.tag}`}
+      rowKey={(d: ReleaseDraft) => `${d.repo}:${d.tag}`}
       {loading}
       emptyText="No stable drafts awaiting approval"
     />
@@ -174,7 +174,7 @@
         { key: 'duration', label: 'Duration', width: '110px', cell: runDurationCell },
       ] satisfies Column<ReleaseRun>[])}
       rows={activeRuns}
-      rowKey={r => `${r.repo}:${r.runId}`}
+      rowKey={(r: ReleaseRun) => `${r.repo}:${r.runId}`}
       {loading}
       emptyText="No release runs in progress"
     />
@@ -231,7 +231,7 @@
         { key: 'flags', label: 'Flags', cell: runnerFlagsCell },
       ] satisfies Column<Runner>[])}
       rows={runners}
-      rowKey={r => r.name}
+      rowKey={(r: Runner) => r.name}
       {loading}
       emptyText="No runners registered"
     />

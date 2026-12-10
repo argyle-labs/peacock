@@ -29,7 +29,9 @@
       aria-checked={value === it.value}
       {disabled}
       title={it.title}
-      onclick={() => onchange(it.value)}>{it.label}</button
+      onclick={() => {
+        onchange(it.value);
+      }}>{it.label}</button
     >
   {/each}
   {#if trailing}{@render trailing()}{/if}

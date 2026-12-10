@@ -18,12 +18,18 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const ORCA = process.env.ORCA_BIN ?? 'orca';
-const SPEC_FILE = process.env.ORCA_SPEC_FILE;
+const ORCA = process.env['ORCA_BIN'] ?? 'orca';
+const SPEC_FILE = process.env['ORCA_SPEC_FILE'];
 
 const raw = SPEC_FILE ? readFileSync(SPEC_FILE, 'utf8') : emitFromBinary();
 
-const spec = JSON.parse(raw);
+interface Spec {
+  info?: { version?: string };
+  paths?: object;
+  components?: { schemas?: object };
+}
+
+const spec = JSON.parse(raw) as Spec;
 writeFileSync('openapi.json', JSON.stringify(spec, sortedReplacer, 2) + '\n');
 
 const paths = Object.keys(spec.paths ?? {}).length;
@@ -31,12 +37,12 @@ const schemas = Object.keys(spec.components?.schemas ?? {}).length;
 console.log(`openapi.json  ${spec.info?.version ?? '?'}  ${paths} paths, ${schemas} schemas`);
 
 /** Stable key order so the committed file diffs only on real API changes. */
-function sortedReplacer(_key, value) {
+function sortedReplacer(_key: string, value: unknown): unknown {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
-  return Object.fromEntries(Object.keys(value).sort().map((k) => [k, value[k]]));
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
-function emitFromBinary() {
+function emitFromBinary(): string {
   try {
     return execFileSync(ORCA, ['openapi', 'emit'], {
       encoding: 'utf8',
@@ -49,7 +55,7 @@ function emitFromBinary() {
       `\n  Could not run \`${ORCA} openapi emit\`.\n` +
         `  Install orca, set ORCA_BIN to its path, or set ORCA_SPEC_FILE to a spec file.\n` +
         `  (Spec emission needs the orca binary; regenerating the client from the\n` +
-        `   already-committed ui/openapi.json does not — use \`npm run gen:client\`.)\n`
+        `   already-committed ui/openapi.json does not — use \`npm run gen:client\`.)\n`,
     );
     throw err;
   }

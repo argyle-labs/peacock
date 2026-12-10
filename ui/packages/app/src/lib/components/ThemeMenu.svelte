@@ -9,9 +9,7 @@
     setMode,
     getFontSize,
     setFontSize,
-    type Palette,
     type Mode,
-    type FontSize,
   } from '$lib/stores/theme.svelte';
 
   let open = $state(false);
@@ -43,7 +41,9 @@
             class="palette-item {palette === p.id ? 'active' : ''}"
             data-theme={p.id}
             data-mode={mode}
-            onclick={() => setPalette(p.id as Palette)}
+            onclick={() => {
+              setPalette(p.id);
+            }}
             aria-pressed={palette === p.id}
           >
             <span class="swatch-lg"></span>
@@ -64,7 +64,9 @@
         {#each ['dark', 'light'] as m (m)}
           <button
             class="seg-btn {mode === m ? 'active' : ''}"
-            onclick={() => setMode(m as Mode)}
+            onclick={() => {
+              setMode(m as Mode);
+            }}
             aria-pressed={mode === m}
           >
             {#if m === 'dark'}<MoonIcon />{:else}<SunIcon />{/if}
@@ -82,7 +84,9 @@
         {#each FONT_SIZES as f (f.id)}
           <button
             class="seg-btn {fontSize === f.id ? 'active' : ''}"
-            onclick={() => setFontSize(f.id as FontSize)}
+            onclick={() => {
+              setFontSize(f.id);
+            }}
             aria-pressed={fontSize === f.id}
             style="font-size: {f.px}px"
           >

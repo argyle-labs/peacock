@@ -44,13 +44,13 @@ const FOCUSABLE =
 export function trapTab(e: KeyboardEvent, panel: HTMLElement | null | undefined) {
   if (e.key !== 'Tab' || !panel) return;
   const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
-  if (items.length === 0) {
+  const first = items[0];
+  const last = items.at(-1);
+  if (!first || !last) {
     e.preventDefault();
     panel.focus();
     return;
   }
-  const first = items[0];
-  const last = items[items.length - 1];
   const active = document.activeElement;
   const outside = !(active instanceof Node) || !panel.contains(active) || active === panel;
   if (e.shiftKey && (outside || active === first)) {

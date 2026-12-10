@@ -49,8 +49,6 @@ export interface PageAction<TArgs extends Record<string, unknown> = Record<strin
 }
 
 /** Project a `Column<T>[]` descriptor down to the shape `DataTable` accepts. */
-export function tableColumns<T>(
-  columns: Column<T>[],
-): { label: string; width?: string; spec?: CellSpec; cell?: Snippet<[T]> }[] {
-  return columns.map(({ label, width, spec, cell }) => ({ label, width, spec, cell }));
+export function tableColumns<T>(columns: Column<T>[]): Omit<Column<T>, 'key'>[] {
+  return columns.map(({ key, ...header }) => header);
 }

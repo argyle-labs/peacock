@@ -40,7 +40,7 @@ if (typeof window !== 'undefined') {
 
 /** Initialise breakpoint listener — call once from the root layout. */
 export function initSidebarMediaListener() {
-  if (typeof window === 'undefined') return () => {};
+  if (typeof window === 'undefined') return () => undefined;
 
   // Re-sync once after hydration (the attribute may already be set if the
   // user toggled within this session and then we re-mounted).
@@ -54,7 +54,9 @@ export function initSidebarMediaListener() {
     _open = isDesktop();
   };
   mq.addEventListener('change', handler);
-  return () => mq.removeEventListener('change', handler);
+  return () => {
+    mq.removeEventListener('change', handler);
+  };
 }
 
 export function getSidebarOpen(): boolean {
