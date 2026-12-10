@@ -21,8 +21,8 @@
 
   async function refresh() {
     try {
-      const out = await unwrap(actionList({ body: {} }));
-      items = out?.items ?? [];
+      const out = await unwrap(actionList({ body: { state: 'all' } }));
+      items = (out?.items ?? []).filter(i => i.state === 'pending' || i.state === 'running');
       error = null;
     } catch (e) {
       error = message(e);
@@ -44,8 +44,19 @@
   }
 
   async function copy(command: string) {
-    await navigator.clipboard.writeText(command);
-    toast.success('Copied');
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard is not available');
+      await navigator.clipboard.writeText(command);
+      toast.success('Copied');
+    } catch (e) {
+      toast.error(`Copy failed: ${message(e)}`);
+    }
+  }
+
+  function announce(item: ActionItem) {
+    if (item.state === 'completed') toast.success('Done');
+    else if (item.state === 'running') toast.info('Running');
+    else toast.error(item.outcome ?? 'Not done yet');
   }
 
   async function complete(item: ActionItem) {
@@ -55,8 +66,10 @@
       const inputs = inputsOf(item);
       const plain = inputs.filter(i => !i.secret).map(i => pair(i.name));
       const secret = inputs.filter(i => i.secret).map(i => pair(i.name));
-      await unwrap(actionComplete({ body: { id: item.id, values: plain, secretValues: secret } }));
-      toast.success('Done');
+      const out = await unwrap(
+        actionComplete({ body: { id: item.id, values: plain, secretValues: secret } }),
+      );
+      announce(out.item);
       delete values[item.id];
       await refresh();
     } catch (e) {
@@ -71,6 +84,7 @@
     busy[item.id] = true;
     try {
       await unwrap(actionDismiss({ body: { id: item.id } }));
+      items = items.filter(i => i.id !== item.id);
       await refresh();
     } catch (e) {
       toast.error(message(e));
@@ -107,14 +121,19 @@
   {#if error}
     <p class="banner-error" role="alert">{error}</p>
   {/if}
-  {#if !loading && items.length === 0 && !error}
+  {#if loading}
+    <p class="dim" role="status">Loading…</p>
+  {:else if items.length === 0 && !error}
     <p class="dim">Nothing to do</p>
   {/if}
   <ul class="items">
     {#each items as item (item.id)}
-      <li class="item">
+      <li class="item" aria-labelledby="action-{item.id}">
         <div class="head">
-          <Badge tone="warning">{item.code ?? 'action'}</Badge>
+          <h3 class="title" id="action-{item.id}">
+            <Badge tone="warning">{item.code ?? 'action'}</Badge>
+          </h3>
+          <Badge tone={item.state === 'running' ? 'info' : 'neutral'}>{item.state}</Badge>
           <span class="dim">{item.tool} · {relTime(item.updatedAt, 'ms').text}</span>
           {#if item.principal}
             <span class="dim">raised by {item.principal} ({item.role})</span>
@@ -132,7 +151,11 @@
               {#if step.command}
                 <div class="command">
                   <code>{step.command}</code>
-                  <Button size="sm" onclick={() => copy(step.command ?? '')}>Copy</Button>
+                  <Button
+                    size="sm"
+                    ariaLabel="Copy command for {step.title}"
+                    onclick={() => copy(step.command ?? '')}>Copy</Button
+                  >
                 </div>
               {/if}
               {#if step.host || step.runAs}
@@ -148,6 +171,7 @@
             <span>{input.label}</span>
             <input
               type={input.secret ? 'password' : 'text'}
+              autocomplete={input.secret ? 'new-password' : 'off'}
               value={valueOf(item.id, input.name)}
               oninput={e => setValue(item.id, input.name, e.currentTarget.value)}
             />
@@ -162,17 +186,23 @@
           </div>
         {/if}
         {#if item.outcome}
-          <p class="banner-error">{item.outcome}</p>
+          <p class="banner-error" role="alert">{item.outcome}</p>
         {/if}
         <div class="actions">
           <Button
             variant="primary"
-            disabled={busy[item.id] || !ready(item)}
+            ariaLabel="{item.steps.completion?.retry ? 'Done, retry' : 'Done'} {item.code ??
+              item.tool}"
+            disabled={busy[item.id] || item.state === 'running' || !ready(item)}
             onclick={() => complete(item)}
           >
             {item.steps.completion?.retry ? 'Done, retry' : 'Done'}
           </Button>
-          <Button disabled={busy[item.id]} onclick={() => dismiss(item)}>Dismiss</Button>
+          <Button
+            ariaLabel="Dismiss {item.code ?? item.tool}"
+            disabled={busy[item.id]}
+            onclick={() => dismiss(item)}>Dismiss</Button
+          >
         </div>
       </li>
     {/each}
@@ -225,6 +255,17 @@
   .detail {
     margin: var(--space-1) 0;
   }
+  .title {
+    margin: 0;
+    font-size: inherit;
+  }
+  .command code {
+    flex: 1 1 16rem;
+  }
+  .command :global(.btn) {
+    min-height: 44px;
+    min-width: 44px;
+  }
   code {
     font-size: var(--text-xs);
     white-space: pre-wrap;
@@ -232,7 +273,6 @@
     background: var(--color-surface-2);
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
-    flex: 1 1 16rem;
   }
   .calls,
   .call {
@@ -241,6 +281,11 @@
     gap: var(--space-1);
     margin: 0;
     font-size: var(--text-sm);
+  }
+  .call {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
   }
   .input {
     display: flex;

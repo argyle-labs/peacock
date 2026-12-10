@@ -5,6 +5,7 @@
     disabled?: boolean;
     type?: 'button' | 'submit';
     title?: string;
+    ariaLabel?: string;
     ariaHaspopup?: 'dialog' | 'menu' | 'listbox';
     ariaExpanded?: boolean;
     onclick?: () => void;
@@ -16,6 +17,7 @@
     disabled = false,
     type = 'button',
     title,
+    ariaLabel,
     ariaHaspopup,
     ariaExpanded,
     onclick,
@@ -27,6 +29,7 @@
   {type}
   {disabled}
   {title}
+  aria-label={ariaLabel}
   aria-haspopup={ariaHaspopup}
   aria-expanded={ariaExpanded}
   class="btn btn--{variant} btn--{size}"
