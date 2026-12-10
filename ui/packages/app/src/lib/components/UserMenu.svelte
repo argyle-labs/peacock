@@ -16,7 +16,9 @@
 
   $effect(() => {
     document.addEventListener('click', handleDocClick);
-    return () => document.removeEventListener('click', handleDocClick);
+    return () => {
+      document.removeEventListener('click', handleDocClick);
+    };
   });
 
   async function onChangePassword() {

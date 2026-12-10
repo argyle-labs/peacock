@@ -28,9 +28,9 @@
     "journeys:ca": "node ../tools/journeys/dev-ca.mjs",
     "journeys:hierarchy": "node ../tools/journeys/hierarchy.mjs",
     "story-surfaces": "node ../tools/parity/run.mjs",
-    "journeys:mock-server":"node --experimental-strip-types --no-warnings ../tools/journeys/mock-server.mjs",
+    "journeys:mock-server": "node --experimental-strip-types --no-warnings ../tools/journeys/mock-server.mjs",
     "test:tools": "node --experimental-strip-types --no-warnings --test \"../tools/**/*.test.mjs\"",
-    "lint": "eslint . && npm run lint:design && npm run journeys:coverage && npm run lint:stories && npm run lint:scope",
+    "lint": "eslint --max-warnings 0 . && npm run lint:ratchet && npm run lint:design && npm run journeys:coverage && npm run lint:stories && npm run lint:scope",
     "lint:design": "node ../tools/lint/design-boards.mjs",
     "design:accept": "node ../tools/lint/design-accept.mjs",
     "journeys:coverage": "node ../tools/journeys/coverage.mjs",
@@ -50,14 +50,17 @@
     "docs:site": "node ../tools/site/site.mjs",
     "journeys:pr-shots": "node ../tools/site/shots-diff.mjs",
     "test:boards": "node --test ../tools/site/boards.browser.mjs",
-    "wireframes": "node ../tools/journey-pattern/wireframe.mjs"
+    "wireframes": "node ../tools/journey-pattern/wireframe.mjs",
+    "lint:ratchet": "node --experimental-strip-types --no-warnings ../tools/lint/ratchet.ts",
+    "postinstall": "node --experimental-strip-types --no-warnings ../tools/lint/shared-config.ts"
   },
   "overrides": {
     "glob": "^13.0.0"
   },
   "devDependencies": {
     "@babel/standalone": "7.29.0",
-    "@eslint/js": "^10.0.1",
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint/js": "10.0.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/svelte": "^5.3.1",
     "@testing-library/user-event": "^14.6.1",
@@ -65,16 +68,16 @@
     "@vitest/browser-playwright": "^4.1.9",
     "@vitest/coverage-v8": "^4.1.9",
     "@vitest/ui": "^4.1.9",
-    "eslint": "^10.5.0",
-    "eslint-plugin-svelte": "^3.24.1",
-    "globals": "^17.15.0",
+    "eslint": "10.12.0",
+    "eslint-plugin-svelte": "3.24.1",
+    "globals": "17.15.0",
     "jsdom": "^29.1.1",
     "prettier": "^3.8.4",
     "prettier-plugin-svelte": "^4.1.1",
     "svelte": "^5.56.3",
     "svelte-check": "^4.6.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.61.0",
+    "typescript-eslint": "8.71.0",
     "vite": "^8.0.16",
     "vitest": "^4.1.7"
   }

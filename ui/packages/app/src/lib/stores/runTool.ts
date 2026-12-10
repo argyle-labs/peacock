@@ -14,11 +14,11 @@
 // `unwrap`: the barrel import defeats tree-shaking.
 
 /** Hey-api's uniform result envelope. */
-export type ToolResult<T> = {
-  data?: T;
+export interface ToolResult<T> {
+  data?: T | undefined;
   error?: unknown;
-  response?: Response;
-};
+  response?: Response | undefined;
+}
 
 /**
  * Narrow a hey-api result envelope to its `data` payload. The global

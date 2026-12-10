@@ -60,7 +60,13 @@
 
 {#if open && mobile}
   <!-- Scrim closes the drawer on mobile -->
-  <button class="scrim" aria-label="Close sidebar" onclick={() => closeSidebar()}></button>
+  <button
+    class="scrim"
+    aria-label="Close sidebar"
+    onclick={() => {
+      closeSidebar();
+    }}
+  ></button>
 {/if}
 
 <aside class="sidebar" aria-hidden={!open} inert={!open} bind:this={asideEl} onscroll={onScroll}>
@@ -92,7 +98,9 @@
                   class="nav-item"
                   class:active={pathname === resolve(item.href)}
                   href={resolve(item.href)}
-                  onclick={e => handleNav(item, e)}
+                  onclick={e => {
+                    handleNav(item, e);
+                  }}
                   data-sveltekit-noscroll
                 >
                   <span class="icon">{item.icon}</span>

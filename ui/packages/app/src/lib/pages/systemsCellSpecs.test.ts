@@ -7,7 +7,7 @@ describe('systems CellSpecs are portable', () => {
   for (const [groupName, specs] of Object.entries(groups)) {
     for (const [key, spec] of Object.entries(specs)) {
       it(`${groupName}.${key} survives JSON.stringify/parse unchanged`, () => {
-        const roundTripped = JSON.parse(JSON.stringify(spec));
+        const roundTripped: unknown = JSON.parse(JSON.stringify(spec));
         expect(roundTripped).toEqual(spec);
       });
 
@@ -16,7 +16,8 @@ describe('systems CellSpecs are portable', () => {
         while (stack.length) {
           const v = stack.pop();
           expect(typeof v).not.toBe('function');
-          if (v && typeof v === 'object') stack.push(...Object.values(v));
+          if (v && typeof v === 'object')
+            stack.push(...Object.values(v as Record<string, unknown>));
         }
       });
     }

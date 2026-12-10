@@ -9,12 +9,12 @@
     tags: ['autodocs'],
   });
 
-  type PeerRow = {
+  interface PeerRow {
     hostname: string;
     addr: string;
     health: 'up' | 'down' | 'unknown';
     version: string;
-  };
+  }
   const peers: PeerRow[] = [
     { hostname: 'web-01', addr: '192.0.2.11', health: 'up', version: '0.3.0-rc.23' },
     { hostname: 'db-01', addr: '192.0.2.12', health: 'up', version: '0.3.0-rc.23' },
@@ -33,7 +33,7 @@
   {#snippet template()}
     <div style="width:560px;">
       <DataTable {columns} rows={peers}>
-        {#snippet row(p)}
+        {#snippet row(p: PeerRow)}
           <td>{p.hostname}</td>
           <td><code style="font-size:0.8rem;">{p.addr}</code></td>
           <td>

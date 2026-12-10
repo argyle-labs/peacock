@@ -14,7 +14,10 @@ import type {
 // on every run.
 export const now = new Date('2026-12-04T12:00:00Z');
 
-export type Reply = { status?: number; json: unknown };
+export interface Reply {
+  status?: number;
+  json: unknown;
+}
 export type OrcaMock = Record<string, (body: unknown) => Reply>;
 
 export interface Session {
@@ -26,6 +29,10 @@ export const operatorPassword = 'correct horse battery staple';
 
 const signupStatus: SignupStatus = { allowed: false, reason: 'closed' };
 
+const FRIGG_ID = '0193a6f0-0000-7000-8000-000000000001';
+const THOR_ID = '0193a6f0-0000-7000-8000-000000000002';
+const LOKI_ID = '0193a6f0-0000-7000-8000-000000000003';
+
 export const fleetAt = (at: Date): MeshInstancesOutput => ({
   candidates: [],
   inbound_offers: [],
@@ -34,7 +41,7 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
       addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.10:12000' }],
       available_versions: [],
       health: 'unknown',
-      id: '0193a6f0-0000-7000-8000-000000000001',
+      id: FRIGG_ID,
       label: 'frigg',
       origin: '',
       peer_id: 'peer-frigg',
@@ -48,7 +55,7 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
       addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.11:12000' }],
       available_versions: [],
       health: 'up',
-      id: '0193a6f0-0000-7000-8000-000000000002',
+      id: THOR_ID,
       label: 'thor',
       origin: 'http://192.0.2.11:12000',
       peer_id: 'peer-thor',
@@ -63,7 +70,7 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
       addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.12:12000' }],
       available_versions: [],
       health: 'up',
-      id: '0193a6f0-0000-7000-8000-000000000003',
+      id: LOKI_ID,
       label: 'loki',
       origin: 'http://192.0.2.12:12000',
       peer_id: 'peer-loki',
@@ -105,9 +112,9 @@ const healthOf = (at: Date, id: string, host: string, usedPct: number) => ({
 
 export const fleetHealthAt = (at: Date): MeshHealthReport => ({
   systems: [
-    healthOf(at, fleet.members[0].id, 'frigg', 41),
-    healthOf(at, fleet.members[1].id, 'thor', 91),
-    { id: fleet.members[2].id, host: 'loki', error: 'connection refused' },
+    healthOf(at, FRIGG_ID, 'frigg', 41),
+    healthOf(at, THOR_ID, 'thor', 91),
+    { id: LOKI_ID, host: 'loki', error: 'connection refused' },
   ],
 });
 

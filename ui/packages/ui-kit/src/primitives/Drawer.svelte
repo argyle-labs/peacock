@@ -34,7 +34,7 @@
   });
 
   $effect(() => {
-    if (open) return pushOverlay(token);
+    return open ? pushOverlay(token) : undefined;
   });
 
   // Clicking the backdrop can focus it; release that so focus returns to the

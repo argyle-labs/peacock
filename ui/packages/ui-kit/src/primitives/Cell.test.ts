@@ -20,12 +20,12 @@ describe('Cell', () => {
 
   it('renders em-dash for text when the field is missing', () => {
     const { container } = renderCell({ kind: 'text', field: 'name' }, {});
-    expect(container.textContent?.trim()).toBe('—');
+    expect(container.textContent.trim()).toBe('—');
   });
 
   it('renders em-dash for text when the field is null', () => {
     const { container } = renderCell({ kind: 'text', field: 'name' }, { name: null });
-    expect(container.textContent?.trim()).toBe('—');
+    expect(container.textContent.trim()).toBe('—');
   });
 
   it('renders mono with monospace styling', () => {
@@ -65,7 +65,7 @@ describe('Cell', () => {
     const { container: a } = renderCell({ kind: 'relTime', field: 'ts' }, { ts: Date.now() });
     expect(a.textContent).toMatch(/now|ago/);
     const { container: b } = renderCell({ kind: 'relTime', field: 'ts' }, {});
-    expect(b.textContent?.trim()).toBe('—');
+    expect(b.textContent.trim()).toBe('—');
   });
 
   it("renders relTime with unit 's' as an epoch-seconds value", () => {
@@ -74,7 +74,7 @@ describe('Cell', () => {
       { kind: 'relTime', field: 'ts', unit: 's' },
       { ts: tenMinutesAgoSec },
     );
-    expect(container.textContent?.trim()).toBe('10m ago');
+    expect(container.textContent.trim()).toBe('10m ago');
     expect(container.querySelector('.path-error')).toBeNull();
   });
 
@@ -90,9 +90,9 @@ describe('Cell', () => {
 
   it('renders uptime for a duration and em-dash for a missing one', () => {
     const { container: a } = renderCell({ kind: 'uptime', field: 'secs' }, { secs: 7200 });
-    expect(a.textContent?.trim()).toBe('2h');
+    expect(a.textContent.trim()).toBe('2h');
     const { container: b } = renderCell({ kind: 'uptime', field: 'secs' }, {});
-    expect(b.textContent?.trim()).toBe('—');
+    expect(b.textContent.trim()).toBe('—');
   });
 
   it('renders addr as host:port, and em-dash when either side is missing', () => {
@@ -100,12 +100,12 @@ describe('Cell', () => {
       { kind: 'addr', hostField: 'addr', portField: 'port' },
       { addr: '10.0.0.5', port: 8080 },
     );
-    expect(a.textContent?.trim()).toBe('10.0.0.5:8080');
+    expect(a.textContent.trim()).toBe('10.0.0.5:8080');
     const { container: b } = renderCell(
       { kind: 'addr', hostField: 'addr', portField: 'port' },
       { addr: '10.0.0.5' },
     );
-    expect(b.textContent?.trim()).toBe('—');
+    expect(b.textContent.trim()).toBe('—');
   });
 
   it('resolves a dotted path through an array index', () => {
@@ -113,7 +113,7 @@ describe('Cell', () => {
       { kind: 'text', field: 'items.1.name' },
       { items: [{ name: 'x' }, { name: 'y' }] },
     );
-    expect(container.textContent?.trim()).toBe('y');
+    expect(container.textContent.trim()).toBe('y');
   });
 
   it('renders the path-error state for a non-navigable path, distinct from the em-dash', () => {
@@ -123,12 +123,15 @@ describe('Cell', () => {
     // trailing segment (e.g. "running" -> "runnning") is indistinguishable
     // from a legitimately-omitted optional field and is NOT caught here;
     // see the `PathResult` docblock in `../types.ts`.
-    const { container } = renderCell({ kind: 'text', field: 'health.daemonn.running' }, {
-      health: { daemon: { running: true } },
-    } as unknown as Record<string, unknown>);
+    const { container } = renderCell(
+      { kind: 'text', field: 'health.daemonn.running' },
+      {
+        health: { daemon: { running: true } },
+      },
+    );
     const err = container.querySelector('.path-error');
     expect(err).toBeTruthy();
-    expect(container.textContent?.trim()).not.toBe('—');
+    expect(container.textContent.trim()).not.toBe('—');
     expect(err?.getAttribute('title')).toContain('health.daemonn.running');
   });
 
@@ -156,7 +159,7 @@ describe('Cell', () => {
   });
 
   it('logs a non-navigable path to the console once per unique path, even across many rows', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     for (let i = 0; i < 50; i++) {
       renderCell({ kind: 'text', field: 'bogus.path' }, { bogus: 5 });
     }
@@ -165,7 +168,7 @@ describe('Cell', () => {
   });
 
   it('logs each distinct non-navigable path separately', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     renderCell({ kind: 'text', field: 'bogus.a' }, { bogus: 5 });
     renderCell({ kind: 'text', field: 'bogus.b' }, { bogus: 5 });
     expect(spy).toHaveBeenCalledTimes(2);

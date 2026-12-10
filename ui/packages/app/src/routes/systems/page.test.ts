@@ -43,7 +43,7 @@ function member(over: Partial<MeshInstance>): MeshInstance {
 function report(over: Partial<HealthReport> = {}): HealthReport {
   return {
     checkedAtMs: NOW - 30_000,
-    daemon: { running: true, uptime_seconds: 7200 } as HealthReport['daemon'],
+    daemon: { running: true, uptime_seconds: 7200 },
     displayName: 'host',
     healthy: true,
     machineId: 'm',
@@ -157,18 +157,30 @@ async function renderPage() {
 }
 
 function systemsTable(): HTMLTableElement {
-  return document.querySelector('.page table') as HTMLTableElement;
+  const table = document.querySelector<HTMLTableElement>('.page table');
+  if (!table) throw new Error('no systems table');
+  return table;
 }
 
 function rowsNamed(name: string): HTMLTableRowElement[] {
   return Array.from(systemsTable().querySelectorAll('tbody tr')).filter(tr =>
-    tr.querySelector('td')?.textContent?.trim().startsWith(name),
+    tr.querySelector('td')?.textContent.trim().startsWith(name),
   ) as HTMLTableRowElement[];
 }
 
+function rowNamed(
+  name: string,
+  where: (tr: HTMLTableRowElement) => boolean = () => true,
+): HTMLTableRowElement {
+  const row = rowsNamed(name).find(where);
+  if (!row) throw new Error(`no row named ${name}`);
+  return row;
+}
+
 function healthCell(tr: HTMLTableRowElement): HTMLElement {
-  const cells = tr.querySelectorAll('td');
-  return cells[cells.length - 1].querySelector('.health') as HTMLElement;
+  const cell = Array.from(tr.querySelectorAll('td')).at(-1)?.querySelector<HTMLElement>('.health');
+  if (!cell) throw new Error('row has no health cell');
+  return cell;
 }
 
 describe('/systems page', () => {
@@ -179,7 +191,7 @@ describe('/systems page', () => {
 
   it('opens a route popover through the function binding', async () => {
     await renderPage();
-    const trigger = within(rowsNamed('bravo')[0]).getByRole('button', { name: /10\.0\.0\.2/ });
+    const trigger = within(rowNamed('bravo')).getByRole('button', { name: /10\.0\.0\.2/ });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await fireEvent.click(trigger);
     await tick();
@@ -189,22 +201,22 @@ describe('/systems page', () => {
 
   it('derives health from the probe: healthy, daemon stopped, unreachable, disk pressure', async () => {
     await renderPage();
-    expect(healthCell(rowsNamed('bravo')[0])).toHaveTextContent('up');
-    const charlie = healthCell(rowsNamed('charlie')[0]);
+    expect(healthCell(rowNamed('bravo'))).toHaveTextContent('up');
+    const charlie = healthCell(rowNamed('charlie'));
     expect(charlie).toHaveTextContent('down');
     expect(charlie.querySelector('.fail')).toBeTruthy();
     expect(charlie.title).toBe('daemon not running · checked 30s ago');
-    const delta = healthCell(rowsNamed('delta')[0]);
+    const delta = healthCell(rowNamed('delta'));
     expect(delta).toHaveTextContent('unreachable');
     expect(delta.title).toBe('connection refused');
-    const echo = healthCell(rowsNamed('echo')[0]);
+    const echo = healthCell(rowNamed('echo'));
     expect(echo).toHaveTextContent('degraded');
     expect(echo.title).toBe('disk 92% used on / · checked 30s ago');
   });
 
   it('shows unknown, not the roster status, when there is no probe', async () => {
     await renderPage();
-    const foxtrot = healthCell(rowsNamed('foxtrot')[0]);
+    const foxtrot = healthCell(rowNamed('foxtrot'));
     expect(foxtrot).toHaveTextContent('unknown');
     expect(foxtrot.querySelector('.unknown')).toBeTruthy();
     expect(foxtrot.title).toBe('no health probe');
@@ -212,27 +224,27 @@ describe('/systems page', () => {
 
   it('uses the probe checkedAtMs for the tooltip', async () => {
     await renderPage();
-    expect(healthCell(rowsNamed('bravo')[0]).title).toBe('checked 30s ago');
+    expect(healthCell(rowNamed('bravo')).title).toBe('checked 30s ago');
   });
 
   it('warns when the current route is not in the reachable set', async () => {
     await renderPage();
-    const warn = rowsNamed('charlie')[0].querySelector('.route-warn');
+    const warn = rowNamed('charlie').querySelector('.route-warn');
     expect(warn).toHaveAttribute('aria-label', 'current route not in the reachable set');
-    expect(rowsNamed('bravo')[0].querySelector('.route-warn')).toBeNull();
+    expect(rowNamed('bravo').querySelector('.route-warn')).toBeNull();
   });
 
   it('joins health by id, falling back to peer id for an id-less local row, not the id-less roster error row', async () => {
     await renderPage();
-    expect(healthCell(rowsNamed('bravo')[0])).toHaveTextContent('up');
-    const local = rowsNamed('alpha').find(tr => tr.textContent?.includes('(this system)'))!;
+    expect(healthCell(rowNamed('bravo'))).toHaveTextContent('up');
+    const local = rowNamed('alpha', tr => tr.textContent.includes('(this system)'));
     expect(healthCell(local)).toHaveTextContent('up');
     expect(screen.getByText(/Health is incomplete: enumerate mesh systems/)).toBeInTheDocument();
   });
 
   it('renders the local route without a warning and an empty LAN list sensibly', async () => {
     await renderPage();
-    const local = rowsNamed('alpha').find(tr => tr.textContent?.includes('(this system)'))!;
+    const local = rowNamed('alpha', tr => tr.textContent.includes('(this system)'));
     expect(local.querySelector('.route-warn')).toBeNull();
     await fireEvent.click(within(local).getByRole('button', { name: /localhost/ }));
     await tick();
@@ -244,12 +256,12 @@ describe('/systems page', () => {
     expect(rowsNamed('bravo')).toHaveLength(1);
     const golf = rowsNamed('golf');
     expect(golf).toHaveLength(1);
-    expect(healthCell(golf[0])).toHaveTextContent('up');
+    expect(healthCell(rowNamed('golf'))).toHaveTextContent('up');
   });
 
   it('labels a stale self-identity row instead of showing it as a second live system', async () => {
     await renderPage();
-    const former = rowsNamed('alpha').find(tr => !tr.textContent?.includes('(this system)'))!;
+    const former = rowNamed('alpha', tr => !tr.textContent.includes('(this system)'));
     expect(former).toHaveTextContent('(former identity of this system)');
     expect(healthCell(former)).toHaveTextContent('retired');
     expect(within(former).queryByRole('button', { name: 'alpha' })).toBeNull();
@@ -294,7 +306,8 @@ describe('/systems page', () => {
     await renderPage();
 
     await fireEvent.click(screen.getByRole('button', { name: 'bravo' }));
-    const signal = vi.mocked(systemInfoDetail).mock.calls[0][0].signal as AbortSignal;
+    const signal = vi.mocked(systemInfoDetail).mock.lastCall?.[0].signal;
+    if (!signal) throw new Error('hardware request has no abort signal');
     expect(signal.aborted).toBe(false);
     await fireEvent.keyDown(window, { key: 'Escape' });
     await tick();

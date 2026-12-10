@@ -1,7 +1,7 @@
 <script lang="ts">
   import '@peacock/ui-kit/tokens.css';
   import '$lib/clientConfig';
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { serverHealth } from '$lib/stores/serverHealth';
   import { toggleSidebar, initSidebarMediaListener } from '$lib/stores/sidebar.svelte';
@@ -15,7 +15,7 @@
   import ServerHealthBanner from '$lib/components/ServerHealthBanner.svelte';
   import CommandPaletteHost from '$lib/components/CommandPaletteHost.svelte';
 
-  let { children } = $props();
+  let { children }: { children: Snippet } = $props();
 
   const session = $derived(sessionSnapshot());
 
@@ -30,7 +30,7 @@
   onMount(() => {
     const stopHealth = serverHealth.start();
     const stopBp = initSidebarMediaListener();
-    refreshSession();
+    void refreshSession();
 
     // Re-enable transitions only after first paint settles. The class is
     // added by the inline script in app.html so first paint is static.
@@ -41,8 +41,8 @@
     });
 
     return () => {
-      stopHealth?.();
-      stopBp?.();
+      stopHealth();
+      stopBp();
     };
   });
 

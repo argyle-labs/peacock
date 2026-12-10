@@ -12,7 +12,12 @@
   {#each $notifications as n (n.id)}
     <div class="toast" style="--toast-color:{colors[n.type]}">
       <span class="toast-msg">{n.message}</span>
-      <button class="toast-dismiss" onclick={() => notifications.remove(n.id)}>✕</button>
+      <button
+        class="toast-dismiss"
+        onclick={() => {
+          notifications.remove(n.id);
+        }}>✕</button
+      >
     </div>
   {/each}
 </div>

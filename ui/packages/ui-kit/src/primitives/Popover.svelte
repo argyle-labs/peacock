@@ -30,7 +30,7 @@
   });
 
   $effect(() => {
-    if (open) return pushOverlay(token);
+    return open ? pushOverlay(token) : undefined;
   });
 
   function handleOutside(e: MouseEvent) {

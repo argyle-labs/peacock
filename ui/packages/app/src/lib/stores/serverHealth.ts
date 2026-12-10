@@ -21,11 +21,11 @@ function createServerHealth() {
       ok = false;
     }
     set(ok ? 'up' : 'down');
-    timer = setTimeout(check, ok ? POLL_UP_MS : POLL_DOWN_MS);
+    timer = setTimeout(() => void check(), ok ? POLL_UP_MS : POLL_DOWN_MS);
   }
 
   function start() {
-    check();
+    void check();
     return () => {
       if (timer) clearTimeout(timer);
     };
@@ -33,7 +33,7 @@ function createServerHealth() {
 
   function retry() {
     if (timer) clearTimeout(timer);
-    check();
+    void check();
   }
 
   return { subscribe, start, retry };

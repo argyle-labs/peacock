@@ -5,7 +5,7 @@
   const { Story } = defineMeta({
     title: 'Screens/Accounts/Sign in',
     component: SignInScreen,
-    args: { onSignIn: () => {} },
+    args: { onSignIn: () => undefined },
   });
 </script>
 

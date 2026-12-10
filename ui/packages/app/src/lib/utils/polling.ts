@@ -43,7 +43,7 @@ export function createPoller(opts: PollerOptions): Poller {
     start() {
       if (handle) return;
       if (immediate) void tick();
-      handle = setInterval(tick, intervalMs);
+      handle = setInterval(() => void tick(), intervalMs);
     },
     stop() {
       if (handle) {

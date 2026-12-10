@@ -12,7 +12,9 @@ async function openDrawer() {
 }
 
 function drawerPanel() {
-  return document.querySelector('.drawer') as HTMLElement;
+  const panel = document.querySelector<HTMLElement>('.drawer');
+  if (!panel) throw new Error('no drawer panel');
+  return panel;
 }
 
 describe('Drawer + Popover overlays', () => {

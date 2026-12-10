@@ -5,7 +5,11 @@
 {#if $serverHealth === 'down'}
   <div class="banner">
     Orca backend unreachable —
-    <button onclick={() => serverHealth.retry()}>retry</button>
+    <button
+      onclick={() => {
+        serverHealth.retry();
+      }}>retry</button
+    >
   </div>
 {/if}
 

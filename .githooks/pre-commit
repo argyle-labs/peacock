@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)/ui"
+files=()
+while IFS= read -r file; do files+=("$file"); done < <(
+  git diff --cached --name-only --diff-filter=ACMR --relative -- '*.ts' '*.js' '*.mjs' '*.svelte' '*.css'
+)
+[ "${#files[@]}" -eq 0 ] && exit 0
+
+npx prettier --check "${files[@]}"
+lintable=()
+for file in "${files[@]}"; do
+  case "$file" in
+    *.css | packages/app/src/lib/client/*) ;;
+    *) lintable+=("$file") ;;
+  esac
+done
+[ "${#lintable[@]}" -eq 0 ] || npx eslint --max-warnings 0 "${lintable[@]}"

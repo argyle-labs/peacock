@@ -125,7 +125,8 @@ jobs:
           sccache-access-key: ${{ secrets.SCCACHE_S3_ACCESS_KEY }}
           sccache-secret-key: ${{ secrets.SCCACHE_S3_SECRET_KEY }}
 
-  check-ui:
+  lint-ui:
+    name: lint (ui)
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
@@ -146,7 +147,38 @@ jobs:
         with:
           working-directory: ui
           install: 'false'
-          command: npm run lint
+          command: npx eslint --max-warnings 0 .
+      - name: tools ratchet
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui
+        run: npm run lint:ratchet
+      - name: svelte-check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        uses: argyle-labs/.github/.github/actions/svelte-check@main
+        with:
+          working-directory: ui
+          install: 'false'
+          command: npm run typecheck
+
+  check-ui:
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      credentials:
+        username: ${{ secrets.CI_REGISTRY_USER }}
+        password: ${{ secrets.CI_REGISTRY_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install
+        id: install
+        uses: argyle-labs/.github/.github/actions/node-install@main
+        with:
+          working-directory: ui
+      - name: Design, journey and story checks
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui
+        run: npm run lint:design && npm run journeys:coverage && npm run lint:stories && npm run lint:scope
       - name: Story tools
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: ui
@@ -199,13 +231,6 @@ jobs:
           working-directory: ui
           install: 'false'
           command: npm run format:check
-      - name: tsc
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        uses: argyle-labs/.github/.github/actions/tsc@main
-        with:
-          working-directory: ui
-          install: 'false'
-          command: npm run typecheck
       # Replaces openapi.json with the spec of orca's latest Gitea release
       # (prereleases included): the release's openapi.json asset when it has
       # one, else `orca openapi emit` from its linux binary.

@@ -1,4 +1,7 @@
-type Seen = { id: string; last_seen_at?: number | null };
+interface Seen {
+  id: string;
+  last_seen_at?: number | null;
+}
 
 export function newestPerId<T extends Seen>(rows: T[]): T[] {
   const newest = new Map<string, T>();
