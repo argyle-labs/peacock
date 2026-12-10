@@ -12,6 +12,35 @@ export type AcpiWakeup = {
 };
 
 /**
+ * A persisted [`ManualSteps`] the operator still has to carry out.
+ */
+export type ActionItem = {
+  code?: string | null;
+  createdAt: number;
+  /**
+   * Same blocked call, same steps: the item is raised once.
+   */
+  dedupKey: string;
+  detail: string;
+  id: string;
+  outcome?: string | null;
+  /**
+   * Who made the blocked call; the retry runs only within their role.
+   */
+  principal?: string | null;
+  role?: string | null;
+  state: ActionState;
+  steps: ManualSteps;
+  /**
+   * The tool whose call was blocked.
+   */
+  tool: string;
+  updatedAt: number;
+};
+
+export type ActionState = 'pending' | 'completed' | 'dismissed' | 'running';
+
+/**
  * Per-adapter `list()` failure surfaced alongside the rows from the
  * adapters that succeeded. Mirrors
  * [`crate::AdapterListError`] but carries [`RuntimeKind`] typed so
@@ -615,6 +644,30 @@ export type CollisionInfo = {
   pathB: string;
 };
 
+/**
+ * What finishes the action: values to pass back, a read that proves the steps
+ * took effect, and the call orca retries once they have.
+ */
+export type Completion = {
+  check?: FollowUpCall | null;
+  inputs?: Array<CompletionInput>;
+  retry?: FollowUpCall | null;
+};
+
+/**
+ * A value the operator passes back when the steps are done.
+ */
+export type CompletionInput = {
+  /**
+   * The retry argument this value fills.
+   */
+  arg?: string | null;
+  label: string;
+  name: string;
+  saveTo?: SaveTarget | null;
+  secret?: boolean;
+};
+
 export type ConfigRowOut = {
   hostOwner: string;
   id: string;
@@ -924,6 +977,11 @@ export type DbSweepReport = {
  */
 export type DbUpdateAction = 'migrate' | 'up' | 'down' | 'sweep' | 'compact';
 
+export type Delivery = {
+  sendTo: SendTo;
+  status: SeamStatus;
+};
+
 /**
  * A capability a target supports. Consumers check these before invoking an
  * operation so an unsupported call fails fast rather than at the transport.
@@ -969,6 +1027,20 @@ export type DeployTargetRow = {
   id: string;
   kind: TargetKind;
   runtime: Runtime;
+};
+
+/**
+ * Device access the invitee is meant to get through the `network.access` seam.
+ * Stored only: nothing is provisioned until that seam exists.
+ */
+export type DeviceAccess = {
+  provider: string;
+  tags?: Array<string>;
+};
+
+export type DeviceAccessPreview = {
+  access: DeviceAccess;
+  status: SeamStatus;
 };
 
 export type DeviceWakeup = {
@@ -1312,6 +1384,11 @@ export type FloorShortfall = {
   volume: string;
 };
 
+export type FollowUpCall = {
+  args: JsonAny;
+  tool: string;
+};
+
 export type FsEntry = {
   name: string;
   path: string;
@@ -1403,6 +1480,11 @@ export type GpuSeries = {
   utilization: ChartSeries;
 };
 
+export type GrantPreview = {
+  id: string;
+  preview: string;
+};
+
 export type GraphQlEnum = {
   description?: string | null;
   name: string;
@@ -1444,6 +1526,7 @@ export type GraphQlType = {
  * `body` is opaque — GraphQL response shapes vary per query and are not owned by orca.
  */
 export type GraphqlProxyResult = {
+  body: unknown;
   status: number;
 };
 
@@ -1548,6 +1631,51 @@ export type InventoryNode = {
   source: NodeSource;
 };
 
+/**
+ * What accepting an invite set up beyond the orca account.
+ */
+export type InviteProvisioning = {
+  /**
+   * Present when the invite carried device access; `not_available` until
+   * network access can be provisioned.
+   */
+  device_access?: string | null;
+  /**
+   * Sign-in identity at the identity provider: `not_available`,
+   * `provisioned` or `failed`.
+   */
+  identity: string;
+  /**
+   * One-time passkey-setup link, when `identity` is `provisioned`.
+   */
+  passkey_setup_url?: string | null;
+};
+
+export type InviteStatus = 'pending' | 'used' | 'expired' | 'revoked';
+
+export type InviteStatusRequest = {
+  /**
+   * Token from the invite link's `#invite=` fragment.
+   */
+  invite: string;
+};
+
+export type InviteSummary = {
+  createdAt: string;
+  createdBy: string;
+  deviceAccess?: DeviceAccess | null;
+  expiresAt: string;
+  grants: Array<GrantPreview>;
+  id: string;
+  maxUses: number;
+  note?: string | null;
+  redeemedBy: Array<Redemption>;
+  revokedAt?: string | null;
+  sendTo?: SendTo | null;
+  status: InviteStatus;
+  uses: number;
+};
+
 export type JobStatus = {
   jobName: string;
   lastRunDurationMs?: number | null;
@@ -1649,6 +1777,56 @@ export type LoopbackUpstream = {
   routeKind: string;
   routePort?: number | null;
   routeValue: string;
+};
+
+/**
+ * One operator action.
+ */
+export type ManualStep = {
+  /**
+   * A command to run, verbatim.
+   */
+  command?: string | null;
+  detail: string;
+  /**
+   * The file the step edits or inspects.
+   */
+  file?: string | null;
+  /**
+   * Where `command` runs (e.g. "any Proxmox cluster node").
+   */
+  host?: string | null;
+  /**
+   * The account `command` runs as (e.g. "root").
+   */
+  runAs?: string | null;
+  title: string;
+  /**
+   * How to confirm the step took effect.
+   */
+  verify?: string | null;
+};
+
+/**
+ * Ordered operator steps that unblock a capability orca cannot apply itself.
+ */
+export type ManualSteps = {
+  /**
+   * The pending action item orca keeps for these steps.
+   */
+  actionId?: string | null;
+  completion?: Completion | null;
+  missingAccess?: MissingAccess | null;
+  /**
+   * Why this is manual (e.g. "Unraid exposes no API for this setting").
+   */
+  reason: string;
+  steps: Array<ManualStep>;
+  /**
+   * What becomes possible once the steps are done.
+   */
+  unblocks?: string | null;
+  warning?: string | null;
 };
 
 export type McpStatus = {
@@ -2264,6 +2442,23 @@ export type MeshUpdateAction =
   | 'join_token'
   | 'rejoin'
   | 'require_bound';
+
+/**
+ * The access the blocked call lacked.
+ */
+export type MissingAccess =
+  | {
+      path: string;
+      principal: string;
+      privilege: string;
+      role?: string | null;
+      type: 'permission';
+    }
+  | {
+      setting: string;
+      superuser: string;
+      type: 'rootOnly';
+    };
 
 export type ModelRow = {
   /**
@@ -3067,6 +3262,12 @@ export type ReconcileRow = {
   runtime: RuntimeKind;
 };
 
+export type Redemption = {
+  redeemedAt: string;
+  userId: string;
+  username: string;
+};
+
 export type RefusedRoot = {
   path: string;
   reason: string;
@@ -3358,6 +3559,19 @@ export type Runtime = 'docker' | 'podman' | 'lxc' | 'vm';
  */
 export type RuntimeKind = 'docker' | 'lxc' | 'podman' | 'nspawn';
 
+/**
+ * Where a value passed back on completion is kept.
+ */
+export type SaveTarget =
+  | {
+      name: string;
+      type: 'secret';
+    }
+  | {
+      key: string;
+      type: 'setting';
+    };
+
 export type ScannerOutcome = {
   error?: string | null;
   new: number;
@@ -3479,6 +3693,11 @@ export type SchemaTableInfo = {
   name: string;
 };
 
+/**
+ * State of a seam this slice records but cannot act on yet.
+ */
+export type SeamStatus = 'not_available';
+
 export type SecretBackendEntry = {
   backend: string;
   capabilities: BackendCapabilities;
@@ -3506,6 +3725,16 @@ export type SecretGrantEntry = {
   holder: string;
   secretName: string;
 };
+
+export type SendTo =
+  | {
+      address: string;
+      kind: 'email';
+    }
+  | {
+      kind: 'phone';
+      number: string;
+    };
 
 /**
  * A series/sequence position, tying a unit to the cross-format reading-order
@@ -3672,6 +3901,7 @@ export type ServiceRegistration = {
 export type ServiceUpdateAction = 'configure' | 'restore';
 
 export type SessionOk = {
+  provisioning?: null | InviteProvisioning;
   role: string;
   user_id: string;
   username: string;
@@ -3705,12 +3935,24 @@ export type SigninRequest = {
 };
 
 export type SignupRequest = {
-  password: string;
+  /**
+   * Token from an invite link. Allows sign-up while public sign-up is closed.
+   */
+  invite?: string | null;
+  /**
+   * Required without `invite`; refused with one, since invitees get no
+   * orca-local password.
+   */
+  password?: string | null;
   username: string;
 };
 
 export type SignupStatus = {
   allowed: boolean;
+  /**
+   * Who sent the invite, when `reason` is `invite`.
+   */
+  inviter?: string | null;
   reason: string;
 };
 
@@ -5215,13 +5457,17 @@ export type AuthSignupErrors = {
    */
   400: AuthErrorResponse;
   /**
-   * Public sign-up disabled
+   * Public sign-up disabled, or the invite cannot be used
    */
   403: AuthErrorResponse;
   /**
    * Username already taken
    */
   409: AuthErrorResponse;
+  /**
+   * Too many invite attempts from this address
+   */
+  429: AuthErrorResponse;
 };
 
 export type AuthSignupError = AuthSignupErrors[keyof AuthSignupErrors];
@@ -5250,6 +5496,185 @@ export type AuthSignupStatusResponses = {
 };
 
 export type AuthSignupStatusResponse = AuthSignupStatusResponses[keyof AuthSignupStatusResponses];
+
+export type AuthInviteStatusData = {
+  body: InviteStatusRequest;
+  path?: never;
+  query?: never;
+  url: '/api/auth/web/signup_status';
+};
+
+export type AuthInviteStatusErrors = {
+  /**
+   * Too many attempts from this address
+   */
+  429: AuthErrorResponse;
+};
+
+export type AuthInviteStatusError = AuthInviteStatusErrors[keyof AuthInviteStatusErrors];
+
+export type AuthInviteStatusResponses = {
+  /**
+   * Whether the invite can be used, and who sent it
+   */
+  200: SignupStatus;
+};
+
+export type AuthInviteStatusResponse = AuthInviteStatusResponses[keyof AuthInviteStatusResponses];
+
+export type ActionCompleteData = {
+  /**
+   * ActionCompleteArgs
+   */
+  body: {
+    /**
+     * Id of the pending action item.
+     */
+    id: string;
+    /**
+     * Secret values the item asks for, as `name=value`; repeatable.
+     */
+    secretValues?: Array<string>;
+    /**
+     * Plain values the item asks for, as `name=value`; repeatable.
+     */
+    values?: Array<string>;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/action.complete';
+};
+
+export type ActionCompleteErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ActionCompleteError = ActionCompleteErrors[keyof ActionCompleteErrors];
+
+export type ActionCompleteResponses = {
+  /**
+   * ActionCompleteOutput
+   *
+   * Tool result
+   */
+  200: {
+    item: ActionItem;
+    /**
+     * Output of the retried call, when the item retries one.
+     */
+    retried?: JsonAny | null;
+  };
+};
+
+export type ActionCompleteResponse = ActionCompleteResponses[keyof ActionCompleteResponses];
+
+export type ActionDismissData = {
+  /**
+   * ActionDismissArgs
+   */
+  body: {
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/action.dismiss';
+};
+
+export type ActionDismissErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ActionDismissError = ActionDismissErrors[keyof ActionDismissErrors];
+
+export type ActionDismissResponses = {
+  /**
+   * ActionDismissOutput
+   *
+   * Tool result
+   */
+  200: {
+    dismissed: boolean;
+  };
+};
+
+export type ActionDismissResponse = ActionDismissResponses[keyof ActionDismissResponses];
+
+export type ActionListData = {
+  /**
+   * ActionListArgs
+   */
+  body: {
+    /**
+     * `pending` (default) | `running` | `completed` | `dismissed` | `all`.
+     */
+    state?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/action.list';
+};
+
+export type ActionListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type ActionListError = ActionListErrors[keyof ActionListErrors];
+
+export type ActionListResponses = {
+  /**
+   * ActionListOutput
+   *
+   * Tool result
+   */
+  200: {
+    items: Array<ActionItem>;
+  };
+};
+
+export type ActionListResponse = ActionListResponses[keyof ActionListResponses];
 
 export type AgentDetailData = {
   /**
@@ -5448,6 +5873,195 @@ export type AgentHookListResponses = {
 };
 
 export type AgentHookListResponse = AgentHookListResponses[keyof AgentHookListResponses];
+
+export type AuthInviteCreateData = {
+  /**
+   * InviteCreateArgs
+   */
+  body: {
+    /**
+     * Network-access provider for the invitee's devices, e.g. `tailscale`.
+     * Stored; provisioning is not available yet.
+     */
+    deviceProvider?: string | null;
+    /**
+     * Provider tag scoping that device access. Repeatable.
+     */
+    deviceTags?: Array<string>;
+    /**
+     * Lifetime as `<n>h` or `<n>d`, at most 30d. Default 7d.
+     */
+    expiresIn?: string | null;
+    /**
+     * Grant catalog id to give the invitee, e.g. `role:user`. Repeatable;
+     * exactly one role grant is required and nothing else is implied.
+     */
+    grants: Array<string>;
+    /**
+     * Accounts the link can create, 1 to 100. Default 1.
+     */
+    maxUses?: number | null;
+    /**
+     * Private note for admins, e.g. who the invite is for.
+     */
+    note?: string | null;
+    /**
+     * Email address or E.164 phone number to deliver the link to. Stored;
+     * delivery is not available yet.
+     */
+    sendTo?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/auth.invite.create';
+};
+
+export type AuthInviteCreateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AuthInviteCreateError = AuthInviteCreateErrors[keyof AuthInviteCreateErrors];
+
+export type AuthInviteCreateResponses = {
+  /**
+   * InviteCreateOutput
+   *
+   * Tool result
+   */
+  200: {
+    delivery?: Delivery | null;
+    deviceAccess?: DeviceAccessPreview | null;
+    expiresAt: string;
+    /**
+     * Exactly what the invitee will be able to do.
+     */
+    grants: Array<GrantPreview>;
+    id: string;
+    /**
+     * `<web.public_url>/signup#invite=<token>`, returned exactly once. The
+     * token rides in the fragment so it never reaches a server log. A bare
+     * path when `web.public_url` is unset.
+     */
+    link: string;
+    maxUses: number;
+  };
+};
+
+export type AuthInviteCreateResponse = AuthInviteCreateResponses[keyof AuthInviteCreateResponses];
+
+export type AuthInviteDeleteData = {
+  /**
+   * InviteDeleteArgs
+   */
+  body: {
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/auth.invite.delete';
+};
+
+export type AuthInviteDeleteErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AuthInviteDeleteError = AuthInviteDeleteErrors[keyof AuthInviteDeleteErrors];
+
+export type AuthInviteDeleteResponses = {
+  /**
+   * InviteDeleteOutput
+   *
+   * Tool result
+   */
+  200: {
+    revoked: boolean;
+  };
+};
+
+export type AuthInviteDeleteResponse = AuthInviteDeleteResponses[keyof AuthInviteDeleteResponses];
+
+export type AuthInviteListData = {
+  /**
+   * InviteListArgs
+   */
+  body: {
+    /**
+     * Opaque cursor from a previous page's `nextCursor`. Omit for the first page.
+     */
+    cursor?: string | null;
+    /**
+     * Max items to return this page (clamped to [1, 200]; default 50).
+     */
+    limit?: number | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/auth.invite.list';
+};
+
+export type AuthInviteListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AuthInviteListError = AuthInviteListErrors[keyof AuthInviteListErrors];
+
+export type AuthInviteListResponses = {
+  /**
+   * InviteListOutput
+   *
+   * Tool result
+   */
+  200: {
+    invites: Array<InviteSummary>;
+    nextCursor?: string | null;
+    total?: number | null;
+  };
+};
+
+export type AuthInviteListResponse = AuthInviteListResponses[keyof AuthInviteListResponses];
 
 export type AuthLoginData = {
   /**
@@ -5880,6 +6494,108 @@ export type AuthTokenListResponses = {
 };
 
 export type AuthTokenListResponse = AuthTokenListResponses[keyof AuthTokenListResponses];
+
+export type AuthTrustedProxiesDetailData = {
+  /**
+   * TrustedProxiesDetailArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/auth.trusted_proxies.detail';
+};
+
+export type AuthTrustedProxiesDetailErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AuthTrustedProxiesDetailError =
+  AuthTrustedProxiesDetailErrors[keyof AuthTrustedProxiesDetailErrors];
+
+export type AuthTrustedProxiesDetailResponses = {
+  /**
+   * TrustedProxiesReport
+   *
+   * Tool result
+   */
+  200: {
+    value: string;
+  };
+};
+
+export type AuthTrustedProxiesDetailResponse =
+  AuthTrustedProxiesDetailResponses[keyof AuthTrustedProxiesDetailResponses];
+
+export type AuthTrustedProxiesUpdateData = {
+  /**
+   * TrustedProxiesUpdateArgs
+   */
+  body: {
+    /**
+     * Required when any entry lies outside private, loopback or link-local
+     * space. Recorded in the audit log.
+     */
+    allowPublic?: boolean;
+    /**
+     * Comma-separated proxy addresses or CIDR ranges whose
+     * `X-Forwarded-For` is believed. Empty trusts no proxy.
+     */
+    value: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/auth.trusted_proxies.update';
+};
+
+export type AuthTrustedProxiesUpdateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AuthTrustedProxiesUpdateError =
+  AuthTrustedProxiesUpdateErrors[keyof AuthTrustedProxiesUpdateErrors];
+
+export type AuthTrustedProxiesUpdateResponses = {
+  /**
+   * TrustedProxiesReport
+   *
+   * Tool result
+   */
+  200: {
+    value: string;
+  };
+};
+
+export type AuthTrustedProxiesUpdateResponse =
+  AuthTrustedProxiesUpdateResponses[keyof AuthTrustedProxiesUpdateResponses];
 
 export type BackupCheckData = {
   /**
@@ -10011,6 +10727,7 @@ export type PluginDataUpdateData = {
      * Set a plugin data entry. `data_key` + `data_value` (JSON, REST/MCP only).
      */
     dataKey?: string | null;
+    dataValue?: unknown;
     /**
      * Enable / disable the plugin.
      */
