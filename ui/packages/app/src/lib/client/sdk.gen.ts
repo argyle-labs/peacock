@@ -3,6 +3,15 @@
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
 import type {
+  ActionCompleteData,
+  ActionCompleteErrors,
+  ActionCompleteResponses,
+  ActionDismissData,
+  ActionDismissErrors,
+  ActionDismissResponses,
+  ActionListData,
+  ActionListErrors,
+  ActionListResponses,
   AgentDetailData,
   AgentDetailErrors,
   AgentDetailResponses,
@@ -18,6 +27,18 @@ import type {
   AuthChangePasswordData,
   AuthChangePasswordErrors,
   AuthChangePasswordResponses,
+  AuthInviteCreateData,
+  AuthInviteCreateErrors,
+  AuthInviteCreateResponses,
+  AuthInviteDeleteData,
+  AuthInviteDeleteErrors,
+  AuthInviteDeleteResponses,
+  AuthInviteListData,
+  AuthInviteListErrors,
+  AuthInviteListResponses,
+  AuthInviteStatusData,
+  AuthInviteStatusErrors,
+  AuthInviteStatusResponses,
   AuthLoginData,
   AuthLoginErrors,
   AuthLoginResponses,
@@ -55,6 +76,12 @@ import type {
   AuthTokenListData,
   AuthTokenListErrors,
   AuthTokenListResponses,
+  AuthTrustedProxiesDetailData,
+  AuthTrustedProxiesDetailErrors,
+  AuthTrustedProxiesDetailResponses,
+  AuthTrustedProxiesUpdateData,
+  AuthTrustedProxiesUpdateErrors,
+  AuthTrustedProxiesUpdateResponses,
   BackupCheckData,
   BackupCheckErrors,
   BackupCheckResponses,
@@ -736,6 +763,97 @@ export const authSignupStatus = <ThrowOnError extends boolean = false>(
     ...options,
   });
 
+export const authInviteStatus = <ThrowOnError extends boolean = false>(
+  options: Options<AuthInviteStatusData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<AuthInviteStatusResponses, AuthInviteStatusErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/auth/web/signup_status',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * action.complete
+ *
+ * Mark an action item done: claim it, save the values it asks for, run its check, then retry the blocked call. The item returns to pending, with the failure recorded, when the check or the retry fails.
+ */
+export const actionComplete = <ThrowOnError extends boolean = false>(
+  options: Options<ActionCompleteData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<ActionCompleteResponses, ActionCompleteErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/action.complete',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * action.dismiss
+ *
+ * Drop a pending action item, or one stuck in running, without retrying its call.
+ */
+export const actionDismiss = <ThrowOnError extends boolean = false>(
+  options: Options<ActionDismissData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<ActionDismissResponses, ActionDismissErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/action.dismiss',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * action.list
+ *
+ * List operator action items: steps orca needs a person to carry out before it retries a blocked call. Pending items by default, newest first.
+ */
+export const actionList = <ThrowOnError extends boolean = false>(
+  options: Options<ActionListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<ActionListResponses, ActionListErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/action.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
 /**
  * agent.detail
  *
@@ -825,6 +943,78 @@ export const agentHookList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/agent_hook.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * auth.invite.create
+ *
+ * Create an invite link that signs up one person (or up to `max_uses`) holding exactly the listed grants. The link is returned once; only its hash is stored.
+ */
+export const authInviteCreate = <ThrowOnError extends boolean = false>(
+  options: Options<AuthInviteCreateData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<AuthInviteCreateResponses, AuthInviteCreateErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/auth.invite.create',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * auth.invite.delete
+ *
+ * Revoke an invite so its link signs no one up. Accounts it already created are untouched. `revoked=false` if the id is unknown or already revoked.
+ */
+export const authInviteDelete = <ThrowOnError extends boolean = false>(
+  options: Options<AuthInviteDeleteData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<AuthInviteDeleteResponses, AuthInviteDeleteErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/auth.invite.delete',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * auth.invite.list
+ *
+ * List invites with their status, grants, and who redeemed them. Never returns a token or its hash.
+ */
+export const authInviteList = <ThrowOnError extends boolean = false>(
+  options: Options<AuthInviteListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<AuthInviteListResponses, AuthInviteListErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/auth.invite.list',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -1029,6 +1219,62 @@ export const authTokenList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/auth.token.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * auth.trusted_proxies.detail
+ *
+ * Proxies whose `X-Forwarded-For` the web sign-in routes believe.
+ */
+export const authTrustedProxiesDetail = <ThrowOnError extends boolean = false>(
+  options: Options<AuthTrustedProxiesDetailData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    AuthTrustedProxiesDetailResponses,
+    AuthTrustedProxiesDetailErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/auth.trusted_proxies.detail',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * auth.trusted_proxies.update
+ *
+ * Replace the proxies whose `X-Forwarded-For` the web sign-in routes believe. Every entry must be an IP address or CIDR range no wider than /8 (IPv4) or /32 (IPv6), and public addresses need `allow_public`, or nothing is changed.
+ */
+export const authTrustedProxiesUpdate = <ThrowOnError extends boolean = false>(
+  options: Options<AuthTrustedProxiesUpdateData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    AuthTrustedProxiesUpdateResponses,
+    AuthTrustedProxiesUpdateErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/auth.trusted_proxies.update',
     ...options,
     headers: {
       'Content-Type': 'application/json',
