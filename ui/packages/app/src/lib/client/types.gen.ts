@@ -149,11 +149,15 @@ export type BackendStatus = {
    */
   backend: string;
   /**
-   * Model identifiers discovered on this backend right now.
+   * Why the backend is unreachable.
+   */
+  error?: string | null;
+  /**
+   * Usable (non-embedding) model identifiers served right now.
    */
   models: Array<string>;
   /**
-   * Whether at least one usable (non-embedding) model was discovered.
+   * Whether the backend answered its model listing.
    */
   reachable: boolean;
   /**

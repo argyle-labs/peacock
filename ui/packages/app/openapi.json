@@ -348,15 +348,22 @@
             "description": "Backend kind: \"anthropic\" / \"lmstudio\" / \"ollama\".",
             "type": "string"
           },
+          "error": {
+            "description": "Why the backend is unreachable.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "models": {
-            "description": "Model identifiers discovered on this backend right now.",
+            "description": "Usable (non-embedding) model identifiers served right now.",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "reachable": {
-            "description": "Whether at least one usable (non-embedding) model was discovered.",
+            "description": "Whether the backend answered its model listing.",
             "type": "boolean"
           },
           "url": {
@@ -11626,7 +11633,7 @@
       "name": ""
     },
     "title": "orca API",
-    "version": "0.2.1-rc.21"
+    "version": "0.2.8-rc.3"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
