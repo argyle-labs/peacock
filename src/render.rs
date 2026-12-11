@@ -27,9 +27,7 @@ use plugin_toolkit::derive::orca_tool;
 #[folder = "ui/dist/"]
 struct Assets;
 
-/// Serve one request from the embedded asset tree. An unmatched path returns
-/// a bare 404 so orca applies SPA fallback.
-#[orca_tool(domain = "peacock", verb = "render", cli = skip)]
+#[orca_tool(id = "01a2641a-bfe9-7dcb-b281-a67976e067c9", domain = "peacock", verb = "render", cli = skip, description = "Serve one request from the embedded asset tree. An unmatched path returns a bare 404 so orca applies SPA fallback.")]
 async fn render(req: WebRequest, _ctx: &contract::ToolCtx) -> anyhow::Result<WebResponse> {
     Ok(respond(&req.path, |rel| {
         Assets::get(rel).map(|a| a.data.into_owned())

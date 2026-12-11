@@ -23,3 +23,4 @@ tools/parity/out/
 
 # Static journey docs site (npm run docs:site).
 site-dist/
+/.worktrees/

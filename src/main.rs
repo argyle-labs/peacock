@@ -44,7 +44,7 @@ fn main() -> Result<()> {
     spec.version = env!("CARGO_PKG_VERSION").to_string();
     spec.prefixes = vec!["peacock.".to_string()];
     spec.backends_json = backends_json();
-    spec.schema_json = r#"{"namespace":"","tables":[]}"#.to_string();
+    spec.schema_json = plugin_toolkit::backend_def::schemas_json("peacock", vec![]);
     serve(spec)
 }
 
@@ -54,26 +54,35 @@ fn main() -> Result<()> {
 /// (`spa_fallback`, `dev_upstream=…`). `invoke_prefix` = `peacock`, so orca
 /// routes render calls to our `peacock.render` tool.
 fn backends_json() -> String {
-    // A fixed, single-element `abi::BackendDef` array. Written as a literal
-    // (not a `serde_json::Value`) so no opaque-JSON escape hatch appears in
-    // plugin logic; orca's loader parses it into its own typed `BackendDef`.
-    let csp: String = csp_hashes::CSP_SCRIPT_HASHES
-        .iter()
-        .map(|h| format!(r#","csp_script_hash={h}""#))
-        .chain(
-            csp_hashes::CSP_STYLE_HASHES
-                .iter()
-                .map(|h| format!(r#","csp_style_hash={h}""#)),
-        )
-        .chain(
-            csp_hashes::CSP_STYLE_ATTR_HASHES
-                .iter()
-                .map(|h| format!(r#","csp_style_attr_hash={h}""#)),
-        )
-        .collect();
-    format!(
-        r#"[{{"domain":"web","name":"peacock","endpoint":"/","capabilities":["spa_fallback","dev_upstream={DEV_UPSTREAM}"{csp}],"invoke_prefix":"peacock"}}]"#
+    let capabilities = [
+        "spa_fallback".to_string(),
+        format!("dev_upstream={DEV_UPSTREAM}"),
+    ]
+    .into_iter()
+    .chain(
+        csp_hashes::CSP_SCRIPT_HASHES
+            .iter()
+            .map(|h| format!("csp_script_hash={h}")),
     )
+    .chain(
+        csp_hashes::CSP_STYLE_HASHES
+            .iter()
+            .map(|h| format!("csp_style_hash={h}")),
+    )
+    .chain(
+        csp_hashes::CSP_STYLE_ATTR_HASHES
+            .iter()
+            .map(|h| format!("csp_style_attr_hash={h}")),
+    )
+    .collect();
+    plugin_toolkit::backend_def::backends_json(vec![plugin_toolkit::abi::BackendDef {
+        domain: "web".to_string(),
+        name: "peacock".to_string(),
+        endpoint: "/".to_string(),
+        capabilities,
+        invoke_prefix: "peacock".to_string(),
+        ..Default::default()
+    }])
 }
 
 #[cfg(test)]

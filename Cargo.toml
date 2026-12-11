@@ -22,7 +22,7 @@ path = "src/main.rs"
 # containers(bollard)/graphql/openapi(progenitor) into the artifact.
 #
 # `contract` and `derive` are reached through the toolkit's re-exports.
-plugin-toolkit = { version = ">=0.2.5-rc.2", registry = "gitea", package = "orca-plugin-toolkit", default-features = false, features = ["tools", "db"] }
+plugin-toolkit = { version = ">=0.2.8", registry = "gitea", package = "orca-plugin-toolkit", default-features = false, features = ["tools", "db"] }
 
 anyhow = "1"
 base64 = "0.22"
