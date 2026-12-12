@@ -20,6 +20,14 @@ export type Account = {
   updatedAt: number;
 };
 
+export type AccountHolder = {
+  accountId: string;
+  consumerUnitId: string;
+  createdAt: number;
+  provider: string;
+  setting: string;
+};
+
 export type AccountKind =
   'os_user' | 'app_user' | 'api_key' | 'service_token' | 'ssh_key' | 'unknown';
 
@@ -1452,14 +1460,6 @@ export type HealthReport = {
    * Orca version from `utils::build_info::version()`.
    */
   version: string;
-};
-
-export type Holder = {
-  accountId: string;
-  consumerUnitId: string;
-  createdAt: number;
-  provider: string;
-  setting: string;
 };
 
 export type HolderRole = 'owner' | 'consumer';
@@ -3004,6 +3004,10 @@ export type ReconcileReason =
   | {
       kind: 'not_a_candidate';
       state: ContainerState;
+    }
+  | {
+      kind: 'superseded_by_compose';
+      liveId: string;
     };
 
 /**
@@ -5197,7 +5201,7 @@ export type AccountHolderCreateError = AccountHolderCreateErrors[keyof AccountHo
 
 export type AccountHolderCreateResponses = {
   /**
-   * Holder
+   * AccountHolder
    *
    * Tool result
    */
@@ -5300,7 +5304,7 @@ export type AccountHolderListResponses = {
    * Tool result
    */
   200: {
-    holders: Array<Holder>;
+    holders: Array<AccountHolder>;
   };
 };
 

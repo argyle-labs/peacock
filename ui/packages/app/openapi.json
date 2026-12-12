@@ -70,6 +70,36 @@
         ],
         "type": "object"
       },
+      "AccountHolder": {
+        "properties": {
+          "accountId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "consumerUnitId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "setting": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "consumerUnitId",
+          "provider",
+          "setting",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "AccountKind": {
         "enum": [
           "os_user",
@@ -3622,36 +3652,6 @@
           "machineId",
           "daemon",
           "checkedAtMs"
-        ],
-        "type": "object"
-      },
-      "Holder": {
-        "properties": {
-          "accountId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "consumerUnitId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "provider": {
-            "type": "string"
-          },
-          "setting": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "accountId",
-          "consumerUnitId",
-          "provider",
-          "setting",
-          "createdAt"
         ],
         "type": "object"
       },
@@ -7680,6 +7680,23 @@
             "required": [
               "kind",
               "state"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Renamed leftover of a compose recreate (`<old-id-prefix>_<name>`); a live container with the same compose project and service replaced it.",
+            "properties": {
+              "kind": {
+                "const": "superseded_by_compose",
+                "type": "string"
+              },
+              "liveId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "liveId"
             ],
             "type": "object"
           }
@@ -11948,11 +11965,11 @@
   "info": {
     "description": "orca — typed tool dispatch via #[orca_tool]; auth is the only hand-written REST surface",
     "license": {
-      "identifier": "GPL-3.0-only",
-      "name": "GPL-3.0-only"
+      "identifier": "LicenseRef-PolyForm-Strict-1.0.0",
+      "name": "LicenseRef-PolyForm-Strict-1.0.0"
     },
     "title": "orca API",
-    "version": "0.2.8-rc.4"
+    "version": "0.2.9-rc.1"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
@@ -12778,7 +12795,7 @@
                     "setting",
                     "createdAt"
                   ],
-                  "title": "Holder",
+                  "title": "AccountHolder",
                   "type": "object"
                 }
               }
@@ -12996,7 +13013,7 @@
                   "properties": {
                     "holders": {
                       "items": {
-                        "$ref": "#/components/schemas/Holder"
+                        "$ref": "#/components/schemas/AccountHolder"
                       },
                       "type": "array"
                     }
