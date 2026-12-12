@@ -3,7 +3,7 @@ name = "peacock"
 version = "0.1.0"
 edition = "2024"
 description = "orca web-UI plugin — serves the brain-site frontend at the root route as an out-of-process plugin."
-license = "MIT"
+license = "LicenseRef-PolyForm-Strict-1.0.0"
 
 [package.metadata.orca]
 # Consumed by the labs org-index generator; keeps the org profile self-building.
