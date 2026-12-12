@@ -4,6 +4,27 @@ export type ClientOptions = {
   baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type Account = {
+  createdAt: number;
+  enabled: boolean;
+  id: string;
+  kind: AccountKind;
+  managed: boolean;
+  name: string;
+  provider: string;
+  roles: Array<string>;
+  secretRef: string;
+  state: AccountState;
+  tags: Array<string>;
+  unitId: string;
+  updatedAt: number;
+};
+
+export type AccountKind =
+  'os_user' | 'app_user' | 'api_key' | 'service_token' | 'ssh_key' | 'unknown';
+
+export type AccountState = 'pending' | 'active';
+
 export type AcpiWakeup = {
   device: string;
   enabled: boolean;
@@ -41,10 +62,7 @@ export type ActionItem = {
 export type ActionState = 'pending' | 'completed' | 'dismissed' | 'running';
 
 /**
- * Per-adapter `list()` failure surfaced alongside the rows from the
- * adapters that succeeded. Mirrors
- * [`crate::AdapterListError`] but carries [`RuntimeKind`] typed so
- * the reconciler can reason about it without re-parsing the string.
+ * Per-adapter `list()` failure surfaced alongside the rows from the adapters that succeeded. Mirrors [`crate::AdapterListError`] but carries [`RuntimeKind`] typed so the reconciler can reason about it without re-parsing the string.
  */
 export type AdapterFailure = {
   message: string;
@@ -52,9 +70,7 @@ export type AdapterFailure = {
 };
 
 /**
- * One adapter's `list()` failure, recorded alongside the successful rows
- * from the other adapters so callers can render "docker is down, lxc has
- * 12 containers" without losing either side.
+ * One adapter's `list()` failure, recorded alongside the successful rows from the other adapters so callers can render "docker is down, lxc has 12 containers" without losing either side.
  */
 export type AdapterListError = {
   /**
@@ -167,8 +183,7 @@ export type BackendStatus = {
 };
 
 /**
- * A backup artifact produced by [`ServiceBackend::backup`], restorable via
- * [`ServiceBackend::restore`]. The path is on the deploy target's filesystem.
+ * A backup artifact produced by [`ServiceBackend::backup`], restorable via [`ServiceBackend::restore`]. The path is on the deploy target's filesystem.
  */
 export type BackupArtifact = {
   checksum?: string;
@@ -183,8 +198,7 @@ export type BackupArtifact = {
 };
 
 /**
- * Which facet `backup.detail` reports. `providers` = registered backup kinds +
- * instances; `targets` = registered target kinds, placement fit, locations.
+ * Which facet `backup.detail` reports. `providers` = registered backup kinds + instances; `targets` = registered target kinds, placement fit, locations.
  */
 export type BackupDetailView = 'providers' | 'targets';
 
@@ -193,8 +207,7 @@ export type BackupError = {
   instance: string;
   kind: string;
   /**
-   * The system the failure happened on. Empty = this one. A fleet-wide run
-   * that reported a failure without naming its host would be unactionable.
+   * The system the failure happened on. Empty = this one. A fleet-wide run that reported a failure without naming its host would be unactionable.
    */
   system?: string;
   /**
@@ -210,9 +223,7 @@ export type BackupOutput = {
 /**
  * A produced, listable backup — the unit a restore selects by date.
  *
- * Carries the identity a caller needs to *list* a kind's backups and *pick one
- * by date*, which the `backup.*` tool surface returns. Timestamps are Unix
- * **milliseconds** ([[time-values-in-milliseconds]]).
+ * Carries the identity a caller needs to *list* a kind's backups and *pick one by date*, which the `backup.*` tool surface returns. Timestamps are Unix **milliseconds** ([[time-values-in-milliseconds]]).
  */
 export type BackupRecord = {
   /**
@@ -228,9 +239,7 @@ export type BackupRecord = {
    */
   fileCount?: number;
   /**
-   * Stable, sortable id for this backup: the compact UTC stamp
-   * (`YYYYMMDD-HHMMSS`). Unique within a `(kind, instance)` and the value a
-   * restore selects with. Sorting ids lexically sorts them chronologically.
+   * Stable, sortable id for this backup: the compact UTC stamp (`YYYYMMDD-HHMMSS`). Unique within a `(kind, instance)` and the value a restore selects with. Sorting ids lexically sorts them chronologically.
    */
   id: string;
   /**
@@ -248,10 +257,7 @@ export type BackupRecord = {
   /**
    * Absolute path to this backup's payload directory on the host that holds it.
    *
-   * Derived by the store from WHERE the manifest was found, never read back
-   * from the manifest: a manifest on a shared pool may be written by another
-   * host or crafted, and this path is what prune deletes. On disk it is the
-   * slot-relative `payload`.
+   * Derived by the store from WHERE the manifest was found, never read back from the manifest: a manifest on a shared pool may be written by another host or crafted, and this path is what prune deletes. On disk it is the slot-relative `payload`.
    */
   path?: string;
   /**
@@ -261,27 +267,17 @@ export type BackupRecord = {
   /**
    * The system holding this backup. Empty = this one.
    *
-   * `path` is absolute "on the host that holds it", which is unusable
-   * without knowing which host that is. A fleet-wide listing that omitted
-   * this would show backups a restore could not be routed to — and the
-   * operator must never have to name a host to find out.
+   * `path` is absolute "on the host that holds it", which is unusable without knowing which host that is. A fleet-wide listing that omitted this would show backups a restore could not be routed to — and the operator must never have to name a host to find out.
    */
   system?: string;
   /**
-   * The host that wrote this backup. Absent on backups written before writer
-   * identity was recorded.
+   * The host that wrote this backup. Absent on backups written before writer identity was recorded.
    */
   writer?: BackupWriter | null;
 };
 
 /**
- * A reference to a configured backup TARGET — the WHERE axis, orthogonal to the
- * provider KIND (the WHAT). A target is named by its `kind` (a target kind in
- * the target-provider registry) plus a `name` that disambiguates multiple
- * targets of the same kind. The target kind's plugin owns the target's typed
- * settings; this ref names the kind and instance, and the target provider
- * resolves it to concrete storage
- * ([[orca-core-generic-plugins-expose-functionality]], [[no-kind-owned-by-plugin]]).
+ * A reference to a configured backup TARGET — the WHERE axis, orthogonal to the provider KIND (the WHAT). A target is named by its `kind` (a target kind in the target-provider registry) plus a `name` that disambiguates multiple targets of the same kind. The target kind's plugin owns the target's typed settings; this ref names the kind and instance, and the target provider resolves it to concrete storage ([[orca-core-generic-plugins-expose-functionality]], [[no-kind-owned-by-plugin]]).
  */
 export type BackupTargetRef = {
   /**
@@ -289,8 +285,7 @@ export type BackupTargetRef = {
    */
   kind: string;
   /**
-   * The backup kinds this target receives. `None` = every kind not claimed
-   * by another target's explicit `kinds` list (see [`Self::accepts`]).
+   * The backup kinds this target receives. `None` = every kind not claimed by another target's explicit `kinds` list (see [`Self::accepts`]).
    */
   kinds?: Array<string> | null;
   /**
@@ -298,10 +293,7 @@ export type BackupTargetRef = {
    */
   name?: string;
   /**
-   * The target's storage is intentionally shared by several hosts (a sync
-   * pool). Slot ids written here carry a host discriminator, same-kind
-   * destinations on it are not collisions, and it only ever receives the
-   * kinds it lists explicitly.
+   * The target's storage is intentionally shared by several hosts (a sync pool). Slot ids written here carry a host discriminator, same-kind destinations on it are not collisions, and it only ever receives the kinds it lists explicitly.
    */
   shared?: boolean;
 };
@@ -315,8 +307,7 @@ export type BackupWriter = {
    */
   host: string;
   /**
-   * Stable machine id of the writer, when known. Preferred over `host` for
-   * identity because hostnames can be reused.
+   * Stable machine id of the writer, when known. Preferred over `host` for identity because hostnames can be reused.
    */
   machineId?: string;
 };
@@ -368,19 +359,14 @@ export type Capability =
     };
 
 /**
- * Read shape for `system.detail{view=capabilities}`: every provider this host
- * has ever probed or had set by an operator. Empty before the first daemon
- * startup probe runs.
+ * Read shape for `system.detail{view=capabilities}`: every provider this host has ever probed or had set by an operator. Empty before the first daemon startup probe runs.
  */
 export type CapabilityListOutput = {
   capabilities: Array<CapabilityRow>;
 };
 
 /**
- * Flat, JsonSchema-friendly projection of [`HostCapability`]. `state`
- * is a string at the boundary so consumers (UI / scripts) can match on
- * the literal values without depending on an enum type, mirroring the
- * `runtime` field on `containers.unhold` / `containers.unwedge`.
+ * Flat, JsonSchema-friendly projection of [`HostCapability`]. `state` is a string at the boundary so consumers (UI / scripts) can match on the literal values without depending on an enum type, mirroring the `runtime` field on `containers.unhold` / `containers.unwedge`.
  */
 export type CapabilityRow = {
   /**
@@ -388,14 +374,12 @@ export type CapabilityRow = {
    */
   detail?: string | null;
   /**
-   * Unix epoch seconds when the row was last written. Advances on
-   * probe, disable, and enable.
+   * Unix epoch seconds when the row was last written. Advances on probe, disable, and enable.
    */
   lastProbed: number;
   provider: string;
   /**
-   * Failure reason (Absent) or operator-supplied note (Disabled).
-   * `None` when Available.
+   * Failure reason (Absent) or operator-supplied note (Disabled). `None` when Available.
    */
   reason?: string | null;
   /**
@@ -439,14 +423,11 @@ export type ChartPoint = {
 
 export type ChartSeries = {
   /**
-   * Indices into `points` where a gap exists. `gaps[i] = N` means the
-   * renderer should break the path between `points[N-1]` and `points[N]`.
+   * Indices into `points` where a gap exists. `gaps[i] = N` means the renderer should break the path between `points[N-1]` and `points[N]`.
    */
   gaps: Array<number>;
   /**
-   * Most recent raw value (pre-scaling). `None` when the series is empty
-   * or every sample lacked this metric. Lets the client render a
-   * "current value" label without re-fetching the raw history.
+   * Most recent raw value (pre-scaling). `None` when the series is empty or every sample lacked this metric. Lets the client render a "current value" label without re-fetching the raw history.
    */
   lastValue?: number | null;
   /**
@@ -454,23 +435,17 @@ export type ChartSeries = {
    */
   points: Array<ChartPoint>;
   /**
-   * Y-axis ceiling used for scaling. Clamped to a floor of 1.0 to avoid
-   * div-by-zero on flat-zero series.
+   * Y-axis ceiling used for scaling. Clamped to a floor of 1.0 to avoid div-by-zero on flat-zero series.
    */
   vmax: number;
   /**
-   * Evenly-spaced relative-time labels for the x axis (e.g.
-   * `["-5m", "-3m", "-1m", "now"]`). Length 0 when the series has fewer
-   * than 2 points.
+   * Evenly-spaced relative-time labels for the x axis (e.g. `["-5m", "-3m", "-1m", "now"]`). Length 0 when the series has fewer than 2 points.
    */
   xAxisLabels: Array<string>;
 };
 
 /**
- * A network endpoint a claimed workload listens on. Enables service-identity
- * correlation: a runtime [`crate::service_identity::ServiceRegistration`] keyed
- * by `(host, port)` joins to the claim whose `endpoints` contain that port on a
- * matching host.
+ * A network endpoint a claimed workload listens on. Enables service-identity correlation: a runtime [`crate::service_identity::ServiceRegistration`] keyed by `(host, port)` joins to the claim whose `endpoints` contain that port on a matching host.
  */
 export type ClaimEndpoint = {
   /**
@@ -486,8 +461,7 @@ export type ClaimEndpoint = {
    */
   protocol?: string;
   /**
-   * Host-published port when the runtime maps one (docker `-p`). `None` = not
-   * published to the host (reachable only on the workload's own address).
+   * Host-published port when the runtime maps one (docker `-p`). `None` = not published to the host (reachable only on the workload's own address).
    */
   published_port?: number | null;
 };
@@ -497,19 +471,11 @@ export type ClaimEndpoint = {
  */
 export type ClaimNode = {
   /**
-   * Container claims nested under a synthesized `stack` node. Empty on leaf
-   * (container/vm/lxc) nodes; populated only on `kind == "stack"` nodes,
-   * which group the container claims that share a `service_identity`.
+   * Container claims nested under a synthesized `stack` node. Empty on leaf (container/vm/lxc) nodes; populated only on `kind == "stack"` nodes, which group the container claims that share a `service_identity`.
    */
   children?: Array<ClaimNode>;
   /**
-   * Every control pathway to this entity — the provider(s) that can observe
-   * and act on it. A single-provider node carries one entry; when the same
-   * logical container is reported by more than one provider on the same host
-   * (docker's socket AND unraid's GraphQL; docker AND dockge) all pathways
-   * are preserved so callers can tell whether it is controllable over
-   * docker, dockge, both, or unraid. Never collapsed to one — mirrors
-   * `unit::UnitSource`.
+   * Every control pathway to this entity — the provider(s) that can observe and act on it. A single-provider node carries one entry; when the same logical container is reported by more than one provider on the same host (docker's socket AND unraid's GraphQL; docker AND dockge) all pathways are preserved so callers can tell whether it is controllable over docker, dockge, both, or unraid. Never collapsed to one — mirrors `unit::UnitSource`.
    */
   controllers?: Array<Controller>;
   /**
@@ -550,26 +516,19 @@ export type ClaimNode = {
    */
   runsOn?: string | null;
   /**
-   * The runtime service identity correlated to this node by `(host, port)`,
-   * when a registration matches one of its endpoints.
+   * The runtime service identity correlated to this node by `(host, port)`, when a registration matches one of its endpoints.
    */
   service?: ServiceRegistration | null;
   /**
-   * Host-scoped compose-stack correlation key (a DESCRIPTIVE attribute, not
-   * an id). Passthrough from `TopologyClaim.service_identity`; the key used
-   * to group this container under a synthesized `stack` node. `None` on a
-   * stack node itself and on claims the provider can't attribute to a stack.
+   * Host-scoped compose-stack correlation key (a DESCRIPTIVE attribute, not an id). Passthrough from `TopologyClaim.service_identity`; the key used to group this container under a synthesized `stack` node. `None` on a stack node itself and on claims the provider can't attribute to a stack.
    */
   serviceIdentity?: string | null;
   /**
-   * Service role after correlation: a matched runtime registration wins over
-   * the provider's claim hint.
+   * Service role after correlation: a matched runtime registration wins over the provider's claim hint.
    */
   serviceRole?: string | null;
   /**
-   * Normalized runtime run-state (`"running"`/`"stopped"`/`"paused"`) when
-   * the provider reports it. Passthrough from the claim; drives the
-   * topology node's `status`.
+   * Normalized runtime run-state (`"running"`/`"stopped"`/`"paused"`) when the provider reports it. Passthrough from the claim; drives the topology node's `status`.
    */
   state?: string | null;
 };
@@ -582,10 +541,7 @@ export type ClassBudget = {
    */
   maxAgeSecs?: number | null;
   /**
-   * Paths or globs (`~` expanded), e.g. `~/code*target`. A `cargo-target`
-   * root needs `CACHEDIR.TAG` or `.rustc_info.json`; a `sccache` root must be
-   * named `sccache` or `Mozilla.sccache` and hold only sccache's disk layout;
-   * `ci-cache` and `tmp` roots need an `.orca-quota-ok` marker file.
+   * Paths or globs (`~` expanded), e.g. `~/code*target`. A `cargo-target` root needs `CACHEDIR.TAG` or `.rustc_info.json`; a `sccache` root must be named `sccache` or `Mozilla.sccache` and hold only sccache's disk layout; `ci-cache` and `tmp` roots need an `.orca-quota-ok` marker file.
    */
   roots: Array<string>;
 };
@@ -607,8 +563,7 @@ export type ClaudeMdStatus = {
 
 export type ClusterEntry = {
   /**
-   * Logical endpoint name (e.g. the proxmox endpoint the cluster was
-   * fetched from). Multiple endpoints can report the same cluster.
+   * Logical endpoint name (e.g. the proxmox endpoint the cluster was fetched from). Multiple endpoints can report the same cluster.
    */
   endpoint: string;
   /**
@@ -626,8 +581,7 @@ export type ClusterNode = {
 };
 
 /**
- * Cluster header summary. Online/total counts derived from
- * `contract::ClusterRoster::list_clusters()`.
+ * Cluster header summary. Online/total counts derived from `contract::ClusterRoster::list_clusters()`.
  */
 export type ClusterSummary = {
   name: string;
@@ -649,8 +603,7 @@ export type CollisionInfo = {
 };
 
 /**
- * What finishes the action: values to pass back, a read that proves the steps
- * took effect, and the call orca retries once they have.
+ * What finishes the action: values to pass back, a read that proves the steps took effect, and the call orca retries once they have.
  */
 export type Completion = {
   check?: FollowUpCall | null;
@@ -684,8 +637,7 @@ export type ConfigRowOut = {
 };
 
 /**
- * Normalized container row — the unit every adapter returns and every
- * reconciler consumes.
+ * Normalized container row — the unit every adapter returns and every reconciler consumes.
  *
  * Field selection is the §2.1 minimum needed to decide an action:
  *
@@ -712,11 +664,7 @@ export type Container = {
   finishedAt?: string | null;
   health?: Health & unknown;
   /**
-   * Hostname of the machine running this container. Stamped by the
-   * adapter from the local host's identity at list time; downstream
-   * consumers (sort, inventory aggregator) key on this without an
-   * additional hop. Empty string is reserved for the "unknown host"
-   * case where the adapter couldn't determine its own hostname.
+   * Hostname of the machine running this container. Stamped by the adapter from the local host's identity at list time; downstream consumers (sort, inventory aggregator) key on this without an additional hop. Empty string is reserved for the "unknown host" case where the adapter couldn't determine its own hostname.
    */
   host: string;
   id: string;
@@ -733,8 +681,7 @@ export type Container = {
    */
   startedAt?: string | null;
   /**
-   * Boot-time ordering hints (LXC only today). `None` when the runtime
-   * has no ordering primitive (docker).
+   * Boot-time ordering hints (LXC only today). `None` when the runtime has no ordering primitive (docker).
    */
   startup?: StartupOrdering | null;
   state: ContainerState;
@@ -746,15 +693,12 @@ export type Container = {
 export type ContainerCreateAction = 'exec';
 
 /**
- * Which facet `container.detail` reports. `logs` (tail) is the first; more
- * views fold in here as the enum grows.
+ * Which facet `container.detail` reports. `logs` (tail) is the first; more views fold in here as the enum grows.
  */
 export type ContainerDetailView = 'logs';
 
 /**
- * One bind mount or volume on a container. The mount source is the key the
- * mounts reconciler uses to build the (mount → dependents) edge for the
- * dep graph ([[self-healing-reconciler.md]] §2.2).
+ * One bind mount or volume on a container. The mount source is the key the mounts reconciler uses to build the (mount → dependents) edge for the dep graph ([[self-healing-reconciler.md]] §2.2).
  */
 export type ContainerMount = {
   /**
@@ -782,8 +726,7 @@ export type ContainerPort = {
   hostIp?: string | null;
   hostPort: number;
   /**
-   * `"tcp"` / `"udp"`. Free-form to admit runtime-specific values without
-   * constraining the model prematurely.
+   * `"tcp"` / `"udp"`. Free-form to admit runtime-specific values without constraining the model prematurely.
    */
   protocol: string;
 };
@@ -791,33 +734,24 @@ export type ContainerPort = {
 /**
  * Observed lifecycle state, normalized across runtimes.
  *
- * docker's full set (`created`, `restarting`, `running`, `removing`, `paused`,
- * `exited`, `dead`) maps directly. lxc's `STOPPED`/`RUNNING`/`FROZEN`/`ABORTING`/
- * `STARTING`/`STOPPING` map to the closest equivalents.
+ * docker's full set (`created`, `restarting`, `running`, `removing`, `paused`, `exited`, `dead`) maps directly. lxc's `STOPPED`/`RUNNING`/`FROZEN`/`ABORTING`/ `STARTING`/`STOPPING` map to the closest equivalents.
  */
 export type ContainerState =
   'created' | 'starting' | 'running' | 'paused' | 'stopping' | 'exited' | 'dead' | 'unknown';
 
 /**
- * The `container.update` action. Folds the former imperative container verbs
- * (`containers.reconcile` / `reconcile_dry` / `unhold` / `unwedge`) onto the
- * six-verb `update{action=…}` shape.
+ * The `container.update` action. Folds the former imperative container verbs (`containers.reconcile` / `reconcile_dry` / `unhold` / `unwedge`) onto the six-verb `update{action=…}` shape.
  */
 export type ContainerUpdateAction = 'reconcile' | 'reconcile_dry' | 'unhold' | 'unwedge';
 
 /**
- * Tool-facing view of a cleared `BreakerRecord`. Flattened to the
- * fields an operator cares about; timestamps are RFC 3339 strings
- * (`Container` uses the same string-projection pattern at
- * `lib.rs:220-240`).
+ * Tool-facing view of a cleared `BreakerRecord`. Flattened to the fields an operator cares about; timestamps are RFC 3339 strings (`Container` uses the same string-projection pattern at `lib.rs:220-240`).
  */
 export type ContainersUnholdOutput = {
   containerId: string;
   host: string;
   /**
-   * `held_since` from the cleared record, RFC 3339. `None` if the
-   * record's prior held_since was unset (shouldn't happen for a
-   * real Held record, but the type doesn't enforce that).
+   * `held_since` from the cleared record, RFC 3339. `None` if the record's prior held_since was unset (shouldn't happen for a real Held record, but the type doesn't enforce that).
    */
   previouslyHeldSince?: string | null;
   runtime: string;
@@ -828,8 +762,7 @@ export type ContainersUnholdOutput = {
 };
 
 /**
- * Outcome of one `unwedge` action. Flat — `Liveness` is projected to strings
- * at the boundary just like the runtime field.
+ * Outcome of one `unwedge` action. Flat — `Liveness` is projected to strings at the boundary just like the runtime field.
  */
 export type ContainersUnwedgeOutput = {
   /**
@@ -838,15 +771,12 @@ export type ContainersUnwedgeOutput = {
   attemptDurationSecs: number;
   containerId: string;
   /**
-   * Adapter error message when the recovery call itself failed.
-   * `None` when the recovery call returned Ok, regardless of
-   * `recovered`.
+   * Adapter error message when the recovery call itself failed. `None` when the recovery call returned Ok, regardless of `recovered`.
    */
   error?: string | null;
   host: string;
   /**
-   * `live` / `wedged` / `unknown` / `not_applicable` — what
-   * liveness reported after the recovery call returned.
+   * `live` / `wedged` / `unknown` / `not_applicable` — what liveness reported after the recovery call returned.
    */
   postProbe: string;
   /**
@@ -857,13 +787,11 @@ export type ContainersUnwedgeOutput = {
 };
 
 /**
- * A single control pathway to a synthesized entity: the provider (and which
- * instance of it) through which the entity can be observed and acted on.
+ * A single control pathway to a synthesized entity: the provider (and which instance of it) through which the entity can be observed and acted on.
  */
 export type Controller = {
   /**
-   * Provider-native id under this pathway; may differ across providers for
-   * the same logical entity.
+   * Provider-native id under this pathway; may differ across providers for the same logical entity.
    */
   nativeId: string;
   provider: string;
@@ -895,10 +823,7 @@ export type CronEntry = {
 /**
  * Runtime snapshot of the orca daemon (pid/port/uptime + liveness).
  *
- * Surfaced as `system.detail.daemon`. The `version`, `mode`, and binary
- * path fields callers might expect already live on the parent
- * `SystemStatusReport` (sourced from the daemon state file) — don't
- * duplicate them here.
+ * Surfaced as `system.detail.daemon`. The `version`, `mode`, and binary path fields callers might expect already live on the parent `SystemStatusReport` (sourced from the daemon state file) — don't duplicate them here.
  */
 export type DaemonRuntimeStatus = {
   pid?: number | null;
@@ -928,8 +853,7 @@ export type DbCompactReport = {
 };
 
 /**
- * Which facet `db.detail` reports. `summary` (schema version + pending count)
- * is the default; `stats` returns per-table storage cost.
+ * Which facet `db.detail` reports. `summary` (schema version + pending count) is the default; `stats` returns per-table storage cost.
  */
 export type DbDetailView = 'summary' | 'stats';
 
@@ -956,8 +880,7 @@ export type DbStatsReport = {
 
 export type DbStatusReport = {
   /**
-   * Highest applied migration version (YYYYMMDDHHMMSS timestamp, or 0 if
-   * only the apply_schema baseline has run).
+   * Highest applied migration version (YYYYMMDDHHMMSS timestamp, or 0 if only the apply_schema baseline has run).
    */
   current: number;
   /**
@@ -987,8 +910,7 @@ export type Delivery = {
 };
 
 /**
- * A capability a target supports. Consumers check these before invoking an
- * operation so an unsupported call fails fast rather than at the transport.
+ * A capability a target supports. Consumers check these before invoking an operation so an unsupported call fails fast rather than at the transport.
  */
 export type DeployCapability =
   | 'launch'
@@ -1034,8 +956,7 @@ export type DeployTargetRow = {
 };
 
 /**
- * Device access the invitee is meant to get through the `network.access` seam.
- * Stored only: nothing is provisioned until that seam exists.
+ * Device access the invitee is meant to get through the `network.access` seam. Stored only: nothing is provisioned until that seam exists.
  */
 export type DeviceAccess = {
   provider: string;
@@ -1055,8 +976,7 @@ export type DeviceWakeup = {
 };
 
 /**
- * Disk headroom for the filesystem hosting `~/.orca`, so a near-full host or
- * CI runner is visible over `--peer` before it wedges.
+ * Disk headroom for the filesystem hosting `~/.orca`, so a near-full host or CI runner is visible over `--peer` before it wedges.
  */
 export type DiskHealth = {
   availGb: number;
@@ -1085,8 +1005,7 @@ export type DoctorEntry = {
 };
 
 /**
- * Drain policy — how a source is released from every client before a
- * coordinated operation (a source reboot) that will take it offline.
+ * Drain policy — how a source is released from every client before a coordinated operation (a source reboot) that will take it offline.
  */
 export type Drain = {
   /**
@@ -1095,8 +1014,7 @@ export type Drain = {
   enabled?: boolean;
   mode?: DrainMode & unknown;
   /**
-   * Seconds to wait after the lazy unmount before the forced one, letting
-   * in-flight I/O settle.
+   * Seconds to wait after the lazy unmount before the forced one, letting in-flight I/O settle.
    */
   settle_secs?: number;
 };
@@ -1129,22 +1047,15 @@ export type EndpointArgs = {
    */
   instance?: string;
   /**
-   * Backup method override (`tar`/`pbs`/…). Absent = auto-select (a Proxmox
-   * LXC/VM with PBS available routes to `pbs`, else `tar`).
+   * Backup method override (`tar`/`pbs`/…). Absent = auto-select (a Proxmox LXC/VM with PBS available routes to `pbs`, else `tar`).
    */
   method?: string | null;
   /**
-   * Reachability routes, repeatable, each `kind:scheme://host[:port]` — e.g.
-   * `lan_v4:http://10.0.0.5:8990`, `fqdn:https://sonarr.example.com`,
-   * `tailscale_v4:http://100.64.0.5:8990`, `wireguard_v4:http://10.0.0.5:8990`.
-   * `kind` is any label (nothing whitelists kinds); the `lan_v4` route's port
-   * is the host bind for `workload_spec`, the rest are reach paths. Order is
-   * priority (index 0 = primary).
+   * Reachability routes, repeatable, each `kind:scheme://host[:port]` — e.g. `lan_v4:http://10.0.0.5:8990`, `fqdn:https://sonarr.example.com`, `tailscale_v4:http://100.64.0.5:8990`, `wireguard_v4:http://10.0.0.5:8990`. `kind` is any label (nothing whitelists kinds); the `lan_v4` route's port is the host bind for `workload_spec`, the rest are reach paths. Order is priority (index 0 = primary).
    */
   routes?: Array<string>;
   /**
-   * Runtime the instance runs as (`docker`/`podman`/`lxc`/`vm`). Drives the
-   * backup path; absent = the backend's first declared runtime.
+   * Runtime the instance runs as (`docker`/`podman`/`lxc`/`vm`). Drives the backup path; absent = the backend's first declared runtime.
    */
   runtime?: string | null;
   /**
@@ -1172,24 +1083,17 @@ export type EvictionOutcome =
   'planned' | 'deleted' | 'skipped-locked' | 'skipped-unsafe' | 'failed';
 
 /**
- * What a gated verb WOULD do. Returned in place of the tool's own output when
- * the caller asked for a dry run.
+ * What a gated verb WOULD do. Returned in place of the tool's own output when the caller asked for a dry run.
  *
- * `dryRun` is always `true` here — it exists so a caller that cannot tell the
- * two response shapes apart structurally still has one unambiguous field to
- * branch on. A response without it applied changes.
+ * `dryRun` is always `true` here — it exists so a caller that cannot tell the two response shapes apart structurally still has one unambiguous field to branch on. A response without it applied changes.
  */
 export type ExecutionPlan = {
   /**
-   * The changes this verb would make. **Empty means "this verb has not
-   * implemented plan detail yet"**, NOT "nothing would change" — those are
-   * very different claims and a UI must not present the first as the second.
-   * `detailed` disambiguates them.
+   * The changes this verb would make. **Empty means "this verb has not implemented plan detail yet"**, NOT "nothing would change" — those are very different claims and a UI must not present the first as the second. `detailed` disambiguates them.
    */
   changes?: Array<PlannedChange>;
   /**
-   * Whether `changes` is a real enumeration. False = the generic gate
-   * response; the verb refused nothing, it simply cannot yet describe itself.
+   * Whether `changes` is a real enumeration. False = the generic gate response; the verb refused nothing, it simply cannot yet describe itself.
    */
   detailed: boolean;
   /**
@@ -1212,8 +1116,7 @@ export type ExecutionPlan = {
 };
 
 /**
- * An export a host serves, tagged with the backend that publishes it. Flat
- * projection of [`plugin_toolkit::storage::ExportEntry`].
+ * An export a host serves, tagged with the backend that publishes it. Flat projection of [`plugin_toolkit::storage::ExportEntry`].
  */
 export type ExportRow = {
   allowedClients: Array<string>;
@@ -1224,14 +1127,12 @@ export type ExportRow = {
 };
 
 /**
- * One external identifier that canonicalizes the work. The MERGE KEY: two
- * variants sharing any `(source, id)` are the same unit.
+ * One external identifier that canonicalizes the work. The MERGE KEY: two variants sharing any `(source, id)` are the same unit.
  */
 export type ExternalId = {
   id: string;
   /**
-   * Id namespace (`tmdb` / `imdb` / `tvdb` / `musicbrainz` / `isbn` /
-   * `comicvine` / `audible_asin` / …).
+   * Id namespace (`tmdb` / `imdb` / `tvdb` / `musicbrainz` / `isbn` / `comicvine` / `audible_asin` / …).
    */
   source: string;
 };
@@ -1241,27 +1142,22 @@ export type ExternalId = {
  */
 export type Failover = {
   /**
-   * Consecutive confirming ticks a transition must persist before it is acted
-   * on — the blip filter that rides out a briefly-slow server.
+   * Consecutive confirming ticks a transition must persist before it is acted on — the blip filter that rides out a briefly-slow server.
    */
   confirm_ticks?: number;
   /**
-   * Whether ordered-source fail-over is performed at all. When `false` the
-   * mount stays pinned to its primary source and is never re-elected.
+   * Whether ordered-source fail-over is performed at all. When `false` the mount stays pinned to its primary source and is never re-elected.
    */
   enabled?: boolean;
   probe?: SourceProbe & unknown;
   /**
-   * Whether to fail *back* to a higher-priority source once it is live again
-   * (index 0 = primary wins the next election). When `false`, a mount that
-   * degraded to a secondary stays there until it too fails.
+   * Whether to fail *back* to a higher-priority source once it is live again (index 0 = primary wins the next election). When `false`, a mount that degraded to a secondary stays there until it too fails.
    */
   return_to_primary?: boolean;
 };
 
 /**
- * One finding as a scanner reports it for a unit. `id` is a CVE or check id;
- * `package`/`file` name what it was found in.
+ * One finding as a scanner reports it for a unit. `id` is a CVE or check id; `package`/`file` name what it was found in.
  */
 export type Finding = {
   file?: string | null;
@@ -1307,8 +1203,7 @@ export type FleetPluginResult = {
    */
   name: string;
   /**
-   * Why the row is `blocked`, `failed` or `unknown`, or why an
-   * `up_to_date` row was left alone (e.g. installed newer than the catalog).
+   * Why the row is `blocked`, `failed` or `unknown`, or why an `up_to_date` row was left alone (e.g. installed newer than the catalog).
    */
   reason?: string | null;
   status?: UpdateRowStatus & unknown;
@@ -1320,8 +1215,7 @@ export type FleetPluginResult = {
 
 export type FleetSystemResult = {
   /**
-   * Version the host reports applying; set on any execute run where the
-   * host applied one, whatever `status` says (a failed health gate keeps it).
+   * Version the host reports applying; set on any execute run where the host applied one, whatever `status` says (a failed health gate keeps it).
    */
   applied?: string | null;
   /**
@@ -1335,9 +1229,7 @@ export type FleetSystemResult = {
   /**
    * The system's id; empty for the local host.
    *
-   * Systems are addressed by this id, and orca resolves routes to reach them.
-   * It is the same value `system.health` reports as `machineId`, and it is
-   * stored in `mesh_peers.peer_id` pending that table's rename to `systems`.
+   * Systems are addressed by this id, and orca resolves routes to reach them. It is the same value `system.health` reports as `machineId`, and it is stored in `mesh_peers.peer_id` pending that table's rename to `systems`.
    */
   id: string;
   /**
@@ -1369,11 +1261,7 @@ export type FleetUpdateOutput = {
    */
   plugins: Array<FleetPluginResult>;
   /**
-   * Absolute path of the run record this fan-out writes after every host.
-   * Surfaced as a field, not only as a note, because it is the ONLY way a
-   * caller recovers the outcome of an `execute` roll: the last act of the
-   * roll restarts the local daemon and severs the caller's connection
-   * (#625). `None` when no orca home was resolvable.
+   * Absolute path of the run record this fan-out writes after every host. Surfaced as a field, not only as a note, because it is the ONLY way a caller recovers the outcome of an `execute` roll: the last act of the roll restarts the local daemon and severs the caller's connection (#625). `None` when no orca home was resolvable.
    */
   runRecord?: string | null;
   /**
@@ -1435,15 +1323,11 @@ export type FsTreeNode = {
  */
 export type GpuInfo = {
   /**
-   * Suggested package to install to get full metrics. Distro-specific;
-   * only populated when `driver_status = "no_driver"` or `"no_metrics"`.
+   * Suggested package to install to get full metrics. Distro-specific; only populated when `driver_status = "no_driver"` or `"no_metrics"`.
    */
   driverInstallHint?: string | null;
   /**
-   * Driver/tool availability: `"ok"` when metrics are live, `"no_driver"`
-   * when the GPU was detected via sysfs/PCI but the user-space driver or
-   * query tool is absent, `"no_metrics"` when the driver is loaded but
-   * doesn't expose utilization (e.g. Intel iGPU without `intel_gpu_top`).
+   * Driver/tool availability: `"ok"` when metrics are live, `"no_driver"` when the GPU was detected via sysfs/PCI but the user-space driver or query tool is absent, `"no_metrics"` when the driver is loaded but doesn't expose utilization (e.g. Intel iGPU without `intel_gpu_top`).
    */
   driverStatus?: string | null;
   /**
@@ -1467,8 +1351,7 @@ export type GpuInfo = {
 };
 
 /**
- * One GPU's reading inside a `SystemHistoryPoint`. Matched to a live
- * `GpuInfo` by `name` (driver-stable across ticks).
+ * One GPU's reading inside a `SystemHistoryPoint`. Matched to a live `GpuInfo` by `name` (driver-stable across ticks).
  */
 export type GpuPoint = {
   name: string;
@@ -1535,20 +1418,13 @@ export type GraphqlProxyResult = {
 };
 
 /**
- * Operational health of a thing (container, service, host, …). Populated per
- * the layered precedence rule documented on this module.
+ * Operational health of a thing (container, service, host, …). Populated per the layered precedence rule documented on this module.
  */
 export type Health =
   'healthy' | 'starting' | 'degraded' | 'unhealthy' | 'unknown' | 'not_applicable';
 
 /**
- * Lean host liveness/health probe returned by `system.health`. Cheap enough to
- * answer at memory speed on any host, and peer-dispatchable so a controller can
- * probe a remote host's health over the mesh (`orca --peer <host> system
- * health`). This is the reframed replacement for the retired user-facing
- * `mesh ping` ("ping applies to a host, not the mesh"); the same daemon
- * liveness + identity/version signals the wire probe reported, surfaced as a
- * first-class typed host-health verb.
+ * Lean host liveness/health probe returned by `system.health`. Cheap enough to answer at memory speed on any host, and peer-dispatchable so a controller can probe a remote host's health over the mesh (`orca --peer <host> system health`). This is the reframed replacement for the retired user-facing `mesh ping` ("ping applies to a host, not the mesh"); the same daemon liveness + identity/version signals the wire probe reported, surfaced as a first-class typed host-health verb.
  */
 export type HealthReport = {
   /**
@@ -1557,14 +1433,11 @@ export type HealthReport = {
   checkedAtMs: number;
   daemon: DaemonRuntimeStatus & unknown;
   /**
-   * Headroom of the filesystem hosting `~/.orca`. `None` when the probe
-   * fails or no mount matches — a disk probe error never fails the health
-   * call, and older decoders ignore the field.
+   * Headroom of the filesystem hosting `~/.orca`. `None` when the probe fails or no mount matches — a disk probe error never fails the health call, and older decoders ignore the field.
    */
   disk?: DiskHealth | null;
   /**
-   * Operator-visible host name (display_name channel, falling back to OS
-   * hostname).
+   * Operator-visible host name (display_name channel, falling back to OS hostname).
    */
   displayName: string;
   /**
@@ -1581,6 +1454,16 @@ export type HealthReport = {
   version: string;
 };
 
+export type Holder = {
+  accountId: string;
+  consumerUnitId: string;
+  createdAt: number;
+  provider: string;
+  setting: string;
+};
+
+export type HolderRole = 'owner' | 'consumer';
+
 export type HookEntry = {
   approved: boolean;
   command: string;
@@ -1591,8 +1474,7 @@ export type HookEntry = {
 };
 
 /**
- * The Claude Code lifecycle events a hook can bind to. Typed — never a raw
- * string — so composition can validate and group by event.
+ * The Claude Code lifecycle events a hook can bind to. Typed — never a raw string — so composition can validate and group by event.
  */
 export type HookEvent =
   | 'PreToolUse'
@@ -1700,10 +1582,13 @@ export type JournalEntry = {
   unit?: string | null;
 };
 
+export type JournalStatus =
+  'running' | 'rotated' | 'failed' | 'rolled_back' | 'rollback_incomplete' | 'recovered';
+
+export type JournalStep = 'started' | 'stored' | 'applied' | 'verified' | 'rolling_back' | 'done';
+
 /**
- * Opaque JSON passthrough wrapper for genuinely free-form upstream payloads
- * (e.g. Home Assistant entity dumps, Proxmox cluster listings, MCP structuredContent).
- * Using `Value` here is intentional — the upstream schema is not owned by orca.
+ * Opaque JSON passthrough wrapper for genuinely free-form upstream payloads (e.g. Home Assistant entity dumps, Proxmox cluster listings, MCP structuredContent). Using `Value` here is intentional — the upstream schema is not owned by orca.
  */
 export type JsonAny = unknown;
 
@@ -1715,8 +1600,7 @@ export type Lease = {
 };
 
 /**
- * Where bytes physically live — a reference into the storage domain. The same
- * variant may exist in several locations (replicated across shares/hosts).
+ * Where bytes physically live — a reference into the storage domain. The same variant may exist in several locations (replicated across shares/hosts).
  */
 export type Location = {
   /**
@@ -1735,8 +1619,7 @@ export type Location = {
 
 export type LogLine = {
   /**
-   * Best-effort parsed severity (`error`|`warn`|`info`|`debug`|`trace`),
-   * or `None` for lines with no recognizable level token.
+   * Best-effort parsed severity (`error`|`warn`|`info`|`debug`|`trace`), or `None` for lines with no recognizable level token.
    */
   level?: string | null;
   /**
@@ -1770,9 +1653,7 @@ export type LogindState = {
 };
 
 /**
- * A route of an orca-deployed instance that reaches it over loopback. Core
- * binds publishes to the LAN, so its workload must be redeployed with
- * `fix`.
+ * A route of an orca-deployed instance that reaches it over loopback. Core binds publishes to the LAN, so its workload must be redeployed with `fix`.
  */
 export type LoopbackUpstream = {
   fix?: string | null;
@@ -1844,12 +1725,7 @@ export type MeOk = {
 };
 
 /**
- * Capability strings a backend advertises (domain-interpreted). Carries both the
- * role markers and the concrete verbs; the media crate parses them off
- * `BackendDef::capabilities`. Role markers (`DownloadedBy`/`ServedBy`) double as
- * capabilities so a backend's role set is derivable from `capabilities()` alone,
- * mirroring how the `web` domain rides existing `BackendDef` axes with no new
- * ABI field.
+ * Capability strings a backend advertises (domain-interpreted). Carries both the role markers and the concrete verbs; the media crate parses them off `BackendDef::capabilities`. Role markers (`DownloadedBy`/`ServedBy`) double as capabilities so a backend's role set is derivable from `capabilities()` alone, mirroring how the `web` domain rides existing `BackendDef` axes with no new ABI field.
  */
 export type MediaCapability =
   | 'downloaded_by'
@@ -1866,14 +1742,11 @@ export type MediaCapability =
   | 'rescan';
 
 /**
- * Per-user credentials for a served-by backend, so a device can be set up. The
- * password is a [`SecretRef`] the secrets domain resolves — the media backend
- * never inlines a plaintext secret. orca owns/propagates the actual value.
+ * Per-user credentials for a served-by backend, so a device can be set up. The password is a [`SecretRef`] the secrets domain resolves — the media backend never inlines a plaintext secret. orca owns/propagates the actual value.
  */
 export type MediaCredentials = {
   /**
-   * Reference to the password secret (resolved via the secrets domain), if the
-   * backend uses a password. Never a plaintext value on the wire.
+   * Reference to the password secret (resolved via the secrets domain), if the backend uses a password. Never a plaintext value on the wire.
    */
   passwordRef?: string | null;
   url: MediaUrl & unknown;
@@ -1923,35 +1796,27 @@ export type MediaProvider = {
 };
 
 /**
- * The role a backend plays *for a given media type* — the second axis of the
- * domain. A backend may play both (rare, e.g. plex serves and can request).
+ * The role a backend plays *for a given media type* — the second axis of the domain. A backend may play both (rare, e.g. plex serves and can request).
  */
 export type MediaRole = 'downloaded_by' | 'served_by';
 
 /**
- * The media *type* axis — carried on `BackendDef::kind`. This is the primary
- * axis the aggregation surface groups by (`media.detail --media-type audiobooks`).
+ * The media *type* axis — carried on `BackendDef::kind`. This is the primary axis the aggregation surface groups by (`media.detail --media-type audiobooks`).
  */
 export type MediaType = 'movies' | 'tv' | 'music' | 'podcasts' | 'audiobooks' | 'ebooks' | 'comics';
 
 /**
- * THE convergence object: a canonical piece of media with everything known about
- * it — what it is, its variants (resolutions/formats/tracks), where the
- * bytes live, and who serves it and how. Assembled by merging each backend's
- * partial view (see [`merge_units`]) by [`MediaIdentity`] external ids.
+ * THE convergence object: a canonical piece of media with everything known about it — what it is, its variants (resolutions/formats/tracks), where the bytes live, and who serves it and how. Assembled by merging each backend's partial view (see [`merge_units`]) by [`MediaIdentity`] external ids.
  */
 export type MediaUnit = {
   /**
-   * Acquirer app name(s) that actually contributed a view of THIS unit — the
-   * per-unit half of the relation, which the media-type registration cannot
-   * answer ("sonarr can acquire tv" ≠ "sonarr got this episode").
+   * Acquirer app name(s) that actually contributed a view of THIS unit — the per-unit half of the relation, which the media-type registration cannot answer ("sonarr can acquire tv" ≠ "sonarr got this episode").
    */
   downloadedBy?: Array<string>;
   identity: MediaIdentity;
   mediaType: MediaType;
   /**
-   * Server app name(s) that actually hold/serve THIS unit. Narrower than
-   * `sources`, which also carries method+url and raw file-share sourcing.
+   * Server app name(s) that actually hold/serve THIS unit. Narrower than `sources`, which also carries method+url and raw file-share sourcing.
    */
   servedBy?: Array<string>;
   sources?: Array<Source>;
@@ -1964,8 +1829,7 @@ export type MediaUnitError = {
 };
 
 /**
- * A reachable URL for a served-by backend, for device setup. `primary` is the
- * best guess; `alternates` are additional reachable paths (LAN, tailscale, FQDN).
+ * A reachable URL for a served-by backend, for device setup. `primary` is the best guess; `alternates` are additional reachable paths (LAN, tailscale, FQDN).
  */
 export type MediaUrl = {
   alternates?: Array<string>;
@@ -2044,8 +1908,7 @@ export type MeshForgetOutput = {
 };
 
 /**
- * Health of every system in the mesh — what a bare `orca system health`
- * answers.
+ * Health of every system in the mesh — what a bare `orca system health` answers.
  */
 export type MeshHealthReport = {
   systems: Array<MeshHealthRow>;
@@ -2056,8 +1919,7 @@ export type MeshHealthReport = {
  */
 export type MeshHealthRow = {
   /**
-   * Why this system could not be reported on. The sweep continues past it,
-   * so one unreachable system never hides the health of the rest.
+   * Why this system could not be reported on. The sweep continues past it, so one unreachable system never hides the health of the rest.
    */
   error?: string | null;
   /**
@@ -2069,8 +1931,7 @@ export type MeshHealthRow = {
    */
   host: string;
   /**
-   * The system's id (the local row carries this host's machine id). Empty
-   * only on the row reporting a roster read failure, which names no system.
+   * The system's id (the local row carries this host's machine id). Empty only on the row reporting a roster read failure, which names no system.
    */
   id: string;
 };
@@ -2090,15 +1951,12 @@ export type MeshInboundOffer = {
 };
 
 /**
- * Fully-shaped instance row the frontend systems UI renders directly, in the
- * same camelCase wire form as the rest of the surface so the typed SDK from
- * regen flows through unchanged.
+ * Fully-shaped instance row the frontend systems UI renders directly, in the same camelCase wire form as the rest of the surface so the typed SDK from regen flows through unchanged.
  */
 export type MeshInstance = {
   addresses: Array<MeshInstanceAddress>;
   /**
-   * Full version list from a `system.update {}` probe. Always empty on
-   * this endpoint — the page-level probe overlay populates it client-side.
+   * Full version list from a `system.update {}` probe. Always empty on this endpoint — the page-level probe overlay populates it client-side.
    */
   available_versions: Array<VersionEntry>;
   channel?: string | null;
@@ -2110,24 +1968,19 @@ export type MeshInstance = {
   id: string;
   label: string;
   /**
-   * Unix seconds when this row was assembled, the unit every other
-   * `system.list` timestamp uses.
+   * Unix seconds when this row was assembled, the unit every other `system.list` timestamp uses.
    */
   last_checked?: number | null;
   mode?: string | null;
   /**
-   * For the synthetic local row this is emitted as `""` — the frontend
-   * overwrites it with `window.location.origin` after fetch since the
-   * daemon doesn't know how the browser reached it. Remote rows carry the
-   * `addr:port` of the peer.
+   * For the synthetic local row this is emitted as `""` — the frontend overwrites it with `window.location.origin` after fetch since the daemon doesn't know how the browser reached it. Remote rows carry the `addr:port` of the peer.
    */
   origin: string;
   peer_id: string;
   pinned_to?: string | null;
   port: number;
   /**
-   * LAN addresses reachable by the browser. Computed server-side from
-   * `addresses` + `system` to replace the JS `reachableAddrs()` helper.
+   * LAN addresses reachable by the browser. Computed server-side from `addresses` + `system` to replace the JS `reachableAddrs()` helper.
    */
   reachable_addrs: Array<string>;
   /**
@@ -2196,17 +2049,12 @@ export type MeshListOutput = {
 };
 
 /**
- * Unified mesh-membership view. Every row carries a `state` discriminant so
- * callers see joined members, in-flight handshakes, and mDNS-discovered
- * candidates in one shape. Replaces the previous trio of `system.peer.list`,
- * `system.peer.discovery.list`, and `system.peer.handshake.list` (2026-05-28
- * consolidation).
+ * Unified mesh-membership view. Every row carries a `state` discriminant so callers see joined members, in-flight handshakes, and mDNS-discovered candidates in one shape. Replaces the previous trio of `system.peer.list`, `system.peer.discovery.list`, and `system.peer.handshake.list` (2026-05-28 consolidation).
  */
 export type MeshMember =
   | {
       /**
-       * The system announced it is asleep. Nothing contacts it until it wakes,
-       * so `reachable` is left unset rather than reported as a failure.
+       * The system announced it is asleep. Nothing contacts it until it wakes, so `reachable` is left unset rather than reported as a failure.
        */
       asleep?: boolean;
       /**
@@ -2228,9 +2076,7 @@ export type MeshMember =
        */
       latency_ms?: number | null;
       /**
-       * True for the synthetic local-host row prepended to `system.list`. Remote
-       * peers are always false. Lets UIs flag "this is me" without string
-       * matching the hostname.
+       * True for the synthetic local-host row prepended to `system.list`. Remote peers are always false. Lets UIs flag "this is me" without string matching the hostname.
        */
       local?: boolean;
       /**
@@ -2243,21 +2089,15 @@ export type MeshMember =
       pinned_to?: string | null;
       port: number;
       /**
-       * Error string from the probe path (ping / runtime-spec / update-check).
-       * First failure wins so the UI has one line to surface.
+       * Error string from the probe path (ping / runtime-spec / update-check). First failure wins so the UI has one line to surface.
        */
       probe_error?: string | null;
       /**
-       * Bootstrap-pubkey fingerprint of this peer, as known to the responder.
-       * Propagated through roster sync so peers learned via intermediary can
-       * transitively pin the fp instead of arriving with `None` — without
-       * this, mesh/exec from a roster-synced peer is refused with "no pinned
-       * bootstrap key" forever after.
+       * Bootstrap-pubkey fingerprint of this peer, as known to the responder. Propagated through roster sync so peers learned via intermediary can transitively pin the fp instead of arriving with `None` — without this, mesh/exec from a roster-synced peer is refused with "no pinned bootstrap key" forever after.
        */
       pubkey_fp?: string | null;
       /**
-       * `mesh/ping` succeeded inside the fanout budget. `None` when probing was
-       * skipped (e.g. departed peers); `Some(false)` when the dial errored.
+       * `mesh/ping` succeeded inside the fanout budget. `None` when probing was skipped (e.g. departed peers); `Some(false)` when the dial errored.
        */
       reachable?: boolean | null;
       routes?: Routes & unknown;
@@ -2267,10 +2107,7 @@ export type MeshMember =
        */
       status: string;
       /**
-       * Lean topology facts (hostname/type/cluster/virt/macs/claims/primary IPs)
-       * projected from the peer's `system.detail`. Drives parent-inference,
-       * cluster grouping, and host-card rendering without the fat host snapshot
-       * (which lives on `system.info.detail`). `None` when the probe failed.
+       * Lean topology facts (hostname/type/cluster/virt/macs/claims/primary IPs) projected from the peer's `system.detail`. Drives parent-inference, cluster grouping, and host-card rendering without the fat host snapshot (which lives on `system.info.detail`). `None` when the probe failed.
        */
       system?: TopologyFacts | null;
       /**
@@ -2278,19 +2115,15 @@ export type MeshMember =
        */
       target?: string | null;
       /**
-       * True when an update is available for the peer (and not blocked by
-       * `pinned_to`).
+       * True when an update is available for the peer (and not blocked by `pinned_to`).
        */
       update_available?: boolean | null;
       /**
-       * Age in seconds of the last successful `system.update {}` probe against
-       * this peer. `None` until the periodic probe has succeeded at least
-       * once (or for the synthetic local-host row).
+       * Age in seconds of the last successful `system.update {}` probe against this peer. `None` until the periodic probe has succeeded at least once (or for the synthetic local-host row).
        */
       update_checked_secs?: number | null;
       /**
-       * Latest release tag visible to the peer on its channel. Pulled from
-       * `system.update-check`; `None` when the probe failed or timed out.
+       * Latest release tag visible to the peer on its channel. Pulled from `system.update-check`; `None` when the probe failed or timed out.
        */
       update_latest?: string | null;
       /**
@@ -2305,10 +2138,7 @@ export type MeshMember =
       addr: string;
       can_invite: boolean;
       /**
-       * mDNS-advertised membership: `"unclaimed"` or `"mesh:<mesh_id>"`. Named
-       * `discovery_state` (not `state`) so it doesn't collide with the
-       * `#[serde(tag = "state")]` discriminant on [`MeshMember`], which would
-       * otherwise clobber the `"discovered"` tag and break state filtering.
+       * mDNS-advertised membership: `"unclaimed"` or `"mesh:<mesh_id>"`. Named `discovery_state` (not `state`) so it doesn't collide with the `#[serde(tag = "state")]` discriminant on [`MeshMember`], which would otherwise clobber the `"discovered"` tag and break state filtering.
        */
       discovery_state: string;
       first_seen_at: number;
@@ -2325,8 +2155,7 @@ export type MeshMember =
 
 export type MeshOfferOutput = {
   /**
-   * Pairing code minted for this offer; show to the operator so they can
-   * run `system.join --action accept` on the joiner side.
+   * Pairing code minted for this offer; show to the operator so they can run `system.join --action accept` on the joiner side.
    */
   code: string;
   expiresAt: number;
@@ -2353,8 +2182,7 @@ export type MeshPendingOfferDto = {
 
 export type MeshRecoverOutput = {
   /**
-   * `true` if a `departed_at` flag was actually cleared. `false` means the
-   * peer either wasn't departed or doesn't exist locally.
+   * `true` if a `departed_at` flag was actually cleared. `false` means the peer either wasn't departed or doesn't exist locally.
    */
   cleared: boolean;
   peer_id: string;
@@ -2377,8 +2205,7 @@ export type MeshSnapshotOutput = {
    */
   candidates: Array<MeshCandidate>;
   /**
-   * `peer_id` → cluster name for every joined peer matched to a cluster
-   * via IP-first then hostname. Only matches included.
+   * `peer_id` → cluster name for every joined peer matched to a cluster via IP-first then hostname. Only matches included.
    */
   cluster_membership: {
     [key: string]: string;
@@ -2466,8 +2293,7 @@ export type MissingAccess =
 
 export type ModelRow = {
   /**
-   * True when an API key is stored for this model. The key value is
-   * never returned; callers see only presence.
+   * True when an API key is stored for this model. The key value is never returned; callers see only presence.
    */
   apiKeyInDb: boolean;
   apiKeyMasked?: string | null;
@@ -2481,16 +2307,13 @@ export type ModelRow = {
 };
 
 /**
- * Liveness classification for a mountpoint. Shared so the nfs/smb dashboards
- * speak one language.
+ * Liveness classification for a mountpoint. Shared so the nfs/smb dashboards speak one language.
  */
 export type MountHealth =
   'ok' | 'stale' | 'missing' | 'timeout' | 'error' | 'write_denied' | 'unknown';
 
 /**
- * Result of a mount/unmount operation. `recovered` is set when the backend had
- * to run its stale-handle recovery sequence (lazy unmount + remount) to reach
- * the requested state — surfaced so the reconciler can record self-healing.
+ * Result of a mount/unmount operation. `recovered` is set when the backend had to run its stale-handle recovery sequence (lazy unmount + remount) to reach the requested state — surfaced so the reconciler can record self-healing.
  */
 export type MountOutcome = {
   detail?: string | null;
@@ -2500,38 +2323,28 @@ export type MountOutcome = {
 };
 
 /**
- * A reference to another table's row — a field that points at `<table>.id`
- * carries the id nested under the table's name, never a bare `shareId`/`hostId`
- * ([[no-top-level-urls-use-addresses-array]] sibling: reference-object rule).
+ * A reference to another table's row — a field that points at `<table>.id` carries the id nested under the table's name, never a bare `shareId`/`hostId` ([[no-top-level-urls-use-addresses-array]] sibling: reference-object rule).
  */
 export type MountRef = {
   id: string;
 };
 
 /**
- * One of a share's canonical routes, projected onto a placement with its live
- * state. The addressing fields (`kind`/`value`/`port`/`path`/`enabled`) come
- * from `shares.routes`; `active`/`options`/`drift` are this host's tick-observed
- * reality for the route currently mounted at the target.
+ * One of a share's canonical routes, projected onto a placement with its live state. The addressing fields (`kind`/`value`/`port`/`path`/`enabled`) come from `shares.routes`; `active`/`options`/`drift` are this host's tick-observed reality for the route currently mounted at the target.
  */
 export type MountRoute = {
   /**
-   * Whether THIS route is the source currently mounted at the target — the
-   * route self-annotating, replacing the old top-level `activeRoute` scalar.
+   * Whether THIS route is the source currently mounted at the target — the route self-annotating, replacing the old top-level `activeRoute` scalar.
    */
   active: boolean;
   /**
-   * Whether the active route's live options diverge from the share's rendered
-   * options ("has this host drifted, still `hard`?"). Always `false` on a
-   * non-active route.
+   * Whether the active route's live options diverge from the share's rendered options ("has this host drifted, still `hard`?"). Always `false` on a non-active route.
    */
   drift: boolean;
   enabled: boolean;
   kind: string;
   /**
-   * Comma-joined live `-o` option tokens the kernel reports, present only on
-   * the active route (the STORED value the tick observed, so an operator sees
-   * hard-vs-soft per host without SSHing in).
+   * Comma-joined live `-o` option tokens the kernel reports, present only on the active route (the STORED value the tick observed, so an operator sees hard-vs-soft per host without SSHing in).
    */
   options?: string | null;
   path?: string | null;
@@ -2540,8 +2353,7 @@ export type MountRoute = {
 };
 
 /**
- * A `mounts` placement projected for the API: the true PK `id`, the per-host
- * `name` label, and `share` / `host` as nested id references.
+ * A `mounts` placement projected for the API: the true PK `id`, the per-host `name` label, and `share` / `host` as nested id references.
  */
 export type MountView = {
   enabled: boolean;
@@ -2549,18 +2361,13 @@ export type MountView = {
   host: MountRef;
   id: string;
   /**
-   * Whether the convergence tick observed more than one mount stacked at this
-   * target (an anomaly: the write path blocks it, a reconcile tolerates and
-   * surfaces it here). More than one `active` route implies the same.
+   * Whether the convergence tick observed more than one mount stacked at this target (an anomaly: the write path blocks it, a reconcile tolerates and surfaces it here). More than one `active` route implies the same.
    */
   multiMounted: boolean;
   name: string;
   remountPolicy?: RemountPolicy | null;
   /**
-   * The share's canonical routes (failover candidates), each annotated with
-   * this placement's live state. **The route self-annotates `active`** — there
-   * is no separate `activeRoute` scalar. Derived read-only from the joined
-   * share; a placement owns no routes of its own. Empty if the share is gone.
+   * The share's canonical routes (failover candidates), each annotated with this placement's live state. **The route self-annotates `active`** — there is no separate `activeRoute` scalar. Derived read-only from the joined share; a placement owns no routes of its own. Empty if the share is gone.
    */
   routes: Array<MountRoute>;
   share: MountRef;
@@ -2622,10 +2429,7 @@ export type NicWol = {
 };
 
 /**
- * A node's identity. Either an orca **peer** (runs the daemon, has a full
- * `system` snapshot) or a **claim** — a non-peer entity (guest VM/LXC,
- * container, compose stack) that a host reports running but which does not
- * itself run orca. Claim nodes are synthesized from `system.claims[]`.
+ * A node's identity. Either an orca **peer** (runs the daemon, has a full `system` snapshot) or a **claim** — a non-peer entity (guest VM/LXC, container, compose stack) that a host reports running but which does not itself run orca. Claim nodes are synthesized from `system.claims[]`.
  */
 export type NodeSource =
   | (MeshInstance & {
@@ -2677,9 +2481,7 @@ export type NotifyMutateOutput = {
    */
   notification?: NotificationView | null;
   /**
-   * Present when the dismissed notification was pushed back to its external
-   * source (the source is registered, supports dismiss-at-source, and the
-   * row carries a `source_ref`). Absent for local-only dismisses.
+   * Present when the dismissed notification was pushed back to its external source (the source is registered, supports dismiss-at-source, and the row carries a `source_ref`). Absent for local-only dismisses.
    */
   sourceDismiss?: SourceDismissResult | null;
 };
@@ -2692,8 +2494,7 @@ export type NotifySendBackendResult = {
 
 export type NotifySendOutput = {
   /**
-   * True when the global dispatcher was installed and ran. False when
-   * notifications are unconfigured on this host (no backends to send to).
+   * True when the global dispatcher was installed and ran. False when notifications are unconfigured on this host (no backends to send to).
    */
   configured: boolean;
   results: Array<NotifySendBackendResult>;
@@ -2705,15 +2506,9 @@ export type NotifySendOutput = {
 export type NotifyUpdateAction = 'dismiss' | 'suppress' | 'sync_diagnostics';
 
 /**
- * A candidate OWNER inferred from reference peers — "N comparable shares are
- * owned by this uid:gid". Presented the same way as [`PermCandidate`] and, like
- * it, never applied automatically.
+ * A candidate OWNER inferred from reference peers — "N comparable shares are owned by this uid:gid". Presented the same way as [`PermCandidate`] and, like it, never applied automatically.
  *
- * Ownership needs its own candidate type because it drifts INDEPENDENTLY of
- * mode, and drifting alone is enough to break writes: on 2026-09-25 a PBS
- * datastore had correct modes throughout and one directory owned by 99:100
- * instead of 34:34, so every prune unlink failed with `Permission denied` while
- * mode-only detection reported nothing wrong (#620).
+ * Ownership needs its own candidate type because it drifts INDEPENDENTLY of mode, and drifting alone is enough to break writes: on 2026-09-25 a PBS datastore had correct modes throughout and one directory owned by 99:100 instead of 34:34, so every prune unlink failed with `Permission denied` while mode-only detection reported nothing wrong (#620).
  */
 export type OwnerCandidate = {
   /**
@@ -2743,16 +2538,14 @@ export type OwnerlessSchedule = {
 export type PackageFormat = 'deb' | 'rpm' | 'apk' | 'pkgbuild' | 'pkg' | 'homebrew' | 'plg';
 
 /**
- * How an acquirer mutated the file — enough for a server to decide whether to
- * re-read, re-locate, or forget the item.
+ * How an acquirer mutated the file — enough for a server to decide whether to re-read, re-locate, or forget the item.
  */
 export type PathChange = 'replaced' | 'renamed' | 'deleted' | 'added';
 
 export type PathClass = 'cargo-target' | 'ci-cache' | 'sccache' | 'tmp' | 'vm-disk';
 
 /**
- * Per-peer outcome of a single sync (push or pull). `orca system mesh update --action sync` returns these
- * directly so operators see exactly what happened.
+ * Per-peer outcome of a single sync (push or pull). `orca system mesh update --action sync` returns these directly so operators see exactly what happened.
  */
 export type PeerSyncReport = {
   duration_ms: number;
@@ -2773,9 +2566,7 @@ export type PendingRestart = {
 };
 
 /**
- * A candidate mode inferred from reference peers — "N comparable shares use this
- * mode, here are examples". The repair presents these, ranked by evidence, for a
- * human to confirm; it is never applied automatically.
+ * A candidate mode inferred from reference peers — "N comparable shares use this mode, here are examples". The repair presents these, ranked by evidence, for a human to confirm; it is never applied automatically.
  */
 export type PermCandidate = {
   /**
@@ -2823,15 +2614,9 @@ export type PkiStatus = {
 };
 
 /**
- * A set of opaque placement labels describing where a workload runs, consulted
- * by a target's `fits()` to decide whether to offer that target
- * ([[topology-must-model-guest-services]]). It informs which targets are
- * offered; it never gates a user's explicit choice.
+ * A set of opaque placement labels describing where a workload runs, consulted by a target's `fits()` to decide whether to offer that target ([[topology-must-model-guest-services]]). It informs which targets are offered; it never gates a user's explicit choice.
  *
- * A plugin that manages a platform assigns the label it owns (e.g. the Proxmox
- * plugin tags a host `"proxmox"`), and that plugin's target `fits()` is the code
- * that interprets it. Labels are meaningful only to the `fits()` that checks for
- * them ([[orca-core-generic-plugins-expose-functionality]]).
+ * A plugin that manages a platform assigns the label it owns (e.g. the Proxmox plugin tags a host `"proxmox"`), and that plugin's target `fits()` is the code that interprets it. Labels are meaningful only to the `fits()` that checks for them ([[orca-core-generic-plugins-expose-functionality]]).
  */
 export type Placement = {
   /**
@@ -2839,15 +2624,13 @@ export type Placement = {
    */
   host?: string | null;
   /**
-   * Opaque placement labels, plugin-assigned (e.g. `"proxmox"`). Core does not
-   * interpret them; a target's `fits()` checks for the labels it understands.
+   * Opaque placement labels, plugin-assigned (e.g. `"proxmox"`). Core does not interpret them; a target's `fits()` checks for the labels it understands.
    */
   labels?: Array<string>;
 };
 
 /**
- * One thing a verb would do. `target` is the addressable thing being changed
- * (a host, a container, a datastore path), `action` what would happen to it.
+ * One thing a verb would do. `target` is the addressable thing being changed (a host, a container, a datastore path), `action` what would happen to it.
  */
 export type PlannedChange = {
   /**
@@ -2859,8 +2642,7 @@ export type PlannedChange = {
    */
   detail?: string | null;
   /**
-   * What would be changed — a host, unit, container, path. Addressable, so
-   * an operator can tell two otherwise-identical changes apart.
+   * What would be changed — a host, unit, container, path. Addressable, so an operator can tell two otherwise-identical changes apart.
    */
   target: string;
 };
@@ -2894,8 +2676,7 @@ export type PluginInstallOutput = {
    */
   loadedLive: boolean;
   /**
-   * Whether the installed release carried a verified signature. An
-   * unsigned one is not trusted for privileged ops.
+   * Whether the installed release carried a verified signature. An unsigned one is not trusted for privileged ops.
    */
   signed?: boolean;
   /**
@@ -2924,8 +2705,7 @@ export type PluginInvokeOutput = {
 };
 
 /**
- * One thin row in `plugin.list`: identity + status + a tool COUNT (never the
- * full tool array — that lives on `plugin.detail`, keeping list thin + fast).
+ * One thin row in `plugin.list`: identity + status + a tool COUNT (never the full tool array — that lives on `plugin.detail`, keeping list thin + fast).
  */
 export type PluginListRow = {
   /**
@@ -2946,8 +2726,7 @@ export type PluginListRow = {
   sideloaded: boolean;
   status: PluginLoadStatus & unknown;
   /**
-   * Number of tools this plugin contributes when loaded (0 otherwise). The
-   * tool NAMES are on `plugin.detail`.
+   * Number of tools this plugin contributes when loaded (0 otherwise). The tool NAMES are on `plugin.detail`.
    */
   toolCount: number;
 };
@@ -2972,8 +2751,7 @@ export type PluginRow = {
 };
 
 /**
- * A tool a loaded plugin contributes; `id` is its committed UUIDv7 when the
- * plugin declares one.
+ * A tool a loaded plugin contributes; `id` is its committed UUIDv7 when the plugin declares one.
  */
 export type PluginToolRef = {
   id?: string | null;
@@ -2982,24 +2760,19 @@ export type PluginToolRef = {
 
 export type PowerConfig = {
   /**
-   * Ports this system serves models on. Other members send model requests
-   * only to these. Absent inherits the broader scope. Default: none.
+   * Ports this system serves models on. Other members send model requests only to these. Absent inherits the broader scope. Default: none.
    */
   modelPorts?: Array<number> | null;
   /**
-   * Suspend this system once its user and orca have both been idle this
-   * long. Absent inherits the broader scope; 0 never sleeps. Default: never.
+   * Suspend this system once its user and orca have both been idle this long. Absent inherits the broader scope; 0 never sleeps. Default: never.
    */
   sleepAfterIdleSecs?: number | null;
   /**
-   * Work another member may wake this system for while it sleeps, e.g.
-   * `model`. Absent inherits the broader scope; empty wakes for nothing.
-   * Default: nothing.
+   * Work another member may wake this system for while it sleeps, e.g. `model`. Absent inherits the broader scope; empty wakes for nothing. Default: nothing.
    */
   wakeFor?: Array<string> | null;
   /**
-   * How long this member waits for a system it woke to say it is awake.
-   * Default: 90.
+   * How long this member waits for a system it woke to say it is awake. Default: 90.
    */
   wakeWaitSecs?: number | null;
 };
@@ -3015,8 +2788,7 @@ export type PrivilegeFinding = {
    */
   detail: string;
   /**
-   * Machine-readable class: `dangling_target`, `sole_grant`, `nopasswd_all`,
-   * or `no_group_grant`.
+   * Machine-readable class: `dangling_target`, `sole_grant`, `nopasswd_all`, or `no_group_grant`.
    */
   kind: string;
   line?: number | null;
@@ -3070,8 +2842,7 @@ export type PrivilegeRule = {
 };
 
 /**
- * Single-use promotion grant signed by the mesh CA over
- * `<target>:<issued_at>:<expires_at>:<nonce>`.
+ * Single-use promotion grant signed by the mesh CA over `<target>:<issued_at>:<expires_at>:<nonce>`.
  */
 export type PromotionGrant = {
   expiresAt: number;
@@ -3089,9 +2860,7 @@ export type ProviderInfo = {
   /**
    * Which system advertises this provider. Empty = this one.
    *
-   * The surface is the FLEET's, not this host's: a provider is only
-   * actionable if you know where it lives, and the operator must never
-   * have to name a host to find out.
+   * The surface is the FLEET's, not this host's: a provider is only actionable if you know where it lives, and the operator must never have to name a host to find out.
    */
   system?: string;
   title: string;
@@ -3100,9 +2869,7 @@ export type ProviderInfo = {
 export type ProvidersOutput = {
   providers: Array<ProviderInfo>;
   /**
-   * Systems that could not be asked. Non-empty means this listing is
-   * INCOMPLETE — "no such provider" means something different when part of
-   * the fleet was never reached.
+   * Systems that could not be asked. Non-empty means this listing is INCOMPLETE — "no such provider" means something different when part of the fleet was never reached.
    */
   systemErrors?: Array<string>;
 };
@@ -3129,25 +2896,19 @@ export type PublishFinding = {
 
 export type QuotaConfig = {
   /**
-   * Let the scheduled janitor delete on its own. Default false: it proposes
-   * the plan to a grant holder, who applies it with `storage.quota.enforce`.
+   * Let the scheduled janitor delete on its own. Default false: it proposes the plan to a grant holder, who applies it with `storage.quota.enforce`.
    */
   autoApply?: boolean | null;
   /**
-   * Directories every root must resolve strictly inside. `/`, `$HOME`, its
-   * ancestors and system directories are refused. The most specific scope
-   * that sets bases replaces every broader scope's bases.
+   * Directories every root must resolve strictly inside. `/`, `$HOME`, its ancestors and system directories are refused. The most specific scope that sets bases replaces every broader scope's bases.
    */
   bases?: Array<string>;
   /**
-   * Per-class budgets. On the CLI, one JSON object per flag:
-   * `--budgets '{"class":"cargo-target","budgetBytes":1,"roots":["~/code*target"]}'`.
+   * Per-class budgets. On the CLI, one JSON object per flag: `--budgets '{"class":"cargo-target","budgetBytes":1,"roots":["~/code*target"]}'`.
    */
   budgets?: Array<ClassBudget>;
   /**
-   * Prune every container runtime's build cache down to this many bytes on
-   * every run. Absent leaves build caches alone. `dockerBuildCacheKeepBytes`
-   * is read as an alias so rows stored under the earlier key still apply.
+   * Prune every container runtime's build cache down to this many bytes on every run. Absent leaves build caches alone. `dockerBuildCacheKeepBytes` is read as an alias so rows stored under the earlier key still apply.
    */
   buildCacheKeepBytes?: number | null;
   /**
@@ -3181,9 +2942,7 @@ export type QuotaConfig = {
 };
 
 /**
- * Closed enum of actions the reconciler can take per container. The
- * reconciler stamps exactly one of these per candidate row; opaque
- * blob variants are deliberately absent ([[feedback-no-serde-json-value]]).
+ * Closed enum of actions the reconciler can take per container. The reconciler stamps exactly one of these per candidate row; opaque blob variants are deliberately absent ([[feedback-no-serde-json-value]]).
  */
 export type ReconcileAction =
   | 'started'
@@ -3194,19 +2953,15 @@ export type ReconcileAction =
   | 'no_op';
 
 /**
- * Result of one reconcile pass — typed, exhaustively enumerated, no
- * opaque JSON value types anywhere on the surface.
+ * Result of one reconcile pass — typed, exhaustively enumerated, no opaque JSON value types anywhere on the surface.
  */
 export type ReconcileOutput = {
   /**
-   * Adapter `list()` failures. An adapter erroring on `list` does
-   * not fail the whole reconcile.
+   * Adapter `list()` failures. An adapter erroring on `list` does not fail the whole reconcile.
    */
   adapterErrors: Array<AdapterFailure>;
   /**
-   * True when the call ran in dry mode (no `.start()` calls, no
-   * breaker arming). Stale-mount probes still ran — they're read-
-   * only.
+   * True when the call ran in dry mode (no `.start()` calls, no breaker arming). Stale-mount probes still ran — they're read- only.
    */
   dryRun: boolean;
   /**
@@ -3214,15 +2969,13 @@ export type ReconcileOutput = {
    */
   rows: Array<ReconcileRow>;
   /**
-   * Adapter `start()` failures captured during execution. Empty in
-   * dry mode.
+   * Adapter `start()` failures captured during execution. Empty in dry mode.
    */
   startErrors: Array<StartFailure>;
 };
 
 /**
- * Typed reason field on a [`ReconcileRow`]. Each variant carries
- * exactly the context the operator needs to understand the action.
+ * Typed reason field on a [`ReconcileRow`]. Each variant carries exactly the context the operator needs to understand the action.
  */
 export type ReconcileReason =
   | {
@@ -3254,8 +3007,7 @@ export type ReconcileReason =
     };
 
 /**
- * One row in [`ReconcileOutput::rows`]: the action the reconciler
- * took (or would have taken in dry mode) for one container.
+ * One row in [`ReconcileOutput::rows`]: the action the reconciler took (or would have taken in dry mode) for one container.
  */
 export type ReconcileRow = {
   action: ReconcileAction;
@@ -3289,24 +3041,19 @@ export type RegisterSpecResult = {
 /**
  * Whether orca's self-healing controllers may act automatically on this host.
  *
- * Variants order from most to least autonomous. `Default` is `Notify` (via
- * `#[default]`, so the derived impl satisfies the workspace `derivable_impls`
- * lint rather than a hand-written `impl Default`).
+ * Variants order from most to least autonomous. `Default` is `Notify` (via `#[default]`, so the derived impl satisfies the workspace `derivable_impls` lint rather than a hand-written `impl Default`).
  */
 export type RemediationPolicy = 'auto_fix' | 'auto_fix_notify' | 'notify' | 'disabled';
 
 /**
- * How aggressively a re-election is allowed to disrupt an *actively-held* mount
- * when failing (back) to the elected source.
+ * How aggressively a re-election is allowed to disrupt an *actively-held* mount when failing (back) to the elected source.
  *
- * Remounting under live container I/O can interrupt Plex/Jellyfin mid-stream,
- * so the aggressiveness is a policy, and the default is [`Safe`](Self::Safe).
+ * Remounting under live container I/O can interrupt Plex/Jellyfin mid-stream, so the aggressiveness is a policy, and the default is [`Safe`](Self::Safe).
  */
 export type RemountAggression = 'safe' | 'force';
 
 /**
- * The typed per-mount remount policy — the whole engine's behaviour axis in one
- * serde object, replacing the opaque `remount_policy` string.
+ * The typed per-mount remount policy — the whole engine's behaviour axis in one serde object, replacing the opaque `remount_policy` string.
  */
 export type RemountPolicy = {
   aggression?: RemountAggression & unknown;
@@ -3315,25 +3062,19 @@ export type RemountPolicy = {
 };
 
 /**
- * Observed sync health of one replication relationship, measured host-local and
- * on-demand (never a poll-cache). The failover-safety gate consults `healthy`;
- * `last_sync_ms` / `detail` are for surfacing ("willow↔maple 100%, synced 2m
- * ago").
+ * Observed sync health of one replication relationship, measured host-local and on-demand (never a poll-cache). The failover-safety gate consults `healthy`; `last_sync_ms` / `detail` are for surfacing ("willow↔maple 100%, synced 2m ago").
  */
 export type ReplicationStatus = {
   /**
-   * Human-readable state for display / diagnostics, when the provider offers
-   * one. Never secrets.
+   * Human-readable state for display / diagnostics, when the provider offers one. Never secrets.
    */
   detail?: string | null;
   /**
-   * Whether every member of the relationship is currently in sync — the one
-   * signal the failover gate requires before permitting an active-route swap.
+   * Whether every member of the relationship is currently in sync — the one signal the failover gate requires before permitting an active-route swap.
    */
   healthy: boolean;
   /**
-   * Epoch-millis of the last confirmed sync across members, when the provider
-   * tracks it ([[time-values-in-milliseconds]]).
+   * Epoch-millis of the last confirmed sync across members, when the provider tracks it ([[time-values-in-milliseconds]]).
    */
   lastSyncMs?: number | null;
   /**
@@ -3343,8 +3084,7 @@ export type ReplicationStatus = {
 };
 
 /**
- * Per-backend result of one path-invalidation fan-out. A backend that refused or
- * was unreachable is a row here, not a failed call.
+ * Per-backend result of one path-invalidation fan-out. A backend that refused or was unreachable is a row here, not a failed call.
  */
 export type RescanOutcome = {
   /**
@@ -3366,11 +3106,7 @@ export type RescanOutcome = {
 };
 
 /**
- * Which item to rescan, carrying BOTH locators because backends disagree on how
- * they address an item: Plex/Jellyfin can refresh a path subtree, while
- * identity-keyed servers (ABS, komga) only know external ids. Either locator
- * alone is enough to act on — see [`RescanTarget::is_addressable`] — so an
- * acquirer supplies whatever it has rather than the intersection.
+ * Which item to rescan, carrying BOTH locators because backends disagree on how they address an item: Plex/Jellyfin can refresh a path subtree, while identity-keyed servers (ABS, komga) only know external ids. Either locator alone is enough to act on — see [`RescanTarget::is_addressable`] — so an acquirer supplies whatever it has rather than the intersection.
  */
 export type RescanTarget = {
   change: PathChange & unknown;
@@ -3383,14 +3119,11 @@ export type RescanTarget = {
    */
   new_path?: string | null;
   /**
-   * Path locator, pre-mutation. Present for `Replaced`/`Renamed`/`Deleted` —
-   * this is the string a stale library row still holds, so it is what a
-   * path-keyed backend matches on.
+   * Path locator, pre-mutation. Present for `Replaced`/`Renamed`/`Deleted` — this is the string a stale library row still holds, so it is what a path-keyed backend matches on.
    */
   old_path?: string | null;
   /**
-   * Human-readable title, for logs and for backends that can only fuzzy-match.
-   * Never a locator on its own.
+   * Human-readable title, for logs and for backends that can only fuzzy-match. Never a locator on its own.
    */
   title?: string | null;
 };
@@ -3405,20 +3138,15 @@ export type ResolvedPolicy = {
 };
 
 /**
- * Restart policy as declared by the runtime, normalized across docker / lxc /
- * podman / nspawn.
+ * Restart policy as declared by the runtime, normalized across docker / lxc / podman / nspawn.
  *
- * The reconciler treats `UnlessStopped` and `Always` as "desired = running"
- * (§2.1 source of truth). `No` and `OnFailure` are read-only signals — the
- * reconciler will not auto-restart these.
+ * The reconciler treats `UnlessStopped` and `Always` as "desired = running" (§2.1 source of truth). `No` and `OnFailure` are read-only signals — the reconciler will not auto-restart these.
  */
 export type RestartPolicy = 'no' | 'on-failure' | 'unless-stopped' | 'always';
 
 export type RetentionListOutput = {
   /**
-   * A single row with `peerId=None` representing the (single-host) global
-   * retention policy. The list shape is kept for wire compatibility; there
-   * are no per-peer rows anymore — host_status is local-only.
+   * A single row with `peerId=None` representing the (single-host) global retention policy. The list shape is kept for wire compatibility; there are no per-peer rows anymore — host_status is local-only.
    */
   rows: Array<RetentionView>;
 };
@@ -3445,24 +3173,52 @@ export type RetentionView = {
    */
   peerId?: string | null;
   /**
-   * Instance-global: rows kept per job in `scheduler_runs`. Populated only
-   * on the global (peerId=null) view; `None` for per-peer rows.
+   * Instance-global: rows kept per job in `scheduler_runs`. Populated only on the global (peerId=null) view; `None` for per-peer rows.
    */
   schedulerRunsPerJob?: number | null;
   /**
-   * Instance-global: `session_events` retention window in days. Populated
-   * only on the global (peerId=null) view; `None` for per-peer rows.
+   * Instance-global: `session_events` retention window in days. Populated only on the global (peerId=null) view; `None` for per-peer rows.
    */
   sessionEventsDays?: number | null;
+};
+
+export type RotateFailure = {
+  error: string;
+  step: RotateStep;
+  unitId?: string | null;
+};
+
+export type RotateStatus =
+  'planned' | 'rotated' | 'failed' | 'rolled_back' | 'rollback_incomplete' | 'recovered';
+
+export type RotateStep = 'store' | 'apply_owner' | 'apply_consumer' | 'verify' | 'recover';
+
+export type RotateTarget = {
+  applied: boolean;
+  provider: string;
+  restoreVerified?: boolean | null;
+  role: HolderRole;
+  rolledBack?: boolean | null;
+  setting?: string | null;
+  unitId: string;
+  verified: boolean;
+};
+
+export type Rotation = {
+  accountId: string;
+  error?: string | null;
+  id: string;
+  secretRef: string;
+  startedAt: number;
+  status: JournalStatus;
+  step: JournalStep;
+  updatedAt: number;
 };
 
 /**
  * One reachable path to an addressable thing.
  *
- * The URL is reconstructed at resolve time as `scheme://value[:port]` — the
- * pieces are stored separately so there is no scalar URL to drift, and so a
- * per-plugin scheme (a websocket `ws://`, a unix socket) is data, not
- * hardcoded logic.
+ * The URL is reconstructed at resolve time as `scheme://value[:port]` — the pieces are stored separately so there is no scalar URL to drift, and so a per-plugin scheme (a websocket `ws://`, a unix socket) is data, not hardcoded logic.
  */
 export type Route = {
   /**
@@ -3470,8 +3226,7 @@ export type Route = {
    */
   enabled?: boolean;
   /**
-   * Network-path label driving priority + operator intent:
-   * `lan_v4` | `lan_v6` | `tailscale_v4` | `tailscale_v6` | `fqdn` | `unix`.
+   * Network-path label driving priority + operator intent: `lan_v4` | `lan_v6` | `tailscale_v4` | `tailscale_v6` | `fqdn` | `unix`.
    */
   kind: string;
   /**
@@ -3483,30 +3238,19 @@ export type Route = {
    */
   lastSeenAt?: number | null;
   /**
-   * Export / share path on the server, for a route that addresses a mount
-   * source rather than an HTTP endpoint. An NFS `host:/export` source folds
-   * to `value = host`, `path = "/export"`; an SMB `//server/share` to
-   * `value = server`, `path = "/share"`. `None` for endpoint/mesh routes,
-   * which have no export path.
+   * Export / share path on the server, for a route that addresses a mount source rather than an HTTP endpoint. An NFS `host:/export` source folds to `value = host`, `path = "/export"`; an SMB `//server/share` to `value = server`, `path = "/share"`. `None` for endpoint/mesh routes, which have no export path.
    */
   path?: string | null;
   /**
-   * Port, when applicable. `None` for schemeless mesh entries that carry the
-   * port elsewhere, or for unix sockets.
+   * Port, when applicable. `None` for schemeless mesh entries that carry the port elsewhere, or for unix sockets.
    */
   port?: number | null;
   /**
-   * Desired-state intent: when `true`, orca should *realize* this route in the
-   * world via the route-realization capability — fanning it out to every
-   * registered realizer that handles its kind (an `fqdn` to Caddy + AdGuard +
-   * Tailscale DNS; an ip/address to an OPNsense static route). A descriptive
-   * route (a learned peer/topology address) leaves this `false` and is never
-   * registered; only a route a consumer explicitly asks to register sets it.
+   * Desired-state intent: when `true`, orca should *realize* this route in the world via the route-realization capability — fanning it out to every registered realizer that handles its kind (an `fqdn` to Caddy + AdGuard + Tailscale DNS; an ip/address to an OPNsense static route). A descriptive route (a learned peer/topology address) leaves this `false` and is never registered; only a route a consumer explicitly asks to register sets it.
    */
   register?: boolean;
   /**
-   * Transport scheme: `http` | `https` | `ws` | `wss` | `unix` | … .
-   * `None` for mesh peers (dialed by `value:port`, no URL scheme).
+   * Transport scheme: `http` | `https` | `ws` | `wss` | `unix` | … . `None` for mesh peers (dialed by `value:port`, no URL scheme).
    */
   scheme?: string | null;
   /**
@@ -3514,28 +3258,17 @@ export type Route = {
    */
   source?: string | null;
   /**
-   * The BARE host / IP (or filesystem path when `kind`/`scheme` = `unix`).
-   * Never a full URL — no scheme, no port.
+   * The BARE host / IP (or filesystem path when `kind`/`scheme` = `unix`). Never a full URL — no scheme, no port.
    */
   value: string;
 };
 
 /**
- * An ordered, priority-ranked set of reachability [`Route`]s for one
- * addressable thing.
+ * An ordered, priority-ranked set of reachability [`Route`]s for one addressable thing.
  *
- * This is the first-class collection the "no scalar URL — one ordered
- * `routes[]`" rule is built on: index 0 is the primary/base, the rest are
- * alternates in descending priority, and a consumer walks them in order until
- * one answers. The ordering-is-priority invariant, dedup, and the primary /
- * enabled accessors live HERE (as methods) instead of being re-implemented at
- * every call site over a bare `Vec<Route>`.
+ * This is the first-class collection the "no scalar URL — one ordered `routes[]`" rule is built on: index 0 is the primary/base, the rest are alternates in descending priority, and a consumer walks them in order until one answers. The ordering-is-priority invariant, dedup, and the primary / enabled accessors live HERE (as methods) instead of being re-implemented at every call site over a bare `Vec<Route>`.
  *
- * `#[serde(transparent)]` so it is wire- and column-identical to the
- * `Vec<Route>` it replaces (a bare JSON array) — no migration of stored rows.
- * Deref to `[Route]` gives every slice method (`iter`, `first`, `is_empty`,
- * `len`, `contains`) for free, and deref coercion lets a `&Routes` pass
- * wherever a `&[Route]` is expected (e.g. the plugin-toolkit resolver).
+ * `#[serde(transparent)]` so it is wire- and column-identical to the `Vec<Route>` it replaces (a bare JSON array) — no migration of stored rows. Deref to `[Route]` gives every slice method (`iter`, `first`, `is_empty`, `len`, `contains`) for free, and deref coercion lets a `&Routes` pass wherever a `&[Route]` is expected (e.g. the plugin-toolkit resolver).
  */
 export type Routes = Array<Route>;
 
@@ -3546,20 +3279,14 @@ export type RowRef = {
 };
 
 /**
- * What actually executes a workload. Orthogonal to [`TargetKind`] (the
- * management surface) and to the host. This is the axis the migration engine's
- * per-runtime translators key on.
+ * What actually executes a workload. Orthogonal to [`TargetKind`] (the management surface) and to the host. This is the axis the migration engine's per-runtime translators key on.
  */
 export type Runtime = 'docker' | 'podman' | 'lxc' | 'vm';
 
 /**
  * Which container runtime backs an adapter / container row.
  *
- * `RuntimeKind` is the single discriminator the reconciler keys on when it
- * picks a remediation primitive (e.g. `docker start` vs `pct start` vs
- * `machinectl start`). Adding a new runtime in the future means adding a
- * variant here, implementing [`RuntimeAdapter`] for it, and teaching
- * [`detect_available_runtimes`] to probe for it.
+ * `RuntimeKind` is the single discriminator the reconciler keys on when it picks a remediation primitive (e.g. `docker start` vs `pct start` vs `machinectl start`). Adding a new runtime in the future means adding a variant here, implementing [`RuntimeAdapter`] for it, and teaching [`detect_available_runtimes`] to probe for it.
  */
 export type RuntimeKind = 'docker' | 'lxc' | 'podman' | 'nspawn';
 
@@ -3592,8 +3319,7 @@ export type ScannerOutcome = {
 export type ScheduleCreateAction = 'run';
 
 /**
- * Which facet `schedule.detail` reports. `status` (per-job last-run history) is
- * the only view today; more fold in here as the enum grows.
+ * Which facet `schedule.detail` reports. `status` (per-job last-run history) is the only view today; more fold in here as the enum grows.
  */
 export type ScheduleDetailView = 'status';
 
@@ -3625,9 +3351,7 @@ export type ScheduleEntry = {
 };
 
 /**
- * One column entry within `tabs[*].columns[tableName]`. Field names match
- * the HTTP `/api/schema` payload, camelCase like the rest of the surface
- * (`fkTarget`).
+ * One column entry within `tabs[*].columns[tableName]`. Field names match the HTTP `/api/schema` payload, camelCase like the rest of the surface (`fkTarget`).
  */
 export type SchemaColumn = {
   extra: string;
@@ -3709,9 +3433,7 @@ export type SecretBackendEntry = {
 
 export type SecretEntry = {
   /**
-   * Backend kind. `"inline"` stores the value in the encrypted DB; any other
-   * kind (e.g. `"onepassword"`, `"bitwarden"`, `"vault"`) is resolved at read
-   * time by the matching registered `secrets_backend` plugin.
+   * Backend kind. `"inline"` stores the value in the encrypted DB; any other kind (e.g. `"onepassword"`, `"bitwarden"`, `"vault"`) is resolved at read time by the matching registered `secrets_backend` plugin.
    */
   backend: string;
   description?: string | null;
@@ -3741,8 +3463,7 @@ export type SendTo =
     };
 
 /**
- * A series/sequence position, tying a unit to the cross-format reading-order
- * convergence (e.g. Stormlight #1). Kept generic across media types.
+ * A series/sequence position, tying a unit to the cross-format reading-order convergence (e.g. Stormlight #1). Kept generic across media types.
  */
 export type SeriesRef = {
   name: string;
@@ -3750,13 +3471,11 @@ export type SeriesRef = {
 };
 
 /**
- * One server for a media type, with the reachable URL and (when `--user` was
- * given) that user's orca-managed credentials for device setup.
+ * One server for a media type, with the reachable URL and (when `--user` was given) that user's orca-managed credentials for device setup.
  */
 export type ServedByEntry = {
   /**
-   * Per-user credentials, resolved when `--user` was given and the backend
-   * supports the `credentials` capability.
+   * Per-user credentials, resolved when `--user` was given and the backend supports the `credentials` capability.
    */
   credentials?: MediaCredentials | null;
   /**
@@ -3771,10 +3490,7 @@ export type ServedByEntry = {
 };
 
 /**
- * The lifecycle operations a backend advertises it supports. Consumers branch
- * on capability before invoking. `Deploy` means the backend can produce a
- * [`WorkloadSpec`] (i.e. it runs as a container/VM via a deploy target);
- * device/host-only services (mikrotik, a host UPS daemon) omit it.
+ * The lifecycle operations a backend advertises it supports. Consumers branch on capability before invoking. `Deploy` means the backend can produce a [`WorkloadSpec`] (i.e. it runs as a container/VM via a deploy target); device/host-only services (mikrotik, a host UPS daemon) omit it.
  */
 export type ServiceCapability = 'deploy' | 'backup' | 'restore' | 'configure' | 'status';
 
@@ -3784,8 +3500,7 @@ export type ServiceCapability = 'deploy' | 'backup' | 'restore' | 'configure' | 
 export type ServiceCreateAction = 'deploy' | 'backup';
 
 /**
- * Which facet `service.detail` reports. `status` (health/diagnostics) is the
- * first; more views fold in here as the enum grows.
+ * Which facet `service.detail` reports. `status` (health/diagnostics) is the first; more views fold in here as the enum grows.
  */
 export type ServiceDetailView = 'status';
 
@@ -3796,9 +3511,7 @@ export type ServiceHealthRow = {
   detail?: string | null;
   health: Health;
   /**
-   * Which registered instance this row reports on. `None` when the provider
-   * has no registered instance — the row is then a statement about the
-   * REGISTRY, not about the software's health (#615).
+   * Which registered instance this row reports on. `None` when the provider has no registered instance — the row is then a statement about the REGISTRY, not about the software's health (#615).
    */
   instance?: string | null;
   provider: string;
@@ -3832,9 +3545,7 @@ export type ServiceInstanceView = {
 };
 
 /**
- * A typed capability a service exposes from the core, declared at
- * registration. "Primitives from core" — the generic building blocks core
- * owns, never opaque JSON.
+ * A typed capability a service exposes from the core, declared at registration. "Primitives from core" — the generic building blocks core owns, never opaque JSON.
  */
 export type ServicePrimitive =
   | {
@@ -3871,15 +3582,11 @@ export type ServiceProvider = {
 /**
  * One service identity a plugin registers at runtime, bound to an endpoint.
  *
- * This is a wire + FFI shape (crosses the JSON proxy and, later, gossip) — keep
- * it additive: every non-essential field is `#[serde(default, …)]` so an older
- * peer's payload still deserializes.
+ * This is a wire + FFI shape (crosses the JSON proxy and, later, gossip) — keep it additive: every non-essential field is `#[serde(default, …)]` so an older peer's payload still deserializes.
  */
 export type ServiceRegistration = {
   /**
-   * Host or IP the service is reached at. Correlated against a peer's
-   * hostname and every known network address, the same resolution
-   * [`crate::topology::TopologyClaim::runs_on`] gets.
+   * Host or IP the service is reached at. Correlated against a peer's hostname and every known network address, the same resolution [`crate::topology::TopologyClaim::runs_on`] gets.
    */
   host: string;
   /**
@@ -3892,8 +3599,7 @@ export type ServiceRegistration = {
    */
   provider: string;
   /**
-   * Logical role/type, e.g. `"sonarr"`, `"adguard"`. A free string owned by
-   * the plugin; core does not enumerate roles.
+   * Logical role/type, e.g. `"sonarr"`, `"adguard"`. A free string owned by the plugin; core does not enumerate roles.
    */
   role: string;
   version?: string | null;
@@ -3914,15 +3620,11 @@ export type SessionOk = {
 export type Severity = 'unknown' | 'low' | 'medium' | 'high' | 'critical';
 
 /**
- * A share/volume tagged with the backend that exposes it. Flat projection of
- * [`plugin_toolkit::storage::Share`] so consumers don't depend on the domain type.
+ * A share/volume tagged with the backend that exposes it. Flat projection of [`plugin_toolkit::storage::Share`] so consumers don't depend on the domain type.
  */
 export type ShareRow = {
   /**
-   * Configured ordered sources (primary → failover) for this share's `target`,
-   * joined from the declarative `managed_mounts` store. `source` above is the
-   * live/active source the backend reports; this is the authored failover
-   * order. Empty when no managed mount declares this target.
+   * Configured ordered sources (primary → failover) for this share's `target`, joined from the declarative `managed_mounts` store. `source` above is the live/active source the backend reports; this is the authored failover order. Empty when no managed mount declares this target.
    */
   configuredSources: Array<string>;
   fstype: string;
@@ -3961,8 +3663,7 @@ export type SignupStatus = {
 };
 
 /**
- * Which label triggered a skip. Closed — there are exactly two label
- * gates in C3.
+ * Which label triggered a skip. Closed — there are exactly two label gates in C3.
  */
 export type SkipLabelReason = 'skip' | 'manual';
 
@@ -4024,16 +3725,12 @@ export type SourceIngestReport = {
 export type SourceKind = 'app_stream' | 'file_share';
 
 /**
- * Which transport-liveness probe a source election runs against a candidate
- * source. [`Auto`](Self::Auto) resolves to [`Nfs`](Self::Nfs) for NFS
- * filesystem types (an RPC NULL that a *hung* nfsd will not answer even when
- * TCP is up) and [`Tcp`](Self::Tcp) otherwise (a bare TCP connect).
+ * Which transport-liveness probe a source election runs against a candidate source. [`Auto`](Self::Auto) resolves to [`Nfs`](Self::Nfs) for NFS filesystem types (an RPC NULL that a *hung* nfsd will not answer even when TCP is up) and [`Tcp`](Self::Tcp) otherwise (a bare TCP connect).
  */
 export type SourceProbe = 'tcp' | 'nfs' | 'auto';
 
 /**
- * Which spec surface `spec.detail` reports. `openapi` (default) dumps orca's
- * own OpenAPI JSON; `graphql` parses a registered `<repo>.graphql` SDL.
+ * Which spec surface `spec.detail` reports. `openapi` (default) dumps orca's own OpenAPI JSON; `graphql` parses a registered `<repo>.graphql` SDL.
  */
 export type SpecDetailFormat = 'openapi' | 'graphql';
 
@@ -4050,8 +3747,7 @@ export type SpecFilesPresence = {
 };
 
 /**
- * Which spec surface `spec.update` mutates. `openapi` (default) drives the
- * registry-backed `action`s; `graphql` runs the Shopify GraphQL proxy.
+ * Which spec surface `spec.update` mutates. `openapi` (default) drives the registry-backed `action`s; `graphql` runs the Shopify GraphQL proxy.
  */
 export type SpecFormat = 'openapi' | 'graphql';
 
@@ -4077,11 +3773,7 @@ export type SpecMetaRow = {
 export type SpecUpdateAction = 'refresh' | 'sync_mcp';
 
 /**
- * A `.start()` call that the adapter rejected. The row that triggered
- * the call is still in [`ReconcileOutput::rows`] with action
- * [`ReconcileAction::Started`] because the reconciler's *decision*
- * was to start it; the failure to actually start is recorded
- * separately so consumers can pair the two.
+ * A `.start()` call that the adapter rejected. The row that triggered the call is still in [`ReconcileOutput::rows`] with action [`ReconcileAction::Started`] because the reconciler's *decision* was to start it; the failure to actually start is recorded separately so consumers can pair the two.
  */
 export type StartFailure = {
   host: string;
@@ -4092,16 +3784,11 @@ export type StartFailure = {
 };
 
 /**
- * Boot-time ordering declared by the runtime. Proxmox LXC `startup:
- * order=N,up=M,down=K` is the motivating shape (§2.1, §2.2 dep ordering);
- * docker has no equivalent and leaves every field `None`. Modeled as typed
- * fields rather than a raw string so the reconciler can compare across
- * runtimes without re-parsing.
+ * Boot-time ordering declared by the runtime. Proxmox LXC `startup: order=N,up=M,down=K` is the motivating shape (§2.1, §2.2 dep ordering); docker has no equivalent and leaves every field `None`. Modeled as typed fields rather than a raw string so the reconciler can compare across runtimes without re-parsing.
  */
 export type StartupOrdering = {
   /**
-   * Seconds to wait after issuing shutdown before the host kills the CT.
-   * Proxmox `down=<seconds>`.
+   * Seconds to wait after issuing shutdown before the host kills the CT. Proxmox `down=<seconds>`.
    */
   downDelaySecs?: number | null;
   /**
@@ -4109,8 +3796,7 @@ export type StartupOrdering = {
    */
   order?: number | null;
   /**
-   * Seconds to wait after starting this CT before the host considers it
-   * up enough to start the next ordered peer. Proxmox `up=<seconds>`.
+   * Seconds to wait after starting this CT before the host considers it up enough to start the next ordered peer. Proxmox `up=<seconds>`.
    */
   upDelaySecs?: number | null;
 };
@@ -4121,8 +3807,7 @@ export type StorageBackendError = {
 };
 
 /**
- * A capability a backend supports. Consumers check these before invoking an
- * operation so an unsupported call fails fast rather than at the transport.
+ * A capability a backend supports. Consumers check these before invoking an operation so an unsupported call fails fast rather than at the transport.
  */
 export type StorageCapability =
   | 'list'
@@ -4136,14 +3821,12 @@ export type StorageCapability =
   | 'recover_stale';
 
 /**
- * The facet of a storage resource `storage.detail` reports. `usage` (capacity)
- * is the first; more views (e.g. `health`) fold in here as the enum grows.
+ * The facet of a storage resource `storage.detail` reports. `usage` (capacity) is the first; more views (e.g. `health`) fold in here as the enum grows.
  */
 export type StorageDetailView = 'usage';
 
 /**
- * The flavour of storage a backend provides. Deliberately coarse — consumers
- * branch on capability, not kind. Kind exists for display + topology grouping.
+ * The flavour of storage a backend provides. Deliberately coarse — consumers branch on capability, not kind. Kind exists for display + topology grouping.
  */
 export type StorageKind = 'network_share' | 'disk_storage' | 'object';
 
@@ -4162,8 +3845,7 @@ export type StorageMountEditOutput = {
 
 export type StorageMountOutput = {
   /**
-   * Config files that changed this run (the drift set). Empty = host already
-   * matched the declared store.
+   * Config files that changed this run (the drift set). Empty = host already matched the declared store.
    */
   changed: Array<string>;
   /**
@@ -4183,8 +3865,7 @@ export type StorageMountOutput = {
    */
   triggered: Array<string>;
   /**
-   * Userspace-process (object-store/FUSE) mounts brought up this run, via the
-   * owning backend's helper process rather than autofs.
+   * Userspace-process (object-store/FUSE) mounts brought up this run, via the owning backend's helper process rather than autofs.
    */
   userspaceMounted: Array<string>;
   /**
@@ -4194,15 +3875,12 @@ export type StorageMountOutput = {
 };
 
 /**
- * A storage provider as registered with orca: a named backend, its kind, and
- * the capabilities it advertises. This is the row `storage.list` surfaces and
- * the topology aggregator turns into nodes/edges.
+ * A storage provider as registered with orca: a named backend, its kind, and the capabilities it advertises. This is the row `storage.list` surfaces and the topology aggregator turns into nodes/edges.
  */
 export type StorageProvider = {
   capabilities: Array<StorageCapability>;
   /**
-   * Human-readable endpoint, e.g. `nfs://10.0.0.5:/export/pool`,
-   * `smb://nas/media`, `proxmox:node/local-lvm`. Never contains secrets.
+   * Human-readable endpoint, e.g. `nfs://10.0.0.5:/export/pool`, `smb://nas/media`, `proxmox:node/local-lvm`. Never contains secrets.
    */
   endpoint: string;
   kind: StorageKind;
@@ -4230,9 +3908,7 @@ export type StorageReplicationEntry = {
 };
 
 /**
- * Storage footprint snapshot — surfaces orca.db and log-dir sizes so
- * operators can spot bloat. Per project_db_size_and_retention: orca.db
- * stays small, logs go to files with size+retention.
+ * Storage footprint snapshot — surfaces orca.db and log-dir sizes so operators can spot bloat. Per project_db_size_and_retention: orca.db stays small, logs go to files with size+retention.
  */
 export type StorageReport = {
   db_path: string;
@@ -4241,8 +3917,7 @@ export type StorageReport = {
    */
   db_size_bytes: number;
   /**
-   * UNIX epoch seconds of the last retention sweep. `None` until the
-   * sweep job lands.
+   * UNIX epoch seconds of the last retention sweep. `None` until the sweep job lands.
    */
   last_retention_sweep_at?: number | null;
   /**
@@ -4271,8 +3946,7 @@ export type StorageShareCoordOutput = {
   route: string;
   share: StorageShareEntry;
   /**
-   * `reboot_source` only: whether the source's nfsd answered again within the
-   * wait budget before resume.
+   * `reboot_source` only: whether the source's nfsd answered again within the wait budget before resume.
    */
   sourceHealthy?: boolean | null;
   /**
@@ -4311,8 +3985,7 @@ export type StorageShareRegisteredList = {
 
 export type StorageSharesOutput = {
   /**
-   * Per-backend enumeration errors (non-fatal), keyed by provider name, so a
-   * single unreachable backend doesn't blank the whole listing.
+   * Per-backend enumeration errors (non-fatal), keyed by provider name, so a single unreachable backend doesn't blank the whole listing.
    */
   errors: Array<StorageBackendError>;
   shares: Array<ShareRow>;
@@ -4332,8 +4005,7 @@ export type SyncInstanceOutcome = {
    */
   produced: Array<BackupRecord>;
   /**
-   * The backup another host wrote that was restored here, if it was the
-   * newest one.
+   * The backup another host wrote that was restored here, if it was the newest one.
    */
   restored?: BackupRecord | null;
   /**
@@ -4355,8 +4027,7 @@ export type SystemChartsView = {
   mem: ChartSeries;
   samplesCount: number;
   /**
-   * Time span between earliest and latest sample (seconds). Zero when the
-   * series has fewer than 2 points.
+   * Time span between earliest and latest sample (seconds). Zero when the series has fewer than 2 points.
    */
   windowSecs: number;
 };
@@ -4372,33 +4043,22 @@ export type SystemCreateAction = 'install';
 export type SystemDeleteAction = 'remove' | 'kill';
 
 /**
- * Which lean, read-only facet `system.detail` reports. All are cheap
- * (local DB / on-disk state only) and never dial. The fat host snapshot stays
- * on `system.info.detail`; the paginated log/metric streams stay on
- * `system.logs` / `system.history` — none of those fold in here. Host
- * liveness moved out to its own first-class verb `system.health`.
+ * Which lean, read-only facet `system.detail` reports. All are cheap (local DB / on-disk state only) and never dial. The fat host snapshot stays on `system.info.detail`; the paginated log/metric streams stay on `system.logs` / `system.history` — none of those fold in here. Host liveness moved out to its own first-class verb `system.health`.
  */
 export type SystemDetailView = 'summary' | 'capabilities' | 'retention';
 
 /**
- * One sample in the per-host rolling history ring. Written every refresh
- * tick by the daemon, read back as `SystemInfoReport.history`.
+ * One sample in the per-host rolling history ring. Written every refresh tick by the daemon, read back as `SystemInfoReport.history`.
  */
 export type SystemHistoryPoint = {
   cpu_percent?: number | null;
   /**
-   * Capacity of the filesystem hosting `~/.orca`, in GiB. Sampled into the
-   * ring so capacity can be judged by TREND rather than by a current-level
-   * threshold — see [`utils::capacity_trend`]. Without a series there is
-   * nothing to fit, and "85% and climbing fast" is indistinguishable from
-   * "85% for two years".
+   * Capacity of the filesystem hosting `~/.orca`, in GiB. Sampled into the ring so capacity can be judged by TREND rather than by a current-level threshold — see [`utils::capacity_trend`]. Without a series there is nothing to fit, and "85% and climbing fast" is indistinguishable from "85% for two years".
    */
   fs_total_gb?: number | null;
   fs_total_mb?: number | null;
   /**
-   * Used space on that filesystem, in GiB (`total - avail`). Stored as used
-   * rather than avail so it shares the monotonic-growth orientation of every
-   * other `*_used_*` field in this struct.
+   * Used space on that filesystem, in GiB (`total - avail`). Stored as used rather than avail so it shares the monotonic-growth orientation of every other `*_used_*` field in this struct.
    */
   fs_used_gb?: number | null;
   fs_used_mb?: number | null;
@@ -4406,9 +4066,7 @@ export type SystemHistoryPoint = {
   mem_total_mb?: number | null;
   mem_used_mb?: number | null;
   /**
-   * RSS of this orca process at sample time, in MiB. Lets the history
-   * ring carry the daemon's own memory footprint alongside host memory
-   * so a leak in orca is distinguishable from host-wide pressure.
+   * RSS of this orca process at sample time, in MiB. Lets the history ring carry the daemon's own memory footprint alongside host memory so a leak in orca is distinguishable from host-wide pressure.
    */
   process_rss_mb?: number | null;
   /**
@@ -4418,53 +4076,32 @@ export type SystemHistoryPoint = {
 };
 
 /**
- * Cross-platform OS / hardware / process / network snapshot. Every field
- * is optional so the same shape works on macOS, Linux, and (eventually)
- * Windows — a collector failure leaves the field `None` rather than
- * breaking the whole report.
+ * Cross-platform OS / hardware / process / network snapshot. Every field is optional so the same shape works on macOS, Linux, and (eventually) Windows — a collector failure leaves the field `None` rather than breaking the whole report.
  */
 export type SystemInfoReport = {
   arch?: string | null;
   bootTimeUnix?: number | null;
   /**
-   * Parallel-indexed human labels for `detected_capabilities`. Same
-   * length and ordering as `detected_capabilities`; empty when that
-   * vector is empty. Server-owned for the same reason as
-   * `system_type_label`.
+   * Parallel-indexed human labels for `detected_capabilities`. Same length and ordering as `detected_capabilities`; empty when that vector is empty. Server-owned for the same reason as `system_type_label`.
    */
   capabilityLabels?: Array<string>;
   /**
-   * Things this host claims to host (VMs it runs, containers under its
-   * docker socket, LXCs, etc.). Populated by colocated provider plugins
-   * (proxmox, unraid, docker, ...). Each entry's `macs` is the join key
-   * the inference layer matches against other peers' `interfaces[].mac`.
-   * `TopologyClaim` lives in `contract` so plugins can emit it without
-   * depending on `system`.
+   * Things this host claims to host (VMs it runs, containers under its docker socket, LXCs, etc.). Populated by colocated provider plugins (proxmox, unraid, docker, ...). Each entry's `macs` is the join key the inference layer matches against other peers' `interfaces[].mac`. `TopologyClaim` lives in `contract` so plugins can emit it without depending on `system`.
    */
   claims?: Array<TopologyClaim>;
   /**
-   * Cluster this host belongs to, when it is a member of one (e.g. the
-   * proxmox corosync `cluster_name` from `/etc/pve/corosync.conf`).
-   * Self-reported and mesh-propagated, so ANY daemon can group peers by
-   * cluster without the cluster's plugin loaded locally — the inventory
-   * layer buckets by this in addition to the local `ClusterRoster`.
-   * `None` for standalone hosts. NEVER set by user config.
+   * Cluster this host belongs to, when it is a member of one (e.g. the proxmox corosync `cluster_name` from `/etc/pve/corosync.conf`). Self-reported and mesh-propagated, so ANY daemon can group peers by cluster without the cluster's plugin loaded locally — the inventory layer buckets by this in addition to the local `ClusterRoster`. `None` for standalone hosts. NEVER set by user config.
    */
   cluster?: string | null;
   cpuLogical?: number | null;
   cpuModel?: string | null;
   cpuPhysical?: number | null;
   /**
-   * Aggregate CPU utilisation 0–100 %. Requires two sysinfo refreshes;
-   * always `None` on the very first CLI snapshot.
+   * Aggregate CPU utilisation 0–100 %. Requires two sysinfo refreshes; always `None` on the very first CLI snapshot.
    */
   cpuUsagePercent?: number | null;
   /**
-   * Capabilities the detector observed on this host (e.g. `"docker"`,
-   * `"vm-host"`, `"lxc-host"`, `"backup-target"`, `"gpu-nvidia"`).
-   * Empty when none were detected. Compared against
-   * `expected_capabilities(system_type)` (a static table in the
-   * server crate) to produce anomaly badges in the UI.
+   * Capabilities the detector observed on this host (e.g. `"docker"`, `"vm-host"`, `"lxc-host"`, `"backup-target"`, `"gpu-nvidia"`). Empty when none were detected. Compared against `expected_capabilities(system_type)` (a static table in the server crate) to produce anomaly badges in the UI.
    */
   detectedCapabilities?: Array<string>;
   /**
@@ -4485,10 +4122,7 @@ export type SystemInfoReport = {
    */
   gpus?: Array<GpuInfo>;
   /**
-   * Rolling time-series — last N samples from this host's history ring
-   * (`~/.orca/history/system.jsonl`). Capped at ~720 points (≈1 h at the
-   * 5 s refresh cadence). Empty until the background refresher has
-   * written at least one tick.
+   * Rolling time-series — last N samples from this host's history ring (`~/.orca/history/system.jsonl`). Capped at ~720 points (≈1 h at the 5 s refresh cadence). Empty until the background refresher has written at least one tick.
    */
   history?: Array<SystemHistoryPoint>;
   hostname?: string | null;
@@ -4501,38 +4135,24 @@ export type SystemInfoReport = {
   loadAvg15?: number | null;
   loadAvg5?: number | null;
   /**
-   * 1-minute load average normalised against logical CPU count, expressed
-   * as a percent 0–100. Computed server-side as
-   * `min(100, load_avg_1 / cpu_logical * 100)`. `None` when either field
-   * is missing or `cpu_logical == 0` (no load average on Windows).
-   * Numerator: `load_avg_1`. Denominator: `cpu_logical`.
+   * 1-minute load average normalised against logical CPU count, expressed as a percent 0–100. Computed server-side as `min(100, load_avg_1 / cpu_logical * 100)`. `None` when either field is missing or `cpu_logical == 0` (no load average on Windows). Numerator: `load_avg_1`. Denominator: `cpu_logical`.
    */
   loadPercent?: number | null;
   memAvailableMb?: number | null;
   /**
-   * Memory usage as a percent 0–100. Computed server-side as
-   * `min(100, mem_used_mb / mem_total_mb * 100)`. `None` when either
-   * numerator or denominator is missing, or when `mem_total_mb == 0`.
-   * Numerator: `mem_used_mb` (total − available). Denominator: `mem_total_mb`.
+   * Memory usage as a percent 0–100. Computed server-side as `min(100, mem_used_mb / mem_total_mb * 100)`. `None` when either numerator or denominator is missing, or when `mem_total_mb == 0`. Numerator: `mem_used_mb` (total − available). Denominator: `mem_total_mb`.
    */
   memPercent?: number | null;
   memTotalMb?: number | null;
   memUsedMb?: number | null;
   /**
-   * `true` when this host's mesh accept loop (plugin host, default
-   * port 12002) currently holds a TCP listener. `false` when the
-   * bind failed at startup, the host was stopped, or it has not yet
-   * started. Surfaces silent mesh-port bind failures that previously
-   * rendered a host as "healthy" in `system_detail` while it was
-   * invisible to peers. See [[project-system-detail-hides-mesh-bind-failure]].
+   * `true` when this host's mesh accept loop (plugin host, default port 12002) currently holds a TCP listener. `false` when the bind failed at startup, the host was stopped, or it has not yet started. Surfaces silent mesh-port bind failures that previously rendered a host as "healthy" in `system_detail` while it was invisible to peers. See [[project-system-detail-hides-mesh-bind-failure]].
    */
   meshListening?: boolean | null;
   meshPairedCount?: number | null;
   meshPeerCount?: number | null;
   /**
-   * Port the mesh accept loop is configured to bind. Paired with
-   * `mesh_listening` so operators can see *which* port is (or isn't)
-   * open without cross-referencing config.
+   * Port the mesh accept loop is configured to bind. Paired with `mesh_listening` so operators can see *which* port is (or isn't) open without cross-referencing config.
    */
   meshPort?: number | null;
   orcaDir?: string | null;
@@ -4543,15 +4163,11 @@ export type SystemInfoReport = {
   osName?: string | null;
   osVersion?: string | null;
   /**
-   * Kind of parent edge: `"hypervisor"` (VM under a host), `"host"`
-   * (container under its docker host), or `None`.
+   * Kind of parent edge: `"hypervisor"` (VM under a host), `"host"` (container under its docker host), or `None`.
    */
   parentKind?: string | null;
   /**
-   * Inferred parent in the physical/virtual/container hierarchy.
-   * Set by the inference task (mac-match on peers' `claims`), never by
-   * user config. `None` until a claim matches one of this host's
-   * interface MACs.
+   * Inferred parent in the physical/virtual/container hierarchy. Set by the inference task (mac-match on peers' `claims`), never by user config. `None` until a claim matches one of this host's interface MACs.
    */
   parentPeerId?: string | null;
   primaryIpv4?: string | null;
@@ -4562,51 +4178,30 @@ export type SystemInfoReport = {
   processThreads?: number | null;
   processUptimeSecs?: number | null;
   /**
-   * Tier-2 secrets-storage permission (`secure`) for this host.
-   * `true` = this host is authorized to hold encrypted secrets replicated
-   * from other mesh members. Surfaced in the host drawer as a SECURE
-   * toggle, independent of cert trust.
+   * Tier-2 secrets-storage permission (`secure`) for this host. `true` = this host is authorized to hold encrypted secrets replicated from other mesh members. Surfaced in the host drawer as a SECURE toggle, independent of cert trust.
    */
   secure?: boolean | null;
   /**
-   * Wall-clock when this snapshot was collected. Cached snapshots may be
-   * up to ~30s stale; consumers use this to decide whether to trust a
-   * metric like load average.
+   * Wall-clock when this snapshot was collected. Cached snapshots may be up to ~30s stale; consumers use this to decide whether to trust a metric like load average.
    */
   snapshotAtUnix?: number | null;
   swapTotalMb?: number | null;
   swapUsedMb?: number | null;
   /**
-   * Canonical system-type tag for this host. Exactly one value per host.
-   * Drives expected-capability lookup and service-discovery class
-   * selection. Values: `"unraid"`, `"proxmox-ve"`,
-   * `"proxmox-backup-server"`, `"macos"`, `"debian"`, `"alpine"`,
-   * `"nixos"`, `"truenas-scale"`, `"truenas-core"`, `"linux"` (fallback).
-   * `None` only when the detector failed to run.
+   * Canonical system-type tag for this host. Exactly one value per host. Drives expected-capability lookup and service-discovery class selection. Values: `"unraid"`, `"proxmox-ve"`, `"proxmox-backup-server"`, `"macos"`, `"debian"`, `"alpine"`, `"nixos"`, `"truenas-scale"`, `"truenas-core"`, `"linux"` (fallback). `None` only when the detector failed to run.
    */
   systemType?: string | null;
   /**
-   * Human-readable label for `system_type` (e.g. `"Proxmox VE"` for
-   * `"proxmox-ve"`). Server-owned so every surface renders identical text
-   * without re-implementing the switch per client. `None` when
-   * `system_type` is also `None`; unknown tags pass through verbatim.
+   * Human-readable label for `system_type` (e.g. `"Proxmox VE"` for `"proxmox-ve"`). Server-owned so every surface renders identical text without re-implementing the switch per client. `None` when `system_type` is also `None`; unknown tags pass through verbatim.
    */
   systemTypeLabel?: string | null;
   systemUptimeSecs?: number | null;
   /**
-   * Top processes by CPU usage at snapshot time. Capped at 10 entries
-   * (drawer renders them as a click-to-histogram table; widening the
-   * list is cheap server-side but wastes wire bytes the UI can't
-   * usefully render). Empty when sysinfo failed to enumerate.
+   * Top processes by CPU usage at snapshot time. Capped at 10 entries (drawer renders them as a click-to-histogram table; widening the list is cheap server-side but wastes wire bytes the UI can't usefully render). Empty when sysinfo failed to enumerate.
    */
   topProcesses?: Array<TopProcess>;
   /**
-   * Hypervisor / container kind: `kvm`, `qemu`, `vmware`, `lxc`,
-   * `docker`, `none`, etc. Linux-only. Container signals (`container=` in
-   * `/proc/1/environ`, `/run/systemd/container`, `/.dockerenv`,
-   * `/proc/1/cgroup`, lxcfs mounted over `/proc`) win over DMI
-   * (`/sys/class/dmi/id/`), which inside a container describes the host.
-   * macOS reports `None`.
+   * Hypervisor / container kind: `kvm`, `qemu`, `vmware`, `lxc`, `docker`, `none`, etc. Linux-only. Container signals (`container=` in `/proc/1/environ`, `/run/systemd/container`, `/.dockerenv`, `/proc/1/cgroup`, lxcfs mounted over `/proc`) win over DMI (`/sys/class/dmi/id/`), which inside a container describes the host. macOS reports `None`.
    */
   virtualization?: string | null;
 };
@@ -4619,27 +4214,21 @@ export type SystemStatusReport = {
   agents: ClaudeMdStatus;
   binary: BinaryStatus;
   /**
-   * Release channel marker (`stable` | `beta`). `None` when no channel
-   * marker has been written. (Legacy `rc`/`prerelease` markers read as
-   * `beta`; a legacy `dev` marker reads as `stable`.)
+   * Release channel marker (`stable` | `beta`). `None` when no channel marker has been written. (Legacy `rc`/`prerelease` markers read as `beta`; a legacy `dev` marker reads as `stable`.)
    */
   channel?: string | null;
   /**
-   * Every addressing channel for this host (LAN, Tailscale, manual
-   * overrides, etc.). Was `system.host.detail.channels`.
+   * Every addressing channel for this host (LAN, Tailscale, manual overrides, etc.). Was `system.host.detail.channels`.
    */
   channels: Array<HostChannel>;
   claude_md: ClaudeMdStatus;
   daemon: DaemonRuntimeStatus & unknown;
   /**
-   * Doctor entries (ok/warn/error) covering vault, agents, logs dir,
-   * memory root, and auth config. Was a standalone `system.diagnostic`
-   * tool; folded in here per the flat-namespace consolidation.
+   * Doctor entries (ok/warn/error) covering vault, agents, logs dir, memory root, and auth config. Was a standalone `system.diagnostic` tool; folded in here per the flat-namespace consolidation.
    */
   diagnostic: Array<DoctorEntry>;
   /**
-   * Operator-visible host name (from the `display_name` addressing
-   * channel, falling back to OS `hostname`).
+   * Operator-visible host name (from the `display_name` addressing channel, falling back to OS `hostname`).
    */
   display_name: string;
   /**
@@ -4652,8 +4241,7 @@ export type SystemStatusReport = {
   machine_id: string;
   mcp: McpStatus;
   /**
-   * Daemon operating mode: "daemon" | "parked" | "dev". `None` when the
-   * state file is absent (binary not running as the registered daemon).
+   * Daemon operating mode: "daemon" | "parked" | "dev". `None` when the state file is absent (binary not running as the registered daemon).
    */
   mode?: string | null;
   /**
@@ -4675,52 +4263,37 @@ export type SystemStatusReport = {
 };
 
 /**
- * Discrete `system.update` actions folded in from the retired imperative
- * verbs. `None` (the default) runs the binary/host update flow.
+ * Discrete `system.update` actions folded in from the retired imperative verbs. `None` (the default) runs the binary/host update flow.
  */
 export type SystemUpdateAction = 'enable_cap' | 'disable_cap' | 'recheck_cap' | 'set_retention';
 
 /**
  * Result of a `system.update` call.
  *
- * Every field carries `#[serde(default)]` so a controller running rc.N can
- * decode a response from a peer running rc.N-1 even when the older peer
- * omits a field that was added later. Without this, a single missing field
- * would fail the entire decode and the controller would report failure for
- * a call that actually applied successfully on the peer. See
- * [[project-update-path-fix-plan-2026-06-01]] fix #1.
+ * Every field carries `#[serde(default)]` so a controller running rc.N can decode a response from a peer running rc.N-1 even when the older peer omits a field that was added later. Without this, a single missing field would fail the entire decode and the controller would report failure for a call that actually applied successfully on the peer. See [[project-update-path-fix-plan-2026-06-01]] fix #1.
  */
 export type SystemUpdateOutput = {
   addressing_set?: Array<string>;
   applied?: string | null;
   /**
-   * One page of the channel-scoped version list, ordered most-recent-first.
-   * The page is selected by `versions_page`/`versions_per_page`; the entries
-   * no longer carry `is_current` (compare `tag` to `current_version`).
+   * One page of the channel-scoped version list, ordered most-recent-first. The page is selected by `versions_page`/`versions_per_page`; the entries no longer carry `is_current` (compare `tag` to `current_version`).
    */
   available_versions?: Array<VersionEntry>;
   channel?: string;
   /**
-   * Every selectable update channel (stable, beta). Lets callers render a
-   * channel picker without hard-coding the set.
+   * Every selectable update channel (stable, beta). Lets callers render a channel picker without hard-coding the set.
    */
   channels?: Array<string>;
   current_version?: string;
   errors?: Array<string>;
   /**
-   * True when this host structurally cannot obtain a release asset: it holds
-   * no local `github_token` and has no paired member to delegate the fetch to
-   * (#652). Reported on a DRY RUN preview so an operator sees "this host
-   * cannot update" before committing to a real run, instead of discovering
-   * it per-host mid-fan-out.
+   * True when this host structurally cannot obtain a release asset: it holds no local `github_token` and has no paired member to delegate the fetch to (#652). Reported on a DRY RUN preview so an operator sees "this host cannot update" before committing to a real run, instead of discovering it per-host mid-fan-out.
    *
-   * `None` from a peer too old to compute it — absence is "unknown", never
-   * "not blocked".
+   * `None` from a peer too old to compute it — absence is "unknown", never "not blocked".
    */
   fetch_blocked?: boolean | null;
   /**
-   * Why [`Self::fetch_blocked`] is true, naming the same two remedies the
-   * runtime delegate failure names. `None` when not blocked or unknown.
+   * Why [`Self::fetch_blocked`] is true, naming the same two remedies the runtime delegate failure names. `None` when not blocked or unknown.
    */
   fetch_blocked_reason?: string | null;
   fqdn?: string | null;
@@ -4729,21 +4302,12 @@ export type SystemUpdateOutput = {
   notes?: Array<string>;
   os_package_result?: string | null;
   /**
-   * Present when a binary swap landed but the daemon has not yet been
-   * observed running the new version. Cleared on daemon startup once
-   * `current_version` matches `target`. Lets remote callers distinguish
-   * "apply succeeded and restarted" from "apply succeeded but supervisor
-   * never restarted us" — the latter previously returned identical
-   * success.
+   * Present when a binary swap landed but the daemon has not yet been observed running the new version. Cleared on daemon startup once `current_version` matches `target`. Lets remote callers distinguish "apply succeeded and restarted" from "apply succeeded but supervisor never restarted us" — the latter previously returned identical success.
    */
   pending_restart?: PendingRestart | null;
   pinned_to?: string | null;
   /**
-   * True when `latest` is strictly newer than `current_version` under
-   * semver, ignoring dev-build suffixes (`-dev+g<sha>`, and the trailing
-   * `.dirty` older peers still report). Computed server-side so REST/MCP/CLI callers and the
-   * web UI all agree without re-implementing the comparator. `None`
-   * when either side is missing or unparseable.
+   * True when `latest` is strictly newer than `current_version` under semver, ignoring dev-build suffixes (`-dev+g<sha>`, and the trailing `.dirty` older peers still report). Computed server-side so REST/MCP/CLI callers and the web UI all agree without re-implementing the comparator. `None` when either side is missing or unparseable.
    */
   update_available?: boolean | null;
   /**
@@ -4755,8 +4319,7 @@ export type SystemUpdateOutput = {
    */
   versions_per_page?: number;
   /**
-   * Total number of releases visible on this channel (the full list length,
-   * not the returned page) — drives a pager alongside `available_versions`.
+   * Total number of releases visible on this channel (the full list length, not the returned page) — drives a pager alongside `available_versions`.
    */
   versions_total?: number;
 };
@@ -4781,53 +4344,35 @@ export type TargetInfo = {
    */
   kind: string;
   /**
-   * The concrete storage locations this kind exposes for selection (mounts,
-   * buckets). Empty if the kind advertises none.
+   * The concrete storage locations this kind exposes for selection (mounts, buckets). Empty if the kind advertises none.
    */
   locations: Array<TargetLocation>;
   /**
    * The system this target is registered on. Empty = this one.
    *
-   * `fits_here` is computed against THAT system's placement, so a row is
-   * meaningless without knowing which host it describes — a PBS target
-   * fits on a Proxmox node and not on a Mac.
+   * `fits_here` is computed against THAT system's placement, so a row is meaningless without knowing which host it describes — a PBS target fits on a Proxmox node and not on a Mac.
    */
   system?: string;
   title: string;
 };
 
 /**
- * How orca provisions and manages a workload on a given [`Runtime`]. Orthogonal
- * to the runtime: e.g. a `Docker` runtime can be driven via `Dockge`, a raw
- * `Compose` file, or the plain `Cli`. An `Lxc`/`Vm` runtime is driven via
- * `Proxmox`. Kept open-ended so new management surfaces don't force a runtime
- * change.
+ * How orca provisions and manages a workload on a given [`Runtime`]. Orthogonal to the runtime: e.g. a `Docker` runtime can be driven via `Dockge`, a raw `Compose` file, or the plain `Cli`. An `Lxc`/`Vm` runtime is driven via `Proxmox`. Kept open-ended so new management surfaces don't force a runtime change.
  */
 export type TargetKind = 'cli' | 'dockge' | 'compose' | 'proxmox' | 'quadlet';
 
 /**
- * A concrete storage location a target kind exposes for selection — the "point
- * a target" surface. A storage plugin (smb/nfs) enumerates the mounts/shares it
- * manages; the backup-create flow lists these so the user picks the ROOT (e.g.
- * the smb `/backups` mount). The sub-path beneath is the provider-declared
- * taxonomy by default.
+ * A concrete storage location a target kind exposes for selection — the "point a target" surface. A storage plugin (smb/nfs) enumerates the mounts/shares it manages; the backup-create flow lists these so the user picks the ROOT (e.g. the smb `/backups` mount). The sub-path beneath is the provider-declared taxonomy by default.
  *
- * Lives in `contract` so an out-of-process backup-TARGET plugin can return it
- * across the JSON-proxy boundary.
+ * Lives in `contract` so an out-of-process backup-TARGET plugin can return it across the JSON-proxy boundary.
  */
 export type TargetLocation = {
   /**
-   * GLOBALLY STABLE identity of the underlying storage, used for FLEET-WIDE
-   * collision detection: two hosts collide only when they write the same
-   * `backing_key` + overlapping sub-path. Per-host local disks are namespaced
-   * (`local://<host>`) so they never collide cross-host; shared backings carry
-   * their shared address (`nfs://server/export`, `s3://bucket`).
+   * GLOBALLY STABLE identity of the underlying storage, used for FLEET-WIDE collision detection: two hosts collide only when they write the same `backing_key` + overlapping sub-path. Per-host local disks are namespaced (`local://<host>`) so they never collide cross-host; shared backings carry their shared address (`nfs://server/export`, `s3://bucket`).
    */
   backingKey: string;
   /**
-   * The base filesystem path this location roots at, when it is a mounted /
-   * local path. Absent for object stores addressed by key (s3) — those carry
-   * the address in [`backing_key`](Self::backing_key).
+   * The base filesystem path this location roots at, when it is a mounted / local path. Absent for object stores addressed by key (s3) — those carry the address in [`backing_key`](Self::backing_key).
    */
   basePath?: string | null;
   /**
@@ -4842,19 +4387,16 @@ export type TargetLocation = {
 
 export type TargetsOutput = {
   /**
-   * The targets `backup.run` currently fans out to (this host's own
-   * `backup`/`targets` config, or the built-in `local` fallback).
+   * The targets `backup.run` currently fans out to (this host's own `backup`/`targets` config, or the built-in `local` fallback).
    */
   configured: Array<BackupTargetRef>;
   placement: Placement & unknown;
   /**
-   * Every registered target kind across the fleet, with placement
-   * eligibility as computed on its own system.
+   * Every registered target kind across the fleet, with placement eligibility as computed on its own system.
    */
   registered: Array<TargetInfo>;
   /**
-   * Systems that could not be asked — this listing is INCOMPLETE when
-   * non-empty.
+   * Systems that could not be asked — this listing is INCOMPLETE when non-empty.
    */
   systemErrors?: Array<string>;
 };
@@ -4867,8 +4409,7 @@ export type TelemetrySnapshotRow = {
    */
   source: string;
   /**
-   * Decoded snapshot. Absent if the stored payload couldn't be parsed
-   * (typically: a schema mismatch after an upgrade).
+   * Decoded snapshot. Absent if the stored payload couldn't be parsed (typically: a schema mismatch after an upgrade).
    */
   system?: SystemInfoReport | null;
   /**
@@ -4878,14 +4419,11 @@ export type TelemetrySnapshotRow = {
 };
 
 /**
- * One process in the host's top-N-by-CPU snapshot. Names are basenames
- * (e.g. `plex-media-server`), not full argv. Memory is RSS in MiB.
+ * One process in the host's top-N-by-CPU snapshot. Names are basenames (e.g. `plex-media-server`), not full argv. Memory is RSS in MiB.
  */
 export type TopProcess = {
   /**
-   * Aggregate CPU% across all cores (0..=100*N_cores in sysinfo's units;
-   * the collector normalises to a 0..=100 single-core scale before
-   * emitting).
+   * Aggregate CPU% across all cores (0..=100*N_cores in sysinfo's units; the collector normalises to a 0..=100 single-core scale before emitting).
    */
   cpuPercent: number;
   /**
@@ -4897,26 +4435,19 @@ export type TopProcess = {
 };
 
 /**
- * One child entity a host claims to run. The inference layer matches each
- * claim's `macs` against other peers' `interfaces[].mac` to derive
- * `parent_peer_id`.
+ * One child entity a host claims to run. The inference layer matches each claim's `macs` against other peers' `interfaces[].mac` to derive `parent_peer_id`.
  */
 export type TopologyClaim = {
   /**
-   * Endpoints (ports) this workload listens on, when the provider can see
-   * them (docker publishes container ports; proxmox/dockge often can't).
-   * The join key for service-identity correlation.
+   * Endpoints (ports) this workload listens on, when the provider can see them (docker publishes container ports; proxmox/dockge often can't). The join key for service-identity correlation.
    */
   endpoints?: Array<ClaimEndpoint>;
   /**
-   * Provider-native id (proxmox vmid, docker container id short, ...). A
-   * searchable ATTRIBUTE used to correlate the claim across reporters —
-   * NOT the node's identity. The stable orca id is `uuid`.
+   * Provider-native id (proxmox vmid, docker container id short, ...). A searchable ATTRIBUTE used to correlate the claim across reporters — NOT the node's identity. The stable orca id is `uuid`.
    */
   id: string;
   /**
-   * Container image / template ref, when known (docker inspect
-   * `Config.Image`). Informational; not used for role guessing.
+   * Container image / template ref, when known (docker inspect `Config.Image`). Informational; not used for role guessing.
    */
   image?: string | null;
   /**
@@ -4935,82 +4466,44 @@ export type TopologyClaim = {
   macs?: Array<string>;
   name: string;
   /**
-   * Provider that emitted this claim (`"proxmox"`, `"docker"`,
-   * `"unraid"`, ...).
+   * Provider that emitted this claim (`"proxmox"`, `"docker"`, `"unraid"`, ...).
    */
   provider: string;
   /**
-   * Provider instance id. For docker = `"local"`; for proxmox = the
-   * endpoint name from `db::proxmox`; for secret-keyed providers = the
-   * `<instance>` segment of `<provider>.<instance>.<field>`.
+   * Provider instance id. For docker = `"local"`; for proxmox = the endpoint name from `db::proxmox`; for secret-keyed providers = the `<instance>` segment of `<provider>.<instance>.<field>`.
    */
   provider_instance: string;
   routes?: Routes & unknown;
   /**
-   * Hostname of the fleet node this child actually runs on, when the
-   * provider can determine it. Needed for cluster-shared config sources
-   * (proxmox pmxcfs is cluster-wide, so every cluster peer reports every
-   * guest) — the inventory layer parents a non-peer claim node to the
-   * peer whose hostname matches `runs_on`, falling back to the reporting
-   * peer when unset. Single-host providers (docker, dockge, standalone)
-   * leave this `None`; the reporting peer *is* the host.
+   * Hostname of the fleet node this child actually runs on, when the provider can determine it. Needed for cluster-shared config sources (proxmox pmxcfs is cluster-wide, so every cluster peer reports every guest) — the inventory layer parents a non-peer claim node to the peer whose hostname matches `runs_on`, falling back to the reporting peer when unset. Single-host providers (docker, dockge, standalone) leave this `None`; the reporting peer *is* the host.
    */
   runs_on?: string | null;
   /**
-   * Host-scoped compose-stack correlation key. A DESCRIPTIVE ATTRIBUTE that
-   * groups the containers of one logical service/stack together — NOT an id
-   * (respects the pure-uuidv7 identity rule; the stack node's identity is a
-   * uuidv7 minted via `unit_identity::resolve_or_mint`, keyed BY this string).
+   * Host-scoped compose-stack correlation key. A DESCRIPTIVE ATTRIBUTE that groups the containers of one logical service/stack together — NOT an id (respects the pure-uuidv7 identity rule; the stack node's identity is a uuidv7 minted via `unit_identity::resolve_or_mint`, keyed BY this string).
    *
-   * Canonical form is produced by [`TopologyClaim::normalize_service_identity`]
-   * so docker and dockge — which see the same stack from different angles —
-   * emit byte-identical keys and dedup onto one stack node. Preferred source
-   * is the compose working-directory path (`/opt/stacks/<project>`); the
-   * fallback is the bare compose project name. Both are host-scoped by
-   * prefixing the host so the same stack name on two hosts stays distinct.
-   * `None` = the provider can't attribute the workload to a stack.
+   * Canonical form is produced by [`TopologyClaim::normalize_service_identity`] so docker and dockge — which see the same stack from different angles — emit byte-identical keys and dedup onto one stack node. Preferred source is the compose working-directory path (`/opt/stacks/<project>`); the fallback is the bare compose project name. Both are host-scoped by prefixing the host so the same stack name on two hosts stays distinct. `None` = the provider can't attribute the workload to a stack.
    */
   service_identity?: string | null;
   /**
-   * Optional cheap service-role hint the provider derives from a well-known
-   * label (e.g. `orca.role`). The authoritative role comes from a runtime
-   * [`crate::service_identity::ServiceRegistration`], which overrides this at
-   * correlation time.
+   * Optional cheap service-role hint the provider derives from a well-known label (e.g. `orca.role`). The authoritative role comes from a runtime [`crate::service_identity::ServiceRegistration`], which overrides this at correlation time.
    */
   service_role?: string | null;
   /**
-   * Normalized runtime run-state, when the provider can observe it. Cross-
-   * provider vocabulary — providers map their native status onto it:
-   * `"running"` (docker `running`, PVE `running`), `"stopped"` (docker
-   * `exited`/`created`/`dead`, PVE `stopped`), `"paused"` (docker `paused`,
-   * PVE `paused`/`suspended`). `None` = the provider can't tell (e.g. the
-   * pmxcfs conf-reader sees config, not runtime), which the inventory layer
-   * renders as `Unknown` rather than assuming down.
+   * Normalized runtime run-state, when the provider can observe it. Cross- provider vocabulary — providers map their native status onto it: `"running"` (docker `running`, PVE `running`), `"stopped"` (docker `exited`/`created`/`dead`, PVE `stopped`), `"paused"` (docker `paused`, PVE `paused`/`suspended`). `None` = the provider can't tell (e.g. the pmxcfs conf-reader sees config, not runtime), which the inventory layer renders as `Unknown` rather than assuming down.
    */
   state?: string | null;
   /**
-   * Stable orca UUIDv7 for this claim, minted once by the source peer (the
-   * one holding the provider creds) and persisted in `identities::claim_identity`,
-   * keyed by the natural attributes (provider/provider_instance/kind/id).
-   * Every viewer of the tree uses this as the node id so they agree. Empty
-   * only from a pre-uuid reporter mid-rollout; the inventory layer guards.
+   * Stable orca UUIDv7 for this claim, minted once by the source peer (the one holding the provider creds) and persisted in `identities::claim_identity`, keyed by the natural attributes (provider/provider_instance/kind/id). Every viewer of the tree uses this as the node id so they agree. Empty only from a pre-uuid reporter mid-rollout; the inventory layer guards.
    */
   uuid?: string;
 };
 
 /**
- * Lean topology facts surfaced on the roster's `system.detail` and carried
- * through the mesh roster (`MeshPeerDto`/`MeshInstance`) so parent-inference,
- * cluster grouping, and host-card rendering work without fetching the fat
- * `SystemInfoReport`. Every field here is one the roster/topology consumers
- * actually read — the heavy host facts (hardware, processes, interfaces,
- * history, charts) live on `system.info.detail` and are never dialed on a
- * read path. Projected from a collected `SystemInfoReport` via `From`.
+ * Lean topology facts surfaced on the roster's `system.detail` and carried through the mesh roster (`MeshPeerDto`/`MeshInstance`) so parent-inference, cluster grouping, and host-card rendering work without fetching the fat `SystemInfoReport`. Every field here is one the roster/topology consumers actually read — the heavy host facts (hardware, processes, interfaces, history, charts) live on `system.info.detail` and are never dialed on a read path. Projected from a collected `SystemInfoReport` via `From`.
  */
 export type TopologyFacts = {
   /**
-   * Things this host claims to run (VMs/containers/LXCs). Each claim's
-   * `macs` is matched against peers' `macs` to build the topology tree.
+   * Things this host claims to run (VMs/containers/LXCs). Each claim's `macs` is matched against peers' `macs` to build the topology tree.
    */
   claims?: Array<TopologyClaim>;
   /**
@@ -5023,8 +4516,7 @@ export type TopologyFacts = {
    */
   hostname?: string | null;
   /**
-   * This host's interface MACs — the join key inference matches against
-   * other peers' claims.
+   * This host's interface MACs — the join key inference matches against other peers' claims.
    */
   macs?: Array<string>;
   /**
@@ -5032,8 +4524,7 @@ export type TopologyFacts = {
    */
   parent_kind?: string | null;
   /**
-   * Inferred parent peer id (mac-match on claims). Written by the mesh
-   * inference pass.
+   * Inferred parent peer id (mac-match on claims). Written by the mesh inference pass.
    */
   parent_peer_id?: string | null;
   primary_ipv4?: string | null;
@@ -5077,8 +4568,7 @@ export type Track = {
 export type TrackKind = 'video' | 'audio' | 'subtitle';
 
 /**
- * A `(kind, instance)` whose backup reported nothing new, so no slot was
- * committed.
+ * A `(kind, instance)` whose backup reported nothing new, so no slot was committed.
  */
 export type UnchangedBackup = {
   instance: string;
@@ -5107,8 +4597,7 @@ export type UpdateRowStatus =
   'up_to_date' | 'failed' | 'update_available' | 'updated' | 'blocked' | 'asleep' | 'unknown';
 
 /**
- * One concrete manifestation of a unit: a quality/format variant plus its tracks
- * and where it lives. A 4K copy and a 1080p copy are two variants of one unit.
+ * One concrete manifestation of a unit: a quality/format variant plus its tracks and where it lives. A 4K copy and a 1080p copy are two variants of one unit.
  */
 export type Variant = {
   /**
@@ -5134,11 +4623,17 @@ export type VaultStatus = {
   path: string;
 };
 
+export type VerifyTarget = {
+  error?: string | null;
+  matches?: boolean | null;
+  provider: string;
+  role: HolderRole;
+  setting?: string | null;
+  unitId: string;
+};
+
 /**
- * Single entry in the version-picker list. Tag is the GitHub release tag
- * (with or without `v` prefix as returned by GitHub). Callers compare `tag`
- * against the response's `current_version` to mark the running build — the
- * entry no longer carries a redundant `is_current` flag.
+ * Single entry in the version-picker list. Tag is the GitHub release tag (with or without `v` prefix as returned by GitHub). Callers compare `tag` against the response's `current_version` to mark the running build — the entry no longer carries a redundant `is_current` flag.
  */
 export type VersionEntry = {
   prerelease?: boolean;
@@ -5155,8 +4650,7 @@ export type VolumeReport = {
 };
 
 /**
- * One registered web-route path and who serves it. Surfaces contested paths so
- * the user can see e.g. "path `/` is served by peacock, contested by otherui".
+ * One registered web-route path and who serves it. Surfaces contested paths so the user can see e.g. "path `/` is served by peacock, contested by otherui".
  */
 export type WebRouteStatus = {
   /**
@@ -5164,8 +4658,7 @@ export type WebRouteStatus = {
    */
   activeOwner: string;
   /**
-   * Other providers that also claimed this exact path, set aside non-fatally
-   * until the user chooses. Empty when the path is uncontested.
+   * Other providers that also claimed this exact path, set aside non-fatally until the user chooses. Empty when the path is uncontested.
    */
   contenders: Array<string>;
   /**
@@ -5187,27 +4680,16 @@ export type MeshListOutputWritable = {
 };
 
 /**
- * Unified mesh-membership view. Every row carries a `state` discriminant so
- * callers see joined members, in-flight handshakes, and mDNS-discovered
- * candidates in one shape. Replaces the previous trio of `system.peer.list`,
- * `system.peer.discovery.list`, and `system.peer.handshake.list` (2026-05-28
- * consolidation).
+ * Unified mesh-membership view. Every row carries a `state` discriminant so callers see joined members, in-flight handshakes, and mDNS-discovered candidates in one shape. Replaces the previous trio of `system.peer.list`, `system.peer.discovery.list`, and `system.peer.handshake.list` (2026-05-28 consolidation).
  */
 export type MeshMemberWritable =
   | {
       /**
-       * Legacy single dial address. No longer serialized — every address now
-       * lives in `addresses` as an equal channel (there is no privileged
-       * "primary" address). Kept as a `serde(default)` inbound field so rosters
-       * from pre-collapse peers (which still send `addr`) still deserialize, and
-       * as an internal fallback until every peer advertises a full `addresses`
-       * snapshot. The shaping layer folds this value into `addresses` so nothing
-       * is lost when it stops being serialized.
+       * Legacy single dial address. No longer serialized — every address now lives in `addresses` as an equal channel (there is no privileged "primary" address). Kept as a `serde(default)` inbound field so rosters from pre-collapse peers (which still send `addr`) still deserialize, and as an internal fallback until every peer advertises a full `addresses` snapshot. The shaping layer folds this value into `addresses` so nothing is lost when it stops being serialized.
        */
       addr?: string;
       /**
-       * The system announced it is asleep. Nothing contacts it until it wakes,
-       * so `reachable` is left unset rather than reported as a failure.
+       * The system announced it is asleep. Nothing contacts it until it wakes, so `reachable` is left unset rather than reported as a failure.
        */
       asleep?: boolean;
       /**
@@ -5229,9 +4711,7 @@ export type MeshMemberWritable =
        */
       latency_ms?: number | null;
       /**
-       * True for the synthetic local-host row prepended to `system.list`. Remote
-       * peers are always false. Lets UIs flag "this is me" without string
-       * matching the hostname.
+       * True for the synthetic local-host row prepended to `system.list`. Remote peers are always false. Lets UIs flag "this is me" without string matching the hostname.
        */
       local?: boolean;
       /**
@@ -5244,21 +4724,15 @@ export type MeshMemberWritable =
       pinned_to?: string | null;
       port: number;
       /**
-       * Error string from the probe path (ping / runtime-spec / update-check).
-       * First failure wins so the UI has one line to surface.
+       * Error string from the probe path (ping / runtime-spec / update-check). First failure wins so the UI has one line to surface.
        */
       probe_error?: string | null;
       /**
-       * Bootstrap-pubkey fingerprint of this peer, as known to the responder.
-       * Propagated through roster sync so peers learned via intermediary can
-       * transitively pin the fp instead of arriving with `None` — without
-       * this, mesh/exec from a roster-synced peer is refused with "no pinned
-       * bootstrap key" forever after.
+       * Bootstrap-pubkey fingerprint of this peer, as known to the responder. Propagated through roster sync so peers learned via intermediary can transitively pin the fp instead of arriving with `None` — without this, mesh/exec from a roster-synced peer is refused with "no pinned bootstrap key" forever after.
        */
       pubkey_fp?: string | null;
       /**
-       * `mesh/ping` succeeded inside the fanout budget. `None` when probing was
-       * skipped (e.g. departed peers); `Some(false)` when the dial errored.
+       * `mesh/ping` succeeded inside the fanout budget. `None` when probing was skipped (e.g. departed peers); `Some(false)` when the dial errored.
        */
       reachable?: boolean | null;
       routes?: Routes & unknown;
@@ -5268,10 +4742,7 @@ export type MeshMemberWritable =
        */
       status: string;
       /**
-       * Lean topology facts (hostname/type/cluster/virt/macs/claims/primary IPs)
-       * projected from the peer's `system.detail`. Drives parent-inference,
-       * cluster grouping, and host-card rendering without the fat host snapshot
-       * (which lives on `system.info.detail`). `None` when the probe failed.
+       * Lean topology facts (hostname/type/cluster/virt/macs/claims/primary IPs) projected from the peer's `system.detail`. Drives parent-inference, cluster grouping, and host-card rendering without the fat host snapshot (which lives on `system.info.detail`). `None` when the probe failed.
        */
       system?: TopologyFacts | null;
       /**
@@ -5279,19 +4750,15 @@ export type MeshMemberWritable =
        */
       target?: string | null;
       /**
-       * True when an update is available for the peer (and not blocked by
-       * `pinned_to`).
+       * True when an update is available for the peer (and not blocked by `pinned_to`).
        */
       update_available?: boolean | null;
       /**
-       * Age in seconds of the last successful `system.update {}` probe against
-       * this peer. `None` until the periodic probe has succeeded at least
-       * once (or for the synthetic local-host row).
+       * Age in seconds of the last successful `system.update {}` probe against this peer. `None` until the periodic probe has succeeded at least once (or for the synthetic local-host row).
        */
       update_checked_secs?: number | null;
       /**
-       * Latest release tag visible to the peer on its channel. Pulled from
-       * `system.update-check`; `None` when the probe failed or timed out.
+       * Latest release tag visible to the peer on its channel. Pulled from `system.update-check`; `None` when the probe failed or timed out.
        */
       update_latest?: string | null;
       /**
@@ -5306,10 +4773,7 @@ export type MeshMemberWritable =
       addr: string;
       can_invite: boolean;
       /**
-       * mDNS-advertised membership: `"unclaimed"` or `"mesh:<mesh_id>"`. Named
-       * `discovery_state` (not `state`) so it doesn't collide with the
-       * `#[serde(tag = "state")]` discriminant on [`MeshMember`], which would
-       * otherwise clobber the `"discovered"` tag and break state filtering.
+       * mDNS-advertised membership: `"unclaimed"` or `"mesh:<mesh_id>"`. Named `discovery_state` (not `state`) so it doesn't collide with the `#[serde(tag = "state")]` discriminant on [`MeshMember`], which would otherwise clobber the `"discovered"` tag and break state filtering.
        */
       discovery_state: string;
       first_seen_at: number;
@@ -5330,8 +4794,7 @@ export type MeshSnapshotOutputWritable = {
    */
   candidates: Array<MeshCandidate>;
   /**
-   * `peer_id` → cluster name for every joined peer matched to a cluster
-   * via IP-first then hostname. Only matches included.
+   * `peer_id` → cluster name for every joined peer matched to a cluster via IP-first then hostname. Only matches included.
    */
   cluster_membership: {
     [key: string]: string;
@@ -5525,6 +4988,639 @@ export type AuthInviteStatusResponses = {
 };
 
 export type AuthInviteStatusResponse = AuthInviteStatusResponses[keyof AuthInviteStatusResponses];
+
+export type AccountCreateData = {
+  /**
+   * AccountCreateArgs
+   */
+  body: {
+    kind: AccountKind;
+    managed?: boolean;
+    name: string;
+    provider: string;
+    roles?: Array<string>;
+    secretRef: string;
+    tags?: Array<string>;
+    unitId: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.create';
+};
+
+export type AccountCreateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountCreateError = AccountCreateErrors[keyof AccountCreateErrors];
+
+export type AccountCreateResponses = {
+  /**
+   * Account
+   *
+   * Tool result
+   */
+  200: {
+    createdAt: number;
+    enabled: boolean;
+    id: string;
+    kind: AccountKind;
+    managed: boolean;
+    name: string;
+    provider: string;
+    roles: Array<string>;
+    secretRef: string;
+    state: AccountState;
+    tags: Array<string>;
+    unitId: string;
+    updatedAt: number;
+  };
+};
+
+export type AccountCreateResponse = AccountCreateResponses[keyof AccountCreateResponses];
+
+export type AccountDeleteData = {
+  /**
+   * AccountIdArgs
+   */
+  body: {
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.delete';
+};
+
+export type AccountDeleteErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountDeleteError = AccountDeleteErrors[keyof AccountDeleteErrors];
+
+export type AccountDeleteResponses = {
+  /**
+   * AccountDeleteOutput
+   *
+   * Tool result
+   */
+  200: {
+    deleted: boolean;
+    secretExists: boolean;
+    secretRef: string;
+  };
+};
+
+export type AccountDeleteResponse = AccountDeleteResponses[keyof AccountDeleteResponses];
+
+export type AccountDetailData = {
+  /**
+   * AccountIdArgs
+   */
+  body: {
+    id: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/account.detail';
+};
+
+export type AccountDetailErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountDetailError = AccountDetailErrors[keyof AccountDetailErrors];
+
+export type AccountDetailResponses = {
+  /**
+   * Account
+   *
+   * Tool result
+   */
+  200: {
+    createdAt: number;
+    enabled: boolean;
+    id: string;
+    kind: AccountKind;
+    managed: boolean;
+    name: string;
+    provider: string;
+    roles: Array<string>;
+    secretRef: string;
+    state: AccountState;
+    tags: Array<string>;
+    unitId: string;
+    updatedAt: number;
+  };
+};
+
+export type AccountDetailResponse = AccountDetailResponses[keyof AccountDetailResponses];
+
+export type AccountHolderCreateData = {
+  /**
+   * AccountHolderArgs
+   */
+  body: {
+    accountId: string;
+    consumerUnitId: string;
+    provider: string;
+    setting: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.holder.create';
+};
+
+export type AccountHolderCreateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountHolderCreateError = AccountHolderCreateErrors[keyof AccountHolderCreateErrors];
+
+export type AccountHolderCreateResponses = {
+  /**
+   * Holder
+   *
+   * Tool result
+   */
+  200: {
+    accountId: string;
+    consumerUnitId: string;
+    createdAt: number;
+    provider: string;
+    setting: string;
+  };
+};
+
+export type AccountHolderCreateResponse =
+  AccountHolderCreateResponses[keyof AccountHolderCreateResponses];
+
+export type AccountHolderDeleteData = {
+  /**
+   * AccountHolderArgs
+   */
+  body: {
+    accountId: string;
+    consumerUnitId: string;
+    provider: string;
+    setting: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.holder.delete';
+};
+
+export type AccountHolderDeleteErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountHolderDeleteError = AccountHolderDeleteErrors[keyof AccountHolderDeleteErrors];
+
+export type AccountHolderDeleteResponses = {
+  /**
+   * AccountHolderDeleteOutput
+   *
+   * Tool result
+   */
+  200: {
+    deleted: boolean;
+  };
+};
+
+export type AccountHolderDeleteResponse =
+  AccountHolderDeleteResponses[keyof AccountHolderDeleteResponses];
+
+export type AccountHolderListData = {
+  /**
+   * AccountHolderListArgs
+   */
+  body: {
+    accountId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/account.holder.list';
+};
+
+export type AccountHolderListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountHolderListError = AccountHolderListErrors[keyof AccountHolderListErrors];
+
+export type AccountHolderListResponses = {
+  /**
+   * AccountHolderListOutput
+   *
+   * Tool result
+   */
+  200: {
+    holders: Array<Holder>;
+  };
+};
+
+export type AccountHolderListResponse =
+  AccountHolderListResponses[keyof AccountHolderListResponses];
+
+export type AccountListData = {
+  /**
+   * AccountListArgs
+   */
+  body: {
+    cursor?: string | null;
+    kind?: AccountKind | null;
+    limit?: number | null;
+    tag?: string | null;
+    unitId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/account.list';
+};
+
+export type AccountListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountListError = AccountListErrors[keyof AccountListErrors];
+
+export type AccountListResponses = {
+  /**
+   * AccountListOutput
+   *
+   * Tool result
+   */
+  200: {
+    accounts: Array<Account>;
+    nextCursor?: string | null;
+    total?: number | null;
+  };
+};
+
+export type AccountListResponse = AccountListResponses[keyof AccountListResponses];
+
+export type AccountRecoverData = {
+  /**
+   * AccountIdArgs
+   */
+  body: {
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.recover';
+};
+
+export type AccountRecoverErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountRecoverError = AccountRecoverErrors[keyof AccountRecoverErrors];
+
+export type AccountRecoverResponses = {
+  /**
+   * AccountRotateReport
+   *
+   * Tool result
+   */
+  200: {
+    accountId: string;
+    failure?: RotateFailure | null;
+    name: string;
+    rollbackErrors?: Array<string>;
+    rotationId?: string | null;
+    secretRef: string;
+    status: RotateStatus;
+    targets: Array<RotateTarget>;
+    vaultRestored?: boolean | null;
+  };
+};
+
+export type AccountRecoverResponse = AccountRecoverResponses[keyof AccountRecoverResponses];
+
+export type AccountRotateData = {
+  /**
+   * AccountRotateArgs
+   */
+  body: {
+    id: string;
+    preview?: boolean;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.rotate';
+};
+
+export type AccountRotateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountRotateError = AccountRotateErrors[keyof AccountRotateErrors];
+
+export type AccountRotateResponses = {
+  /**
+   * AccountRotateReport
+   *
+   * Tool result
+   */
+  200: {
+    accountId: string;
+    failure?: RotateFailure | null;
+    name: string;
+    rollbackErrors?: Array<string>;
+    rotationId?: string | null;
+    secretRef: string;
+    status: RotateStatus;
+    targets: Array<RotateTarget>;
+    vaultRestored?: boolean | null;
+  };
+};
+
+export type AccountRotateResponse = AccountRotateResponses[keyof AccountRotateResponses];
+
+export type AccountRotationListData = {
+  /**
+   * AccountHolderListArgs
+   */
+  body: {
+    accountId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/account.rotation.list';
+};
+
+export type AccountRotationListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountRotationListError = AccountRotationListErrors[keyof AccountRotationListErrors];
+
+export type AccountRotationListResponses = {
+  /**
+   * AccountRotationListOutput
+   *
+   * Tool result
+   */
+  200: {
+    rotations: Array<Rotation>;
+  };
+};
+
+export type AccountRotationListResponse =
+  AccountRotationListResponses[keyof AccountRotationListResponses];
+
+export type AccountUpdateData = {
+  /**
+   * AccountUpdateArgs
+   */
+  body: {
+    enabled?: boolean | null;
+    id: string;
+    roles?: Array<string> | null;
+    tags?: Array<string> | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.update';
+};
+
+export type AccountUpdateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountUpdateError = AccountUpdateErrors[keyof AccountUpdateErrors];
+
+export type AccountUpdateResponses = {
+  /**
+   * Account
+   *
+   * Tool result
+   */
+  200: {
+    createdAt: number;
+    enabled: boolean;
+    id: string;
+    kind: AccountKind;
+    managed: boolean;
+    name: string;
+    provider: string;
+    roles: Array<string>;
+    secretRef: string;
+    state: AccountState;
+    tags: Array<string>;
+    unitId: string;
+    updatedAt: number;
+  };
+};
+
+export type AccountUpdateResponse = AccountUpdateResponses[keyof AccountUpdateResponses];
+
+export type AccountVerifyData = {
+  /**
+   * AccountIdArgs
+   */
+  body: {
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.verify';
+};
+
+export type AccountVerifyErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type AccountVerifyError = AccountVerifyErrors[keyof AccountVerifyErrors];
+
+export type AccountVerifyResponses = {
+  /**
+   * AccountVerifyReport
+   *
+   * Tool result
+   */
+  200: {
+    accountId: string;
+    inSync: boolean;
+    name: string;
+    secretRef: string;
+    targets: Array<VerifyTarget>;
+  };
+};
+
+export type AccountVerifyResponse = AccountVerifyResponses[keyof AccountVerifyResponses];
 
 export type ActionCompleteData = {
   /**
@@ -5884,8 +5980,7 @@ export type AuthInviteCreateData = {
    */
   body: {
     /**
-     * Network-access provider for the invitee's devices, e.g. `tailscale`.
-     * Stored; provisioning is not available yet.
+     * Network-access provider for the invitee's devices, e.g. `tailscale`. Stored; provisioning is not available yet.
      */
     deviceProvider?: string | null;
     /**
@@ -5897,8 +5992,7 @@ export type AuthInviteCreateData = {
      */
     expiresIn?: string | null;
     /**
-     * Grant catalog id to give the invitee, e.g. `role:user`. Repeatable;
-     * exactly one role grant is required and nothing else is implied.
+     * Grant catalog id to give the invitee, e.g. `role:user`. Repeatable; exactly one role grant is required and nothing else is implied.
      */
     grants: Array<string>;
     /**
@@ -5910,8 +6004,7 @@ export type AuthInviteCreateData = {
      */
     note?: string | null;
     /**
-     * Email address or E.164 phone number to deliver the link to. Stored;
-     * delivery is not available yet.
+     * Email address or E.164 phone number to deliver the link to. Stored; delivery is not available yet.
      */
     sendTo?: string | null;
   };
@@ -5958,9 +6051,7 @@ export type AuthInviteCreateResponses = {
     grants: Array<GrantPreview>;
     id: string;
     /**
-     * `<web.public_url>/signup#invite=<token>`, returned exactly once. The
-     * token rides in the fragment so it never reaches a server log. A bare
-     * path when `web.public_url` is unset.
+     * `<web.public_url>/signup#invite=<token>`, returned exactly once. The token rides in the fragment so it never reaches a server log. A bare path when `web.public_url` is unset.
      */
     link: string;
     maxUses: number;
@@ -6073,16 +6164,11 @@ export type AuthLoginData = {
    */
   body: {
     /**
-     * Password. Omit alongside `username` for the browser flow. When
-     * supplied directly, prefer stdin to keep credentials out of shell
-     * history.
+     * Password. Omit alongside `username` for the browser flow. When supplied directly, prefer stdin to keep credentials out of shell history.
      */
     password?: string | null;
     /**
-     * Operator username (matches the web `users` table). Omit both
-     * `username` and `password` to launch the browser flow: the CLI opens
-     * `/signin`, you sign in, and the resulting session is mirrored back
-     * to `$ORCA_HOME/session` automatically.
+     * Operator username (matches the web `users` table). Omit both `username` and `password` to launch the browser flow: the CLI opens `/signin`, you sign in, and the resulting session is mirrored back to `$ORCA_HOME/session` automatically.
      */
     username?: string | null;
   };
@@ -6330,10 +6416,7 @@ export type AuthTokenCreateData = {
    */
   body: {
     /**
-     * Data-mutation opt-in. Grants a non-admin (`read`) token the ability to
-     * invoke `DATA_MUTATION` tools (writes against managed systems) that would
-     * otherwise require admin — without unlocking control-plane admin tools.
-     * Default false. Meaningless on an `admin` token (admin already passes).
+     * Data-mutation opt-in. Grants a non-admin (`read`) token the ability to invoke `DATA_MUTATION` tools (writes against managed systems) that would otherwise require admin — without unlocking control-plane admin tools. Default false. Meaningless on an `admin` token (admin already passes).
      */
     canMutate?: boolean;
     /**
@@ -6386,8 +6469,7 @@ export type AuthTokenCreateResponses = {
     id: string;
     name: string;
     /**
-     * Plaintext bearer token — returned exactly once. Store it now; it is
-     * unrecoverable from the DB.
+     * Plaintext bearer token — returned exactly once. Store it now; it is unrecoverable from the DB.
      */
     token: string;
   };
@@ -6549,13 +6631,11 @@ export type AuthTrustedProxiesUpdateData = {
    */
   body: {
     /**
-     * Required when any entry lies outside private, loopback or link-local
-     * space. Recorded in the audit log.
+     * Required when any entry lies outside private, loopback or link-local space. Recorded in the audit log.
      */
     allowPublic?: boolean;
     /**
-     * Comma-separated proxy addresses or CIDR ranges whose
-     * `X-Forwarded-For` is believed. Empty trusts no proxy.
+     * Comma-separated proxy addresses or CIDR ranges whose `X-Forwarded-For` is believed. Empty trusts no proxy.
      */
     value: string;
   };
@@ -6659,13 +6739,9 @@ export type BackupDetailData = {
     /**
      * INTERNAL. Answer for this system only, skipping the mesh fan-out.
      *
-     * Not a CLI flag and not something an operator selects — `#[arg(skip)]`
-     * keeps it off the surface entirely, which is the point: `peer` and
-     * "which host" are transport concerns that must stay under the hood.
+     * Not a CLI flag and not something an operator selects — `#[arg(skip)]` keeps it off the surface entirely, which is the point: `peer` and "which host" are transport concerns that must stay under the hood.
      *
-     * It exists because the fan-out dispatches `backup.detail` to each
-     * system, and without it every recipient would fan out in turn — an
-     * exponential storm across the mesh instead of one round of calls.
+     * It exists because the fan-out dispatches `backup.detail` to each system, and without it every recipient would fan out in turn — an exponential storm across the mesh instead of one round of calls.
      */
     localOnly?: boolean;
     view?: BackupDetailView & unknown;
@@ -6725,9 +6801,7 @@ export type BackupListData = {
      */
     limit?: number | null;
     /**
-     * INTERNAL. Answer for this system only. Not an operator-facing flag —
-     * see `BackupDetailArgs::local_only`; it terminates the fan-out at one
-     * hop so one `backup list` does not storm the mesh.
+     * INTERNAL. Answer for this system only. Not an operator-facing flag — see `BackupDetailArgs::local_only`; it terminates the fan-out at one hop so one `backup list` does not storm the mesh.
      */
     localOnly?: boolean;
   };
@@ -6769,9 +6843,7 @@ export type BackupListResponses = {
      */
     nextCursor?: string | null;
     /**
-     * Systems that could not be asked. Non-empty means a restore is choosing
-     * from an INCOMPLETE set — the backup you want may exist on a host that
-     * was never reached.
+     * Systems that could not be asked. Non-empty means a restore is choosing from an INCOMPLETE set — the backup you want may exist on a host that was never reached.
      */
     systemErrors?: Array<string>;
     /**
@@ -6789,13 +6861,11 @@ export type BackupRestoreData = {
    */
   body: {
     /**
-     * Restore the latest backup without naming an id. The explicit
-     * acknowledgement that makes a no-`--id` restore run.
+     * Restore the latest backup without naming an id. The explicit acknowledgement that makes a no-`--id` restore run.
      */
     approveAll?: boolean;
     /**
-     * The backup id to restore (from `backup.list`), or `latest`. REQUIRED for
-     * MCP/REST; on the CLI you may instead pass `--approve-all`.
+     * The backup id to restore (from `backup.list`), or `latest`. REQUIRED for MCP/REST; on the CLI you may instead pass `--approve-all`.
      */
     id?: string | null;
     /**
@@ -6807,9 +6877,7 @@ export type BackupRestoreData = {
      */
     kind?: string;
     /**
-     * INTERNAL. Restore on this system only — set by the routing hop once the
-     * holder has been resolved. Not an operator-facing flag: a restore is
-     * addressed by BACKUP ID, and finding its host is orca's problem.
+     * INTERNAL. Restore on this system only — set by the routing hop once the holder has been resolved. Not an operator-facing flag: a restore is addressed by BACKUP ID, and finding its host is orca's problem.
      */
     localOnly?: boolean;
   };
@@ -6844,8 +6912,7 @@ export type BackupRestoreResponses = {
   /**
    * BackupRestoreOutput
    *
-   * The outcome of a restore call: either it ran, or it refused pending a
-   * selection and returned the choices.
+   * The outcome of a restore call: either it ran, or it refused pending a selection and returned the choices.
    */
   200:
     | {
@@ -6867,8 +6934,7 @@ export type BackupRunData = {
    */
   body: {
     /**
-     * Back up EVERY registered kind. Opt-in: with neither `--kind` nor `--all`,
-     * the run refuses and lists the kinds so a caller chooses explicitly.
+     * Back up EVERY registered kind. Opt-in: with neither `--kind` nor `--all`, the run refuses and lists the kinds so a caller chooses explicitly.
      */
     all?: boolean;
     /**
@@ -6880,8 +6946,7 @@ export type BackupRunData = {
      */
     kind?: string | null;
     /**
-     * INTERNAL. Run on this system only. Not an operator-facing flag — see
-     * `BackupDetailArgs::local_only`. It terminates the fan-out at one hop.
+     * INTERNAL. Run on this system only. Not an operator-facing flag — see `BackupDetailArgs::local_only`. It terminates the fan-out at one hop.
      */
     localOnly?: boolean;
   };
@@ -6928,9 +6993,7 @@ export type BackupRunResponses = {
      */
     produced: Array<BackupRecord>;
     /**
-     * Systems that could not be asked to run. Distinct from `errors`: those
-     * are backups that were ATTEMPTED and failed, these were never started
-     * at all, and an operator must be able to tell those apart.
+     * Systems that could not be asked to run. Distinct from `errors`: those are backups that were ATTEMPTED and failed, these were never started at all, and an operator must be able to tell those apart.
      */
     systemErrors?: Array<string>;
     /**
@@ -6952,14 +7015,11 @@ export type BackupSyncData = {
    */
   body: {
     /**
-     * One instance to sync. Omit for every instance the kind advertises here
-     * plus every instance already present in the kind's targets, so a host
-     * pulls instances it has never backed up.
+     * One instance to sync. Omit for every instance the kind advertises here plus every instance already present in the kind's targets, so a host pulls instances it has never backed up.
      */
     instance?: string | null;
     /**
-     * Kind to sync (e.g. `game-saves`). Only kinds that advertise `syncable`
-     * are accepted; `host` never is.
+     * Kind to sync (e.g. `game-saves`). Only kinds that advertise `syncable` are accepted; `host` never is.
      */
     kind?: string;
   };
@@ -7218,8 +7278,7 @@ export type ConfigSourceApplyResponses = {
   /**
    * NotImplementedOutput
    *
-   * Output shape for the not-yet-implemented verbs. These verbs always error;
-   * the typed struct keeps the OpenAPI surface free of opaque JSON.
+   * Output shape for the not-yet-implemented verbs. These verbs always error; the typed struct keeps the OpenAPI surface free of opaque JSON.
    */
   200: {
     detail: string;
@@ -7298,8 +7357,7 @@ export type ConfigSourceDiffResponses = {
      */
     toChange: Array<RowRef>;
     /**
-     * Live authoritative rows (owned, non-replica) with no repo counterpart →
-     * REPORTED as removable. Never executed in this slice.
+     * Live authoritative rows (owned, non-replica) with no repo counterpart → REPORTED as removable. Never executed in this slice.
      */
     toDelete: Array<RowRef>;
   };
@@ -7345,8 +7403,7 @@ export type ConfigSourcePullResponses = {
   /**
    * NotImplementedOutput
    *
-   * Output shape for the not-yet-implemented verbs. These verbs always error;
-   * the typed struct keeps the OpenAPI surface free of opaque JSON.
+   * Output shape for the not-yet-implemented verbs. These verbs always error; the typed struct keeps the OpenAPI surface free of opaque JSON.
    */
   200: {
     detail: string;
@@ -7394,8 +7451,7 @@ export type ConfigSourcePushResponses = {
   /**
    * NotImplementedOutput
    *
-   * Output shape for the not-yet-implemented verbs. These verbs always error;
-   * the typed struct keeps the OpenAPI surface free of opaque JSON.
+   * Output shape for the not-yet-implemented verbs. These verbs always error; the typed struct keeps the OpenAPI surface free of opaque JSON.
    */
   200: {
     detail: string;
@@ -7520,8 +7576,7 @@ export type ConfigSourceSyncResponses = {
   /**
    * NotImplementedOutput
    *
-   * Output shape for the not-yet-implemented verbs. These verbs always error;
-   * the typed struct keeps the OpenAPI surface free of opaque JSON.
+   * Output shape for the not-yet-implemented verbs. These verbs always error; the typed struct keeps the OpenAPI surface free of opaque JSON.
    */
   200: {
     detail: string;
@@ -7537,8 +7592,7 @@ export type ConfigUpsertData = {
    */
   body: {
     /**
-     * Owning system id. Defaults to this host. Must equal this host until
-     * cross-host routing lands (§3.3).
+     * Owning system id. Defaults to this host. Must equal this host until cross-host routing lands (§3.3).
      */
     host?: string | null;
     /**
@@ -7601,8 +7655,7 @@ export type ContainerCreateData = {
      */
     action?: ContainerCreateAction | null;
     /**
-     * Command + args to run inside the container, e.g. `--cmd sh --cmd -c
-     * --cmd "echo hi"`. The first element is the program.
+     * Command + args to run inside the container, e.g. `--cmd sh --cmd -c --cmd "echo hi"`. The first element is the program.
      */
     cmd?: Array<string>;
     /**
@@ -7610,8 +7663,7 @@ export type ContainerCreateData = {
      */
     id?: string;
     /**
-     * Which runtime owns the container. Optional when only one runtime is
-     * present on the host.
+     * Which runtime owns the container. Optional when only one runtime is present on the host.
      */
     runtime?: string | null;
     /**
@@ -7650,10 +7702,7 @@ export type ContainerCreateResponses = {
   /**
    * ContainerExecOutput
    *
-   * Result of a one-shot [`RuntimeAdapter::exec`]: the captured streams plus the
-   * command's exit status. `stdout`/`stderr` are best-effort UTF-8 (lossy);
-   * `exit_code` is `None` only when the runtime couldn't report one (e.g. the
-   * process was still attached when the stream closed).
+   * Result of a one-shot [`RuntimeAdapter::exec`]: the captured streams plus the command's exit status. `stdout`/`stderr` are best-effort UTF-8 (lossy); `exit_code` is `None` only when the runtime couldn't report one (e.g. the process was still attached when the stream closed).
    */
   200: {
     /**
@@ -7679,17 +7728,13 @@ export type ContainerDetailData = {
      */
     id?: string;
     /**
-     * Which runtime owns the container. Optional when only one runtime is
-     * present on the host.
+     * Which runtime owns the container. Optional when only one runtime is present on the host.
      */
     runtime?: string | null;
     /**
-     * The system this container lives on, by id or display name. Optional:
-     * orca finds the owner itself when this is omitted. Pass it to skip the
-     * search, or to disambiguate an id that exists on more than one system.
+     * The system this container lives on, by id or display name. Optional: orca finds the owner itself when this is omitted. Pass it to skip the search, or to disambiguate an id that exists on more than one system.
      *
-     * Naming the system is addressing the container precisely, not choosing
-     * where to run (#647).
+     * Naming the system is addressing the container precisely, not choosing where to run (#647).
      */
     system?: string | null;
     /**
@@ -7746,18 +7791,13 @@ export type ContainerListData = {
    */
   body: {
     /**
-     * Include stopped / exited / dead containers in addition to running.
-     * Defaults to true — the reconciler's whole point is acting on
-     * non-running rows.
+     * Include stopped / exited / dead containers in addition to running. Defaults to true — the reconciler's whole point is acting on non-running rows.
      */
     all?: boolean | null;
     /**
-     * Report containers across EVERY system in the mesh. Each row already
-     * carries the system it lives on.
+     * Report containers across EVERY system in the mesh. Each row already carries the system it lives on.
      *
-     * Opt-in, not the default: this fans out live to every system, which is
-     * exactly what the hot read paths are barred from doing. A caller that
-     * wants the fleet picture asks for it.
+     * Opt-in, not the default: this fans out live to every system, which is exactly what the hot read paths are barred from doing. A caller that wants the fleet picture asks for it.
      */
     allSystems?: boolean | null;
     /**
@@ -7769,17 +7809,13 @@ export type ContainerListData = {
      */
     limit?: number | null;
     /**
-     * Restrict to one runtime. When unset, every detected runtime on this
-     * host contributes rows.
+     * Restrict to one runtime. When unset, every detected runtime on this host contributes rows.
      */
     runtime?: string | null;
     /**
-     * Report the containers belonging to ONE system, by its id (the stable
-     * machine id) or its display name. Omit for this system.
+     * Report the containers belonging to ONE system, by its id (the stable machine id) or its display name. Omit for this system.
      *
-     * The system is the RESOURCE this names — "baldur's containers" — never a
-     * host selector. orca resolves the id to a route internally; the caller
-     * never says where to run (#647).
+     * The system is the RESOURCE this names — "baldur's containers" — never a host selector. orca resolves the id to a route internally; the caller never says where to run (#647).
      */
     system?: string | null;
   };
@@ -7813,14 +7849,11 @@ export type ContainerListResponses = {
    */
   200: {
     /**
-     * Per-adapter failure rows. An adapter that errors during `list()` does
-     * not fail the whole tool — its kind + error message land here so the
-     * caller sees the partial picture explicitly.
+     * Per-adapter failure rows. An adapter that errors during `list()` does not fail the whole tool — its kind + error message land here so the caller sees the partial picture explicitly.
      */
     adapterErrors?: Array<AdapterListError>;
     /**
-     * Container rows aggregated across every registered adapter on this
-     * host, sorted by `(host, name)`.
+     * Container rows aggregated across every registered adapter on this host, sorted by `(host, name)`.
      */
     containers: Array<Container>;
     /**
@@ -7832,10 +7865,7 @@ export type ContainerListResponses = {
      */
     runtimes: Array<string>;
     /**
-     * Systems that could not be asked during an `--all-systems` fan-out, one
-     * entry each. Recorded, never fatal: a fleet view missing one host is
-     * still worth having, but only if it says which host is missing. An empty
-     * list on a fan-out means every system answered.
+     * Systems that could not be asked during an `--all-systems` fan-out, one entry each. Recorded, never fatal: a fleet view missing one host is still worth having, but only if it says which host is missing. An empty list on a fan-out means every system answered.
      */
     systemErrors?: Array<string>;
     /**
@@ -7843,8 +7873,7 @@ export type ContainerListResponses = {
      */
     total?: number | null;
     /**
-     * True when some system's answer was capped, so the fleet view is
-     * incomplete.
+     * True when some system's answer was capped, so the fleet view is incomplete.
      */
     truncated?: boolean;
   };
@@ -7939,9 +7968,7 @@ export type ContainerUpdateData = {
   /**
    * ContainerUpdateArgs
    *
-   * Arguments for `container.update`. Fields are validated per action: `runtime`
-   * alone (optional) for `reconcile`/`reconcile_dry`; `(host, runtime,
-   * container_id)` all required for `unhold`/`unwedge`.
+   * Arguments for `container.update`. Fields are validated per action: `runtime` alone (optional) for `reconcile`/`reconcile_dry`; `(host, runtime, container_id)` all required for `unhold`/`unwedge`.
    */
   body: {
     /**
@@ -7949,8 +7976,7 @@ export type ContainerUpdateData = {
      */
     action?: ContainerUpdateAction | null;
     /**
-     * Runtime-native container id (docker id, lxc vmid as a string). Required
-     * for `unhold`/`unwedge`.
+     * Runtime-native container id (docker id, lxc vmid as a string). Required for `unhold`/`unwedge`.
      */
     containerId?: string | null;
     /**
@@ -7958,9 +7984,7 @@ export type ContainerUpdateData = {
      */
     host?: string | null;
     /**
-     * Runtime kind (`docker`, `lxc`, `podman`, `nspawn`). For reconcile it
-     * filters adapters (omit = all); for unhold/unwedge it is required and
-     * names the target record.
+     * Runtime kind (`docker`, `lxc`, `podman`, `nspawn`). For reconcile it filters adapters (omit = all); for unhold/unwedge it is required and names the target record.
      */
     runtime?: string | null;
   };
@@ -8285,8 +8309,7 @@ export type FilesReadData = {
    */
   body: {
     /**
-     * `"llm"` strips decorative markdown to reduce tokens. `"raw"` returns
-     * bytes as base64 (binary support is v2). Default: plain text.
+     * `"llm"` strips decorative markdown to reduce tokens. `"raw"` returns bytes as base64 (binary support is v2). Default: plain text.
      */
     format?: string | null;
     /**
@@ -8495,10 +8518,7 @@ export type FilesUpdateData = {
      */
     addIgnorePattern?: string | null;
     /**
-     * Write the file even if the content does not parse as the format its
-     * extension declares. The escape hatch for repairing an already-broken
-     * file through an intermediate state; the forced write is logged at WARN
-     * and said so in the result.
+     * Write the file even if the content does not parse as the format its extension declares. The escape hatch for repairing an already-broken file through an intermediate state; the forced write is logged at WARN and said so in the result.
      */
     allowUnparseable?: boolean;
     content?: string | null;
@@ -8508,8 +8528,7 @@ export type FilesUpdateData = {
     path?: string | null;
     registerRootDescription?: string | null;
     /**
-     * Register/update a root: provide `register_root_name` + `register_root_path`
-     * (+ optional `register_root_description`).
+     * Register/update a root: provide `register_root_name` + `register_root_path` (+ optional `register_root_description`).
      */
     registerRootName?: string | null;
     registerRootPath?: string | null;
@@ -8560,18 +8579,15 @@ export type GuestExecData = {
    */
   body: {
     /**
-     * Command + args to run inside the guest. `argv[0]` must be on the
-     * lxc-exec allowlist or the seam refuses it.
+     * Command + args to run inside the guest. `argv[0]` must be on the lxc-exec allowlist or the seam refuses it.
      */
     argv?: Array<string>;
     /**
-     * Target guest id (a Proxmox vmid — LXC or VM; the backend is chosen from
-     * the unit registry's kind for this id).
+     * Target guest id (a Proxmox vmid — LXC or VM; the backend is chosen from the unit registry's kind for this id).
      */
     id?: string;
     /**
-     * PVE node within the scope. For an LXC, the orca member of that name runs
-     * the request; omitted, this host does.
+     * PVE node within the scope. For an LXC, the orca member of that name runs the request; omitted, this host does.
      */
     node?: string | null;
     /**
@@ -8618,8 +8634,7 @@ export type GuestExecResponses = {
    */
   200: {
     /**
-     * Process exit code, when it terminated normally. `None` if it was killed by
-     * a signal (see [`signal`](ExecOutput::signal)) or timed out before exiting.
+     * Process exit code, when it terminated normally. `None` if it was killed by a signal (see [`signal`](ExecOutput::signal)) or timed out before exiting.
      */
     exitCode?: number | null;
     /**
@@ -8643,8 +8658,7 @@ export type GuestExecResponses = {
      */
     stdoutTruncated?: boolean;
     /**
-     * The deadline elapsed before the process exited; output is whatever was
-     * captured up to that point and `exit_code` is `None`.
+     * The deadline elapsed before the process exited; output is whatever was captured up to that point and `exit_code` is `None`.
      */
     timedOut?: boolean;
   };
@@ -8716,19 +8730,15 @@ export type GuestWriteFileData = {
    */
   body: {
     /**
-     * Push the bytes even if they do not parse as the format `path`'s extension
-     * declares. The escape hatch for repairing an already-corrupt file with an
-     * intermediate state; every use is logged at WARN with the parse error.
+     * Push the bytes even if they do not parse as the format `path`'s extension declares. The escape hatch for repairing an already-corrupt file with an intermediate state; every use is logged at WARN with the parse error.
      */
     allowUnparseable?: boolean;
     /**
-     * File contents. Slice-2 CLI surface takes UTF-8 text mapped to bytes; a
-     * future slice can add a base64/`@file` form for binary/secret payloads.
+     * File contents. Slice-2 CLI surface takes UTF-8 text mapped to bytes; a future slice can add a base64/`@file` form for binary/secret payloads.
      */
     contents?: string;
     /**
-     * Target guest id (a Proxmox vmid — LXC or VM; the backend is chosen from
-     * the unit registry's kind for this id).
+     * Target guest id (a Proxmox vmid — LXC or VM; the backend is chosen from the unit registry's kind for this id).
      */
     id?: string;
     /**
@@ -8736,8 +8746,7 @@ export type GuestWriteFileData = {
      */
     mode?: string | null;
     /**
-     * PVE node within the scope. For an LXC, the orca member of that name runs
-     * the request; omitted, this host does.
+     * PVE node within the scope. For an LXC, the orca member of that name runs the request; omitted, this host does.
      */
     node?: string | null;
     /**
@@ -8845,8 +8854,7 @@ export type IdentityPrivilegeAuditResponses = {
      */
     rules: Array<PrivilegeRule>;
     /**
-     * Files that exist but could not be read (usually `0440 root:root` while the
-     * daemon runs unprivileged). Coverage is PARTIAL whenever this is non-empty.
+     * Files that exist but could not be read (usually `0440 root:root` while the daemon runs unprivileged). Coverage is PARTIAL whenever this is non-empty.
      */
     unreadable: Array<string>;
   };
@@ -8977,8 +8985,7 @@ export type MediaDetailData = {
      */
     mediaType?: string;
     /**
-     * Resolve reachable URL + orca-managed credentials for this user, so a device
-     * can be set up. Omit to just list the servers.
+     * Resolve reachable URL + orca-managed credentials for this user, so a device can be set up. Omit to just list the servers.
      */
     user?: string | null;
   };
@@ -9012,14 +9019,12 @@ export type MediaDetailResponses = {
    */
   200: {
     /**
-     * Acquirers registered for this type — capability, not fact. Empty is a
-     * legitimate answer (nothing registered yet), never an error.
+     * Acquirers registered for this type — capability, not fact. Empty is a legitimate answer (nothing registered yet), never an error.
      */
     downloadedBy: Array<MediaProvider>;
     mediaType: string;
     /**
-     * Servers registered for this type. Multi-provider is normal (tv is served
-     * by BOTH plex and jellyfin).
+     * Servers registered for this type. Multi-provider is normal (tv is served by BOTH plex and jellyfin).
      */
     servedBy: Array<ServedByEntry>;
   };
@@ -9092,13 +9097,11 @@ export type MediaUnitDetailData = {
    */
   body: {
     /**
-     * External id as `<source>:<id>` (`imdb:tt0133093`, `asin:B0785PYZQ4`) — the
-     * pair the merge indexes on. There is no synthetic stable unit id.
+     * External id as `<source>:<id>` (`imdb:tt0133093`, `asin:B0785PYZQ4`) — the pair the merge indexes on. There is no synthetic stable unit id.
      */
     id?: string;
     /**
-     * Narrow the fan-out to one media type. Optional; also disambiguates an id
-     * reused across types.
+     * Narrow the fan-out to one media type. Optional; also disambiguates an id reused across types.
      */
     mediaType?: string | null;
   };
@@ -9132,8 +9135,7 @@ export type MediaUnitDetailResponses = {
    */
   200: {
     /**
-     * Non-fatal per-backend errors gathering unit views — the unit may be a
-     * partial picture if a server was unreachable.
+     * Non-fatal per-backend errors gathering unit views — the unit may be a partial picture if a server was unreachable.
      */
     errors?: Array<MediaUnitError>;
     unit: MediaUnit;
@@ -9210,13 +9212,11 @@ export type MediaUnitRescanData = {
    */
   body: {
     /**
-     * What happened: `replaced` (PROPER/REPACK upgrade), `renamed`, `deleted`,
-     * `added`. Inferred from which paths were supplied when omitted.
+     * What happened: `replaced` (PROPER/REPACK upgrade), `renamed`, `deleted`, `added`. Inferred from which paths were supplied when omitted.
      */
     change?: string | null;
     /**
-     * External id as `<source>:<id>` (`tvdb:121361`). Repeatable. The locator for
-     * identity-keyed servers; omit if you only know paths.
+     * External id as `<source>:<id>` (`tvdb:121361`). Repeatable. The locator for identity-keyed servers; omit if you only know paths.
      */
     id?: Array<string>;
     /**
@@ -9228,8 +9228,7 @@ export type MediaUnitRescanData = {
      */
     newPath?: string | null;
     /**
-     * Path the item had BEFORE the mutation — the string stale library rows still
-     * hold, so it is what a path-keyed server matches on.
+     * Path the item had BEFORE the mutation — the string stale library rows still hold, so it is what a path-keyed server matches on.
      */
     oldPath?: string | null;
     /**
@@ -9273,9 +9272,7 @@ export type MediaUnitRescanResponses = {
   200: {
     mediaType: string;
     /**
-     * One row per server that was asked, successes and failures alike. Empty is
-     * a legitimate answer: no registered server for this type advertises
-     * `rescan` yet.
+     * One row per server that was asked, successes and failures alike. Empty is a legitimate answer: no registered server for this type advertises `rescan` yet.
      */
     results: Array<RescanOutcome>;
     target: RescanTarget & unknown;
@@ -9340,14 +9337,11 @@ export type ModelCreateData = {
    */
   body: {
     /**
-     * API key stored in the encrypted orca DB. Only meaningful for
-     * `anthropic`; ignored for local providers and claude-code.
+     * API key stored in the encrypted orca DB. Only meaningful for `anthropic`; ignored for local providers and claude-code.
      */
     apiKey?: string | null;
     /**
-     * Required for lmstudio/ollama; rejected for anthropic/claude-code. A URL,
-     * or `member://<system-id>:<port>[/<path>]` for a server on a mesh member,
-     * which is woken for the request when its `wakeFor` policy allows `model`.
+     * Required for lmstudio/ollama; rejected for anthropic/claude-code. A URL, or `member://<system-id>:<port>[/<path>]` for a server on a mesh member, which is woken for the request when its `wakeFor` policy allows `model`.
      */
     endpoint?: string | null;
     /**
@@ -9359,8 +9353,7 @@ export type ModelCreateData = {
      */
     isDefault: boolean;
     /**
-     * Provider-specific model name (e.g. "claude-opus-4-7", "llama3:70b").
-     * Empty allowed for claude-code (no upstream model).
+     * Provider-specific model name (e.g. "claude-opus-4-7", "llama3:70b"). Empty allowed for claude-code (no upstream model).
      */
     modelName: string;
     /**
@@ -9493,8 +9486,7 @@ export type ModelDetailResponses = {
    */
   200: {
     /**
-     * True when an API key is stored for this model. The key value is
-     * never returned; callers see only presence.
+     * True when an API key is stored for this model. The key value is never returned; callers see only presence.
      */
     apiKeyInDb: boolean;
     apiKeyMasked?: string | null;
@@ -9630,8 +9622,7 @@ export type ModelUpdateResponses = {
    */
   200: {
     /**
-     * True when an API key is stored for this model. The key value is
-     * never returned; callers see only presence.
+     * True when an API key is stored for this model. The key value is never returned; callers see only presence.
      */
     apiKeyInDb: boolean;
     apiKeyMasked?: string | null;
@@ -10106,8 +10097,7 @@ export type NotifyCreateData = {
      */
     body?: string | null;
     /**
-     * `send`: event class — `heartbeat`|`drift`|`rotation`|`lifecycle`|`alert`|
-     * `approval`. Defaults to `alert`.
+     * `send`: event class — `heartbeat`|`drift`|`rotation`|`lifecycle`|`alert`| `approval`. Defaults to `alert`.
      */
     class?: string | null;
     /**
@@ -10203,8 +10193,7 @@ export type NotifyListData = {
      */
     limit?: number | null;
     /**
-     * Filter by lifecycle state: `active` | `dismissed` | `suppressed`.
-     * Omit for all states.
+     * Filter by lifecycle state: `active` | `dismissed` | `suppressed`. Omit for all states.
      */
     state?: string | null;
   };
@@ -10431,29 +10420,23 @@ export type PluginCreateData = {
   body: {
     action: PluginCreateAction & unknown;
     /**
-     * `install` with `--name`: accept a release published without a
-     * `.minisig` signature. Development builds only.
+     * `install` with `--name`: accept a release published without a `.minisig` signature. Development builds only.
      */
     allowUnsigned?: boolean;
     /**
-     * `invoke`: argument object forwarded verbatim to the plugin verb. On the
-     * CLI, pass a JSON object string (`--args '{"node":"frigg"}'`).
+     * `invoke`: argument object forwarded verbatim to the plugin verb. On the CLI, pass a JSON object string (`--args '{"node":"frigg"}'`).
      */
     args?: unknown;
     /**
-     * `install`: apply it. Omitted or false returns an ExecutionPlan and
-     * installs nothing. Ignored by `invoke`: the plugin verb gates itself, so
-     * pass its own opt-in inside `args`.
+     * `install`: apply it. Omitted or false returns an ExecutionPlan and installs nothing. Ignored by `invoke`: the plugin verb gates itself, so pass its own opt-in inside `args`.
      */
     execute?: boolean;
     /**
-     * `install`: absolute path to an executable plugin to **sideload**. Needs
-     * `name`; without it the file is only probed.
+     * `install`: absolute path to an executable plugin to **sideload**. Needs `name`; without it the file is only probed.
      */
     file?: string | null;
     /**
-     * `install`: the plugin's name — the catalog entry to fetch (alone), or
-     * the name a `file` sideload must declare in its handshake.
+     * `install`: the plugin's name — the catalog entry to fetch (alone), or the name a `file` sideload must declare in its handshake.
      */
     name?: string | null;
     /**
@@ -10461,13 +10444,11 @@ export type PluginCreateData = {
      */
     prerelease?: boolean;
     /**
-     * `install` with `--file`: allow overwriting an already-installed plugin
-     * with the same name.
+     * `install` with `--file`: allow overwriting an already-installed plugin with the same name.
      */
     replace?: boolean;
     /**
-     * `invoke`: fully-qualified verb of a loaded plugin, e.g.
-     * `proxmox.put_set_timezone`.
+     * `invoke`: fully-qualified verb of a loaded plugin, e.g. `proxmox.put_set_timezone`.
      */
     tool?: string | null;
     /**
@@ -10888,14 +10869,11 @@ export type PluginDetailResponses = {
   /**
    * PluginDetailOutput
    *
-   * Full per-plugin record returned by `plugin.detail` — the heavy shape, incl.
-   * the plugin's full `tools` list and compat ranges. `plugin.list` returns the
-   * thin [`PluginListRow`] instead; call `plugin.detail <name>` for this.
+   * Full per-plugin record returned by `plugin.detail` — the heavy shape, incl. the plugin's full `tools` list and compat ranges. `plugin.list` returns the thin [`PluginListRow`] instead; call `plugin.detail <name>` for this.
    */
   200: {
     /**
-     * Catalog metadata, when this name is a known first-party plugin. Sideloaded
-     * third-party plugins not in the catalog have `None`.
+     * Catalog metadata, when this name is a known first-party plugin. Sideloaded third-party plugins not in the catalog have `None`.
      */
     catalog?: CatalogEntry | null;
     /**
@@ -10934,8 +10912,7 @@ export type PluginFileFetchData = {
    */
   body: {
     /**
-     * Plugin name, resolved via the catalog (same lookup as every other
-     * `plugin.*` tool).
+     * Plugin name, resolved via the catalog (same lookup as every other `plugin.*` tool).
      */
     name?: string;
     /**
@@ -10982,8 +10959,7 @@ export type PluginFileFetchResponses = {
    */
   200: {
     /**
-     * Git blob sha of the file's content at the resolved ref, when the host
-     * reports one. This is the file's blob sha, not a commit sha.
+     * Git blob sha of the file's content at the resolved ref, when the host reports one. This is the file's blob sha, not a commit sha.
      */
     blobSha?: string | null;
     /**
@@ -11079,9 +11055,7 @@ export type PluginServeAssetData = {
      */
     repo_url: string;
     /**
-     * Rust target triple of the REQUESTER (e.g. `x86_64-unknown-linux-musl`).
-     * The holder may be a different arch, so the caller MUST specify the asset
-     * it needs.
+     * Rust target triple of the REQUESTER (e.g. `x86_64-unknown-linux-musl`). The holder may be a different arch, so the caller MUST specify the asset it needs.
      */
     target: string;
     /**
@@ -11115,15 +11089,12 @@ export type PluginServeAssetResponses = {
   /**
    * PluginServeAssetOutput
    *
-   * Result of [`plugin_serve_asset`]. `asset_b64` is base64-STANDARD of the raw
-   * plugin executable; `sha256` is the hex digest the holder verified (callers
-   * MUST re-verify after decode before installing).
+   * Result of [`plugin_serve_asset`]. `asset_b64` is base64-STANDARD of the raw plugin executable; `sha256` is the hex digest the holder verified (callers MUST re-verify after decode before installing).
    */
   200: {
     asset_b64: string;
     /**
-     * The release's `<asset>.minisig`, unchecked by the holder; the caller
-     * verifies it before installing. Absent from older holders.
+     * The release's `<asset>.minisig`, unchecked by the holder; the caller verifies it before installing. Absent from older holders.
      */
     minisig?: string | null;
     sha256: string;
@@ -11139,14 +11110,11 @@ export type PluginUpdateData = {
    */
   body: {
     /**
-     * Accept a release published without a `.minisig` signature. Development
-     * builds only.
+     * Accept a release published without a `.minisig` signature. Development builds only.
      */
     allowUnsigned?: boolean;
     /**
-     * Actually install the resolved target version. DRY RUN by default: a bare
-     * `orca plugin update <name>` resolves installed→newest and reports whether
-     * an update is available WITHOUT installing. Pass `--execute` to apply.
+     * Actually install the resolved target version. DRY RUN by default: a bare `orca plugin update <name>` resolves installed→newest and reports whether an update is available WITHOUT installing. Pass `--execute` to apply.
      */
     execute?: boolean;
     /**
@@ -11154,13 +11122,11 @@ export type PluginUpdateData = {
      */
     name?: string;
     /**
-     * Include pre-release (`-rc`) tags when resolving the newest version. Off by
-     * default (stable only), mirroring `plugin.install`.
+     * Include pre-release (`-rc`) tags when resolving the newest version. Off by default (stable only), mirroring `plugin.install`.
      */
     prerelease?: boolean;
     /**
-     * Explicit version/tag to move to (e.g. `0.1.1-rc.2`). Omit for the newest
-     * release on the resolved channel (same semantics as `plugin.install`).
+     * Explicit version/tag to move to (e.g. `0.1.1-rc.2`). Omit for the newest release on the resolved channel (same semantics as `plugin.install`).
      */
     version?: string | null;
   };
@@ -11215,14 +11181,11 @@ export type PluginUpdateResponses = {
      */
     note: string;
     /**
-     * The version an `--execute` would move to (newest, or the pinned tag).
-     * Empty when the plugin has no catalog release source.
+     * The version an `--execute` would move to (newest, or the pinned tag). Empty when the plugin has no catalog release source.
      */
     targetVersion: string;
     /**
-     * True when `target_version` is strictly newer than `installed_version`
-     * (or the plugin is not yet installed). Uses the same semver comparator as
-     * the daemon self-update.
+     * True when `target_version` is strictly newer than `installed_version` (or the plugin is not yet installed). Uses the same semver comparator as the daemon self-update.
      */
     updateAvailable: boolean;
   };
@@ -11237,8 +11200,7 @@ export type ScheduleCreateData = {
   body: {
     action?: ScheduleCreateAction & unknown;
     /**
-     * Schedule row name (the `name` in config_rows). Invokes the row's
-     * `job` immediately, out-of-band from the scheduler loop.
+     * Schedule row name (the `name` in config_rows). Invokes the row's `job` immediately, out-of-band from the scheduler loop.
      */
     name: string;
   };
@@ -12108,11 +12070,7 @@ export type SecretsUpsertData = {
      */
     value?: string | null;
     /**
-     * CLI only: read the value from stdin instead of `--value`, so the secret
-     * never lands in `argv` where any local process can read it via `ps`.
-     * Consumed into `value` in the calling process (see the manual CliOp at
-     * the bottom of this file) and never serialized, so REST/MCP — which have
-     * no stdin — can't be asked to honour it.
+     * CLI only: read the value from stdin instead of `--value`, so the secret never lands in `argv` where any local process can read it via `ps`. Consumed into `value` in the calling process (see the manual CliOp at the bottom of this file) and never serialized, so REST/MCP — which have no stdin — can't be asked to honour it.
      */
     valueStdin?: boolean;
   };
@@ -12195,8 +12153,7 @@ export type SecurityFindingsDetailResponses = {
   /**
    * Finding
    *
-   * One finding as a scanner reports it for a unit. `id` is a CVE or check id;
-   * `package`/`file` name what it was found in.
+   * One finding as a scanner reports it for a unit. `id` is a CVE or check id; `package`/`file` name what it was found in.
    */
   200: {
     file?: string | null;
@@ -12259,9 +12216,7 @@ export type SecurityFindingsListResponses = {
   /**
    * Page
    *
-   * One page of a `list` response. `items` holds the thin rows; `next_cursor` is
-   * `Some` when more rows remain (pass it back to fetch the next page) and `None`
-   * on the last page.
+   * One page of a `list` response. `items` holds the thin rows; `next_cursor` is `Some` when more rows remain (pass it back to fetch the next page) and `None` on the last page.
    */
   200: {
     /**
@@ -12273,8 +12228,7 @@ export type SecurityFindingsListResponses = {
      */
     nextCursor?: string | null;
     /**
-     * Total number of rows across all pages, when cheap to compute (in-memory
-     * lists). `None` when the source can't count without scanning.
+     * Total number of rows across all pages, when cheap to compute (in-memory lists). `None` when the source can't count without scanning.
      */
     total?: number | null;
   };
@@ -12344,13 +12298,11 @@ export type ServiceCreateData = {
     action?: ServiceCreateAction | null;
     endpoint?: EndpointArgs & unknown;
     /**
-     * `deploy`: also publish every port on `127.0.0.1`, for same-host clients
-     * such as a reverse proxy whose upstream is loopback.
+     * `deploy`: also publish every port on `127.0.0.1`, for same-host clients such as a reverse proxy whose upstream is loopback.
      */
     loopbackPublish?: boolean;
     /**
-     * `deploy`: UUID of the deploy target to launch on (see `deploy.list`).
-     * Absent = the single target matching `--host` + `--runtime`.
+     * `deploy`: UUID of the deploy target to launch on (see `deploy.list`). Absent = the single target matching `--host` + `--runtime`.
      */
     targetId?: string | null;
   };
@@ -12428,13 +12380,7 @@ export type ServiceDetailResponses = {
    *
    * Health/diagnostics result of [`ServiceBackend::status`].
    *
-   * This is how a plugin exposes ALL of its information through the single
-   * `service.*` surface (and therefore to the orca MCP) — no per-plugin tools.
-   * `healthy`/`detail` are the uniform summary every backend reports; `info`
-   * carries arbitrary, plugin-specific structured data (a jellyfin plugin puts
-   * its libraries + transcode health here, a homeassistant plugin its entities,
-   * an arr plugin its indexers/health) so rich reads survive the API-surface
-   * limit by riding the one generic verb instead of a bespoke tool.
+   * This is how a plugin exposes ALL of its information through the single `service.*` surface (and therefore to the orca MCP) — no per-plugin tools. `healthy`/`detail` are the uniform summary every backend reports; `info` carries arbitrary, plugin-specific structured data (a jellyfin plugin puts its libraries + transcode health here, a homeassistant plugin its entities, an arr plugin its indexers/health) so rich reads survive the API-surface limit by riding the one generic verb instead of a bespoke tool.
    */
   200: {
     detail?: string;
@@ -12459,19 +12405,15 @@ export type ServiceHealthData = {
      */
     instance?: string;
     /**
-     * Reachability routes for a single-provider probe, repeatable, each
-     * `kind:scheme://host[:port]` (see `service.deploy --route`). Probed in
-     * priority order until one answers.
+     * Reachability routes for a single-provider probe, repeatable, each `kind:scheme://host[:port]` (see `service.deploy --route`). Probed in priority order until one answers.
      */
     routes?: Array<string>;
     /**
-     * Probe only this provider. Omit for the fleet-wide aggregate across every
-     * registered backend.
+     * Probe only this provider. Omit for the fleet-wide aggregate across every registered backend.
      */
     service?: string | null;
     /**
-     * Per-backend probe timeout in milliseconds (clamped to [100, 5000];
-     * default 1000). Bounds the aggregate so one slow backend can't stall it.
+     * Per-backend probe timeout in milliseconds (clamped to [100, 5000]; default 1000). Bounds the aggregate so one slow backend can't stall it.
      */
     timeoutMs?: number | null;
     /**
@@ -12509,8 +12451,7 @@ export type ServiceHealthResponses = {
    */
   200: {
     /**
-     * Per-backend probe failures (timeouts, transport errors). Recorded, not
-     * fatal — a failing backend still appears in `services` as `unknown`.
+     * Per-backend probe failures (timeouts, transport errors). Recorded, not fatal — a failing backend still appears in `services` as `unknown`.
      */
     errors?: Array<string>;
     /**
@@ -12575,8 +12516,7 @@ export type ServiceInstanceCreateData = {
     method: string;
     name: string;
     /**
-     * Reachable path(s), tried in order. Repeatable: `--route kind=url`
-     * or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
+     * Reachable path(s), tried in order. Repeatable: `--route kind=url` or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
      */
     routes?: Array<Route>;
     runtime: string;
@@ -12742,8 +12682,7 @@ export type ServiceInstanceEndpointCreateData = {
      */
     tags?: Array<string>;
     /**
-     * Base URL: https to any host, or http to a private address or LAN name.
-     * No credentials, query, or fragment.
+     * Base URL: https to any host, or http to a private address or LAN name. No credentials, query, or fragment.
      */
     url: string;
   };
@@ -13008,8 +12947,7 @@ export type ServiceInstanceUpdateData = {
     method?: string | null;
     name?: string;
     /**
-     * Replace the reachable-path set. Repeatable: `--route kind=url`
-     * or a JSON object. Omit to leave routes unchanged.
+     * Replace the reachable-path set. Repeatable: `--route kind=url` or a JSON object. Omit to leave routes unchanged.
      */
     routes?: Array<Route>;
     runtime?: string | null;
@@ -13124,8 +13062,7 @@ export type ServiceUpdateData = {
      */
     action?: ServiceUpdateAction | null;
     /**
-     * `configure`: service-specific configuration payload (JSON the backend
-     * interprets). Defaults to `{}`.
+     * `configure`: service-specific configuration payload (JSON the backend interprets). Defaults to `{}`.
      */
     config?: string;
     endpoint?: EndpointArgs & unknown;
@@ -13568,8 +13505,7 @@ export type StorageExportUpdateData = {
    */
   body: {
     /**
-     * DANGEROUS: permits `no_root_squash`, `insecure`, `no_all_squash`, fsid `0`/`root`
-     * and clients wider than /24 (v4) or /64 (v6).
+     * DANGEROUS: permits `no_root_squash`, `insecure`, `no_all_squash`, fsid `0`/`root` and clients wider than /24 (v4) or /64 (v6).
      */
     allowUnsafe?: boolean;
     clients?: Array<string>;
@@ -13629,8 +13565,7 @@ export type StorageExportsData = {
    */
   body: {
     /**
-     * Restrict enumeration to a single backend by provider name. Empty = all
-     * backends that advertise the `exports` capability.
+     * Restrict enumeration to a single backend by provider name. Empty = all backends that advertise the `exports` capability.
      */
     provider?: string | null;
   };
@@ -13664,8 +13599,7 @@ export type StorageExportsResponses = {
    */
   200: {
     /**
-     * Per-backend enumeration errors (non-fatal), keyed by provider name, so a
-     * single unreachable backend doesn't blank the whole listing.
+     * Per-backend enumeration errors (non-fatal), keyed by provider name, so a single unreachable backend doesn't blank the whole listing.
      */
     errors: Array<StorageBackendError>;
     exports: Array<ExportRow>;
@@ -13742,8 +13676,7 @@ export type StorageLockData = {
     holder?: string;
     path?: string;
     /**
-     * Lease length. Default 1h; capped by the quota config's `maxLeaseSecs`
-     * (default 24h).
+     * Lease length. Default 1h; capped by the quota config's `maxLeaseSecs` (default 24h).
      */
     ttlSecs?: number | null;
   };
@@ -13828,13 +13761,11 @@ export type StorageLockListResponses = {
   200: {
     active: Array<Lease>;
     /**
-     * Active leases at or above a quota root; they protect nothing. Empty
-     * when the quota config cannot be loaded.
+     * Active leases at or above a quota root; they protect nothing. Empty when the quota config cannot be loaded.
      */
     coveringRoot?: Array<Lease>;
     /**
-     * Leases past their expiry; they protect nothing and are dropped by the
-     * next executing quota run.
+     * Leases past their expiry; they protect nothing and are dropped by the next executing quota run.
      */
     expired: Array<Lease>;
   };
@@ -13898,17 +13829,11 @@ export type StorageMountCreateData = {
    */
   body: {
     /**
-     * Override the multi-mount guard: allow authoring a second placement whose
-     * `(host, target)` collides with an existing one. Off by default — stacking
-     * two mounts at one target is an anomaly the write path blocks.
+     * Override the multi-mount guard: allow authoring a second placement whose `(host, target)` collides with an existing one. Off by default — stacking two mounts at one target is an anomaly the write path blocks.
      */
     force?: boolean;
     /**
-     * Apply this placement INSIDE a guest (an LXC vmid or VM name) hosted on
-     * `host`, rather than mounting on the host filesystem. When set, `host`'s
-     * convergence loop hands the placement to a `GuestMountApplier` (e.g. the
-     * proxmox plugin renders an `lxc.mount.entry` so an unprivileged guest gets
-     * the share mounted, lifecycle-tied to the guest). Omit for a host mount.
+     * Apply this placement INSIDE a guest (an LXC vmid or VM name) hosted on `host`, rather than mounting on the host filesystem. When set, `host`'s convergence loop hands the placement to a `GuestMountApplier` (e.g. the proxmox plugin renders an `lxc.mount.entry` so an unprivileged guest gets the share mounted, lifecycle-tied to the guest). Omit for a host mount.
      */
     guest?: string | null;
     /**
@@ -13963,8 +13888,7 @@ export type StorageMountCreateResponses = {
   /**
    * MountView
    *
-   * A `mounts` placement projected for the API: the true PK `id`, the per-host
-   * `name` label, and `share` / `host` as nested id references.
+   * A `mounts` placement projected for the API: the true PK `id`, the per-host `name` label, and `share` / `host` as nested id references.
    */
   200: {
     enabled: boolean;
@@ -13972,18 +13896,13 @@ export type StorageMountCreateResponses = {
     host: MountRef;
     id: string;
     /**
-     * Whether the convergence tick observed more than one mount stacked at this
-     * target (an anomaly: the write path blocks it, a reconcile tolerates and
-     * surfaces it here). More than one `active` route implies the same.
+     * Whether the convergence tick observed more than one mount stacked at this target (an anomaly: the write path blocks it, a reconcile tolerates and surfaces it here). More than one `active` route implies the same.
      */
     multiMounted: boolean;
     name: string;
     remountPolicy?: RemountPolicy | null;
     /**
-     * The share's canonical routes (failover candidates), each annotated with
-     * this placement's live state. **The route self-annotates `active`** — there
-     * is no separate `activeRoute` scalar. Derived read-only from the joined
-     * share; a placement owns no routes of its own. Empty if the share is gone.
+     * The share's canonical routes (failover candidates), each annotated with this placement's live state. **The route self-annotates `active`** — there is no separate `activeRoute` scalar. Derived read-only from the joined share; a placement owns no routes of its own. Empty if the share is gone.
      */
     routes: Array<MountRoute>;
     share: MountRef;
@@ -14090,8 +14009,7 @@ export type StorageMountDetailResponses = {
   /**
    * MountView
    *
-   * A `mounts` placement projected for the API: the true PK `id`, the per-host
-   * `name` label, and `share` / `host` as nested id references.
+   * A `mounts` placement projected for the API: the true PK `id`, the per-host `name` label, and `share` / `host` as nested id references.
    */
   200: {
     enabled: boolean;
@@ -14099,18 +14017,13 @@ export type StorageMountDetailResponses = {
     host: MountRef;
     id: string;
     /**
-     * Whether the convergence tick observed more than one mount stacked at this
-     * target (an anomaly: the write path blocks it, a reconcile tolerates and
-     * surfaces it here). More than one `active` route implies the same.
+     * Whether the convergence tick observed more than one mount stacked at this target (an anomaly: the write path blocks it, a reconcile tolerates and surfaces it here). More than one `active` route implies the same.
      */
     multiMounted: boolean;
     name: string;
     remountPolicy?: RemountPolicy | null;
     /**
-     * The share's canonical routes (failover candidates), each annotated with
-     * this placement's live state. **The route self-annotates `active`** — there
-     * is no separate `activeRoute` scalar. Derived read-only from the joined
-     * share; a placement owns no routes of its own. Empty if the share is gone.
+     * The share's canonical routes (failover candidates), each annotated with this placement's live state. **The route self-annotates `active`** — there is no separate `activeRoute` scalar. Derived read-only from the joined share; a placement owns no routes of its own. Empty if the share is gone.
      */
     routes: Array<MountRoute>;
     share: MountRef;
@@ -14186,10 +14099,7 @@ export type StorageMountUpdateData = {
      */
     host?: string | null;
     /**
-     * Placement uuidv7 `id` (the row PK). With `action` omitted, the row to
-     * edit. With `action=apply` or `action=unmount`, the placement being
-     * ADDRESSED: orca acts on the host that row declares as its owner, not on
-     * whichever daemon took the call (#647).
+     * Placement uuidv7 `id` (the row PK). With `action` omitted, the row to edit. With `action=apply` or `action=unmount`, the placement being ADDRESSED: orca acts on the host that row declares as its owner, not on whichever daemon took the call (#647).
      */
     id?: string | null;
     /**
@@ -14209,14 +14119,11 @@ export type StorageMountUpdateData = {
      */
     shareId?: string | null;
     /**
-     * New absolute mountpoint on `host`; also the `action=unmount` target.
-     * With `action=unmount --id`, optional — it defaults to the addressed
-     * placement's own target, and overrides it when given.
+     * New absolute mountpoint on `host`; also the `action=unmount` target. With `action=unmount --id`, optional — it defaults to the addressed placement's own target, and overrides it when given.
      */
     target?: string | null;
     /**
-     * `action=apply`: immediately trigger each declared mountpoint after
-     * rendering so shares come up now. Defaults to true.
+     * `action=apply`: immediately trigger each declared mountpoint after rendering so shares come up now. Defaults to true.
      */
     trigger?: boolean | null;
   };
@@ -14251,8 +14158,7 @@ export type StorageMountUpdateResponses = {
   /**
    * StorageMountUpdateOutput
    *
-   * `storage.mount.update` result — one variant per branch. Untagged: the CRUD
-   * edit returns `{endpoint, applied}`; each imperative returns its own shape.
+   * `storage.mount.update` result — one variant per branch. Untagged: the CRUD edit returns `{endpoint, applied}`; each imperative returns its own shape.
    */
   200: StorageMountEditOutput | StorageMountOutput | MountOutcome | StorageRecoverOutput;
 };
@@ -14266,25 +14172,19 @@ export type StorageQuotaConfigUpsertData = {
    */
   body: {
     /**
-     * Let the scheduled janitor delete on its own. Default false: it proposes
-     * the plan to a grant holder, who applies it with `storage.quota.enforce`.
+     * Let the scheduled janitor delete on its own. Default false: it proposes the plan to a grant holder, who applies it with `storage.quota.enforce`.
      */
     autoApply?: boolean | null;
     /**
-     * Directories every root must resolve strictly inside. `/`, `$HOME`, its
-     * ancestors and system directories are refused. The most specific scope
-     * that sets bases replaces every broader scope's bases.
+     * Directories every root must resolve strictly inside. `/`, `$HOME`, its ancestors and system directories are refused. The most specific scope that sets bases replaces every broader scope's bases.
      */
     bases?: Array<string>;
     /**
-     * Per-class budgets. On the CLI, one JSON object per flag:
-     * `--budgets '{"class":"cargo-target","budgetBytes":1,"roots":["~/code*target"]}'`.
+     * Per-class budgets. On the CLI, one JSON object per flag: `--budgets '{"class":"cargo-target","budgetBytes":1,"roots":["~/code*target"]}'`.
      */
     budgets?: Array<ClassBudget>;
     /**
-     * Prune every container runtime's build cache down to this many bytes on
-     * every run. Absent leaves build caches alone. `dockerBuildCacheKeepBytes`
-     * is read as an alias so rows stored under the earlier key still apply.
+     * Prune every container runtime's build cache down to this many bytes on every run. Absent leaves build caches alone. `dockerBuildCacheKeepBytes` is read as an alias so rows stored under the earlier key still apply.
      */
     buildCacheKeepBytes?: number | null;
     /**
@@ -14316,9 +14216,7 @@ export type StorageQuotaConfigUpsertData = {
      */
     pruneDanglingImages?: boolean | null;
     /**
-     * `fleet`, `class:<name>` (e.g. `class:ci-runner`) or `member:<id>`; the
-     * most specific scope wins per field and per path class. Defaults to this
-     * member.
+     * `fleet`, `class:<name>` (e.g. `class:ci-runner`) or `member:<id>`; the most specific scope wins per field and per path class. Defaults to this member.
      */
     scope?: string | null;
   };
@@ -14493,8 +14391,7 @@ export type StorageReplicationCreateData = {
     name: string;
     provider: string;
     /**
-     * Reachable path(s), tried in order. Repeatable: `--route kind=url`
-     * or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
+     * Reachable path(s), tried in order. Repeatable: `--route kind=url` or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
      */
     routes?: Array<Route>;
   };
@@ -14632,8 +14529,7 @@ export type StorageReplicationDetailResponses = {
   200: {
     relationship: StorageReplicationEntry & unknown;
     /**
-     * Observed sync health, resolved on read. `None` = unknown (no provider
-     * registered, or the relationship's provider has no adapter loaded).
+     * Observed sync health, resolved on read. `None` = unknown (no provider registered, or the relationship's provider has no adapter loaded).
      */
     status?: ReplicationStatus | null;
   };
@@ -14712,8 +14608,7 @@ export type StorageReplicationUpdateData = {
     name?: string;
     provider?: string | null;
     /**
-     * Replace the reachable-path set. Repeatable: `--route kind=url`
-     * or a JSON object. Omit to leave routes unchanged.
+     * Replace the reachable-path set. Repeatable: `--route kind=url` or a JSON object. Omit to leave routes unchanged.
      */
     routes?: Array<Route>;
   };
@@ -14774,8 +14669,7 @@ export type StorageShareCreateData = {
     options: string;
     replication?: string | null;
     /**
-     * Reachable path(s), tried in order. Repeatable: `--route kind=url`
-     * or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
+     * Reachable path(s), tried in order. Repeatable: `--route kind=url` or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
      */
     routes?: Array<Route>;
     syncTargets: string;
@@ -14927,13 +14821,11 @@ export type StorageShareListData = {
      */
     limit?: number | null;
     /**
-     * Live-enumerate shares/volumes off the registered backends instead of
-     * reading the replicated `shares` table. Default false (table read).
+     * Live-enumerate shares/volumes off the registered backends instead of reading the replicated `shares` table. Default false (table read).
      */
     live?: boolean | null;
     /**
-     * `live` only: restrict discovery to a single backend by provider name.
-     * Empty = all backends that advertise the `list` capability.
+     * `live` only: restrict discovery to a single backend by provider name. Empty = all backends that advertise the `list` capability.
      */
     provider?: string | null;
   };
@@ -14963,9 +14855,7 @@ export type StorageShareListResponses = {
   /**
    * StorageShareListOutput
    *
-   * `storage.share.list` result — the registered table page by default, or the
-   * live cross-backend discovery when `live=true`. Untagged: consumers key off
-   * the shape (`shares[].backend` vs `shares[].provider`).
+   * `storage.share.list` result — the registered table page by default, or the live cross-backend discovery when `live=true`. Untagged: consumers key off the shape (`shares[].backend` vs `shares[].provider`).
    */
   200: StorageShareRegisteredList | StorageSharesOutput;
 };
@@ -14978,8 +14868,7 @@ export type StorageShareRepairPermissionsData = {
    */
   body: {
     /**
-     * Apply the fix. Without this the tool only DETECTS and returns candidates
-     * — nothing is changed.
+     * Apply the fix. Without this the tool only DETECTS and returns candidates — nothing is changed.
      */
     apply?: boolean;
     /**
@@ -14987,27 +14876,21 @@ export type StorageShareRepairPermissionsData = {
      */
     gid?: number | null;
     /**
-     * The mode to apply, as octal (e.g. `0777`, `775`). REQUIRED when `apply`;
-     * there is no inferred default — the caller confirms an explicit mode chosen
-     * from the detected candidates.
+     * The mode to apply, as octal (e.g. `0777`, `775`). REQUIRED when `apply`; there is no inferred default — the caller confirms an explicit mode chosen from the detected candidates.
      */
     mode?: string | null;
     /**
-     * Absolute server-side path of the share (or a subpath), e.g.
-     * `/mnt/user/data` or `/mnt/user/data/photos`.
+     * Absolute server-side path of the share (or a subpath), e.g. `/mnt/user/data` or `/mnt/user/data/photos`.
      */
     path?: string;
     /**
-     * Apply recursively through the subtree (default true — the drift is usually
-     * tree-wide).
+     * Apply recursively through the subtree (default true — the drift is usually tree-wide).
      */
     recursive?: boolean;
     /**
-     * Owning uid to apply. Like `mode`, never inferred — chosen from a dry
-     * run's `owner_candidates`. Requires `gid`.
+     * Owning uid to apply. Like `mode`, never inferred — chosen from a dry run's `owner_candidates`. Requires `gid`.
      *
-     * Ownership is repairable independently of mode because it DRIFTS
-     * independently, and drifting alone is enough to break writes (#620).
+     * Ownership is repairable independently of mode because it DRIFTS independently, and drifting alone is enough to break writes (#620).
      */
     uid?: number | null;
   };
@@ -15043,8 +14926,7 @@ export type StorageShareRepairPermissionsResponses = {
   /**
    * StorageShareRepairPermsOutput
    *
-   * Result of `storage.share.repair-permissions`. In dry-run it carries the
-   * detected current perms + candidates; on apply it carries what was changed.
+   * Result of `storage.share.repair-permissions`. In dry-run it carries the detected current perms + candidates; on apply it carries what was changed.
    */
   200: {
     /**
@@ -15060,8 +14942,7 @@ export type StorageShareRepairPermissionsResponses = {
      */
     appliedOwner?: string | null;
     /**
-     * Candidate modes inferred from sibling shares, ranked by evidence. Present
-     * in dry-run; a caller picks one and re-invokes with `apply` + that `mode`.
+     * Candidate modes inferred from sibling shares, ranked by evidence. Present in dry-run; a caller picks one and re-invokes with `apply` + that `mode`.
      */
     candidates?: Array<PermCandidate>;
     /**
@@ -15069,9 +14950,7 @@ export type StorageShareRepairPermissionsResponses = {
      */
     current?: PermInfo | null;
     /**
-     * Candidate OWNERS inferred from sibling shares, ranked by evidence.
-     * Reported alongside `candidates` because a share can have correct modes
-     * and wrong ownership — the shape of the failure in #620.
+     * Candidate OWNERS inferred from sibling shares, ranked by evidence. Reported alongside `candidates` because a share can have correct modes and wrong ownership — the shape of the failure in #620.
      */
     ownerCandidates?: Array<OwnerCandidate>;
     path: string;
@@ -15107,34 +14986,25 @@ export type StorageShareUpdateData = {
     options?: string | null;
     optionsRendered?: string | null;
     /**
-     * `action=reboot_source`: the tool the source peer runs to reboot itself
-     * (dispatched over the mesh). Required — the repo exposes no single host
-     * reboot primitive, so the operator names the peer's reboot tool explicitly.
+     * `action=reboot_source`: the tool the source peer runs to reboot itself (dispatched over the mesh). Required — the repo exposes no single host reboot primitive, so the operator names the peer's reboot tool explicitly.
      */
     rebootTool?: string | null;
     /**
-     * Reference (uuidv7) to a replication relationship whose observed health
-     * gates this share's failover. Pass an empty string to clear it.
+     * Reference (uuidv7) to a replication relationship whose observed health gates this share's failover. Pass an empty string to clear it.
      */
     replication?: string | null;
     /**
-     * The failover route to drain/return, identified by its `value` (the source
-     * host, e.g. an NFS server address). Required for the coordinated actions.
+     * The failover route to drain/return, identified by its `value` (the source host, e.g. an NFS server address). Required for the coordinated actions.
      *
-     * CLI flag is `--source-route` (not `--route`): the CRUD `routes` field above
-     * already owns the repeatable `--route` flag for replacing the route set, so
-     * the coordinated single-route selector needs a distinct long name to be
-     * reachable from the CLI. The JSON/MCP/REST field name stays `route`.
+     * CLI flag is `--source-route` (not `--route`): the CRUD `routes` field above already owns the repeatable `--route` flag for replacing the route set, so the coordinated single-route selector needs a distinct long name to be reachable from the CLI. The JSON/MCP/REST field name stays `route`.
      */
     route?: string | null;
     /**
-     * Replace the reachable/failover route set. Repeatable: `--route kind=url`
-     * or a JSON object. Omit to leave routes unchanged.
+     * Replace the reachable/failover route set. Repeatable: `--route kind=url` or a JSON object. Omit to leave routes unchanged.
      */
     routes?: Array<Route>;
     /**
-     * `action=reboot_source`: mesh peer id to dispatch the reboot to. Defaults
-     * to the drained route's `value` (host).
+     * `action=reboot_source`: mesh peer id to dispatch the reboot to. Defaults to the drained route's `value` (host).
      */
     sourcePeer?: string | null;
     /**
@@ -15142,8 +15012,7 @@ export type StorageShareUpdateData = {
      */
     syncTargets?: string | null;
     /**
-     * `action=reboot_source`: overall seconds to wait for the source's nfsd to
-     * answer again after the reboot before giving up. Defaults to 300.
+     * `action=reboot_source`: overall seconds to wait for the source's nfsd to answer again after the reboot before giving up. Defaults to 300.
      */
     waitSecs?: number | null;
   };
@@ -15270,14 +15139,11 @@ export type SystemBuildData = {
      */
     pkgSignIdentity?: string | null;
     /**
-     * `.plg` only — URL where the binary payload will live. Defaults
-     * to the github-releases convention for the current arch.
+     * `.plg` only — URL where the binary payload will live. Defaults to the github-releases convention for the current arch.
      */
     plgBinaryUrl?: string | null;
     /**
-     * `.plg` only — URL where the published `.plg` file itself will
-     * live (Unraid uses this to check for plugin updates). Defaults to
-     * the github-releases convention for this version.
+     * `.plg` only — URL where the published `.plg` file itself will live (Unraid uses this to check for plugin updates). Defaults to the github-releases convention for this version.
      */
     plgUrl?: string | null;
   };
@@ -15357,8 +15223,7 @@ export type SystemCertsListResponses = {
   /**
    * MeshCertStatus
    *
-   * Mesh cert + trust status for a host: founder/member flags, each mesh cert's
-   * days-remaining, and the running orca version.
+   * Mesh cert + trust status for a host: founder/member flags, each mesh cert's days-remaining, and the running orca version.
    */
   200: {
     bootstrap?: CertInfo | null;
@@ -15369,15 +15234,11 @@ export type SystemCertsListResponses = {
     member: boolean;
     meshCa?: CertInfo | null;
     /**
-     * Tier-2 secrets-storage permission. Independent of cert trust — a fully
-     * paired host can still refuse to be a secrets sink. Left at its default
-     * by [`mesh_cert_status`]; the caller fills it from the DB policy.
+     * Tier-2 secrets-storage permission. Independent of cert trust — a fully paired host can still refuse to be a secrets sink. Left at its default by [`mesh_cert_status`]; the caller fills it from the DB policy.
      */
     secure?: boolean;
     /**
-     * Running orca version of the host this status describes. For a
-     * peer-dispatched (`--peer`) call this is the *remote* host's version,
-     * since the handler executes on that host.
+     * Running orca version of the host this status describes. For a peer-dispatched (`--peer`) call this is the *remote* host's version, since the handler executes on that host.
      */
     version?: string;
   };
@@ -15395,13 +15256,11 @@ export type SystemCronDiffData = {
      */
     action?: CronAction | null;
     /**
-     * `enable`/`disable`/`remove`: select the job whose command is exactly
-     * this. `add`: the command to run.
+     * `enable`/`disable`/`remove`: select the job whose command is exactly this. `add`: the command to run.
      */
     command?: string | null;
     /**
-     * `update`: hash from `system.cron.list`/`diff`; the edit is refused if
-     * the live crontab no longer matches it.
+     * `update`: hash from `system.cron.list`/`diff`; the edit is refused if the live crontab no longer matches it.
      */
     expectedCurrent?: string | null;
     /**
@@ -15514,8 +15373,7 @@ export type SystemCronListResponses = {
    */
   200: {
     /**
-     * Job lines, enabled and commented out. Env, comment and blank lines are
-     * only in `raw`.
+     * Job lines, enabled and commented out. Env, comment and blank lines are only in `raw`.
      */
     entries: Array<CronEntry>;
     /**
@@ -15539,13 +15397,11 @@ export type SystemCronUpdateData = {
      */
     action?: CronAction | null;
     /**
-     * `enable`/`disable`/`remove`: select the job whose command is exactly
-     * this. `add`: the command to run.
+     * `enable`/`disable`/`remove`: select the job whose command is exactly this. `add`: the command to run.
      */
     command?: string | null;
     /**
-     * `update`: hash from `system.cron.list`/`diff`; the edit is refused if
-     * the live crontab no longer matches it.
+     * `update`: hash from `system.cron.list`/`diff`; the edit is refused if the live crontab no longer matches it.
      */
     expectedCurrent?: string | null;
     /**
@@ -15629,12 +15485,9 @@ export type SystemDetailData = {
    */
   body: {
     /**
-     * Report on ONE system, by its id (the stable `machineId` UUID). Omit to
-     * report on this system.
+     * Report on ONE system, by its id (the stable `machineId` UUID). Omit to report on this system.
      *
-     * The system is the RESOURCE, never a host selector: this names the thing
-     * being asked about and orca resolves it to a route internally, the same
-     * way `system.health --id` does. A caller never says *where* to run (#647).
+     * The system is the RESOURCE, never a host selector: this names the thing being asked about and orca resolves it to a route internally, the same way `system.health --id` does. A caller never says *where* to run (#647).
      */
     id?: string | null;
     view?: SystemDetailView & unknown;
@@ -15665,9 +15518,7 @@ export type SystemDetailResponses = {
   /**
    * SystemDetailOutput
    *
-   * Untagged so the default `view=summary` serializes as a bare
-   * `SystemStatusReport` — preserving every existing wire decoder (the mesh
-   * `peer_detail` cache decodes `SystemStatusReport` straight from a `{}` call).
+   * Untagged so the default `view=summary` serializes as a bare `SystemStatusReport` — preserving every existing wire decoder (the mesh `peer_detail` cache decodes `SystemStatusReport` straight from a `{}` call).
    */
   200: SystemStatusReport | CapabilityListOutput | RetentionListOutput;
 };
@@ -15739,14 +15590,11 @@ export type SystemHealthData = {
    *
    * Which system(s) to report on.
    *
-   * The system is the RESOURCE, never a host selector: `--id` names the thing
-   * being asked about, and orca resolves that id to a route internally. There is
-   * no way — and no need — for a caller to say *where* to run the probe (#647).
+   * The system is the RESOURCE, never a host selector: `--id` names the thing being asked about, and orca resolves that id to a route internally. There is no way — and no need — for a caller to say *where* to run the probe (#647).
    */
   body: {
     /**
-     * Report on ONE system, by its id (the stable `machineId` UUID). Omit to
-     * report on EVERY system in the mesh.
+     * Report on ONE system, by its id (the stable `machineId` UUID). Omit to report on EVERY system in the mesh.
      */
     id?: string | null;
   };
@@ -15776,11 +15624,9 @@ export type SystemHealthResponses = {
   /**
    * SystemHealthResult
    *
-   * Untagged so ONE system's health still serializes as a bare [`HealthReport`],
-   * preserving every existing decoder of this verb.
+   * Untagged so ONE system's health still serializes as a bare [`HealthReport`], preserving every existing decoder of this verb.
    *
-   * `Mesh` is ordered FIRST: its `systems` field is required, so a single-system
-   * payload can never decode as `Mesh`, whereas the reverse is not guaranteed.
+   * `Mesh` is ordered FIRST: its `systems` field is required, so a single-system payload can never decode as `Mesh`, whereas the reverse is not guaranteed.
    */
   200: MeshHealthReport | HealthReport;
 };
@@ -15793,8 +15639,7 @@ export type SystemHistoryData = {
    */
   body: {
     /**
-     * Opaque cursor from a previous page's `nextCursor` (a `ts_ms` upper
-     * bound). Omit for the newest window; pass back to page older.
+     * Opaque cursor from a previous page's `nextCursor` (a `ts_ms` upper bound). Omit for the newest window; pass back to page older.
      */
     cursor?: number | null;
     /**
@@ -15802,8 +15647,7 @@ export type SystemHistoryData = {
      */
     limit?: number | null;
     /**
-     * Lower bound: only samples at/after this unix-seconds time. Omit for the
-     * beginning of retained history.
+     * Lower bound: only samples at/after this unix-seconds time. Omit for the beginning of retained history.
      */
     since?: number | null;
   };
@@ -15837,8 +15681,7 @@ export type SystemHistoryResponses = {
    */
   200: {
     /**
-     * Cursor for the next (older) page, or `None` when the window is
-     * exhausted. Pass back as `cursor`.
+     * Cursor for the next (older) page, or `None` when the window is exhausted. Pass back as `cursor`.
      */
     nextCursor?: number | null;
     /**
@@ -15918,18 +15761,15 @@ export type SystemInfoDetailData = {
    */
   body: {
     /**
-     * SVG-space height to project the chart series against. Requires
-     * `chartWidth`.
+     * SVG-space height to project the chart series against. Requires `chartWidth`.
      */
     chartHeight?: number | null;
     /**
-     * Tail length of history to project into the chart series. Defaults to
-     * ≈1h of samples. Only consulted when charts are requested.
+     * Tail length of history to project into the chart series. Defaults to ≈1h of samples. Only consulted when charts are requested.
      */
     chartPoints?: number | null;
     /**
-     * SVG-space width to project the chart series against. Supply with
-     * `chartHeight` to have the response fill its `charts` section.
+     * SVG-space width to project the chart series against. Supply with `chartHeight` to have the response fill its `charts` section.
      */
     chartWidth?: number | null;
   };
@@ -15959,17 +15799,11 @@ export type SystemInfoDetailResponses = {
   /**
    * SystemInfoDetailOutput
    *
-   * Fat host snapshot plus optional SVG-projected metric charts. The report
-   * carries the full hardware/process/interface/GPU/history detail; `charts` is
-   * filled only when the caller supplies both chart dimensions (native/UI
-   * clients) — CLI/automation callers omit them and read the raw `history` ring
-   * on the report or the cursor-paginated `system.history`.
+   * Fat host snapshot plus optional SVG-projected metric charts. The report carries the full hardware/process/interface/GPU/history detail; `charts` is filled only when the caller supplies both chart dimensions (native/UI clients) — CLI/automation callers omit them and read the raw `history` ring on the report or the cursor-paginated `system.history`.
    */
   200: {
     /**
-     * Chart-ready SVG-space metric series (CPU/mem/GPU history), projected to
-     * the caller's `chartWidth`/`chartHeight`. Absent unless both dimensions
-     * are supplied. Folded in from the former `system.detail_view` tool.
+     * Chart-ready SVG-space metric series (CPU/mem/GPU history), projected to the caller's `chartWidth`/`chartHeight`. Absent unless both dimensions are supplied. Folded in from the former `system.detail_view` tool.
      */
     charts?: SystemChartsView | null;
     host: SystemInfoReport & unknown;
@@ -15982,32 +15816,24 @@ export type SystemInstallData = {
   /**
    * SystemInstallArgs
    *
-   * Args for [`system_create`]. `action` defaults to `install`; the rest do the
-   * user-level install. Pass `service_user` (and optional `home_dir` /
-   * `admin_pubkey`) to also provision a system service user with SSH access
-   * (Linux, root).
+   * Args for [`system_create`]. `action` defaults to `install`; the rest do the user-level install. Pass `service_user` (and optional `home_dir` / `admin_pubkey`) to also provision a system service user with SSH access (Linux, root).
    */
   body: {
     action?: SystemCreateAction & unknown;
     /**
-     * SSH pubkey to append to the service user's `authorized_keys`.
-     * Ignored when `service_user` is unset.
+     * SSH pubkey to append to the service user's `authorized_keys`. Ignored when `service_user` is unset.
      */
     adminPubkey?: string | null;
     /**
-     * Home directory for the service user (default: `/var/lib/orca`).
-     * Ignored when `service_user` is unset.
+     * Home directory for the service user (default: `/var/lib/orca`). Ignored when `service_user` is unset.
      */
     homeDir?: string | null;
     /**
-     * HTTP port the daemon supervisor should bind. Defaults to the
-     * workspace-wide `APP_REST_HTTP_PORT`.
+     * HTTP port the daemon supervisor should bind. Defaults to the workspace-wide `APP_REST_HTTP_PORT`.
      */
     port?: number | null;
     /**
-     * Service user name. When set, also runs the service-user bootstrap
-     * (`useradd`, group membership, linger, optional SSH key). Linux-only;
-     * no-op on macOS.
+     * Service user name. When set, also runs the service-user bootstrap (`useradd`, group membership, linger, optional SSH key). Linux-only; no-op on macOS.
      */
     serviceUser?: string | null;
   };
@@ -16057,8 +15883,7 @@ export type SystemJoinData = {
   /**
    * MeshCreateArgs
    *
-   * Union of args across the three pairing paths. Required fields are validated
-   * per `action` at dispatch (`join`/`offer` need `addr`; `accept` needs `code`).
+   * Union of args across the three pairing paths. Required fields are validated per `action` at dispatch (`join`/`offer` need `addr`; `accept` needs `code`).
    */
   body: {
     action?: MeshCreateAction & unknown;
@@ -16114,8 +15939,7 @@ export type SystemJoinResponses = {
   /**
    * MeshCreateOutput
    *
-   * Tagged result of `system.join`: `join`/`accept` return the membership
-   * accept payload; `offer` returns the minted pairing code.
+   * Tagged result of `system.join`: `join`/`accept` return the membership accept payload; `offer` returns the minted pairing code.
    */
   200: MeshAcceptOutput | MeshOfferOutput;
 };
@@ -16144,8 +15968,7 @@ export type SystemJournalReadData = {
      */
     priority?: Priority | null;
     /**
-     * Entries at or after this time, in any form `journalctl --since` takes
-     * (`-1h`, `today`, `2026-12-01 08:00`).
+     * Entries at or after this time, in any form `journalctl --since` takes (`-1h`, `today`, `2026-12-01 08:00`).
      */
     since?: string | null;
     /**
@@ -16191,8 +16014,7 @@ export type SystemJournalReadResponses = {
      */
     entries: Array<JournalEntry>;
     /**
-     * journalctl's own warning, e.g. that this user cannot see the system
-     * journal.
+     * journalctl's own warning, e.g. that this user cannot see the system journal.
      */
     notice?: string | null;
   };
@@ -16211,8 +16033,7 @@ export type SystemListData = {
      */
     cursor?: string | null;
     /**
-     * Return the fully-shaped `MeshInstance` roster for the systems UI instead
-     * of the thin paged roster. Wins over `snapshot` when both are set.
+     * Return the fully-shaped `MeshInstance` roster for the systems UI instead of the thin paged roster. Wins over `snapshot` when both are set.
      */
     instances?: boolean;
     /**
@@ -16220,8 +16041,7 @@ export type SystemListData = {
      */
     limit?: number | null;
     /**
-     * Return the pre-classified `snapshot` rollup (members + candidates +
-     * stale + inbound offers + clusters) instead of the thin paged roster.
+     * Return the pre-classified `snapshot` rollup (members + candidates + stale + inbound offers + clusters) instead of the thin paged roster.
      */
     snapshot?: boolean;
   };
@@ -16251,11 +16071,7 @@ export type SystemListResponses = {
   /**
    * MeshListResult
    *
-   * Shape returned by `system.list`. Defaults to the thin paged roster
-   * ([`MeshListOutput`]); the `snapshot`/`instances` flags fold the former
-   * `system.list --snapshot` / `system.list --instances` rollups into this one verb. Untagged so the
-   * default roster shape stays wire-identical for existing consumers
-   * (roster-sync deserializes [`MeshListOutput`] directly).
+   * Shape returned by `system.list`. Defaults to the thin paged roster ([`MeshListOutput`]); the `snapshot`/`instances` flags fold the former `system.list --snapshot` / `system.list --instances` rollups into this one verb. Untagged so the default roster shape stays wire-identical for existing consumers (roster-sync deserializes [`MeshListOutput`] directly).
    */
   200: MeshSnapshotOutput | MeshInstancesOutput | MeshListOutput;
 };
@@ -16268,8 +16084,7 @@ export type SystemLogsData = {
    */
   body: {
     /**
-     * Opaque cursor: a byte offset (decimal) to read the window ENDING at
-     * that offset, for paging further back in time. Omit to read from EOF.
+     * Opaque cursor: a byte offset (decimal) to read the window ENDING at that offset, for paging further back in time. Omit to read from EOF.
      */
     cursor?: string | null;
     /**
@@ -16277,18 +16092,15 @@ export type SystemLogsData = {
      */
     grep?: string | null;
     /**
-     * Minimum level to keep: one of error|warn|info|debug|trace
-     * (case-insensitive). Lines with no parseable level always pass.
+     * Minimum level to keep: one of error|warn|info|debug|trace (case-insensitive). Lines with no parseable level always pass.
      */
     level?: string | null;
     /**
-     * Scan cap in bytes, measured back from the tail. Default 4 MiB,
-     * clamped to [64 KiB, 64 MiB].
+     * Scan cap in bytes, measured back from the tail. Default 4 MiB, clamped to [64 KiB, 64 MiB].
      */
     maxBytes?: number | null;
     /**
-     * Number of most-recent lines to return. Default 200, clamped to
-     * [1, 5000].
+     * Number of most-recent lines to return. Default 200, clamped to [1, 5000].
      */
     tail?: number | null;
   };
@@ -16326,8 +16138,7 @@ export type SystemLogsResponses = {
      */
     lines: Array<LogLine>;
     /**
-     * Byte offset to pass back as `cursor` for the next-older window.
-     * `None` when the start of file was reached.
+     * Byte offset to pass back as `cursor` for the next-older window. `None` when the start of file was reached.
      */
     nextCursor?: string | null;
     /**
@@ -16335,8 +16146,7 @@ export type SystemLogsResponses = {
      */
     path: string;
     /**
-     * True if the `max_bytes` scan cap stopped the read before `tail` lines
-     * were gathered.
+     * True if the `max_bytes` scan cap stopped the read before `tail` lines were gathered.
      */
     truncated: boolean;
   };
@@ -16397,8 +16207,7 @@ export type SystemMeshTierUpdateData = {
   /**
    * MeshTierArgs
    *
-   * Args for `system.mesh.tier.update`; required fields are validated per
-   * `action` at dispatch.
+   * Args for `system.mesh.tier.update`; required fields are validated per `action` at dispatch.
    */
   body: {
     action?: MeshTierAction & unknown;
@@ -16451,14 +16260,12 @@ export type SystemMeshUpdateData = {
   /**
    * MeshUpdateArgs
    *
-   * Union of args across the mesh-update operations; required fields are
-   * validated per `action` at dispatch.
+   * Union of args across the mesh-update operations; required fields are validated per `action` at dispatch.
    */
   body: {
     action?: MeshUpdateAction & unknown;
     /**
-     * (cancel_offer) Joiner address whose outbound offer(s) to clear; use `id` when several joiners share it.
-     * (rejoin) Address of the CA holder that issued `token`.
+     * (cancel_offer) Joiner address whose outbound offer(s) to clear; use `id` when several joiners share it. (rejoin) Address of the CA holder that issued `token`.
      */
     addr?: string | null;
     /**
@@ -16474,9 +16281,7 @@ export type SystemMeshUpdateData = {
      */
     peer?: string | null;
     /**
-     * (settings) `true` accepts a mesh-CA-signed `grant` and makes this
-     * member secure (see `system.mesh.tier.update --action promote`); `None`
-     * reads the current tier. Demote with `system.mesh.tier.update --action demote`.
+     * (settings) `true` accepts a mesh-CA-signed `grant` and makes this member secure (see `system.mesh.tier.update --action promote`); `None` reads the current tier. Demote with `system.mesh.tier.update --action demote`.
      */
     secure?: boolean | null;
     /**
@@ -16586,29 +16391,23 @@ export type SystemPowerConfigUpsertData = {
    */
   body: {
     /**
-     * Ports this system serves models on. Other members send model requests
-     * only to these. Absent inherits the broader scope. Default: none.
+     * Ports this system serves models on. Other members send model requests only to these. Absent inherits the broader scope. Default: none.
      */
     modelPorts?: Array<number> | null;
     /**
-     * `fleet`, `class:<name>` or `member:<id>`; the most specific scope wins.
-     * Defaults to this member.
+     * `fleet`, `class:<name>` or `member:<id>`; the most specific scope wins. Defaults to this member.
      */
     scope?: string | null;
     /**
-     * Suspend this system once its user and orca have both been idle this
-     * long. Absent inherits the broader scope; 0 never sleeps. Default: never.
+     * Suspend this system once its user and orca have both been idle this long. Absent inherits the broader scope; 0 never sleeps. Default: never.
      */
     sleepAfterIdleSecs?: number | null;
     /**
-     * Work another member may wake this system for while it sleeps, e.g.
-     * `model`. Absent inherits the broader scope; empty wakes for nothing.
-     * Default: nothing.
+     * Work another member may wake this system for while it sleeps, e.g. `model`. Absent inherits the broader scope; empty wakes for nothing. Default: nothing.
      */
     wakeFor?: Array<string> | null;
     /**
-     * How long this member waits for a system it woke to say it is awake.
-     * Default: 90.
+     * How long this member waits for a system it woke to say it is awake. Default: 90.
      */
     wakeWaitSecs?: number | null;
   };
@@ -16923,8 +16722,7 @@ export type SystemProfileData = {
    */
   body: {
     /**
-     * Turn profiling OFF for the plugin instead of on. The plugin runs stock
-     * again after its next respawn.
+     * Turn profiling OFF for the plugin instead of on. The plugin runs stock again after its next respawn.
      */
     off?: boolean;
     /**
@@ -16975,8 +16773,7 @@ export type SystemProfileResponses = {
      */
     plugin: string;
     /**
-     * Directory heap-profile dumps land in once the plugin respawns with
-     * profiling active. `None` if no state dir could be resolved.
+     * Directory heap-profile dumps land in once the plugin respawns with profiling active. `None` if no state dir could be resolved.
      */
     profDir?: string | null;
     /**
@@ -16984,8 +16781,7 @@ export type SystemProfileResponses = {
      */
     recipe: string;
     /**
-     * Whether this call respawned the plugin. Currently always `false` — the
-     * operator restarts the plugin to activate (toggle+restart contract).
+     * Whether this call respawned the plugin. Currently always `false` — the operator restarts the plugin to activate (toggle+restart contract).
      */
     respawned: boolean;
   };
@@ -16999,8 +16795,7 @@ export type SystemRefusalDetailData = {
    */
   body: {
     /**
-     * Turn refusal detail on (`true`) or off (`false`). Omit to read the
-     * current setting.
+     * Turn refusal detail on (`true`) or off (`false`). Omit to read the current setting.
      */
     enabled?: boolean | null;
   };
@@ -17146,20 +16941,15 @@ export type SystemServeReleaseData = {
    */
   body: {
     /**
-     * Channel the requester wants the latest of (`stable` | `rc`). Required
-     * when `version` is omitted; ignored when `version` is present.
+     * Channel the requester wants the latest of (`stable` | `rc`). Required when `version` is omitted; ignored when `version` is present.
      */
     channel?: string | null;
     /**
-     * Rust target triple of the requester (e.g. `x86_64-unknown-linux-gnu`,
-     * `aarch64-apple-darwin`). The holder may be on a different arch, so
-     * the caller MUST specify the asset they need.
+     * Rust target triple of the requester (e.g. `x86_64-unknown-linux-gnu`, `aarch64-apple-darwin`). The holder may be on a different arch, so the caller MUST specify the asset they need.
      */
     target: string;
     /**
-     * Release tag to fetch, with or without `v` prefix (e.g. `0.0.6-rc.15`
-     * or `v0.0.6-rc.15`). Optional — when omitted the holder resolves the
-     * channel's latest tag using its own GitHub token.
+     * Release tag to fetch, with or without `v` prefix (e.g. `0.0.6-rc.15` or `v0.0.6-rc.15`). Optional — when omitted the holder resolves the channel's latest tag using its own GitHub token.
      */
     version?: string | null;
   };
@@ -17189,10 +16979,7 @@ export type SystemServeReleaseResponses = {
   /**
    * FetchReleaseAssetOutput
    *
-   * Result of [`system_fetch_release_asset`]. `asset_b64` is base64-STANDARD
-   * of the raw binary bytes; `sha256` is the hex digest the holder verified
-   * against the release `.sha256` blob (callers MUST re-verify after decode
-   * before swapping).
+   * Result of [`system_fetch_release_asset`]. `asset_b64` is base64-STANDARD of the raw binary bytes; `sha256` is the hex digest the holder verified against the release `.sha256` blob (callers MUST re-verify after decode before swapping).
    */
   200: {
     asset_b64: string;
@@ -17275,18 +17062,15 @@ export type SystemTelemetryListData = {
    */
   body: {
     /**
-     * Read ONE system's telemetry, by its id (the stable `machineId` UUID).
-     * Omit for this system.
+     * Read ONE system's telemetry, by its id (the stable `machineId` UUID). Omit for this system.
      */
     id?: string | null;
     /**
-     * Maximum rows to return. Defaults to 256 — a day at 1/min with room to
-     * spare; pass lower for sparkline-style queries.
+     * Maximum rows to return. Defaults to 256 — a day at 1/min with room to spare; pass lower for sparkline-style queries.
      */
     limit?: number | null;
     /**
-     * Return only rows with `snapshot_at_unix > since_unix`. Omit for the
-     * full retained history (capped in storage).
+     * Return only rows with `snapshot_at_unix > since_unix`. Omit for the full retained history (capped in storage).
      */
     sinceUnix?: number | null;
   };
@@ -17417,11 +17201,7 @@ export type SystemUpdateData = {
   /**
    * SystemUpdateArgs
    *
-   * Args for [`system_update`]. Every field is optional; omit-all APPLIES the
-   * channel-latest update fleet-wide (every joined system, then every
-   * installed plugin on every one) — fire by default, `dryRun`/`--dry-run` is
-   * the opt-in preview (returns current_version / channel / channels /
-   * pinned_to / available_versions + pagination without changing anything).
+   * Args for [`system_update`]. Every field is optional; omit-all APPLIES the channel-latest update fleet-wide (every joined system, then every installed plugin on every one) — fire by default, `dryRun`/`--dry-run` is the opt-in preview (returns current_version / channel / channels / pinned_to / available_versions + pagination without changing anything).
    *
    * One tool, many surfaces:
    * - orca binary: `channel`, `version` (one-shot, no pin), `dev_source`, `clear_dev_source`
@@ -17431,24 +17211,15 @@ export type SystemUpdateData = {
    */
   body: {
     /**
-     * Discrete update action. Omit for the default binary/host update flow.
-     * `enable_cap` / `disable_cap` / `recheck_cap` drive the per-host
-     * capability registry (was `system.capability_{enable,disable,recheck}`);
-     * `set_retention` writes retention knobs (was `system.retention_set`).
+     * Discrete update action. Omit for the default binary/host update flow. `enable_cap` / `disable_cap` / `recheck_cap` drive the per-host capability registry (was `system.capability_{enable,disable,recheck}`); `set_retention` writes retention knobs (was `system.retention_set`).
      */
     action?: SystemUpdateAction | null;
     /**
-     * Fleet scope only: proceed even though another fleet roll holds the
-     * single-flight lock. For a genuinely stuck lock — a controller killed
-     * mid-roll whose lock has not yet aged out. It defeats the guarantee that
-     * the fleet is never updated concurrently (#616), so it is never the
-     * routine answer to "already in flight".
+     * Fleet scope only: proceed even though another fleet roll holds the single-flight lock. For a genuinely stuck lock — a controller killed mid-roll whose lock has not yet aged out. It defeats the guarantee that the fleet is never updated concurrently (#616), so it is never the routine answer to "already in flight".
      */
     break_lock?: boolean;
     /**
-     * Switch update channel: stable | beta. On change, applies latest on the
-     * new channel. (For local hot-reload dev builds use `orca dev enable` —
-     * that is a separate mechanism, not an update channel.)
+     * Switch update channel: stable | beta. On change, applies latest on the new channel. (For local hot-reload dev builds use `orca dev enable` — that is a separate mechanism, not an update channel.)
      */
     channel?: string | null;
     /**
@@ -17456,23 +17227,15 @@ export type SystemUpdateData = {
      */
     clear_dev_source?: boolean;
     /**
-     * Daemon action: "stop" (SIGTERM), "park" (SIGUSR1, release port),
-     * or "reclaim" (SIGUSR2, take port back). Was the
-     * `system.daemon.{stop,park,reclaim}` family.
+     * Daemon action: "stop" (SIGTERM), "park" (SIGUSR1, release port), or "reclaim" (SIGUSR2, take port back). Was the `system.daemon.{stop,park,reclaim}` family.
      */
     daemon?: string | null;
     /**
      * Skip the plugin phase entirely: report daemon versions only.
      *
-     * "What version is every host on" is the commonest question asked of this
-     * verb, and answering it does not require enumerating plugins. The full
-     * probe costs one `plugin list` plus one dry-run `plugin update` PER
-     * PLUGIN per host — around 40 release-source lookups across this fleet —
-     * which is what pushes the cheapest, safest form of the call past an MCP
-     * client's idle timeout (#626).
+     * "What version is every host on" is the commonest question asked of this verb, and answering it does not require enumerating plugins. The full probe costs one `plugin list` plus one dry-run `plugin update` PER PLUGIN per host — around 40 release-source lookups across this fleet — which is what pushes the cheapest, safest form of the call past an MCP client's idle timeout (#626).
      *
-     * Still applies by default — this just means "roll the daemons, leave
-     * plugins alone" instead of skipping the plugin phase's read.
+     * Still applies by default — this just means "roll the daemons, leave plugins alone" instead of skipping the plugin phase's read.
      */
     daemons_only?: boolean;
     /**
@@ -17484,11 +17247,7 @@ export type SystemUpdateData = {
      */
     dev_source?: string | null;
     /**
-     * Leg-level apply signal. A direct call (`self_only` unset) applies by
-     * default and ignores this; a `self_only` leg applies only when this (or
-     * `version`) is set, because every controller, old or new, spells it
-     * explicitly on its legs and an old controller's probes send `false`
-     * without a wire `dryRun`. `dryRun` still overrides it.
+     * Leg-level apply signal. A direct call (`self_only` unset) applies by default and ignores this; a `self_only` leg applies only when this (or `version`) is set, because every controller, old or new, spells it explicitly on its legs and an old controller's probes send `false` without a wire `dryRun`. `dryRun` still overrides it.
      */
     execute?: boolean;
     /**
@@ -17500,21 +17259,13 @@ export type SystemUpdateData = {
      */
     hostname?: string | null;
     /**
-     * The system to update. Omit to update them ALL — every joined system's
-     * daemon, then every installed plugin on every one. Pass a system id to
-     * update exactly that one; orca resolves it and routes there itself, so
-     * this names the RESOURCE and is never a host selector (#647).
+     * The system to update. Omit to update them ALL — every joined system's daemon, then every installed plugin on every one. Pass a system id to update exactly that one; orca resolves it and routes there itself, so this names the RESOURCE and is never a host selector (#647).
      *
-     * Host-only args (hostname/fqdn/addressing/daemon/action/channel/
-     * dev-source/release-source/…) configure THIS system and are rejected on a
-     * fleet-wide update rather than silently ignored.
+     * Host-only args (hostname/fqdn/addressing/daemon/action/channel/ dev-source/release-source/…) configure THIS system and are rejected on a fleet-wide update rather than silently ignored.
      */
     id?: string | null;
     /**
-     * Reserved forward-compat knob for excluding known-edge/unreachable peers.
-     * There is no reliable per-peer reachability signal on the roster today, so
-     * the fan-out always attempts every joined peer and records a per-host
-     * connect error for any that don't answer. Accepted for stability.
+     * Reserved forward-compat knob for excluding known-edge/unreachable peers. There is no reliable per-peer reachability signal on the roster today, so the fan-out always attempts every joined peer and records a per-host connect error for any that don't answer. Accepted for stability.
      */
     include_edge?: boolean;
     /**
@@ -17526,18 +17277,11 @@ export type SystemUpdateData = {
      */
     lan_v6?: string | null;
     /**
-     * Return only the set of selectable channels (in `channels`) plus the
-     * host's current channel/version — skips the GitHub version listing
-     * entirely. Cheap, cacheable, no network. Ignored if a mutating arg is
-     * also present.
+     * Return only the set of selectable channels (in `channels`) plus the host's current channel/version — skips the GitHub version listing entirely. Cheap, cacheable, no network. Ignored if a mutating arg is also present.
      */
     list_channels?: boolean;
     /**
-     * Toggle local (loopback) operator login on THIS host. `true` (default
-     * when unset) accepts `orca auth login`/MCP/REST login over loopback;
-     * `false` refuses it so only browser/remote signin remains. Per-instance
-     * security control — disabling it on a host with no browser signin path
-     * can lock you out, so re-enable requires an existing session.
+     * Toggle local (loopback) operator login on THIS host. `true` (default when unset) accepts `orca auth login`/MCP/REST login over loopback; `false` refuses it so only browser/remote signin remains. Per-instance security control — disabling it on a host with no browser signin path can lock you out, so re-enable requires an existing session.
      */
     local_login?: boolean | null;
     /**
@@ -17549,34 +17293,23 @@ export type SystemUpdateData = {
      */
     maxRows?: number | null;
     /**
-     * Capability provider name for `enable_cap` / `disable_cap` /
-     * `recheck_cap` (e.g. `docker`, `proxmox`).
+     * Capability provider name for `enable_cap` / `disable_cap` / `recheck_cap` (e.g. `docker`, `proxmox`).
      */
     name?: string | null;
     /**
-     * Run the OS package upgrade (apt / apk / brew / unraid plugin). Stays a
-     * THIS-SYSTEM action even on a fleet-wide update (the fan-out updates orca
-     * daemons and plugins, not every peer's distro).
+     * Run the OS package upgrade (apt / apk / brew / unraid plugin). Stays a THIS-SYSTEM action even on a fleet-wide update (the fan-out updates orca daemons and plugins, not every peer's distro).
      */
     os_packages?: boolean;
     /**
-     * Peer id to scope this knob to. Omit to write the global default. The CLI
-     * long is `--retention-peer` to avoid colliding with the global `--peer`
-     * mesh-dispatch flag (#455); the serde/MCP field stays `peer`.
+     * Peer id to scope this knob to. Omit to write the global default. The CLI long is `--retention-peer` to avoid colliding with the global `--peer` mesh-dispatch flag (#455); the serde/MCP field stays `peer`.
      */
     peer?: string | null;
     /**
-     * Set the fleet plugin signature policy: `enforce` refuses a plugin
-     * release published without a `.minisig`; `warn` (the default) installs it
-     * with a warning, untrusted for privileged ops. A signature that does not
-     * verify is refused under both.
+     * Set the fleet plugin signature policy: `enforce` refuses a plugin release published without a `.minisig`; `warn` (the default) installs it with a warning, untrusted for privileged ops. A signature that does not verify is refused under both.
      */
     plugin_signatures?: string | null;
     /**
-     * Fleet scope only: resolve plugins to their newest PRERELEASE (`-rc`)
-     * rather than newest stable. Unset defaults to the daemon's update
-     * channel — a beta-channel host resolves prereleases automatically (#450)
-     * so a fleet already on `-rc` plugins isn't a no-op.
+     * Fleet scope only: resolve plugins to their newest PRERELEASE (`-rc`) rather than newest stable. Unset defaults to the daemon's update channel — a beta-channel host resolves prereleases automatically (#450) so a fleet already on `-rc` plugins isn't a no-op.
      */
     prerelease?: boolean;
     /**
@@ -17584,49 +17317,27 @@ export type SystemUpdateData = {
      */
     reason?: string | null;
     /**
-     * Force a re-detect of host addressing channels (LAN + Tailscale +
-     * settings overrides). Was `system.host.refresh`. Drives the
-     * `HostRefreshHook` registered at server startup.
+     * Force a re-detect of host addressing channels (LAN + Tailscale + settings overrides). Was `system.host.refresh`. Drives the `HostRefreshHook` registered at server startup.
      */
     refresh_host?: boolean;
     /**
-     * Set the release SOURCE the daemon lists + downloads updates from — for
-     * both the daemon self-update AND plugin installs (which derive their host
-     * from this same override). Pass a repo API base URL — GitHub
-     * `https://api.github.com/repos/<org>/<repo>` or a Gitea
-     * `http(s)://<host>/api/v1/repos/<org>/<repo>` — to pull from the canonical
-     * Gitea origin instead of the GitHub mirror (kills mirror-sync lag; every
-     * daemon can reach the Gitea origin, and its release reads are public).
-     * `http://` is allowed for an internal Gitea over the trusted LAN/mesh. The
-     * literal `github` (or `default`) clears the override back to the compiled-in
-     * GitHub default. Distinct from `dev_source` (hot-reload dev binaries) — this
-     * selects the RELEASE origin.
+     * Set the release SOURCE the daemon lists + downloads updates from — for both the daemon self-update AND plugin installs (which derive their host from this same override). Pass a repo API base URL — GitHub `https://api.github.com/repos/<org>/<repo>` or a Gitea `http(s)://<host>/api/v1/repos/<org>/<repo>` — to pull from the canonical Gitea origin instead of the GitHub mirror (kills mirror-sync lag; every daemon can reach the Gitea origin, and its release reads are public). `http://` is allowed for an internal Gitea over the trusted LAN/mesh. The literal `github` (or `default`) clears the override back to the compiled-in GitHub default. Distinct from `dev_source` (hot-reload dev binaries) — this selects the RELEASE origin.
      */
     release_source?: string | null;
     /**
-     * Instance-global: rows kept per job in `scheduler_runs`. Only valid on
-     * the global view (omit `peer`); must be positive. Omit to leave unchanged.
+     * Instance-global: rows kept per job in `scheduler_runs`. Only valid on the global view (omit `peer`); must be positive. Omit to leave unchanged.
      */
     schedulerRunsPerJob?: number | null;
     /**
-     * Transitional: `--scope` is gone. It was a caller-chosen mode standing in
-     * for addressing — omit `--id` for every system, pass one for a single
-     * system (#647). Rejected rather than ignored, because these args carry no
-     * `deny_unknown_fields`: a stale client sending `{"scope":"host"}` would
-     * otherwise be silently promoted from "just me" to "the whole fleet".
+     * Transitional: `--scope` is gone. It was a caller-chosen mode standing in for addressing — omit `--id` for every system, pass one for a single system (#647). Rejected rather than ignored, because these args carry no `deny_unknown_fields`: a stale client sending `{"scope":"host"}` would otherwise be silently promoted from "just me" to "the whole fleet".
      */
     scope?: string | null;
     /**
-     * Act on THIS system only: never fan out, never forward. Internal — it is
-     * how the fan-out drives each of its legs, how the mesh liveness probe
-     * asks one system about itself, and the terminal spelling an id-addressed
-     * call is forwarded as. Because the hop carries it, a forwarded update
-     * cannot bounce onward, so no resolution loop is possible.
+     * Act on THIS system only: never fan out, never forward. Internal — it is how the fan-out drives each of its legs, how the mesh liveness probe asks one system about itself, and the terminal spelling an id-addressed call is forwarded as. Because the hop carries it, a forwarded update cannot bounce onward, so no resolution loop is possible.
      */
     self_only?: boolean;
     /**
-     * Instance-global: `session_events` retention window in days. Only valid
-     * on the global view (omit `peer`). Omit to leave unchanged.
+     * Instance-global: `session_events` retention window in days. Only valid on the global view (omit `peer`). Omit to leave unchanged.
      */
     sessionEventsDays?: number | null;
     /**
@@ -17638,27 +17349,19 @@ export type SystemUpdateData = {
      */
     tailscale_v6?: string | null;
     /**
-     * When true, REMOVE any override and fall back to the global / built-in
-     * default. Mutually exclusive with the value args.
+     * When true, REMOVE any override and fall back to the global / built-in default. Mutually exclusive with the value args.
      */
     unset?: boolean;
     /**
-     * Apply a specific version (semver, leading `v` optional) as a one-shot —
-     * it does not pin, and never blocks a later update to latest. Omit to
-     * update to the channel latest. Updates only apply on this explicit
-     * operator action; the daemon never self-applies.
+     * Apply a specific version (semver, leading `v` optional) as a one-shot — it does not pin, and never blocks a later update to latest. Omit to update to the channel latest. Updates only apply on this explicit operator action; the daemon never self-applies.
      */
     version?: string | null;
     /**
-     * Zero-based page of the version list to return in `available_versions`.
-     * The list is channel-scoped and ordered most-recent-first; page 0 is the
-     * newest `versions_per_page` releases. `versions_total` reports the full
-     * count so callers can drive a pager. Omit → page 0.
+     * Zero-based page of the version list to return in `available_versions`. The list is channel-scoped and ordered most-recent-first; page 0 is the newest `versions_per_page` releases. `versions_total` reports the full count so callers can drive a pager. Omit → page 0.
      */
     versions_page?: number | null;
     /**
-     * Page size for the version list (default 20, capped at 100 — the GitHub
-     * listing window). Omit → 20.
+     * Page size for the version list (default 20, capped at 100 — the GitHub listing window). Omit → 20.
      */
     versions_per_page?: number | null;
   };
@@ -17693,10 +17396,7 @@ export type SystemUpdateResponses = {
   /**
    * SystemUpdateResult
    *
-   * Untagged so the default (`action` omitted) `Update` variant serializes as a
-   * bare `SystemUpdateOutput` — preserving every existing wire decoder (the mesh
-   * `peer_update_state` cache decodes `SystemUpdateOutput` straight from a `{}`
-   * call).
+   * Untagged so the default (`action` omitted) `Update` variant serializes as a bare `SystemUpdateOutput` — preserving every existing wire decoder (the mesh `peer_update_state` cache decodes `SystemUpdateOutput` straight from a `{}` call).
    */
   200: (FleetUpdateOutput & unknown) | SystemUpdateOutput | CapabilityRow | RetentionSetOutput;
 };
@@ -17744,12 +17444,7 @@ export type SystemUpdateStatusResponses = {
      */
     note?: string | null;
     /**
-     * Seconds since the record was last written. A roll updates it after every
-     * host, so a small age means one is probably still running and a large one
-     * means this is the last completed roll. Stated as an age rather than
-     * "running: true/false" because a controller killed mid-roll leaves a
-     * record that nothing will ever finish, and claiming it is live would be a
-     * guess.
+     * Seconds since the record was last written. A roll updates it after every host, so a small age means one is probably still running and a large one means this is the last completed roll. Stated as an age rather than "running: true/false" because a controller killed mid-roll leaves a record that nothing will ever finish, and claiming it is live would be a guess.
      */
     recordAgeSecs?: number | null;
     /**
@@ -17773,8 +17468,7 @@ export type UnitIdentityCreateData = {
   body: {
     name: string;
     /**
-     * Reachable path(s), tried in order. Repeatable: `--route kind=url`
-     * or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
+     * Reachable path(s), tried in order. Repeatable: `--route kind=url` or a JSON object. e.g. `--route lan=http://10.0.0.5:8989`.
      */
     routes?: Array<Route>;
     uuid: string;
@@ -17977,8 +17671,7 @@ export type UnitIdentityUpdateData = {
     enabled?: boolean | null;
     name?: string;
     /**
-     * Replace the reachable-path set. Repeatable: `--route kind=url`
-     * or a JSON object. Omit to leave routes unchanged.
+     * Replace the reachable-path set. Repeatable: `--route kind=url` or a JSON object. Omit to leave routes unchanged.
      */
     routes?: Array<Route>;
     uuid?: string | null;
@@ -18035,8 +17728,7 @@ export type WebUpdateData = {
      */
     owner?: string | null;
     /**
-     * Exact route path to assign an owner for (e.g. `/`). Omit to read-only
-     * probe the route table.
+     * Exact route path to assign an owner for (e.g. `/`). Omit to read-only probe the route table.
      */
     path?: string | null;
   };
@@ -18071,8 +17763,7 @@ export type WebUpdateResponses = {
   /**
    * WebRouteReport
    *
-   * Result of the `web` tool: the full route table plus, when a selection was
-   * made, which path/owner was applied.
+   * Result of the `web` tool: the full route table plus, when a selection was made, which path/owner was applied.
    */
   200: {
     /**
