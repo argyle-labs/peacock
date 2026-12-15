@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My services</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.nav{display:flex;gap:6px;font-size:14px;font-weight:700;align-items:center}
+.nav span{padding:7px 14px;border-radius:10px;color:#e0e7ff}
+.nav .on{background:rgba(255,255,255,.18);color:#fff}
+.sh{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;margin-bottom:12px}
+.sh small{font-size:13px;font-weight:700;color:#a5b4fc}
+.row{display:grid;grid-template-columns:repeat(7,1fr);gap:16px}
+.poster{border-radius:14px;aspect-ratio:1/1;background:linear-gradient(160deg,var(--a),var(--b));position:relative;box-shadow:0 8px 20px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.pt{font-size:13px;font-weight:700;margin-top:8px;color:#e0e7ff}
+.pm{font-size:12px;color:#94a3b8;font-weight:500}
+.prog{position:absolute;left:10px;right:10px;bottom:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.prog i{display:block;height:100%;border-radius:2px;background:#fbbf24}
+.badge{position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--fg);text-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:12px;font-size:14.5px;font-weight:800}
+.res{display:flex;gap:16px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.mini{width:54px;height:80px;border-radius:8px;background:linear-gradient(160deg,var(--a),var(--b));flex-shrink:0}
+.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--t);color:var(--tc)}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1300px; box-sizing: border-box; background: radial-gradient(900px 500px at 10% -10%, #4338ca 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #0e7490 0%, transparent 55%), #0b1026; font-family: Inter, system-ui, sans-serif; color: #fff; display: flex; flex-direction: column; position: relative">
+<div style="padding: 22px 40px; display: flex; align-items: center; gap: 16px">
+<div class="nav"><b style="font-size: 18px; margin-right: 18px">🦚 peacock</b><span>Home</span><span>Browse</span><span class="on">My services &amp; requests</span></div>
+<span style="flex-grow: 1"></span>
+<div style="padding: 11px 16px; border-radius: 12px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18); width: 380px; color: #fff; font-size: 14.5px; font-weight: 600">🔍  shogun<span style="opacity: .5">|</span></div>
+<span style="width: 36px; height: 36px; border-radius: 18px; background: linear-gradient(135deg,#f472b6,#a78bfa); display: flex; align-items: center; justify-content: center; font-weight: 800">S</span>
+</div>
+<div style="padding: 0 40px 40px; display: flex; flex-direction: column; gap: 34px">
+<div>
+<div class="sh">Your services <small>where you watch, read and listen</small></div>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.1)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-plex.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Plex</div><div class="pm">Movies · TV · Music</div></div></div><span class="tag" style="--t:#d1fae5;--tc:#047857; align-self: flex-start">✓ You have access</span><span class="btn" style="background: rgba(255,255,255,.1); color: #c7d2fe; padding: 9px">How to watch ›</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.1)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-jellyfin.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Jellyfin</div><div class="pm">Movies · TV</div></div></div><span class="tag" style="--t:#d1fae5;--tc:#047857; align-self: flex-start">✓ You have access</span><span class="btn" style="background: rgba(255,255,255,.1); color: #c7d2fe; padding: 9px">How to watch ›</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.1)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-audiobookshelf.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Audiobookshelf</div><div class="pm">Audiobooks · podcasts</div></div></div><span class="tag" style="--t:#fef3c7;--tc:#92400e; align-self: flex-start">Requested · waiting for admin</span><span class="btn" style="background: rgba(255,255,255,.06); color: #94a3b8; padding: 9px">Cancel request</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.1)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-komga.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Komga</div><div class="pm">Comics · manga</div></div></div><span class="tag" style="--t:rgba(255,255,255,.12);--tc:#cbd5e1; align-self: flex-start">No account yet</span><span class="btn" style="background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff; padding: 9px">Request access</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.1)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-calibre-web.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Calibre-Web</div><div class="pm">Ebooks</div></div></div><span class="tag" style="--t:rgba(255,255,255,.12);--tc:#cbd5e1; align-self: flex-start">No account yet</span><span class="btn" style="background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff; padding: 9px">Request access</span></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 3fr 2fr; gap: 20px">
+<div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 0 0 1.5px rgba(165,180,252,.25)">
+<div style="display: flex; align-items: center; gap: 10px"><img src="icon-plex.svg" alt="" style="width: 28px; height: 28px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><div style="font-size: 16px; font-weight: 800">How to watch on Plex</div><span style="flex-grow: 1"></span><span class="pm">TV · Phone · Web · Car</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13.5px; font-weight: 600; color: #e0e7ff">
+<div style="background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px"><b style="color: #fbbf24">1</b> Install the Plex app on your TV, phone or computer</div>
+<div style="background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px"><b style="color: #fbbf24">2</b> Sign in as <b>sam@…</b> (the invite we sent)</div>
+<div style="background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px"><b style="color: #fbbf24">3</b> Pick the <b>Home</b> server. Movies, TV and Music appear</div>
+</div>
+<div style="display: flex; gap: 8px"><span class="btn" style="background: linear-gradient(135deg,#eab308,#f97316); color: #fff; padding: 10px 16px">Open Plex in browser ↗</span><span class="btn" style="background: rgba(255,255,255,.1); color: #c7d2fe; padding: 10px 16px">Resend invite</span><span class="btn" style="background: rgba(255,255,255,.1); color: #c7d2fe; padding: 10px 16px">It isn't working</span></div>
+</div>
+<div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 16px; font-weight: 800">Want something we don't have?</div>
+<div class="pm" style="font-size: 13.5px">Ask for a whole kind of media to be added. An admin is notified and sets it up.</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span class="tag" style="--t:#d1fae5;--tc:#047857; padding: 7px 12px; font-size: 12.5px">✓ Movies</span><span class="tag" style="--t:#d1fae5;--tc:#047857; padding: 7px 12px; font-size: 12.5px">✓ TV</span><span class="tag" style="--t:#d1fae5;--tc:#047857; padding: 7px 12px; font-size: 12.5px">✓ Music</span>
+<span class="tag" style="--t:#fef3c7;--tc:#92400e; padding: 7px 12px; font-size: 12.5px">⏳ Audiobooks</span>
+<span class="btn" style="background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff; padding: 7px 12px; font-size: 12.5px">＋ Comics</span><span class="btn" style="background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff; padding: 7px 12px; font-size: 12.5px">＋ Ebooks</span>
+</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+<div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 16px; font-weight: 800">My requests</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">Shōgun<span class="tag" style="--t:#fef3c7;--tc:#92400e">Waiting for admin</span><span style="flex-grow: 1"></span><span class="pm">asked 5 min ago</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">Past Lives<span class="tag" style="--t:#d1fae5;--tc:#047857">Available ▶</span><span style="flex-grow: 1"></span><span class="pm">approved yesterday</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">The Brutalist<span class="tag" style="--t:#e0e7ff;--tc:#3730a3">Downloading · 62%</span><span style="flex-grow: 1"></span><span class="pm">approved today</span></div>
+</div>
+<div style="background: linear-gradient(135deg,rgba(236,72,153,.25),rgba(139,92,246,.25)); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: inset 0 0 0 1.5px rgba(236,72,153,.35)">
+<div style="font-size: 16px; font-weight: 800">How requests work</div>
+<div style="font-size: 14px; color: #e0e7ff; font-weight: 500; line-height: 1.5">Search for anything. If it isn't here, press Request. An admin gets a notification, approves it, and it's fetched into the library. You're notified when it's ready to play.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

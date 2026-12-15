@@ -2,160 +2,169 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>System detail</title>
+<title>frigg page</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
 body{margin:0}
-a{color:var(--accent)}
-button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 0 0 1.5px #e0e7ff,0 6px 18px rgba(30,27,75,.05);display:flex;flex-direction:column;gap:10px}
+.sh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#4338ca}
+.cnt{font-size:11px;font-weight:800;background:#e0e7ff;color:#4338ca;padding:1px 7px;border-radius:999px}
+.link{font-size:13px;font-weight:700;color:#fff;background:#4f46e5;padding:4px 10px;border-radius:8px;letter-spacing:0}
+.row{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:600}
+.row:nth-child(even){background:#f8faff}
+.name{flex-grow:1}
+.meta{color:#64748b;font-size:13px;font-weight:500}
+.val{font-size:14px;font-weight:700}
+.pen{font-size:13px;color:#a5b4fc}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--t);color:var(--tc);white-space:nowrap}
+.dk{font-size:10.5px;font-weight:800;color:#fff;background:var(--d);padding:3px 7px;border-radius:6px;width:34px;text-align:center}
+.use{width:90px;height:7px;border-radius:4px;background:#e2e8f0;overflow:hidden}
+.use i{display:block;height:100%;background:#0891b2;border-radius:4px}
+.tile{border-radius:14px;padding:12px 14px;background:var(--b);color:var(--f)}
+.tile .k{font-size:11.5px;font-weight:700;opacity:.8}
+.tile .v{font-size:18px;font-weight:800;margin-top:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:11px;font-size:14px;font-weight:700}
+.primary{background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+.ghost{background:#eef2ff;color:#4338ca}
+.danger{background:#fee2e2;color:#b91c1c}
+.tree,.tree .kids{display:flex;justify-content:center;padding:0;margin:0}
+.tree .kids{padding-top:20px;position:relative}
+.item{display:flex;flex-direction:column;align-items:center;position:relative;padding:20px 5px 0}
+.item::before,.item::after{content:"";position:absolute;top:0;right:50%;width:50%;height:20px;border-top:2px solid #a5b4fc}
+.item::after{right:auto;left:50%;border-left:2px solid #a5b4fc}
+.item:only-child::before,.item:only-child::after{display:none}
+.item:only-child{padding-top:0}
+.item:first-child::before,.item:last-child::after{border:0 none}
+.item:last-child::before{border-right:2px solid #a5b4fc;border-radius:0 8px 0 0}
+.item:first-child::after{border-radius:8px 0 0 0}
+.kids::before{content:"";position:absolute;top:0;left:50%;height:20px;border-left:2px solid #a5b4fc}
+.root>.item{padding-top:0}
+.root>.item::before,.root>.item::after{display:none}
+.node{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:11px;background:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(30,27,75,.08),0 0 0 1.5px var(--c,#c7d2fe);border-left:5px solid var(--c,#6366f1)}
+.pve{--c:#0891b2}.lxc{--c:#059669}.vm{--c:#db2777}.stk{--c:#6366f1;font-size:12.5px}.ctr{--c:#94a3b8;font-size:12px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:4px;background:#10b981;flex-shrink:0}
+.warn{background:#f59e0b}
+.more{font-size:11.5px;font-weight:700;color:#fff;background:var(--c,#6366f1);padding:1px 7px;border-radius:999px}
+.stack{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.ico{width:20px;height:20px;border-radius:5px;object-fit:contain;flex-shrink:0;vertical-align:middle}
 </style>
 </helmet>
-<span id="change-system-state"></span><span id="clean-up-disk"></span><span id="open-a-system"></span><span id="watch-a-workstation"></span><span id="wake-a-system"></span><span id="restart-the-orca-daemon"></span><span id="reboot-to-apply"></span><span id="check-sleep-and-resume"></span><span id="manage-ups-power"></span>
-<div style="width: 1280px; height: 860px; display: flex; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: hidden">
-  <nav aria-label="Main" style="width: 248px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
-    <button aria-label="Switch mesh" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; margin-bottom: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; text-align: left">
-      <span style="width: 24px; height: 24px; border-radius: 6px; background: var(--accent); flex: none"></span>
-      <span style="flex: 1"><span style="display: block; font-weight: 600">home</span><span style="display: block; font-size: 12px; color: var(--muted)">9 systems · 1 down</span></span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
-      <div>
-        <div style="font-size: 12px; color: var(--muted); padding: 10px 12px 4px; letter-spacing: .04em">{{g.name}}</div>
-        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
-          <a href="#" aria-current="{{i.cur}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 12px; border-radius: 8px; background: {{i.bg}}; color: var(--text); text-decoration: none"><span>{{i.n}}</span><span style="font-size: 12px; color: {{i.c}}">{{i.b}}</span></a>
-        </sc-for>
-      </div>
-    </sc-for>
-    <div style="flex: 1"></div>
-    <sc-for list="{{footer}}" as="i" hint-placeholder-count="2">
-      <a href="#" aria-current="{{i.cur}}" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; background: {{i.bg}}; color: var(--text); text-decoration: none">{{i.n}}</a>
-    </sc-for>
-    <button aria-label="Collapse sidebar" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: inherit; text-align: left">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg>
-      <span>Collapse</span>
-    </button>
-  </nav>
-  <main style="flex: 1; display: flex; flex-direction: column; min-width: 0">
-    <header style="height: 64px; flex: none; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px">
-      <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; max-width: 680px; box-sizing: border-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-        <input id="q" placeholder="Search or run a command" aria-label="Search or run a command" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
-        <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">Ctrl K</span>
-      </label>
-      <div style="flex: 1"></div>
-      <button aria-label="Notifications, 3 unread" style="width: 44px; height: 44px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); position: relative">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
-        <span style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
-      </button>
-      <button aria-label="Account menu" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600">SK</button>
-    </header>
-    <div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 16px 24px 8px">
-      <a href="#" aria-label="Back to Inventory" style="width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
-      </a>
-      <div style="flex: 1; min-width: 0">
-        <div style="display: flex; align-items: center; gap: 10px">
-          <h1 style="margin: 0; font-size: 20px; font-weight: 600">frigg</h1>
-          <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--ok); font-size: 12px; font-weight: 500"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Healthy</span>
-        </div>
-        <div style="font-size: 12px; color: var(--muted)">System · Proxmox VE 8.3 · up 41 days</div>
-      </div>
-      <button style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600">Deploy here</button>
-      <button aria-label="More actions for frigg" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
-      </button>
-    </div>
-    <div role="tablist" aria-label="System sections" style="flex: none; display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--border)">
-      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
-        <button role="tab" aria-selected="{{t.sel}}" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid {{t.bd}}; background: transparent; color: {{t.fg}}; font: inherit; font-size: 13px">{{t.n}}</button>
-      </sc-for>
-    </div>
-    <section role="tabpanel" aria-label="Overview" style="flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
-      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 16px">
-        <sc-for list="{{attention}}" as="a" hint-placeholder-count="2">
-          <div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: {{a.bt}}">
-            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{a.sb.color}}; font-size: 12px; font-weight: 500">
-              <sc-if value="{{a.sb.ok}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg></sc-if>
-              <sc-if value="{{a.sb.warn}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-              <sc-if value="{{a.sb.err}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg></sc-if>
-              {{a.sb.label}}
-            </span>
-            <span style="flex: 1">{{a.msg}}</span>
-            <button style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{a.fix}}</button>
-          </div>
-        </sc-for>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
-        <sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
-          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
-            <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em">{{t.label}}</div>
-            <div style="font-size: 18px; font-weight: 600">{{t.value}}</div>
-            <div style="font-size: 12px; color: var(--muted)">{{t.sub}}</div>
-            <span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{t.sb.color}}; font-size: 12px; font-weight: 500">
-              <sc-if value="{{t.sb.ok}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg></sc-if>
-              <sc-if value="{{t.sb.warn}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-              <sc-if value="{{t.sb.info}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></sc-if>
-              {{t.sb.label}}
-            </span>
-          </div>
-        </sc-for>
-      </div>
-      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px">
-        <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em; min-height: 28px">CAPABILITIES</div>
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px">
-          <sc-for list="{{caps}}" as="c" hint-placeholder-count="6">
-            <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border)">
-              <span style="width: 64px; font-size: 12px; color: var(--muted); flex: none">{{c.n}}</span>
-              <span style="flex: 1; min-width: 0"><span style="display: block">{{c.v}}</span><span style="display: block; font-size: 12px; color: var(--muted)">{{c.sub}}</span></span>
-            </div>
-          </sc-for>
-        </div>
-      </div>
-    </section>
-  </main>
+<a id="change-system-state"></a><a id="clean-up-disk"></a><a id="open-a-system"></a><a id="watch-a-workstation"></a><a id="wake-a-system"></a><a id="restart-the-orca-daemon"></a><a id="reboot-to-apply"></a><a id="check-sleep-and-resume"></a><a id="manage-ups-power"></a>
+<div style="width: 1440px; min-height: 1400px; box-sizing: border-box; background: #f8faff; font-family: Inter, system-ui, sans-serif; color: #1e1b4b">
+<div style="padding: 22px 40px 26px; background: linear-gradient(135deg,#0891b2,#4f46e5); color: #fff; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 700; opacity: .85">Home › MikroTik › yggdrasil › <span style="opacity: 1; font-weight: 800">frigg</span></div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 14px; height: 14px; border-radius: 7px; background: #34d399; box-shadow: 0 0 0 5px rgba(52,211,153,.35)"></span>
+<img class="ico" style="width: 40px; height: 40px; border-radius: 10px; background: #fff; padding: 4px" src="icon-proxmox.svg" alt=""><h1 style="margin: 0; font-size: 34px; font-weight: 800">frigg</h1>
+<span class="tag" style="--t:rgba(255,255,255,.2);--tc:#fff">Proxmox node</span>
+<span class="tag" style="--t:rgba(255,255,255,.2);--tc:#fff">yggdrasil</span>
+<span class="tag" style="--t:rgba(255,255,255,.2);--tc:#fff">via MikroTik</span>
+<span style="flex-grow: 1"></span>
+<span class="btn" style="background: rgba(255,255,255,.18); color: #fff">Back up now</span>
+<span class="btn" style="background: rgba(255,255,255,.18); color: #fff">Restart orca</span>
+</div>
+<div style="display: flex; gap: 4px; font-size: 14px; font-weight: 700; margin-bottom: -26px">
+<span style="background: #f8faff; color: #4338ca; padding: 10px 16px; border-radius: 10px 10px 0 0">Overview</span>
+<span style="padding: 10px 14px; opacity: .85">Guests</span><span style="padding: 10px 14px; opacity: .85">Routes</span><span style="padding: 10px 14px; opacity: .85">Storage</span><span style="padding: 10px 14px; opacity: .85">Plugins</span><span style="padding: 10px 14px; opacity: .85">Backups</span><span style="padding: 10px 14px; opacity: .85">Settings</span><span style="padding: 10px 14px; opacity: .85">History</span>
+</div>
+</div>
+<div style="padding: 28px 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="border-radius: 16px; padding: 14px 18px; background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; display: flex; align-items: center; gap: 14px; box-shadow: 0 6px 18px rgba(124,58,237,.3)">
+<span style="font-size: 16px; font-weight: 800">⬆ 2 updates available</span>
+<span style="background: rgba(255,255,255,.16); border-radius: 9px; padding: 6px 12px; font-size: 13.5px; font-weight: 600"><img src="icon-pbs.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px">pbs plugin 0.2.0 → 0.2.1</span>
+<span style="background: rgba(255,255,255,.16); border-radius: 9px; padding: 6px 12px; font-size: 13.5px; font-weight: 600"><img src="icon-proxmox.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px">14 Proxmox packages · no reboot</span>
+<span style="flex-grow: 1"></span>
+<span class="btn" style="background: #fff; color: #5b21b6">Update all</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px">
+<div class="tile" style="--b:#d1fae5;--f:#065f46"><div class="k">STATUS</div><div class="v">Healthy</div></div>
+<div class="tile" style="--b:#e0e7ff;--f:#3730a3"><div class="k">CPU</div><div class="v">12%</div></div>
+<div class="tile" style="--b:#cffafe;--f:#155e75"><div class="k">MEMORY</div><div class="v">41 / 64 GB</div></div>
+<div class="tile" style="--b:#fef3c7;--f:#92400e"><div class="k">DISKS</div><div class="v">3 · 1 warning</div></div>
+<div class="tile" style="--b:#fce7f3;--f:#9d174d"><div class="k">GUESTS</div><div class="v">4 LXC · 1 VM</div></div>
+<div class="tile" style="--b:#f3e8ff;--f:#6b21a8"><div class="k">ORCA</div><div class="v">0.2.8 · beta</div></div>
+</div>
+<div class="card">
+<div class="sh">RUNNING ON FRIGG<span style="flex-grow: 1"></span><span class="tag" style="--t:#eef2ff;--tc:#4338ca">Expand all</span></div>
+<div class="tree root" style="padding: 8px 0 4px">
+<div class="item">
+<div class="node pve"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">frigg</div>
+<div class="kids">
+<div class="item">
+<div class="node lxc"><span class="dot"></span><img class="ico" src="icon-docker.svg" alt="">baldur<span class="tag" style="--t:#d1fae5;--tc:#047857">docker</span><span class="more">▾</span></div>
+<div class="kids">
+<div class="item"><div class="stack"><div class="node stk"><span class="dot"></span><img class="ico" src="icon-arr.svg" alt="">media<span class="more">▾</span></div><div class="node ctr"><span class="dot"></span><img class="ico" src="icon-sonarr.svg" alt="">sonarr</div><div class="node ctr"><span class="dot"></span><img class="ico" src="icon-radarr.svg" alt="">radarr</div><div class="node ctr"><span class="dot"></span><img class="ico" src="icon-prowlarr.svg" alt="">prowlarr</div></div></div>
+<div class="item"><div class="node stk"><span class="dot"></span><img class="ico" src="icon-audiobookshelf.svg" alt="">books<span class="more">5</span></div></div>
+<div class="item"><div class="node stk"><span class="dot"></span><img class="ico" src="icon-caddy.svg" alt="">caddy<span class="more">1</span></div></div>
+<div class="item"><div class="node stk"><span class="dot warn"></span><img class="ico" src="icon-docker.svg" alt="">infra<span class="more">6</span></div></div>
+<div class="item"><div class="node stk" style="--c:#a5b4fc">+ 18 stacks</div></div>
+</div>
+</div>
+<div class="item"><div class="node lxc"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">njord<span class="tag" style="--t:#fef9c3;--tc:#a16207">Plex</span></div></div>
+<div class="item"><div class="node lxc"><span class="dot"></span><img class="ico" src="icon-jellyfin.svg" alt="">jellyfin</div></div>
+<div class="item"><div class="node lxc"><span class="dot"></span><img class="ico" src="icon-gitea.svg" alt="">gitea</div></div>
+<div class="item"><div class="node vm"><span class="dot"></span><img class="ico" src="icon-homeassistant.svg" alt="">haos<span class="tag" style="--t:#fce7f3;--tc:#be185d">VM</span></div></div>
+</div>
+</div>
+</div>
+<div class="meta" style="font-size: 12px">Every chip opens that thing's own page; ▾ / counts expand in place. Containers are stacked vertically under their stack to stay narrow.</div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card">
+<div class="sh">DISKS <span class="cnt">3</span><span style="flex-grow: 1"></span><span class="link">＋ Add storage</span></div>
+<div class="row"><span class="dk" style="--d:#0891b2">NVMe</span><span class="name">Samsung 990 Pro 2 TB<div class="meta">rpool mirror</div></span><span class="use"><i style="width: 62%"></i></span><span class="meta">62%</span></div>
+<div class="row"><span class="dk" style="--d:#0891b2">NVMe</span><span class="name">Samsung 990 Pro 2 TB<div class="meta">rpool mirror</div></span><span class="use"><i style="width: 62%"></i></span><span class="meta">62%</span></div>
+<div class="row"><span class="dk" style="--d:#d97706">SSD</span><span class="name">Crucial MX500 1 TB<div class="meta" style="color: #b45309">local-lvm · 41 reallocated sectors</div></span><span class="use"><i style="width: 78%; background: #f59e0b"></i></span><span class="meta">78%</span></div>
+</div>
+<div class="card">
+<div class="sh">NETWORK SHARES <span class="cnt">3</span><span style="flex-grow: 1"></span><span class="link">＋ Mount NFS · SMB · S3</span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-nfs.svg" alt=""><span class="dk" style="--d:#7c3aed">NFS</span><span class="name">media<div class="meta">willow · 54% of 40 TB</div><div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap"><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">frigg</span><span class="tag" style="--t:#d1fae5;--tc:#047857">njord</span><span class="tag" style="--t:#d1fae5;--tc:#047857">jellyfin</span><span class="tag" style="--t:#d1fae5;--tc:#047857">baldur</span></div></span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-smb.svg" alt=""><span class="dk" style="--d:#db2777">SMB</span><span class="name">backups<div class="meta">maple · 31% of 16 TB</div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">frigg</span></div></span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">photos-archive<div class="meta">garage on willow · 2.1 TB</div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="tag" style="--t:#d1fae5;--tc:#047857">baldur</span><span class="tag" style="--t:#fce7f3;--tc:#be185d">haos</span></div></span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card">
+<div class="sh">REACHABLE AT <span class="cnt">4</span><span style="flex-grow: 1"></span><span class="link">＋ Add route</span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">1</span><span class="dk" style="--d:#0891b2; width: auto; padding: 3px 8px">LAN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://10.0.0.13:8006<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v4 · Proxmox UI</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>1 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">2</span><span class="dk" style="--d:#7c3aed; width: auto; padding: 3px 8px">FQDN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://frigg.home<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-caddy.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> caddy + <img class="ico" src="icon-adguard.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> adguard</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>3 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">3</span><span class="dk" style="--d:#2563eb; width: auto; padding: 3px 8px">TAILSCALE</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">frigg.tail-net.ts.net<div class="meta" style="font-family: Inter, system-ui, sans-serif">Tailscale</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>28 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">4</span><span class="dk" style="--d:#4f46e5; width: auto; padding: 3px 8px">MESH</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">orca mesh · port 12000<div class="meta" style="font-family: Inter, system-ui, sans-serif">how other orca systems reach frigg</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>1 ms</span><span class="pen">✎</span></div>
+<div class="meta" style="font-size: 12px">Every system, guest, service and share has its own routes. Each row says how it was learned or what created it.</div>
+</div>
+<div class="card">
+<div class="sh">INSTALLED PLUGINS <span class="cnt">3</span><span style="flex-grow: 1"></span><span class="link">＋ Install plugin</span></div>
+<div class="row"><img class="ico" src="icon-proxmox.svg" alt=""><span class="name">proxmox</span><span class="meta">0.4.1</span><span class="val">stable</span><span class="pen">✎</span></div>
+<div class="row"><img class="ico" src="icon-docker.svg" alt=""><span class="name">docker</span><span class="meta">0.3.2</span><span class="val">stable</span><span class="pen">✎</span></div>
+<div class="row"><img class="ico" src="icon-pbs.svg" alt=""><span class="name">pbs</span><span class="meta">0.2.0</span><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">⬆ 0.2.1</span><span class="val" style="color: #7c3aed">beta</span><span class="pen">✎</span></div>
+</div>
+<div class="card">
+<div class="sh">SETTINGS</div>
+<div class="row"><img class="ico" src="icon-orca.svg" alt=""><span class="name">Remediation</span><span class="val">Ask first</span><span class="pen">✎</span></div>
+<div class="row"><img class="ico" src="icon-orca.svg" alt=""><span class="name">orca channel</span><span class="val">beta</span><span class="pen">✎</span></div>
+</div>
+<div class="card">
+<div class="sh">BACKUP TARGETS <span class="cnt">3</span><span style="flex-grow: 1"></span><span class="link">＋ Add target</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-pbs.svg" alt=""><span class="dk" style="--d:#d97706">PBS</span><span class="name">willow PBS<div class="meta">daily 03:00 · keep 7 daily, 4 weekly · last ✓ today 03:00</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-smb.svg" alt=""><span class="dk" style="--d:#db2777">SMB</span><span class="name">maple backups share<div class="meta">weekly Sun 05:00 · keep 8 · last ✓ Sunday</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">offsite bucket<div class="meta" style="color: #b45309">monthly 1st 02:00 · keep 12 · last ✗ failed, retry in 2h</div></span><span class="btn" style="padding: 5px 12px; font-size: 12.5px; background: #fef3c7; color: #92400e">Run now</span><span class="pen">✎</span></div>
+<div class="meta" style="font-size: 12px">Each target has its own schedule and retention. Guests inherit these targets unless they set their own.</div>
+</div>
+<div class="card">
+<div class="sh">RECENT</div>
+<div class="row"><span class="name">Backup to willow</span><span class="meta">today 03:00 · ✓ verified</span></div>
+<div class="row"><span class="name">sonarr stopped on freyr</span><span class="meta">2h ago</span></div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
 class Component extends DCLogic {
-renderVals() {
-const i = (n, cur, b, c) => ({n, b: b || '', c: c || 'var(--muted)', cur: cur ? 'page' : 'false', bg: cur ? 'var(--surface-2)' : 'transparent'});
-const SB = {Healthy: 'var(--ok)', Warning: 'var(--warn)', Failed: 'var(--err)', Info: 'var(--info)', Idle: 'var(--muted)', Planned: 'var(--muted)'};
-const sb = (label) => ({label, color: SB[label], ok: label === 'Healthy', warn: label === 'Warning', err: label === 'Failed', info: label === 'Info', idle: label === 'Idle', plan: label === 'Planned'});
-const tab = (n, sel) => ({n, sel: sel ? 'true' : 'false', bd: sel ? 'var(--accent)' : 'transparent', fg: sel ? 'var(--text)' : 'var(--muted)'});
-return {
-groups: [
-{name: 'DASHBOARDS', items: [i('Home control'), i('Media')]},
-{name: 'MANAGE', items: [i('Topology'), i('Inventory', true), i('Plugins', false, '2 updates', 'var(--info)'), i('Backups', false, '2 gaps', 'var(--warn)'), i('Jobs'), i('People')]},
-{name: 'SHARED', items: [i('Family')]}
-],
-footer: [i('Account'), i('Settings')],
-tabs: [tab('Overview', true), tab('Guests'), tab('Storage'), tab('Logs'), tab('Metrics'), tab('Backups'), tab('Settings')],
-attention: [
-{sb: sb('Warning'), msg: 'Mesh certificate expires in 6 days', fix: 'Renew', bt: '0'},
-{sb: sb('Warning'), msg: 'willow / backups has a stale handle, retrying', fix: 'Remount', bt: '1px solid var(--border)'}
-],
-tiles: [
-{label: 'GUESTS', value: '3', sub: '2 running · 1 idle', sb: sb('Healthy')},
-{label: 'STORAGE', value: '4 mounts', sub: 'local-zfs 61% used', sb: sb('Warning')},
-{label: 'ORCA', value: '0.42.0', sub: '0.43.0-rc.2 available · Beta', sb: sb('Info')},
-{label: 'BACKUPS', value: 'Sun 04:00', sub: 'Weekly systems · verified', sb: sb('Healthy')}
-],
-caps: [
-{n: 'CPU', v: 'Intel Core i7-12700', sub: '20 threads · 18% used'},
-{n: 'RAM', v: '64 GB', sub: '38 GB used'},
-{n: 'GPU', v: 'NVIDIA RTX A2000', sub: '12 GB · transcoding'},
-{n: 'iGPU', v: 'Intel UHD 770', sub: 'QuickSync'},
-{n: 'Disks', v: '2 x 2 TB NVMe', sub: 'ZFS mirror'},
-{n: 'Network', v: '2.5 GbE', sub: '1 link'}
-]
-};
-}
+renderVals() { return {}; }
 }
 </script>
 </body>

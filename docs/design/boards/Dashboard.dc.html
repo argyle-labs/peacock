@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.tree,.tree .kids{display:flex;justify-content:center;padding:0;margin:0}
+.tree .kids{padding-top:24px;position:relative}
+.item{display:flex;flex-direction:column;align-items:center;position:relative;padding:24px 7px 0}
+.item::before,.item::after{content:"";position:absolute;top:0;right:50%;width:50%;height:24px;border-top:2px solid #a5b4fc}
+.item::after{right:auto;left:50%;border-left:2px solid #a5b4fc}
+.item:only-child::before,.item:only-child::after{display:none}
+.item:only-child{padding-top:0}
+.item:first-child::before,.item:last-child::after{border:0 none}
+.item:last-child::before{border-right:2px solid #a5b4fc;border-radius:0 8px 0 0}
+.item:first-child::after{border-radius:8px 0 0 0}
+.kids::before{content:"";position:absolute;top:0;left:50%;height:24px;border-left:2px solid #a5b4fc}
+.root>.item{padding-top:0}
+.root>.item::before,.root>.item::after{display:none}
+.node{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:12px;background:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(30,27,75,.08),0 0 0 1.5px var(--c,#c7d2fe);border-left:5px solid var(--c,#6366f1)}
+.net{background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff;border:0;box-shadow:0 4px 14px rgba(79,70,229,.35);padding:9px 16px;font-size:14px}
+.sw{--c:#8b5cf6;background:#f5f3ff;color:#5b21b6}
+.pve{--c:#0891b2}
+.sto{--c:#d97706}
+.ws{--c:#2563eb}
+.lxc{--c:#059669}
+.vm{--c:#db2777}
+.dot{width:9px;height:9px;border-radius:5px;background:#10b981;box-shadow:0 0 0 3px #d1fae5;flex-shrink:0}
+.warn{background:#f59e0b;box-shadow:0 0 0 3px #fef3c7}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--t,#eef2ff);color:var(--tc,#4338ca)}
+.more{font-size:12px;font-weight:700;color:#fff;background:var(--c,#6366f1);padding:2px 8px;border-radius:999px}
+.cluster{border:2px dashed #67e8f9;border-radius:16px;padding:10px 10px 14px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#ecfeff,#f0f9ff)}
+.ctitle{font-size:12px;font-weight:800;color:#0e7490;letter-spacing:.03em;margin-bottom:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:11px;font-size:14px;font-weight:700}
+.primary{background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+.ghost{background:#eef2ff;color:#4338ca}
+.lg{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#475569}
+.rc{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 0 0 1.5px #e0e7ff;display:flex;flex-direction:column;gap:8px}
+.rh{display:flex;align-items:baseline;gap:10px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#4338ca}
+.rh span{font-size:15px;font-weight:800;color:#1e1b4b;letter-spacing:0}
+.sb{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.sb i{display:block;background:var(--c)}
+.rl{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:#64748b}
+.mini{display:flex;gap:2px;margin-left:2px}
+.mini b{width:4px;height:14px;border-radius:2px;background:#e2e8f0;position:relative;overflow:hidden}
+.mini b::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--v);background:var(--c)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes flow{from{background-position:0 0}to{background-position:28px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#dc2626;letter-spacing:.06em}
+.live::before{content:"";width:8px;height:8px;border-radius:4px;background:#ef4444;animation:pulse 1.4s infinite}
+.gear{display:inline-block;animation:spin 2s linear infinite}
+.ms{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mc{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:12px;background:#fffbeb;font-size:13px;font-weight:700}
+.mc small{font-size:11.5px;font-weight:600;color:#78716c}
+.mode{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;color:#fff;background:var(--m);align-self:flex-start}
+.prog{height:5px;border-radius:3px;background:#fde68a;overflow:hidden}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--m) 0 14px,color-mix(in srgb,var(--m) 70%,#fff) 14px 28px);background-size:28px 100%;animation:flow .8s linear infinite}
+.sw2{width:12px;height:12px;border-radius:4px;background:var(--c)}
+@keyframes zoomin{0%,12%{transform:scale(.55);opacity:.6}40%,88%{transform:scale(1);opacity:1}100%{transform:scale(.55);opacity:.6}}
+@keyframes grow{0%,18%{opacity:0;transform:translateY(-14px) scale(.4)}45%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px) scale(.4)}}
+@keyframes ring{0%,10%{box-shadow:0 0 0 0 rgba(8,145,178,.6),0 0 0 1.5px var(--c)}25%{box-shadow:0 0 0 12px rgba(8,145,178,0),0 0 0 1.5px var(--c)}100%{box-shadow:0 0 0 0 rgba(8,145,178,0),0 0 0 1.5px var(--c)}}
+.zoomstage{transform-origin:50% 0;animation:zoomin 5s cubic-bezier(.2,.8,.2,1) infinite}
+.zoomstage .kids>.item{animation:grow 5s cubic-bezier(.2,.8,.2,1) infinite}
+.zoomstage .kids>.item:nth-child(2){animation-delay:.06s}
+.zoomstage .kids>.item:nth-child(3){animation-delay:.12s}
+.zoomstage .kids>.item:nth-child(4){animation-delay:.18s}
+.zoomstage .kids>.item:nth-child(5){animation-delay:.24s}
+.zoomstage>.item>.node{animation:ring 5s ease-out infinite}
+.ico{width:20px;height:20px;border-radius:5px;object-fit:contain;flex-shrink:0;vertical-align:middle}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 760px; box-sizing: border-box; padding: 28px 40px; background: radial-gradient(1200px 400px at 0% 0%, #e0e7ff 0%, transparent 60%), radial-gradient(900px 400px at 100% 0%, #cffafe 0%, transparent 60%), #f8faff; font-family: Inter, system-ui, sans-serif; color: #1e1b4b; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; gap: 6px; font-size: 14px; font-weight: 700; margin-bottom: -8px"><span style="font-weight: 800; color: #4f46e5; margin-right: 14px">🦚 peacock</span><span style="padding: 7px 14px; border-radius: 10px; background: #4f46e5; color: #fff">Dashboard</span><span style="padding: 7px 14px; border-radius: 10px; color: #4338ca; background: #eef2ff">Topology</span><span style="padding: 7px 14px; border-radius: 10px; color: #4338ca; background: #eef2ff">Network</span><span style="padding: 7px 14px; border-radius: 10px; color: #4338ca; background: #eef2ff">Media</span><span style="margin-left: auto; padding: 7px 14px; border-radius: 10px; background: #1e1b4b; color: #fff">🕶 Privacy off</span></div>
+<div style="display: flex; align-items: center; gap: 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em">Dashboard</h1>
+<span class="tag" style="--t:#e0e7ff">9 machines</span><span class="tag" style="--t:#d1fae5;--tc:#047857">22 guests</span><span class="tag" style="--t:#cffafe;--tc:#0e7490">64 containers</span>
+<div style="flex-grow: 1"></div>
+<div style="padding: 9px 14px; border-radius: 11px; background: #fff; box-shadow: 0 0 0 1.5px #c7d2fe; width: 260px; color: #818cf8; font-size: 14px; font-weight: 500">🔍  Search</div>
+<span class="btn ghost">Expand all</span>
+<span class="btn primary">＋ Add system</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; background: linear-gradient(90deg,#f59e0b,#f97316); color: #fff; font-size: 14px; box-shadow: 0 4px 14px rgba(249,115,22,.3)">
+<span style="font-weight: 800">⚠ 3 stopped</span><span style="font-weight: 500"><img src="icon-sonarr.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">sonarr on freyr · <img src="icon-pbs.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">pbs on willow · <img src="icon-ollama.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">ollama on willow</span>
+<span style="flex-grow: 1"></span><span class="btn" style="background: #fff; color: #c2410c; padding: 6px 12px; font-size: 13px">Review</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px">
+<div class="rc"><div class="rh">CPU<span>212 cores · 18% busy</span></div><div class="sb"><i style="flex: 64; --c:#0891b2"></i><i style="flex: 32; --c:#06b6d4"></i><i style="flex: 24; --c:#22d3ee"></i><i style="flex: 32; --c:#d97706"></i><i style="flex: 24; --c:#2563eb"></i><i style="flex: 36; --c:#60a5fa"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">thor 64</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">loki 32</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">frigg 24</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">willow 32</span><span><img src="icon-penguin.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">hemlock 24</span><span>+2</span></div></div>
+<div class="rc"><div class="rh">MEMORY<span>312 of 768 GB used</span></div><div class="sb"><i style="flex: 128; --c:#0891b2"></i><i style="flex: 64; --c:#06b6d4"></i><i style="flex: 64; --c:#22d3ee"></i><i style="flex: 256; --c:#d97706"></i><i style="flex: 128; --c:#2563eb"></i><i style="flex: 128; --c:#60a5fa"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">thor 128</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">loki 64</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">frigg 64</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">willow 256</span><span><img src="icon-penguin.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">hemlock 128</span><span>+2</span></div></div>
+<div class="rc"><div class="rh">DISKS<span>23 disks · 61 of 118 TB · <b style="color: #b45309">1 warning</b></span></div><div class="sb"><i style="flex: 4; --c:#0891b2"></i><i style="flex: 2; --c:#06b6d4"></i><i style="flex: 5; --c:#22d3ee"></i><i style="flex: 40; --c:#d97706"></i><i style="flex: 16; --c:#f59e0b"></i><i style="flex: 6; --c:#2563eb"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">thor 4</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">loki 2</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">frigg 5</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">willow 40</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">maple 16</span><span>+3</span></div></div>
+</div>
+<div style="background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 0 0 1.5px #fde68a; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #854d0e">MEDIA NOW <span class="live">LIVE</span>
+<span class="tag" style="--t:#fee2e2;--tc:#991b1b"><span class="gear">⚙</span> 2 transcoding</span><span class="tag" style="--t:#d1fae5;--tc:#047857">2 direct play</span><span class="tag" style="--t:#e0e7ff;--tc:#3730a3">1 direct stream</span>
+<span style="flex-grow: 1"></span><span style="font-weight: 600; letter-spacing: 0; color: #64748b">41 Mbps out · njord iGPU 38% · jellyfin CPU 64%</span></div>
+<div class="ms">
+<div class="mc" style="--m:#ef4444"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">TRANSCODE · PLEX</span></span>Dune: Part Two<small>alex · Living room TV · 4K→1080p hw</small><div class="prog"><i style="width: 43%"></i></div></div>
+<div class="mc" style="--m:#ef4444"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-jellyfin.svg" alt=""><span class="mode">TRANSCODE · JELLYFIN</span></span>The Bear S3E2<small>kim · phone · 1080p→720p sw</small><div class="prog"><i style="width: 61%"></i></div></div>
+<div class="mc" style="--m:#10b981"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">DIRECT PLAY · PLEX</span></span>Severance S2E4<small>sam · iPad</small><div class="prog"><i style="width: 44%"></i></div></div>
+<div class="mc" style="--m:#10b981"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-jellyfin.svg" alt=""><span class="mode">DIRECT PLAY · JELLYFIN</span></span>Arrival<small>lee · Apple TV</small><div class="prog"><i style="width: 12%"></i></div></div>
+<div class="mc" style="--m:#6366f1"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">DIRECT STREAM · PLEX</span></span>Blue Train<small>jo · Kitchen speaker</small><div class="prog"><i style="width: 30%"></i></div></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+<div style="border-radius: 16px; padding: 14px 18px; background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; font-weight: 800; font-size: 15px">⬆ 4 updates across 3 systems<span style="flex-grow: 1"></span><span class="btn" style="background: #fff; color: #5b21b6; padding: 7px 14px">Update all</span></div><div style="font-size: 13px; font-weight: 600; opacity: .9"><img src="icon-proxmox.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">frigg 2 · <img src="icon-unraid.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">willow 1 · <img src="icon-docker.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">baldur 1</div></div>
+<div style="border-radius: 16px; padding: 14px 18px; background: #fff; box-shadow: 0 0 0 1.5px #fecaca; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; font-weight: 800; font-size: 15px; color: #991b1b">✗ 1 backup failed<span style="flex-grow: 1"></span><span class="btn" style="background: #fee2e2; color: #b91c1c; padding: 7px 14px">Run now</span></div><div style="font-size: 13px; font-weight: 600; color: #64748b"><img src="icon-proxmox.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">frigg → <img src="icon-s3.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">offsite bucket · 14 others ✓ in the last 24h</div></div>
+</div>
+<div style="background: #fff; border-radius: 16px; padding: 14px 18px; box-shadow: 0 0 0 1.5px #e0e7ff; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700">🔔 Requests<span class="tag" style="--t:#fef3c7;--tc:#92400e">5 waiting</span><span style="font-weight: 500; color: #64748b">sam: Shōgun · kim: Past Lives · lee: Dune Messiah · <b style="color: #6d28d9">sam: Audiobookshelf account</b> · <b style="color: #6d28d9">kim: add Comics</b></span><span style="flex-grow: 1"></span><span class="btn primary" style="padding: 7px 14px">Review</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -36,18 +36,18 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | `Drawer.dc.html`, `DrawerDark.dc.html` | nav · Drawer menu | none |
 | `MyApps.dc.html`, `MyAppsDark.dc.html` | enduser · My apps + credentials | none |
 | `SecretReveal.dc.html`, `SecretRevealDark.dc.html` | data · Reveal secret (step-up) | none |
-| `Main.dc.html`, `MainDark.dc.html` | Desktop shell · Search landing | none |
+| `Main.dc.html`, `MainDark.dc.html` | Home · notifications + search | none |
 | `Notifications.dc.html`, `NotificationsDark.dc.html` | Notifications | [notifications/work-the-inbox](../stories/notifications/work-the-inbox.md) |
 | `Approval.dc.html`, `ApprovalDark.dc.html` | ops · Notification + approve fix | [notifications/approve-a-plan](../stories/notifications/approve-a-plan.md) |
 | `Jobs.dc.html`, `JobsDark.dc.html` | Jobs | none |
-| `Topology.dc.html`, `TopologyDark.dc.html` | mesh · Topology tree | [systems/check-mount-health](../stories/systems/check-mount-health.md) |
+| `Topology.dc.html`, `TopologyDark.dc.html` | Topology tree: network, switch, cluster, machines | [systems/check-mount-health](../stories/systems/check-mount-health.md) |
 | `HomeControl.dc.html`, `HomeControlDark.dc.html` | HomeControl | none |
 | `CreateService.dc.html`, `CreateServiceDark.dc.html` | workloads · Create service + mounts | [services/adopt-a-service](../stories/services/adopt-a-service.md) |
 | `PluginInstall.dc.html`, `PluginInstallDark.dc.html` | plugins · Install plugin | [plugins/install-a-plugin](../stories/plugins/install-a-plugin.md) |
 | `TopologyGraph.dc.html`, `TopologyGraphDark.dc.html` | TopologyGraph | [fleet/see-topology](../stories/fleet/see-topology.md) |
 | `Workloads.dc.html`, `WorkloadsDark.dc.html` | Workloads | [services/place-workloads](../stories/services/place-workloads.md), [systems/see-systems](../stories/systems/see-systems.md), [systems/triage-an-unreachable-system](../stories/systems/triage-an-unreachable-system.md) |
-| `ServiceDetail.dc.html`, `ServiceDetailDark.dc.html` | ServiceDetail | [services/control-a-service](../stories/services/control-a-service.md), [tools/run-a-tool-action](../stories/tools/run-a-tool-action.md) |
-| `SystemDetail.dc.html`, `SystemDetailDark.dc.html` | SystemDetail | [fleet/manage-ups-power](../stories/fleet/manage-ups-power.md), [systems/change-system-state](../stories/systems/change-system-state.md), [systems/check-sleep-and-resume](../stories/systems/check-sleep-and-resume.md), [systems/clean-up-disk](../stories/systems/clean-up-disk.md), [systems/open-a-system](../stories/systems/open-a-system.md), [systems/reboot-to-apply](../stories/systems/reboot-to-apply.md), [systems/restart-the-orca-daemon](../stories/systems/restart-the-orca-daemon.md), [systems/wake-a-system](../stories/systems/wake-a-system.md), [systems/watch-a-workstation](../stories/systems/watch-a-workstation.md) |
+| `ServiceDetail.dc.html`, `ServiceDetailDark.dc.html` | Guest + service page: storage, routes, live streams | [services/control-a-service](../stories/services/control-a-service.md), [tools/run-a-tool-action](../stories/tools/run-a-tool-action.md) |
+| `SystemDetail.dc.html`, `SystemDetailDark.dc.html` | System page | [fleet/manage-ups-power](../stories/fleet/manage-ups-power.md), [systems/change-system-state](../stories/systems/change-system-state.md), [systems/check-sleep-and-resume](../stories/systems/check-sleep-and-resume.md), [systems/clean-up-disk](../stories/systems/clean-up-disk.md), [systems/open-a-system](../stories/systems/open-a-system.md), [systems/reboot-to-apply](../stories/systems/reboot-to-apply.md), [systems/restart-the-orca-daemon](../stories/systems/restart-the-orca-daemon.md), [systems/wake-a-system](../stories/systems/wake-a-system.md), [systems/watch-a-workstation](../stories/systems/watch-a-workstation.md) |
 | `DashboardEdit.dc.html`, `DashboardEditDark.dc.html` | DashboardEdit | none |
 | `Kiosk.dc.html`, `KioskDark.dc.html` | Kiosk | none |
 | `Plugins.dc.html`, `PluginsDark.dc.html` | Plugins · Installed | [plugins/see-plugins](../stories/plugins/see-plugins.md) |
@@ -57,6 +57,15 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | `People.dc.html`, `PeopleDark.dc.html` | People | none |
 | `GrantEditor.dc.html`, `GrantEditorDark.dc.html` | GrantEditor | none |
 | `States.dc.html`, `StatesDark.dc.html` | Shared states, tokens, status badges | none |
+| `Dashboard.dc.html`, `DashboardDark.dc.html` | Dashboard: fleet CPU, memory, disk, stopped services, updates, media | none |
+| `Network.dc.html`, `NetworkDark.dc.html` | Network list | none |
+| `AdminHome.dc.html`, `AdminHomeDark.dc.html` | Admin Home with approvals | none |
+| `MediaBrowse.dc.html`, `MediaBrowseDark.dc.html` | Browse media | none |
+| `MediaRequests.dc.html`, `MediaRequestsDark.dc.html` | My services & requests | none |
+| `Phone.dc.html`, `PhoneDark.dc.html` | Admin phone | none |
+| `UserPhone.dc.html`, `UserPhoneDark.dc.html` | Standard user phone | none |
+| `ServiceDetailPrivate.dc.html`, `ServiceDetailPrivateDark.dc.html` | Privacy mode · guest + service page | none |
+| `Journeys.dc.html`, `JourneysDark.dc.html` | Journeys · step by step | none |
 
 ### Canvas
 
@@ -64,3 +73,4 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | --- | --- |
 | `canvas.json` | board placement and row titles on the design canvas |
 | `support.js` | the design canvas runtime |
+| `icon-*.svg` | each orca repo's `assets/icon.svg`, loaded by the boards |
