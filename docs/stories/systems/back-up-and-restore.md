@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a backup target i
 
 Scope: post-mvp · decided · Admin depth: restore is destructive and needs its own review.
 
-Design: [Backups](../../design/boards/Backups.dc.html#back-up-and-restore)
+Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#back-up-and-restore)
 
 ## Acceptance criteria
 
