@@ -33,7 +33,6 @@
   let { admin }: { admin: boolean } = $props();
 
   const SEEN_KEY = 'orca-seen-approvals';
-  const HIDDEN_KEY = 'orca-hidden-approvals';
   const POLL_MS = 30_000;
 
   let items = $state<FeedItem[]>([]);
@@ -46,7 +45,6 @@
   let panel: HTMLDivElement | undefined = $state();
   let latestLoad = 0;
   let seen = new Set<string>(readIds(SEEN_KEY));
-  let hidden = new Set<string>(readIds(HIDDEN_KEY));
 
   const unread = $derived(unreadCount(items));
   const badge = $derived(badgeLabel(unread));
@@ -89,9 +87,7 @@
     approvalsError = approvals.status === 'rejected' ? errorMessage(approvals.reason) : '';
     items = newestFirst([
       ...(notes.status === 'fulfilled' ? fromNotifications(notes.value.notifications) : []),
-      ...(approvals.status === 'fulfilled'
-        ? fromApprovals(approvals.value.items, seen, hidden)
-        : []),
+      ...(approvals.status === 'fulfilled' ? fromApprovals(approvals.value.items, seen) : []),
     ]);
   }
 
@@ -107,12 +103,7 @@
 
   async function dismiss(item: FeedItem): Promise<string | null> {
     try {
-      if (item.kind === 'approval') {
-        hidden = new Set([...hidden, approvalId(item)]);
-        writeIds(HIDDEN_KEY, hidden);
-      } else {
-        await unwrap(notifyUpdate({ body: { action: 'dismiss', key: item.id } }));
-      }
+      await unwrap(notifyUpdate({ body: { action: 'dismiss', key: item.id } }));
       remove(item);
       if (detail?.id === item.id) closeDetail();
       return null;

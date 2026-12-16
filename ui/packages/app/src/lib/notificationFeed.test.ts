@@ -84,14 +84,9 @@ describe('notification feed', () => {
     expect(item?.fixUrl).toBe(expected);
   });
 
-  it('approvals are dismissable and hidden ones stay hidden', () => {
-    const items = fromApprovals(
-      [approval('x', 'pending'), approval('y', 'pending')],
-      new Set(),
-      new Set(['x']),
-    );
-    expect(items.map(approvalId)).toEqual(['y']);
-    expect(items[0]?.dismissable).toBe(true);
+  it('approvals are not dismissable; Deny is how they go away', () => {
+    const [item] = fromApprovals([approval('x', 'pending')]);
+    expect(item?.dismissable).toBe(false);
   });
 
   it('offers approve and a destructive deny only on approvals', () => {

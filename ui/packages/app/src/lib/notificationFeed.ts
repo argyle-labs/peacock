@@ -45,10 +45,9 @@ export function fromNotifications(views: NotificationView[]): FeedItem[] {
 export function fromApprovals(
   items: ActionItem[],
   seen: ReadonlySet<string> = new Set(),
-  hidden: ReadonlySet<string> = new Set(),
 ): FeedItem[] {
   return items
-    .filter(i => i.state === 'pending' && !hidden.has(i.id))
+    .filter(i => i.state === 'pending')
     .map(i => ({
       id: approvalKey(i.id),
       kind: 'approval',
@@ -58,7 +57,7 @@ export function fromApprovals(
       unread: !seen.has(i.id),
       source: i.tool.split('.')[0] ?? i.tool,
       severity: 'warn',
-      dismissable: true,
+      dismissable: false,
       actionable: true,
       link: null,
       fixUrl: null,
