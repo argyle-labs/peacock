@@ -186,6 +186,61 @@ describe('orca design source', () => {
       expect(named('loose')?.status).toBe('Unknown');
     });
 
+    it('places a guest whose host is unknown under its cluster, marked', () => {
+      const lost = [
+        guest('301', 'ct-lost', 'pve-z'),
+        guest('302', 'ct-bare', '', { runs_on: null }),
+      ];
+      const out = toTopology(
+        [member('a', 'node-a', { hostname: 'node-a', claims: lost }), member('d', 'attic', null)],
+        {
+          clusters: [{ endpoint: 'x', name: 'cluster-1', nodes: [] }],
+          cluster_membership: { 'peer-a': 'cluster-1' },
+        },
+      );
+      const cluster = out.find(s => s.kind === 'cluster');
+      for (const name of ['ct-lost', 'ct-bare']) {
+        const g = out.find(s => s.name === name);
+        expect(g?.parent).toBe(cluster?.id);
+        expect(g?.os).toBe('LXC · host unknown');
+      }
+    });
+
+    it('puts a guest with no known host at the top level when its reporter has no cluster', () => {
+      const out = toTopology(
+        [
+          member('d', 'attic', {
+            hostname: 'attic',
+            claims: [guest('401', 'ct-solo', 'elsewhere')],
+          }),
+        ],
+        null,
+      );
+      expect(out.find(s => s.name === 'ct-solo')).toMatchObject({
+        parent: null,
+        os: 'LXC · host unknown',
+      });
+    });
+
+    it('keeps the copy of a guest whose host is known', () => {
+      const out = toTopology(
+        [
+          member('a', 'node-a', {
+            hostname: 'node-a',
+            claims: [guest('501', 'ct-dup', '', { runs_on: null })],
+          }),
+          member('b', 'node-b', { hostname: 'node-b', claims: [guest('501', 'ct-dup', 'node-b')] }),
+        ],
+        null,
+      );
+      expect(out.filter(s => s.name === 'ct-dup')).toHaveLength(1);
+      expect(out.find(s => s.name === 'ct-dup')).toMatchObject({ parent: 'b', os: 'LXC' });
+    });
+
+    it('shows guests with kind icons', () => {
+      expect(named('ct-dns')?.icon).toBe('lxc');
+    });
+
     it('adds nothing orca did not report', () => {
       const plain = toTopology(members.slice(3, 4), null);
       expect(plain.map(s => s.name)).toEqual(['attic']);

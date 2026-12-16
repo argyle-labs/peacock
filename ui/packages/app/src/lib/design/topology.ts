@@ -54,6 +54,7 @@ export function toSystem(m: MeshInstance, all: MeshInstance[]): System {
 }
 
 const GUEST_KINDS: Record<string, NodeKind> = { lxc: 'lxc', qemu: 'vm', vm: 'vm' };
+const SINGLE_HOST_PROVIDERS = new Set(['docker', 'dockge']);
 
 function claimStatus(state: string | null | undefined): Status {
   if (state === 'running') return 'Healthy';
@@ -77,15 +78,15 @@ function bareMember(id: string, label: string, role: string, health: string): Me
   };
 }
 
-function guestOf(claim: TopologyClaim, parent: string): System {
+function guestOf(claim: TopologyClaim, parent: string | null, hostKnown: boolean): System {
   const id = claim.uuid?.length
     ? claim.uuid
     : `claim:${claim.provider}:${claim.provider_instance}:${claim.kind}:${claim.id}`;
   return {
     ...toSystem(bareMember(id, claim.name, 'guest', ''), []),
     kind: GUEST_KINDS[claim.kind] ?? 'vm',
-    icon: claim.provider,
-    os: claim.kind === 'lxc' ? 'LXC' : 'VM',
+    icon: claim.kind === 'lxc' ? 'lxc' : 'vm',
+    os: `${claim.kind === 'lxc' ? 'LXC' : 'VM'}${hostKnown ? '' : ' · host unknown'}`,
     status: claimStatus(claim.state),
     parent,
   };
@@ -126,24 +127,37 @@ export function toTopology(
     const system = systems[i];
     if (system) for (const mac of m.system?.macs ?? []) byMac.set(mac.toLowerCase(), system);
   });
-  const seen = new Set<string>();
-  const guests: System[] = [];
+  const clusterIdOf = (m: MeshInstance): string | null => {
+    const name = snapshot?.cluster_membership[m.peer_id];
+    return name === undefined ? null : (clusters.get(name)?.id ?? null);
+  };
+  const placed = new Map<string, { claim: TopologyClaim; parent: string | null; known: boolean }>();
   for (const m of members) {
     for (const claim of m.system?.claims ?? []) {
-      const kind = GUEST_KINDS[claim.kind];
+      if (!GUEST_KINDS[claim.kind]) continue;
       const key = `${claim.provider_instance}/${claim.id}`;
-      if (!kind || seen.has(key)) continue;
-      seen.add(key);
-      const host = (claim.runs_on ? byHost.get(claim.runs_on.toLowerCase()) : undefined) ?? m.id;
-      const member = (claim.macs ?? [])
-        .map(mac => byMac.get(mac.toLowerCase()))
-        .find(s => s !== undefined);
-      if (!member) {
-        guests.push(guestOf(claim, host));
-      } else if (member.id !== host) {
-        member.kind = kind;
-        member.parent ??= host;
-      }
+      const matched = claim.runs_on ? byHost.get(claim.runs_on.toLowerCase()) : undefined;
+      const singleHost = !claim.runs_on && SINGLE_HOST_PROVIDERS.has(claim.provider);
+      const next =
+        matched !== undefined
+          ? { claim, parent: matched, known: true }
+          : singleHost
+            ? { claim, parent: m.id, known: true }
+            : { claim, parent: clusterIdOf(m), known: false };
+      const current = placed.get(key);
+      if (!current || (!current.known && next.known)) placed.set(key, next);
+    }
+  }
+  const guests: System[] = [];
+  for (const { claim, parent, known } of placed.values()) {
+    const member = (claim.macs ?? [])
+      .map(mac => byMac.get(mac.toLowerCase()))
+      .find(s => s !== undefined);
+    if (!member) {
+      guests.push(guestOf(claim, parent, known));
+    } else if (known && parent !== member.id) {
+      member.kind = GUEST_KINDS[claim.kind] ?? member.kind;
+      member.parent ??= parent;
     }
   }
   return [...clusters.values(), ...systems, ...guests];
