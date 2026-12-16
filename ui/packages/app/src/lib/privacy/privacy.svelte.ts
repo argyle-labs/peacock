@@ -82,7 +82,7 @@ export function setPrivacy(
   if (!on) {
     masker.reset();
     primed = null;
-    primedLists.clear();
+    primedLists = {};
   }
   reload();
 }
@@ -128,7 +128,7 @@ const PRIME_TIMEOUT_MS = 10_000;
 const PRIME_BODIES = [{ instances: true }, { snapshot: true }];
 
 let primed: Promise<void> | null = null;
-const primedLists = new Map<string, string>();
+let primedLists: Partial<Record<string, string>> = {};
 
 function bodyKey(text: string): string {
   try {
@@ -162,7 +162,7 @@ async function fetchPrimed(inner: typeof fetch, origin: string, body: object): P
   if (!response.ok) throw new PrivacyModeError('unmaskable');
   const text = await response.text();
   maskJson(JSON.parse(text) as unknown, SYSTEM_LIST);
-  primedLists.set(bodyKey(JSON.stringify(body)), text);
+  primedLists[bodyKey(JSON.stringify(body))] = text;
 }
 
 function primeInventory(inner: typeof fetch, origin: string): Promise<void> {
@@ -170,7 +170,7 @@ function primeInventory(inner: typeof fetch, origin: string): Promise<void> {
     () => undefined,
     () => {
       primed = null;
-      primedLists.clear();
+      primedLists = {};
       throw new PrivacyModeError('unmaskable');
     },
   );
@@ -191,9 +191,9 @@ export function privacyFetch(inner: typeof fetch): typeof fetch {
     await primeInventory(inner, url);
     if (path === SYSTEM_LIST) {
       const key = bodyKey(await requestBody(input, init));
-      const cached = primedLists.get(key);
+      const cached = primedLists[key];
       if (cached !== undefined) {
-        primedLists.delete(key);
+        primedLists = Object.fromEntries(Object.entries(primedLists).filter(([k]) => k !== key));
         return maskResponse(
           new Response(cached, { headers: { 'content-type': 'application/json' } }),
           url,
