@@ -27,12 +27,34 @@ export function sessionSnapshot(): State {
   return state;
 }
 
+const SIGNED_OUT_STATUSES = new Set([401, 403]);
+const RETRY_FIRST_MS = 1_000;
+const RETRY_MAX_MS = 30_000;
+
+let retryDelay = RETRY_FIRST_MS;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+function retryLater() {
+  if (retryTimer !== null) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    void refreshSession();
+  }, retryDelay);
+  retryDelay = Math.min(retryDelay * 2, RETRY_MAX_MS);
+}
+
+function stopRetrying() {
+  if (retryTimer !== null) clearTimeout(retryTimer);
+  retryTimer = null;
+  retryDelay = RETRY_FIRST_MS;
+}
+
 export async function refreshSession(): Promise<State> {
   try {
     const res = await authMe({ throwOnError: false });
     if (res.response?.ok && res.data) {
       state = { kind: 'signed-in', user: res.data };
-    } else if (res.response?.status === 401) {
+    } else if (res.response && SIGNED_OUT_STATUSES.has(res.response.status)) {
       state = { kind: 'anonymous' };
     } else {
       state = { kind: 'unreachable' };
@@ -41,6 +63,8 @@ export async function refreshSession(): Promise<State> {
     console.error('[session] authMe threw', e);
     state = { kind: 'unreachable' };
   }
+  if (state.kind === 'unreachable') retryLater();
+  else stopRetrying();
   return state;
 }
 

@@ -30,6 +30,7 @@ beforeEach(() => {
 describe('session store', () => {
   it.each([
     [401, 'anonymous'],
+    [403, 'anonymous'],
     [500, 'unreachable'],
     [503, 'unreachable'],
   ])('a %i from authMe means %s', async (status, kind) => {
@@ -39,6 +40,42 @@ describe('session store', () => {
       response: new Response(null, { status }),
     } as never);
     expect((await refreshSession()).kind).toBe(kind);
+  });
+
+  it('retries while unreachable, backing off, and stops once orca answers', async () => {
+    vi.useFakeTimers();
+    try {
+      const down = {
+        data: undefined,
+        error: undefined,
+        response: new Response(null, { status: 503 }),
+      };
+      const up = {
+        data: undefined,
+        error: undefined,
+        response: new Response(null, { status: 401 }),
+      };
+      vi.mocked(authMe).mockReset();
+      vi.mocked(authMe).mockResolvedValueOnce(up as never);
+      await refreshSession();
+      vi.mocked(authMe).mockClear();
+      vi.mocked(authMe).mockResolvedValueOnce(down as never);
+      vi.mocked(authMe).mockResolvedValueOnce(down as never);
+      vi.mocked(authMe).mockResolvedValue(up as never);
+      expect((await refreshSession()).kind).toBe('unreachable');
+      await vi.advanceTimersByTimeAsync(999);
+      expect(vi.mocked(authMe)).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(vi.mocked(authMe)).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(1_999);
+      expect(vi.mocked(authMe)).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(vi.mocked(authMe)).toHaveBeenCalledTimes(3);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(vi.mocked(authMe)).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('a network failure is unreachable, not signed out', async () => {
