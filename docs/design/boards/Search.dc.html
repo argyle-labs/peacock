@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -42,7 +42,7 @@ button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
     <button aria-label="More filters" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; display: flex; align-items: center; gap: 4px">More<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
   </div>
   <sc-if value="{{isAll}}" hint-placeholder-val="{{ true }}">
-    <main style="flex: 1; overflow-y: auto; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 20px">
+    <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 24px; display: grid; align-content: start; gap: 20px">
       <section aria-labelledby="res-h">
         <h2 id="res-h" style="margin: 4px 0 8px; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: .04em">RESULTS{{staleTag}}</h2>
         <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px">
@@ -76,7 +76,7 @@ button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
     </main>
   </sc-if>
   <sc-if value="{{isMedia}}" hint-placeholder-val="{{ false }}">
-    <main style="flex: 1; overflow-y: auto; padding: 0 16px 96px; display: flex; flex-direction: column; gap: 20px">
+    <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 96px; display: grid; align-content: start; gap: 20px">
       <section aria-labelledby="lib-h">
         <h2 id="lib-h" style="margin: 4px 0 8px; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: .04em">IN YOUR LIBRARY{{staleTag}}</h2>
         <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px">
@@ -129,7 +129,7 @@ button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
     <button aria-current="false" aria-haspopup="menu" aria-expanded="false" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 0; background: transparent; font: inherit; font-size: 11px; color: var(--muted); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg><span>More</span></button>
   </nav>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"filter":{"editor":"enum","default":"all","options":["all","media"]},"approval":{"editor":"enum","default":"manual","options":["manual","auto"]},"offline":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
 renderVals() {

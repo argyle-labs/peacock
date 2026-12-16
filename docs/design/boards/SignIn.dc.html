@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -39,7 +39,7 @@ a{color:var(--accent)}
     <button style="height: 44px; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 500">Back to password</button>
   </div>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"select","default":"empty","options":["empty","wrong-code"]},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
 renderVals() {
