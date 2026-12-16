@@ -19,7 +19,7 @@ export default defineConfig(
   },
   {
     files: ['packages/app/src/**/*.{ts,svelte}'],
-    ignores: ['packages/app/src/lib/client/**'],
+    ignores: ['packages/app/src/lib/client/**', 'packages/app/src/lib/clientConfig.ts'],
     rules: {
       'no-restricted-globals': [
         'error',
@@ -41,11 +41,6 @@ export default defineConfig(
           object: 'navigator',
           property: 'sendBeacon',
           message: 'Send through the generated client so privacy mode can refuse it.',
-        },
-        {
-          object: 'client',
-          property: 'sse',
-          message: 'client.sse bypasses the response interceptors, so privacy mode cannot mask it.',
         },
       ],
     },

@@ -1,6 +1,7 @@
 export const READ_OPERATIONS: ReadonlySet<string> = new Set([
   'GET /api/auth/web/me',
   'GET /api/auth/web/signup_status',
+  'GET /api/health',
   'POST /api/auth/web/signin',
   'POST /api/auth/web/signout',
   'POST /api/v1/account.detail',

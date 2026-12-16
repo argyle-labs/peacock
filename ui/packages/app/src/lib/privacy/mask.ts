@@ -42,10 +42,10 @@ const FILE_SUFFIXES = new Set([
   'timer',
 ]);
 
-const IPV4 = /(?<![\w.])(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}(?![\w.]*\w)/g;
+const IPV4 = /(?<![\d.])(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}(?!\d|\.\d)/g;
 const IPV6 =
   /(?<![\w:])((?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?|[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){7})(?![\w:])/gi;
-const FQDN = /(?<![\w.@-])((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+)([a-z]{2,})(?![\w-]|\.\w)/gi;
+const FQDN = /(?<![\w.-])((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+)([a-z]{2,})(?![\w-]|\.\w)/gi;
 
 function maskIpv6(address: string): string {
   if (!/[0-9a-f]/i.test(address)) return address;
@@ -63,9 +63,10 @@ function maskFqdn(
   const tail = suffix.toLowerCase();
   const head = `${MASK.repeat(4)}.`;
   if (LOCAL_SUFFIXES.has(tail)) return `${head}${suffix}`;
-  const isUrlHost = text.slice(0, offset).endsWith('//');
+  const singleLabel = labels.split('.').length === 2;
+  const isHost = /(\/\/|@)[^\s/]*$/.test(text.slice(0, offset));
   const isPathPrefix = text[offset + match.length] === '/';
-  if (!isUrlHost && (FILE_SUFFIXES.has(tail) || isPathPrefix)) return match;
+  if (singleLabel && !isHost && !isPathPrefix && FILE_SUFFIXES.has(tail)) return match;
   return `${head}${MASK.repeat(4)}`;
 }
 
@@ -76,37 +77,23 @@ export function maskAddresses(text: string): string {
     .replace(FQDN, maskFqdn);
 }
 
-export type AliasListener = (name: string, alias: string) => void;
+export interface Claim {
+  alias: string;
+  stamp: number;
+  tab: string;
+}
 
-const PERSON_KEYS = new Set([
-  'username',
-  'user',
-  'user_name',
-  'owner',
-  'requested_by',
-  'requester',
-  'approved_by',
-]);
-const SYSTEM_KEYS = new Set([
-  'hostname',
-  'host',
-  'system',
-  'system_name',
-  'display_name',
-  'node',
-  'node_name',
-  'guest',
-  'guest_name',
-  'member',
-  'member_name',
-  'parent',
-  'parent_name',
-  'cluster',
-  'cluster_name',
-]);
+export type ClaimListener = (name: string, claim: Claim) => void;
+
+const PERSON_KEY =
+  /^(?:.+_)?(?:user|username|user_name|owner|requester|requested_by|approved_by|author|actor)$/;
+const SYSTEM_KEY =
+  /^(?:.+_)?(?:host|hostname|host_name|system|system_name|display_name|node|node_name|node_id|guest|guest_name|member|member_name|parent|parent_name|cluster|cluster_name|server|server_name|machine|machine_name)$/;
+const CLUSTER_KEY = /(?:^|_)cluster(?:_name)?$/;
 const KIND_KEYS = ['guest_type', 'system_type', 'kind', 'type', 'os', 'platform'];
-const IDENTITY_MARKERS = ['hostname', 'vmid', 'guest_type', 'system_type', 'peer_id'];
+const IDENTITY_MARKERS = ['hostname', 'host_name', 'vmid', 'guest_type', 'system_type', 'peer_id'];
 const IDENTIFIED_NAME_KEYS = new Set(['name', 'label']);
+const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 const KIND_ALIASES: Record<string, string> = {
   'proxmox-ve': 'node',
   proxmox: 'node',
@@ -127,20 +114,6 @@ const KIND_ALIASES: Record<string, string> = {
   workstation: 'workstation',
   docker: 'docker',
 };
-const VERBATIM_KEYS = new Set([
-  'role',
-  'status',
-  'state',
-  'kind',
-  'type',
-  'guest_type',
-  'system_type',
-  'os',
-  'platform',
-  'id',
-  'uuid',
-  'version',
-]);
 const IGNORED_NAMES = new Set([
   'local',
   'localhost',
@@ -179,7 +152,7 @@ function snakeRecord(record: Record<string, Json>): Record<string, Json> {
 }
 
 function kindOf(record: Record<string, Json>, key: string): string {
-  if (key === 'cluster' || key === 'cluster_name') return 'cluster';
+  if (CLUSTER_KEY.test(key)) return 'cluster';
   if ('vmid' in record && !('guest_type' in record)) return 'guest';
   for (const k of KIND_KEYS) {
     const v = record[k];
@@ -191,16 +164,12 @@ function kindOf(record: Record<string, Json>, key: string): string {
   return 'system';
 }
 
-function isVerbatim(key: string): boolean {
-  const snake = snakeKey(key);
-  return VERBATIM_KEYS.has(snake) || snake.endsWith('_id');
-}
-
 function isName(value: string): boolean {
   const trimmed = value.trim().toLowerCase();
   return (
-    trimmed.length > 1 &&
+    trimmed.length > 2 &&
     !/^[\d.]+$/.test(trimmed) &&
+    !UUID.test(trimmed) &&
     !IGNORED_NAMES.has(trimmed) &&
     !Object.hasOwn(KIND_ALIASES, trimmed) &&
     maskAddresses(trimmed) === trimmed
@@ -211,68 +180,109 @@ function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function precedes(a: Claim, b: Claim): boolean {
+  return a.stamp < b.stamp || (a.stamp === b.stamp && a.tab < b.tab);
+}
+
 interface Sighting {
   name: string;
   prefix: string;
 }
 
-function sight(sightings: Map<string, Sighting>, key: string, name: string, prefix: string) {
-  if (!sightings.has(key)) sightings.set(key, { name, prefix });
+function sight(sightings: Map<string, Sighting>, name: string, prefix: string) {
+  if (!sightings.has(name)) sightings.set(name, { name, prefix });
 }
 
 export class PrivacyMasker {
-  private readonly known = new Map<string, string>();
+  private readonly claimed = new Map<string, Claim>();
+  private readonly holders = new Map<string, string>();
+  private readonly prefixes = new Map<string, string>();
   private pattern: RegExp | null = null;
 
-  constructor(private readonly onAlias: AliasListener = () => undefined) {}
+  constructor(
+    private readonly tab: string = crypto.randomUUID(),
+    private readonly onClaim: ClaimListener = () => undefined,
+    private readonly now: () => number = Date.now,
+  ) {}
 
   mask<T>(data: T): T {
     const sightings = new Map<string, Sighting>();
     this.collect(data as Json, sightings);
     for (const { name, prefix } of sightings.values()) {
-      if (this.known.has(name)) continue;
-      const alias = this.nextAlias(prefix);
-      this.remember(name, alias);
-      this.onAlias(name, alias);
+      if (!this.claimed.has(name)) this.claimFresh(name, prefix);
     }
     return this.rewrite(data as Json) as T;
   }
 
-  adopt(name: string, alias: string): void {
-    if (this.known.has(name) || this.taken().has(alias)) return;
-    this.remember(name, alias);
+  receive(name: string, claim: Claim): void {
+    const mine = this.claimed.get(name);
+    if (mine && !precedes(claim, mine)) {
+      if (mine.alias !== claim.alias || mine.tab !== claim.tab) this.onClaim(name, mine);
+      return;
+    }
+    const holder = this.holders.get(claim.alias);
+    if (holder !== undefined && holder !== name) {
+      const held = this.claimed.get(holder);
+      if (held && !precedes(claim, held)) {
+        this.onClaim(holder, held);
+        return;
+      }
+      this.release(holder);
+      if (mine) this.holders.delete(mine.alias);
+      this.store(name, claim);
+      this.claimFresh(holder, this.prefixFor(holder, claim.alias));
+      return;
+    }
+    if (mine) this.holders.delete(mine.alias);
+    this.store(name, claim);
+  }
+
+  claims(): [string, Claim][] {
+    return [...this.claimed];
   }
 
   aliases(): [string, string][] {
-    return [...this.known];
+    return [...this.claimed].map(([name, claim]) => [name, claim.alias]);
   }
 
   maskText(text: string): string {
     const masked = maskAddresses(text);
     const pattern = this.namePattern();
     if (!pattern) return masked;
-    return masked.replace(pattern, match => this.known.get(match.toLowerCase()) ?? match);
+    return masked.replace(pattern, match => this.claimed.get(match.toLowerCase())?.alias ?? match);
   }
 
   reset(): void {
-    this.known.clear();
+    this.claimed.clear();
+    this.holders.clear();
+    this.prefixes.clear();
     this.pattern = null;
   }
 
-  private remember(name: string, alias: string): void {
-    this.known.set(name, alias);
-    this.pattern = null;
+  private prefixFor(name: string, alias: string): string {
+    return this.prefixes.get(name) ?? alias.replace(/\d+$/, '');
   }
 
-  private taken(): Set<string> {
-    return new Set(this.known.values());
-  }
-
-  private nextAlias(prefix: string): string {
-    const taken = this.taken();
+  private claimFresh(name: string, prefix: string): void {
+    this.prefixes.set(name, prefix);
     let n = 1;
-    while (taken.has(`${prefix}${String(n)}`)) n += 1;
-    return `${prefix}${String(n)}`;
+    while (this.holders.has(`${prefix}${String(n)}`)) n += 1;
+    const claim = { alias: `${prefix}${String(n)}`, stamp: this.now(), tab: this.tab };
+    this.store(name, claim);
+    this.onClaim(name, claim);
+  }
+
+  private store(name: string, claim: Claim): void {
+    this.claimed.set(name, claim);
+    this.holders.set(claim.alias, name);
+    this.pattern = null;
+  }
+
+  private release(name: string): void {
+    const claim = this.claimed.get(name);
+    if (claim) this.holders.delete(claim.alias);
+    this.claimed.delete(name);
+    this.pattern = null;
   }
 
   private collect(value: Json, sightings: Map<string, Sighting>): void {
@@ -286,18 +296,18 @@ export class PrivacyMasker {
     for (const [key, field] of Object.entries(record)) {
       if (typeof field === 'string' && isName(field)) {
         const name = field.trim().toLowerCase();
-        if (PERSON_KEYS.has(key)) sight(sightings, `person:${name}`, name, 'user ');
-        else if (SYSTEM_KEYS.has(key) || (IDENTIFIED_NAME_KEYS.has(key) && identified))
-          sight(sightings, `name:${name}`, name, `${kindOf(record, key)}-`);
+        if (PERSON_KEY.test(key)) sight(sightings, name, 'user ');
+        else if (SYSTEM_KEY.test(key) || (IDENTIFIED_NAME_KEYS.has(key) && identified))
+          sight(sightings, name, `${kindOf(record, key)}-`);
       }
       this.collect(field, sightings);
     }
   }
 
   private namePattern(): RegExp | null {
-    if (!this.pattern && this.known.size > 0) {
-      const names = [...this.known.keys()].sort((a, b) => b.length - a.length).map(escape);
-      this.pattern = new RegExp(`(?<![\\w-])(?:${names.join('|')})(?![\\w-])`, 'gi');
+    if (!this.pattern && this.claimed.size > 0) {
+      const names = [...this.claimed.keys()].sort((a, b) => b.length - a.length).map(escape);
+      this.pattern = new RegExp(names.join('|'), 'gi');
     }
     return this.pattern;
   }
@@ -307,10 +317,7 @@ export class PrivacyMasker {
     if (Array.isArray(value)) return value.map(item => this.rewrite(item));
     if (!isRecord(value)) return value;
     return Object.fromEntries(
-      Object.entries(value).map(([key, field]) => [
-        key,
-        isVerbatim(key) ? field : this.rewrite(field),
-      ]),
+      Object.entries(value).map(([key, field]) => [this.maskText(key), this.rewrite(field)]),
     );
   }
 }

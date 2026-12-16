@@ -102,7 +102,7 @@ describe('privacy mode', () => {
     await expect(maskResponse(res)).rejects.toMatchObject({ reason: 'unmaskable' });
   });
 
-  it('joins multi-line event data before masking and keeps id and event lines', async () => {
+  it('joins multi-line event data and masks id and event lines', async () => {
     const { maskResponse } = await privacyOn();
     const res = await maskResponse(
       streamOf(
@@ -114,8 +114,16 @@ describe('privacy mode', () => {
       ),
     );
     expect(await res.text()).toBe(
-      'id: node-alpha-1\nevent: system\ndata: {"hostname":"node-1","system_type":"pve"}\n\n',
+      'id: node-1-1\nevent: system\ndata: {"hostname":"node-1","system_type":"pve"}\n\n',
     );
+  });
+
+  it('keeps a CRLF split across chunks as one line ending', async () => {
+    const { maskResponse } = await privacyOn();
+    const res = await maskResponse(
+      streamOf(['data: at 192.0.2.9\r', '\n\r\ndata: 2\r\n\r\n'], 'text/event-stream'),
+    );
+    expect(await res.text()).toBe('data: at 192.•.•.•\n\ndata: 2\n\n');
   });
 
   it('keeps aliases in memory only', async () => {
@@ -129,19 +137,22 @@ describe('privacy mode', () => {
     expect(persisted).not.toContain('node-1');
   });
 
-  it('shares aliases with other tabs', async () => {
+  it('takes the earliest claim another tab announces', async () => {
     const other = new BroadcastChannel('orca-privacy-aliases');
-    const received = new Promise<unknown>(done => {
-      other.onmessage = (event: MessageEvent) => {
-        done(event.data);
-      };
-    });
+    const messages: unknown[] = [];
+    other.onmessage = (event: MessageEvent) => {
+      messages.push(event.data);
+    };
     const { maskResponse } = await privacyOn();
     await maskResponse(json({ hostname: 'node-alpha', system_type: 'proxmox-ve' }));
-    expect(await received).toEqual({ kind: 'hello' });
-    other.postMessage({ kind: 'aliases', entries: [['node-beta', 'node-9']] });
     await new Promise(done => setTimeout(done, 10));
-    const res = await maskResponse(json({ hostname: 'node-beta', system_type: 'pve' }));
+    expect(messages[0]).toEqual({ kind: 'hello' });
+    other.postMessage({
+      kind: 'claims',
+      claims: [['node-alpha', { alias: 'node-9', stamp: 0, tab: 'tab-0' }]],
+    });
+    await new Promise(done => setTimeout(done, 10));
+    const res = await maskResponse(json({ hostname: 'node-alpha', system_type: 'pve' }));
     expect(await res.json()).toMatchObject({ hostname: 'node-9' });
     other.close();
   });
@@ -159,13 +170,14 @@ describe('privacy mode is read-only', () => {
     localStorage.setItem('orca-privacy', 'on');
     await import('$lib/clientConfig');
     const { client } = await import('$lib/client/client.gen');
+    const { privacyFetch } = await import('./privacy.svelte');
     const sdk = await import('$lib/client/sdk.gen');
     const sent: Request[] = [];
     const fetch = vi.fn((input: RequestInfo | URL) => {
       sent.push(input as Request);
       return Promise.resolve(json({ items: [] }));
     });
-    client.setConfig({ baseUrl: 'http://orca.example.internal', fetch });
+    client.setConfig({ baseUrl: 'http://orca.example.internal', fetch: privacyFetch(fetch) });
     return { sdk, sent };
   }
 
@@ -196,14 +208,57 @@ describe('privacy mode is read-only', () => {
     expect(sent).toEqual([]);
   });
 
-  it('strips execute and dry-run flags from reads', async () => {
+  it('forces dry runs and drops execute at every depth', async () => {
     const { sent } = await wiredClient();
     const { client } = await import('$lib/client/client.gen');
     await client.post({
       url: '/api/v1/system.list',
-      body: { execute: true, dryRun: false, filter: 'all' },
+      body: { execute: true, dryRun: false, nested: { dry_run: false, execute: 'yes' } },
     });
-    expect(await sent[0]?.json()).toEqual({ filter: 'all' });
+    expect(await sent[0]?.json()).toEqual({
+      dryRun: true,
+      nested: { dry_run: true },
+    });
+  });
+
+  it('inspects a JSON body whatever its content type', async () => {
+    const { sent } = await wiredClient();
+    const { client } = await import('$lib/client/client.gen');
+    await client.post({
+      url: '/api/v1/system.list',
+      body: JSON.stringify({ execute: true }),
+      bodySerializer: null,
+      headers: { 'content-type': 'text/plain' },
+    });
+    expect(await sent[0]?.json()).toEqual({ dryRun: true });
+  });
+
+  it('allows the health probe', async () => {
+    const { sent } = await wiredClient();
+    const { client } = await import('$lib/client/client.gen');
+    await client.get({ url: '/api/health' });
+    expect(sent.map(r => new URL(r.url).pathname)).toEqual(['/api/health']);
+  });
+
+  it('masks server-sent events read through the generated client', async () => {
+    localStorage.setItem('orca-privacy', 'on');
+    await import('$lib/clientConfig');
+    const { client } = await import('$lib/client/client.gen');
+    const { privacyFetch } = await import('./privacy.svelte');
+    client.setConfig({
+      baseUrl: 'http://orca.example.internal',
+      fetch: privacyFetch(() =>
+        Promise.resolve(
+          streamOf(['data: {"hostname":"node-alpha","ip":"192.0.2.7"}\n\n'], 'text/event-stream'),
+        ),
+      ),
+    });
+    const { stream } = await client.sse.post({
+      url: '/api/v1/system.list',
+      sseMaxRetryAttempts: 1,
+    });
+    const first = await stream.next();
+    expect(first.value).toEqual({ hostname: 'system-1', ip: '192.•.•.•' });
   });
 
   it('still reads', async () => {

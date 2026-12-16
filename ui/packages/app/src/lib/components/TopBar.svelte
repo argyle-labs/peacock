@@ -7,6 +7,7 @@
   import PrivacyToggle from '$lib/components/PrivacyToggle.svelte';
   import ThemeToggle from '$lib/components/ThemeToggle.svelte';
   import UserMenu from '$lib/components/UserMenu.svelte';
+  import { canTogglePrivacy } from '$lib/privacy/privacy.svelte';
 
   let { user }: { user: MeOk | null } = $props();
 
@@ -25,7 +26,7 @@
   {/if}
   <div class="actions">
     {#if user}<NotificationBell {admin} />{/if}
-    {#if admin}<PrivacyToggle />{/if}
+    {#if canTogglePrivacy(user)}<PrivacyToggle />{/if}
     <ThemeToggle />
     {#if user}<UserMenu {user} />{/if}
   </div>

@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { it } from 'node:test';
-import { readOperations, render } from './allowlist.mjs';
+import { readOperations, render } from './allowlist.ts';
 
 const spec = {
   paths: {
     '/api/auth/web/me': { get: {} },
     '/api/auth/web/signin': { post: {} },
     '/api/auth/web/signup': { post: {} },
-    '/api/v1/system.list': { post: {} },
+    '/api/v1/system.list': { post: {}, delete: {}, put: {} },
     '/api/v1/system.update': { post: {} },
     '/api/v1/files.read': { post: {} },
     '/api/v1/files.search': { post: {} },
@@ -16,13 +16,20 @@ const spec = {
   },
 };
 
-void it('allows only spec operations whose verb is a read', () => {
+void it('allows only spec reads plus the health probe', () => {
   assert.deepEqual(readOperations(spec), [
     'GET /api/auth/web/me',
+    'GET /api/health',
     'POST /api/auth/web/signin',
     'POST /api/v1/files.tree',
     'POST /api/v1/system.list',
   ]);
+});
+
+void it('rejects a mutating method on a read-verb path', () => {
+  const operations = readOperations(spec);
+  assert.ok(!operations.includes('DELETE /api/v1/system.list'));
+  assert.ok(!operations.includes('PUT /api/v1/system.list'));
 });
 
 void it('renders a typed set', () => {

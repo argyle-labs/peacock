@@ -1,11 +1,12 @@
 import { READ_OPERATIONS } from './allowlist.gen';
-import { PrivacyMasker } from './mask';
+import type { MeOk } from '$lib/client/types.gen';
+import { isAdmin } from '$lib/nav';
+import { PrivacyMasker, type Claim } from './mask';
 
 const ENABLED_KEY = 'orca-privacy';
 const ALIAS_CHANNEL = 'orca-privacy-aliases';
 const EMPTY_STATUSES = new Set([204, 205, 304]);
 const NDJSON = /ndjson|jsonl|jsonlines|json-seq/;
-const MUTATING_FLAGS = ['execute', 'dryRun', 'dry_run'];
 
 export const READ_ONLY_MESSAGE = 'Turn off privacy mode to make changes';
 export const UNMASKABLE_MESSAGE = 'Privacy mode cannot show this content';
@@ -27,29 +28,33 @@ function readEnabled(): boolean {
 
 let enabled = $state(readEnabled());
 
-type AliasMessage = { kind: 'hello' } | { kind: 'aliases'; entries: [string, string][] };
+type AliasMessage = { kind: 'hello' } | { kind: 'claims'; claims: [string, Claim][] };
 
 const channel =
   typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(ALIAS_CHANNEL);
 
-export const masker = new PrivacyMasker((name, alias) => {
-  channel?.postMessage({ kind: 'aliases', entries: [[name, alias]] } satisfies AliasMessage);
+export const masker = new PrivacyMasker(crypto.randomUUID(), (name, claim) => {
+  channel?.postMessage({ kind: 'claims', claims: [[name, claim]] } satisfies AliasMessage);
 });
 
 if (channel) {
   channel.onmessage = (event: MessageEvent<AliasMessage>) => {
     const message = event.data;
     if (message.kind === 'hello') {
-      if (enabled) channel.postMessage({ kind: 'aliases', entries: masker.aliases() });
+      if (enabled) channel.postMessage({ kind: 'claims', claims: masker.claims() });
       return;
     }
-    for (const [name, alias] of message.entries) masker.adopt(name, alias);
+    for (const [name, claim] of message.claims) masker.receive(name, claim);
   };
   if (isPrivacyOn()) channel.postMessage({ kind: 'hello' } satisfies AliasMessage);
 }
 
 export function isPrivacyOn(): boolean {
   return enabled;
+}
+
+export function canTogglePrivacy(user: MeOk | null): boolean {
+  return user !== null && isAdmin(user.role);
 }
 
 export function mutationsLocked(): boolean {
@@ -79,22 +84,40 @@ function isReadRequest(request: Request): boolean {
   return READ_OPERATIONS.has(`${method} ${new URL(request.url).pathname}`);
 }
 
-async function withoutMutatingFlags(request: Request): Promise<Request> {
-  if (!(request.headers.get('content-type') ?? '').includes('json')) return request;
+export function forceDryRun(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(forceDryRun);
+  if (typeof value !== 'object' || value === null) return value;
+  const record = value as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(record)) {
+    if (key === 'execute') continue;
+    out[key] = key === 'dryRun' || key === 'dry_run' ? true : forceDryRun(field);
+  }
+  if ('execute' in record && !('dryRun' in record) && !('dry_run' in record)) out['dryRun'] = true;
+  return out;
+}
+
+async function withDryRun(request: Request): Promise<Request> {
+  if (request.body === null) return request;
   const text = await request.clone().text();
-  if (!text.trim()) return request;
-  const body = JSON.parse(text) as unknown;
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) return request;
-  const flags = MUTATING_FLAGS.filter(flag => flag in body);
-  if (flags.length === 0) return request;
-  const kept = Object.fromEntries(Object.entries(body).filter(([key]) => !flags.includes(key)));
-  return new Request(request, { body: JSON.stringify(kept) });
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return request;
+  }
+  const forced = JSON.stringify(forceDryRun(body));
+  return forced === JSON.stringify(body) ? request : new Request(request, { body: forced });
 }
 
 export async function guardRequest(request: Request): Promise<Request> {
   if (!enabled) return request;
   if (!isReadRequest(request)) throw new PrivacyModeError('read-only');
-  return withoutMutatingFlags(request);
+  return withDryRun(request);
+}
+
+export function privacyFetch(inner: typeof fetch): typeof fetch {
+  return async (input, init) => maskResponse(await inner(input, init));
 }
 
 export async function maskResponse(response: Response): Promise<Response> {
@@ -130,15 +153,13 @@ function maskEvent(block: string): string {
   const data = lines
     .filter(line => line === 'data' || line.startsWith('data:'))
     .map(line => line.slice(5).replace(/^ /, ''));
+  const masked = data.length > 0 ? maskJsonLine(data.join('\n')) : '';
   const out: string[] = [];
   let dataWritten = false;
   for (const line of lines) {
     if (line === 'data' || line.startsWith('data:')) {
-      if (!dataWritten)
-        out.push(`data: ${maskJsonLine(data.join('\n')).replaceAll('\n', '\ndata: ')}`);
+      if (!dataWritten) out.push(`data: ${masked.replaceAll('\n', '\ndata: ')}`);
       dataWritten = true;
-    } else if (line.startsWith('id:') || line.startsWith('event:')) {
-      out.push(line);
     } else {
       out.push(masker.maskText(line));
     }
@@ -147,18 +168,26 @@ function maskEvent(block: string): string {
 }
 
 function maskEvents(body: ReadableStream<BufferSource>): ReadableStream<Uint8Array> {
+  let raw = '';
   let pending = '';
+  const take = (text: string) => {
+    pending += text.replace(/\r\n?/g, '\n');
+  };
   return body
     .pipeThrough(new TextDecoderStream())
     .pipeThrough(
       new TransformStream<string, string>({
         transform(chunk, controller) {
-          pending += chunk.replace(/\r\n?/g, '\n');
+          raw += chunk;
+          const cut = raw.endsWith('\r') ? raw.length - 1 : raw.length;
+          take(raw.slice(0, cut));
+          raw = raw.slice(cut);
           const events = pending.split('\n\n');
           pending = events.pop() ?? '';
           for (const event of events) controller.enqueue(`${maskEvent(event)}\n\n`);
         },
         flush(controller) {
+          take(raw);
           if (pending) controller.enqueue(maskEvent(pending));
         },
       }),

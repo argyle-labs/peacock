@@ -1,10 +1,11 @@
 import { client } from './client/client.gen';
-import { guardRequest, maskResponse } from './privacy/privacy.svelte';
+import { guardRequest, privacyFetch } from './privacy/privacy.svelte';
 
 client.setConfig({
   baseUrl: '',
   credentials: 'include',
   throwOnError: true,
+  fetch: privacyFetch((input, init) => fetch(input, init)),
 });
 
 client.interceptors.request.use(request => {
@@ -15,4 +16,3 @@ client.interceptors.request.use(request => {
 });
 
 client.interceptors.request.use(guardRequest);
-client.interceptors.response.use(maskResponse);
