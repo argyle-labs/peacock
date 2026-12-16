@@ -237,6 +237,71 @@ describe('orca design source', () => {
       expect(out.find(s => s.name === 'ct-dup')).toMatchObject({ parent: 'b', os: 'LXC' });
     });
 
+    it('ranks a matched host over a single-host fallback over an unknown host', () => {
+      const docker = (runsOn: string | null) =>
+        guest('601', 'web', '', { kind: 'lxc', provider: 'docker', runs_on: runsOn });
+      const out = toTopology(
+        [
+          member('a', 'node-a', { hostname: 'node-a', claims: [docker('nowhere')] }),
+          member('b', 'node-b', { hostname: 'node-b', claims: [docker(null)] }),
+          member('c', 'node-c', { hostname: 'node-c', claims: [docker('node-c')] }),
+          member('d', 'node-d', { hostname: 'node-d', claims: [docker(null)] }),
+        ],
+        null,
+      );
+      expect(out.filter(s => s.name === 'web')).toHaveLength(1);
+      expect(out.find(s => s.name === 'web')?.parent).toBe('c');
+      const fallback = toTopology(
+        [
+          member('a', 'node-a', { hostname: 'node-a', claims: [docker('nowhere')] }),
+          member('b', 'node-b', { hostname: 'node-b', claims: [docker(null)] }),
+        ],
+        null,
+      );
+      expect(fallback.find(s => s.name === 'web')).toMatchObject({ parent: 'b', os: 'LXC' });
+    });
+
+    it('prefers the cluster placement for a guest seen from inside and outside a cluster', () => {
+      const lost = guest('701', 'ct-twice', 'pve-z');
+      for (const order of [
+        ['a', 'd'],
+        ['d', 'a'],
+      ]) {
+        const reporters = {
+          a: member('a', 'node-a', { hostname: 'node-a', claims: [lost] }),
+          d: member('d', 'attic', { hostname: 'attic', claims: [lost] }),
+        };
+        const out = toTopology(
+          order.map(k => reporters[k as 'a' | 'd']),
+          {
+            clusters: [{ endpoint: 'x', name: 'cluster-1', nodes: [] }],
+            cluster_membership: { 'peer-a': 'cluster-1' },
+          },
+        );
+        const cluster = out.find(s => s.kind === 'cluster');
+        expect(out.filter(s => s.name === 'ct-twice')).toHaveLength(1);
+        expect(out.find(s => s.name === 'ct-twice')).toMatchObject({
+          parent: cluster?.id,
+          os: 'LXC · host unknown',
+        });
+      }
+    });
+
+    it('marks a member matched by MAC as a guest even when its host is unknown', () => {
+      const out = toTopology(
+        [
+          member('a', 'node-a', {
+            hostname: 'node-a',
+            claims: [guest('801', 'vm-x', 'pve-z', { kind: 'qemu', macs: ['aa:00:00:00:00:09'] })],
+          }),
+          member('e', 'desk', { hostname: 'desk', macs: ['AA:00:00:00:00:09'] }),
+        ],
+        null,
+      );
+      expect(out.find(s => s.name === 'desk')).toMatchObject({ kind: 'vm', parent: null });
+      expect(out.find(s => s.name === 'vm-x')).toBeUndefined();
+    });
+
     it('shows guests with kind icons', () => {
       expect(named('ct-dns')?.icon).toBe('lxc');
     });

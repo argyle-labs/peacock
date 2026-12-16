@@ -131,21 +131,25 @@ export function toTopology(
     const name = snapshot?.cluster_membership[m.peer_id];
     return name === undefined ? null : (clusters.get(name)?.id ?? null);
   };
-  const placed = new Map<string, { claim: TopologyClaim; parent: string | null; known: boolean }>();
+  const placed = new Map<
+    string,
+    { claim: TopologyClaim; parent: string | null; known: boolean; rank: number }
+  >();
   for (const m of members) {
     for (const claim of m.system?.claims ?? []) {
       if (!GUEST_KINDS[claim.kind]) continue;
       const key = `${claim.provider_instance}/${claim.id}`;
       const matched = claim.runs_on ? byHost.get(claim.runs_on.toLowerCase()) : undefined;
       const singleHost = !claim.runs_on && SINGLE_HOST_PROVIDERS.has(claim.provider);
+      const cluster = clusterIdOf(m);
       const next =
         matched !== undefined
-          ? { claim, parent: matched, known: true }
+          ? { claim, parent: matched, known: true, rank: 3 }
           : singleHost
-            ? { claim, parent: m.id, known: true }
-            : { claim, parent: clusterIdOf(m), known: false };
+            ? { claim, parent: m.id, known: true, rank: 2 }
+            : { claim, parent: cluster, known: false, rank: cluster === null ? 0 : 1 };
       const current = placed.get(key);
-      if (!current || (!current.known && next.known)) placed.set(key, next);
+      if (!current || next.rank > current.rank) placed.set(key, next);
     }
   }
   const guests: System[] = [];
@@ -155,9 +159,9 @@ export function toTopology(
       .find(s => s !== undefined);
     if (!member) {
       guests.push(guestOf(claim, parent, known));
-    } else if (known && parent !== member.id) {
+    } else {
       member.kind = GUEST_KINDS[claim.kind] ?? member.kind;
-      member.parent ??= parent;
+      if (known && parent !== member.id) member.parent ??= parent;
     }
   }
   return [...clusters.values(), ...systems, ...guests];
