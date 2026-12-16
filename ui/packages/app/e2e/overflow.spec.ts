@@ -1,0 +1,36 @@
+import { expect, test } from '@playwright/test';
+import { mockOrca, operator } from './journeys/mock';
+
+const ROUTES = [
+  '/',
+  '/media',
+  '/requests',
+  '/dashboard',
+  '/topology',
+  '/network',
+  '/systems',
+  '/account/password',
+];
+
+test.describe('No horizontal overflow', () => {
+  for (const width of [390, 1000, 1280, 1920])
+    for (const privacy of [false, true])
+      test(`${width}px with privacy ${privacy ? 'on' : 'off'}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await mockOrca(page, { user: { ...operator, role: 'super-admin' } });
+        if (privacy)
+          await page.addInitScript(() => {
+            localStorage.setItem('orca-privacy', 'on');
+          });
+        for (const path of ROUTES) {
+          await page.goto(path);
+          await expect(page.getByRole('banner')).toBeVisible();
+          if (privacy) await expect(page.getByRole('button', { name: 'Turn off' })).toBeVisible();
+          const { scroll, client } = await page.evaluate(() => ({
+            scroll: document.documentElement.scrollWidth,
+            client: document.documentElement.clientWidth,
+          }));
+          expect(scroll, path).toBeLessThanOrEqual(client);
+        }
+      });
+});

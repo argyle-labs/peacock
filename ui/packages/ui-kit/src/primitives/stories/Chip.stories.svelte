@@ -29,15 +29,3 @@
     </div>
   {/snippet}
 </Story>
-
-<Story name="Media look">
-  {#snippet template()}
-    <div
-      data-look="media"
-      style="padding:1rem; background:var(--gradient-page); display:flex; gap:0.5rem;"
-    >
-      <Chip selected onclick={() => undefined}>All</Chip>
-      <Chip onclick={() => undefined}>Movies</Chip>
-    </div>
-  {/snippet}
-</Story>

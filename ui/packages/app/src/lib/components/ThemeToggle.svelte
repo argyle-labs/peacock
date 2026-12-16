@@ -62,14 +62,15 @@
     width: 36px;
     height: 36px;
     padding: 0;
-    background: var(--color-accent-soft);
-    color: var(--color-accent-dim);
+    background: transparent;
+    color: var(--color-text-dim);
     border: 0;
     border-radius: var(--radius-md);
     cursor: pointer;
   }
   .toggle:hover {
-    filter: brightness(0.97);
+    background: var(--color-accent-soft);
+    color: var(--color-text);
   }
   .toggle:focus-visible {
     outline: 2px solid var(--color-accent);

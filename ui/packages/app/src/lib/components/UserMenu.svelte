@@ -42,8 +42,7 @@
     aria-expanded={open}
     title="Account"
   >
-    {user.username}
-    <span class="role" aria-hidden="true">{user.role}</span>
+    <span class="name">{user.username}</span>
     <span class="caret" aria-hidden="true">▾</span>
   </button>
 
@@ -82,24 +81,32 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 26px;
-    padding: 0 8px;
+    height: 36px;
+    max-width: 160px;
+    padding: 0 var(--space-3);
     background: transparent;
     color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border: 0;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    font-size: var(--text-xs);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
   }
   .user-btn:hover {
-    background: var(--color-surface-2);
+    background: var(--color-accent-soft);
     color: var(--color-text);
   }
-  .role {
-    color: var(--color-text-dim);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 767px) {
+    .user-btn {
+      max-width: 96px;
+      padding: 0 var(--space-2);
+    }
   }
   .caret {
     color: var(--color-text-dim);
@@ -112,10 +119,10 @@
     min-width: 180px;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 4px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
     padding: 4px;
-    z-index: 100;
+    z-index: var(--z-popover);
   }
   .meta {
     padding: 6px 8px;

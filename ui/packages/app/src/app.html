@@ -15,8 +15,6 @@
           var FONT_PX = { sm: 13, md: 15, lg: 17 };
           var m = localStorage.getItem('orca-mode');
           var f = localStorage.getItem('orca-font-size');
-          if (localStorage.getItem('orca-look') === 'media')
-            root.setAttribute('data-look', 'media');
           var system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           root.setAttribute('data-mode', m === 'light' || m === 'dark' ? m : system);
           root.style.fontSize = (FONT_PX[f] || 15) + 'px';

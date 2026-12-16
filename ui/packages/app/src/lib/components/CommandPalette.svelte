@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import { tick } from 'svelte';
   import { pushOverlay } from '@peacock/ui-kit';
-  import { ADMIN_NAV, HOME_NAV, isAdmin, type NavHref } from '$lib/nav';
+  import { navItems, type NavHref } from '$lib/nav';
   import { sessionSnapshot } from '$lib/stores/session.svelte';
   import { isCommandPaletteOpen, closeCommandPalette } from '$lib/stores/commandPalette.svelte';
 
@@ -27,12 +27,15 @@
   let inputEl: HTMLInputElement | null = $state(null);
 
   const session = $derived(sessionSnapshot());
-  const navEntries = $derived<Entry[]>([
-    ...HOME_NAV.map(i => ({ label: i.label, href: i.href, section: 'Home' })),
-    ...(session.kind === 'signed-in' && isAdmin(session.user.role)
-      ? ADMIN_NAV.map(i => ({ label: i.label, href: i.href, section: 'Admin' }))
-      : []),
-  ]);
+  const navEntries = $derived<Entry[]>(
+    session.kind === 'signed-in'
+      ? navItems(session.user.role).map(i => ({
+          label: i.label,
+          href: i.href,
+          section: i.adminOnly ? 'Admin' : 'Pages',
+        }))
+      : [],
+  );
 
   const filtered = $derived(filterAndRank(navEntries, query));
 
@@ -161,22 +164,25 @@
   .cmd-scrim {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: var(--color-scrim);
+    backdrop-filter: blur(6px);
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding-top: 12vh;
+    padding: 12vh var(--space-4) 0;
     z-index: var(--z-modal);
   }
   .cmd-panel {
-    width: min(640px, 90vw);
+    width: min(640px, 100%);
     max-height: 70vh;
     display: flex;
     flex-direction: column;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
+    box-shadow:
+      var(--shadow-lg),
+      0 0 0 1px rgba(0, 0, 0, 0.04);
     overflow: hidden;
   }
   .cmd-input {
@@ -219,7 +225,7 @@
     font-size: var(--text-sm);
   }
   .cmd-result.active {
-    background: var(--color-surface-2);
+    background: var(--color-accent-soft);
     color: var(--color-text);
   }
 

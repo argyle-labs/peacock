@@ -2,6 +2,7 @@
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import CheckIcon from '../icons/CheckIcon.svelte';
   import ChevronDownIcon from '../icons/ChevronDownIcon.svelte';
+  import EyeOffIcon from '../icons/EyeOffIcon.svelte';
   import MoonIcon from '../icons/MoonIcon.svelte';
   import SearchIcon from '../icons/SearchIcon.svelte';
   import SunIcon from '../icons/SunIcon.svelte';
@@ -14,6 +15,7 @@
   const ICONS = [
     { name: 'CheckIcon', component: CheckIcon },
     { name: 'ChevronDownIcon', component: ChevronDownIcon },
+    { name: 'EyeOffIcon', component: EyeOffIcon },
     { name: 'MoonIcon', component: MoonIcon },
     { name: 'SearchIcon', component: SearchIcon },
     { name: 'SunIcon', component: SunIcon },

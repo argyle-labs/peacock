@@ -23,7 +23,7 @@ test.describe('Search', () => {
     await expect(searchInput(page)).toHaveCount(0);
   });
 
-  test('the floating search button opens search and Escape closes it', async ({ page }) => {
+  test('the top-bar search button opens search and Escape closes it', async ({ page }) => {
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Command palette' });
     await expect(dialog).toBeVisible();
@@ -35,6 +35,15 @@ test.describe('Search', () => {
     await page.keyboard.press('/');
     await searchInput(page).pressSequentially('a/b');
     await expect(searchInput(page)).toHaveValue('a/b');
+  });
+
+  test('on a phone search is an icon in the top bar', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const button = page.getByRole('banner').getByRole('button', { name: 'Search', exact: true });
+    await expect(button).toBeVisible();
+    await expect(button.getByText('Search')).toBeHidden();
+    await button.click();
+    await expect(searchInput(page)).toBeFocused();
   });
 
   test('a query filters pages and Enter navigates', async ({ page }) => {

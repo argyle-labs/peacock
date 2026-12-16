@@ -9,9 +9,7 @@
  *   reaches for a SEMANTIC token by default; a named colour is an escape hatch
  *   for when the meaning is "this specific colour" rather than "this state".
  *
- * Modes: [data-mode='light'] and [data-mode='dark'] (navy). [data-look='media']
- * scopes the poster-led standard-user look; it is dark unless the same element
- * also carries [data-mode='light'].
+ * Modes: [data-mode='light'] and [data-mode='dark'] (navy).
  * ───────────────────────────────────────────────────────────────────────── */
 
 :root {
@@ -46,6 +44,7 @@
   --modal-lg: 800px;
   --modal-xl: 1000px;
   --content-max: 1360px;
+  --gutter: clamp(16px, 4vw, 40px);
 
   --weight-normal: 400;
   --weight-medium: 500;
@@ -78,7 +77,6 @@
 
   --gradient-primary: linear-gradient(135deg, var(--color-indigo), var(--color-teal));
   --gradient-warning: linear-gradient(90deg, #f59e0b, #f97316);
-  --gradient-media: linear-gradient(135deg, #ec4899, #8b5cf6);
   --color-on-accent: #ffffff;
   --color-ink: #1e1b4b;
   --color-on-ink: #ffffff;
@@ -138,6 +136,7 @@
   --shadow-lg: 0 30px 60px rgba(30, 27, 75, 0.3);
   --shadow-primary: 0 4px 12px rgba(79, 70, 229, 0.3);
   --nav-bg: rgba(255, 255, 255, 0.95);
+  --color-scrim: rgba(30, 27, 75, 0.38);
 }
 
 [data-mode='dark'] {
@@ -191,34 +190,8 @@
   --shadow-lg: 0 30px 60px rgba(0, 0, 0, 0.5);
   --shadow-primary: 0 4px 12px rgba(79, 70, 229, 0.45);
   --nav-bg: rgba(11, 16, 38, 0.95);
+  --color-scrim: rgba(2, 4, 16, 0.66);
   --gradient-primary: linear-gradient(135deg, #4f46e5, #0891b2);
-}
-
-[data-look='media'] {
-  color-scheme: dark;
-  --color-bg: #0b1026;
-  --gradient-page:
-    radial-gradient(800px 400px at 0% 0%, #3730a3 0%, transparent 60%),
-    radial-gradient(700px 400px at 100% 0%, #0e7490 0%, transparent 55%), #0b1026;
-  --color-surface: rgba(255, 255, 255, 0.07);
-  --color-surface-2: rgba(255, 255, 255, 0.1);
-  --color-border: rgba(255, 255, 255, 0.18);
-  --color-border-strong: rgba(255, 255, 255, 0.28);
-  --color-text: #ffffff;
-  --color-text-muted: #e0e7ff;
-  --color-text-dim: #94a3b8;
-  --color-text-faint: #94a3b8;
-  --color-heading: #a5b4fc;
-  --color-accent: #ec4899;
-  --color-accent-dim: #f9a8d4;
-  --color-accent-soft: rgba(255, 255, 255, 0.18);
-  --color-count-bg: rgba(255, 255, 255, 0.18);
-  --color-track: rgba(255, 255, 255, 0.3);
-  --color-progress: #fbbf24;
-  --gradient-primary: var(--gradient-media);
-  --shadow-primary: 0 4px 12px rgba(236, 72, 153, 0.35);
-  --shadow-poster: 0 8px 20px rgba(0, 0, 0, 0.35);
-  --nav-bg: rgba(11, 16, 38, 0.95);
 }
 
 /* ── Suppress transitions during the very first paint ──────────────────── */
@@ -226,33 +199,6 @@
    and removed by the root layout after mount. This prevents the
    pre-hydration → hydration flash from animating (e.g. sidebar appearing
    then sliding off-screen on mobile reload). */
-
-[data-mode='light'][data-look='media'] {
-  color-scheme: light;
-  --color-bg: #fdf7ff;
-  --gradient-page:
-    radial-gradient(800px 400px at 0% 0%, #fbcfe8 0%, transparent 60%),
-    radial-gradient(700px 400px at 100% 0%, #a5f3fc 0%, transparent 55%),
-    radial-gradient(900px 500px at 50% 100%, #ddd6fe 0%, transparent 60%), #fdf7ff;
-  --color-surface: rgba(255, 255, 255, 0.8);
-  --color-surface-2: rgba(255, 255, 255, 0.92);
-  --color-border: rgba(139, 92, 246, 0.2);
-  --color-border-strong: rgba(139, 92, 246, 0.35);
-  --color-text: #1e1b4b;
-  --color-text-muted: #3730a3;
-  --color-text-dim: #475569;
-  --color-text-faint: #4b5565;
-  --color-heading: #6d28d9;
-  --color-accent: #be185d;
-  --color-accent-dim: #9d174d;
-  --color-accent-soft: rgba(236, 72, 153, 0.12);
-  --color-count-bg: rgba(139, 92, 246, 0.15);
-  --color-track: rgba(30, 27, 75, 0.12);
-  --color-progress: #d97706;
-  --shadow-primary: 0 4px 12px rgba(236, 72, 153, 0.3);
-  --shadow-poster: 0 8px 20px rgba(30, 27, 75, 0.18);
-  --nav-bg: rgba(255, 255, 255, 0.9);
-}
 
 html.no-transitions,
 html.no-transitions * {

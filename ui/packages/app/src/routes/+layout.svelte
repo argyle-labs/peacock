@@ -3,28 +3,27 @@
   import '$lib/clientConfig';
   import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
+  import { resolve } from '$app/paths';
   import { serverHealth } from '$lib/stores/serverHealth';
   import { sessionSnapshot, refreshSession } from '$lib/stores/session.svelte';
   import { applyAuthRedirect } from '$lib/stores/authRedirect.svelte';
-  import { applyLookToDocument, applyThemeToDocument } from '$lib/stores/themeApply.svelte';
+  import { applyThemeToDocument } from '$lib/stores/themeApply.svelte';
   import { followSystemMode } from '$lib/stores/theme.svelte';
   import { paletteLoader } from '$lib/stores/paletteLoader.svelte';
-  import { isAdmin, navArea } from '$lib/nav';
+  import { isAdmin, isAdminPath } from '$lib/nav';
   import Notification from '$lib/components/Notification.svelte';
   import AppNav from '$lib/components/AppNav.svelte';
+  import TopBar from '$lib/components/TopBar.svelte';
   import PrivacyBanner from '$lib/components/PrivacyBanner.svelte';
   import ServerHealthBanner from '$lib/components/ServerHealthBanner.svelte';
   import CommandPaletteHost from '$lib/components/CommandPaletteHost.svelte';
-  import FloatingSearch from '$lib/components/FloatingSearch.svelte';
 
   let { children }: { children: Snippet } = $props();
 
   const session = $derived(sessionSnapshot());
   const user = $derived(session.kind === 'signed-in' ? session.user : null);
-  const area = $derived(navArea(page.url.pathname));
-  const look = $derived(user && area === 'home' ? 'media' : undefined);
-  const canRender = $derived(
-    session.kind !== 'loading' && (area !== 'admin' || (user !== null && isAdmin(user.role))),
+  const blocked = $derived(
+    isAdminPath(page.url.pathname) && (user === null || !isAdmin(user.role)),
   );
 
   $effect(() => {
@@ -33,10 +32,6 @@
 
   $effect(() => {
     applyThemeToDocument();
-  });
-
-  $effect(() => {
-    if (session.kind !== 'loading') applyLookToDocument(look);
   });
 
   onMount(() => {
@@ -80,14 +75,26 @@
 
 <div class="app">
   <PrivacyBanner />
-  <AppNav {user} {area} pathname={page.url.pathname} />
-  <ServerHealthBanner />
-  <main class="content">
-    {#if canRender}{@render children()}{/if}
-  </main>
+  <div class="frame">
+    {#if user}<AppNav {user} pathname={page.url.pathname} />{/if}
+    <div class="column">
+      <TopBar {user} />
+      <ServerHealthBanner />
+      <main class="content">
+        {#if session.kind !== 'loading' && !blocked}
+          {@render children()}
+        {:else if blocked && user}
+          <section class="unavailable">
+            <h1>Not available</h1>
+            <p>This page isn't available on your account.</p>
+            <a href={resolve('/')}>Go to Home</a>
+          </section>
+        {/if}
+      </main>
+    </div>
+  </div>
 </div>
 
-{#if user}<FloatingSearch onclick={() => paletteLoader.open()} />{/if}
 <CommandPaletteHost />
 <Notification />
 
@@ -103,16 +110,46 @@
     background-attachment: fixed;
     color: var(--color-text);
   }
+  .frame {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+  .column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
   .content {
     flex: 1;
     width: 100%;
+    min-width: 0;
     max-width: var(--content-max);
     margin: 0 auto;
-    padding: var(--space-4) var(--space-10) var(--space-10);
+    padding: var(--space-6) var(--gutter) var(--space-10);
+    overflow-wrap: break-word;
+  }
+  .unavailable {
+    padding: var(--space-10) 0;
+    text-align: center;
+    color: var(--color-text-muted);
   }
   @media (max-width: 767px) {
+    .frame {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+    }
+    .column {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+    }
     .content {
-      padding: var(--space-2) var(--space-4) calc(var(--tabbar-height) + var(--space-6));
+      padding-top: var(--space-3);
+      padding-bottom: calc(var(--tabbar-height) + var(--space-6));
     }
   }
 </style>

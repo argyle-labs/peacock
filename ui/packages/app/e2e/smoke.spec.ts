@@ -16,7 +16,7 @@ test.describe('Smoke', () => {
   test('every admin page renders without an error', async ({ page }) => {
     for (const path of ['/dashboard', '/topology', '/network', '/media', '/systems']) {
       await page.goto(path);
-      await expect(page.getByRole('navigation', { name: 'Admin', exact: true })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeVisible();
       await expect(page.getByRole('main')).not.toContainText(
         /no journey mock|Something went wrong/,
       );

@@ -1,136 +1,216 @@
 <script lang="ts">
-  import { asset, resolve } from '$app/paths';
-  import { Icon } from '@peacock/ui-kit';
+  import { resolve } from '$app/paths';
+  import { Tooltip } from '@peacock/ui-kit';
   import type { MeOk } from '$lib/client/types.gen';
-  import { isAdmin, isCurrent, navFor, type NavArea } from '$lib/nav';
-  import PrivacyToggle from '$lib/components/PrivacyToggle.svelte';
-  import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-  import UserMenu from '$lib/components/UserMenu.svelte';
+  import { isCurrent, navItems, splitTabs, type NavItem } from '$lib/nav';
+  import { isSidebarCollapsed, setSidebarCollapsed } from '$lib/stores/sidebar.svelte';
+  import NavIcon from '$lib/components/NavIcon.svelte';
 
   interface Props {
-    user: MeOk | null;
-    area: NavArea;
+    user: MeOk;
     pathname: string;
   }
-  let { user, area, pathname }: Props = $props();
+  let { user, pathname }: Props = $props();
 
-  const items = $derived(navFor(area));
-  const admin = $derived(user !== null && isAdmin(user.role));
+  const items = $derived(navItems(user.role));
+  const tabbar = $derived(splitTabs(items));
+  const moreCurrent = $derived(tabbar.more.some(i => isCurrent(i, pathname)));
+  const collapsed = $derived(isSidebarCollapsed());
+  let narrow = $state(false);
+  let moreOpen = $state(false);
+  const rail = $derived(narrow || collapsed);
+
+  $effect(() => {
+    const query = matchMedia('(max-width: 1099px)');
+    narrow = query.matches;
+    const onChange = (e: MediaQueryListEvent) => (narrow = e.matches);
+    query.addEventListener('change', onChange);
+    return () => {
+      query.removeEventListener('change', onChange);
+    };
+  });
+
+  function closeOnEscape(e: KeyboardEvent) {
+    if (e.key === 'Escape') moreOpen = false;
+  }
 </script>
 
-<header class="topbar">
-  <a class="brand" href={resolve('/')} aria-label="peacock">
-    <Icon src={asset('/favicon.svg')} size={28} />
-    <span class="brand-name">peacock</span>
+<svelte:window onkeydown={closeOnEscape} />
+
+{#snippet sideLink(item: NavItem)}
+  <a
+    class="side-link"
+    href={resolve(item.href)}
+    aria-current={isCurrent(item, pathname) ? 'page' : undefined}
+    aria-label={rail ? item.label : undefined}
+  >
+    <NavIcon d={item.icon} />
+    <span class="side-label">{item.label}</span>
   </a>
+{/snippet}
 
-  {#if user}
-    <nav class="links" aria-label={area === 'admin' ? 'Admin' : 'Main'}>
-      {#each items as item (item.href)}
-        <a
-          class="link"
-          href={resolve(item.href)}
-          aria-current={isCurrent(item, pathname) ? 'page' : undefined}
-        >
-          {item.label}
-        </a>
-      {/each}
-    </nav>
-  {/if}
-
-  <div class="actions">
-    {#if user && area === 'admin'}
-      <PrivacyToggle />
-      <a class="home" href={resolve('/')}><span aria-hidden="true">⌂</span> Home</a>
-    {:else if admin}
-      <a class="admin" href={resolve('/dashboard')}>Admin <span aria-hidden="true">›</span></a>
-    {/if}
-    <ThemeToggle />
-    {#if user}<UserMenu {user} />{/if}
-  </div>
-</header>
-
-{#if user}
-  <nav class="tabbar" aria-label={area === 'admin' ? 'Admin tabs' : 'Main tabs'}>
+<aside class="sidebar" class:rail>
+  <nav class="side-links" aria-label="Main">
     {#each items as item (item.href)}
+      {#if rail}
+        <Tooltip text={item.label}>{@render sideLink(item)}</Tooltip>
+      {:else}
+        {@render sideLink(item)}
+      {/if}
+    {/each}
+  </nav>
+  {#if !narrow}
+    <Tooltip text={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+      <button
+        type="button"
+        class="collapse"
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-expanded={!collapsed}
+        onclick={() => {
+          setSidebarCollapsed(!collapsed);
+        }}
+      >
+        <NavIcon d={collapsed ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} size={18} />
+      </button>
+    </Tooltip>
+  {/if}
+</aside>
+
+{#if moreOpen}
+  <div class="more-scrim" role="presentation" onclick={() => (moreOpen = false)}></div>
+  <nav id="more-sheet" class="more-sheet" aria-label="More">
+    {#each tabbar.more as item (item.href)}
       <a
-        class="tab"
+        class="more-link"
         href={resolve(item.href)}
         aria-current={isCurrent(item, pathname) ? 'page' : undefined}
+        onclick={() => (moreOpen = false)}
       >
-        <span class="glyph" aria-hidden="true">{item.glyph}</span>
-        {item.short}
+        <NavIcon d={item.icon} />
+        {item.label}
       </a>
     {/each}
   </nav>
 {/if}
+<nav class="tabbar" aria-label="Tabs">
+  {#each tabbar.tabs as item (item.href)}
+    <a
+      class="tab"
+      href={resolve(item.href)}
+      aria-current={isCurrent(item, pathname) ? 'page' : undefined}
+    >
+      <NavIcon d={item.icon} size={22} />
+      {item.label}
+    </a>
+  {/each}
+  {#if tabbar.more.length > 0}
+    <button
+      type="button"
+      class="tab"
+      class:current={moreCurrent}
+      aria-expanded={moreOpen}
+      aria-controls="more-sheet"
+      onclick={() => (moreOpen = !moreOpen)}
+    >
+      <NavIcon d="M5 12h.01M12 12h.01M19 12h.01" size={22} />
+      More
+    </button>
+  {/if}
+</nav>
 
 <style>
-  .topbar {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--z-nav) - 1);
     display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 216px;
+    height: 100vh;
+    padding: var(--space-4) var(--space-3);
+    transition: width 200ms ease;
+  }
+  .sidebar.rail {
+    width: 68px;
+  }
+  .side-links {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+  .side-links :global(.tooltip-anchor) {
+    display: flex;
+  }
+  .side-link {
+    display: flex;
+    width: 100%;
     align-items: center;
-    gap: var(--space-2);
-    min-height: var(--nav-height);
-    padding: var(--space-2) var(--space-10);
+    gap: var(--space-3);
+    height: 40px;
+    padding: 0 10px;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .side-link :global(svg) {
     flex-shrink: 0;
   }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-right: var(--space-3);
-    font-weight: var(--weight-heavy);
-    color: var(--color-accent);
+  .side-link:hover {
+    background: var(--color-accent-soft);
+    color: var(--color-text);
     text-decoration: none;
   }
-  .links {
-    display: flex;
-    gap: 6px;
+  .side-link:focus-visible,
+  .collapse:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
-  .link,
-  .home,
-  .admin {
-    padding: 7px 14px;
-    border-radius: var(--radius-md);
-    font-size: 0.875rem;
-    font-weight: var(--weight-bold);
-    text-decoration: none;
-    white-space: nowrap;
+  .side-link[aria-current='page'] {
     background: var(--color-accent-soft);
     color: var(--color-accent-dim);
+    box-shadow: inset 3px 0 0 var(--color-accent);
   }
-  .link[aria-current='page'] {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+  .rail .side-label {
+    display: none;
   }
-  :global([data-look='media']) .link {
+  .collapse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
     background: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text-dim);
   }
-  :global([data-look='media']) .link[aria-current='page'] {
+  .collapse:hover {
     background: var(--color-accent-soft);
     color: var(--color-text);
   }
-  .admin {
-    background: var(--gradient-primary);
-    color: var(--color-on-accent);
-  }
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-left: auto;
-  }
-  .tabbar {
+  .tabbar,
+  .more-sheet,
+  .more-scrim {
     display: none;
   }
 
-  @media (max-width: 767px) {
-    .topbar {
-      padding: var(--space-2) var(--space-4);
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar {
+      transition: none;
     }
-    .links,
-    .brand-name {
+  }
+
+  @media (max-width: 767px) {
+    .sidebar {
       display: none;
     }
     .tabbar {
@@ -139,28 +219,64 @@
       z-index: var(--z-nav);
       display: flex;
       justify-content: space-around;
-      align-items: flex-start;
       height: var(--tabbar-height);
-      padding-top: 10px;
+      padding: var(--space-2) var(--space-2) 0;
       background: var(--nav-bg);
+      backdrop-filter: blur(8px);
       box-shadow: 0 -1px 0 var(--color-border);
     }
     .tab {
       display: flex;
+      flex: 1;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
+      min-width: 0;
+      padding: var(--space-1) 0;
+      background: none;
+      border: 0;
+      font: inherit;
       font-size: 11px;
-      font-weight: var(--weight-heavy);
-      color: var(--color-text-faint);
+      font-weight: var(--weight-semibold);
+      color: var(--color-text-dim);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .tab[aria-current='page'],
+    .tab.current {
+      color: var(--color-accent-dim);
+    }
+    .more-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-nav);
+      display: block;
+      background: var(--color-scrim);
+    }
+    .more-sheet {
+      position: fixed;
+      inset: auto var(--space-3) calc(var(--tabbar-height) + var(--space-2)) var(--space-3);
+      z-index: var(--z-popover);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-2);
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+    .more-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-weight: var(--weight-semibold);
       text-decoration: none;
     }
-    .tab[aria-current='page'] {
-      color: var(--color-accent);
-    }
-    .glyph {
-      font-size: 1.25rem;
-      line-height: 1;
+    .more-link[aria-current='page'] {
+      background: var(--color-accent-soft);
+      color: var(--color-accent-dim);
     }
   }
 </style>

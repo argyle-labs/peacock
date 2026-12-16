@@ -18,16 +18,16 @@ const signedIn = (role: string) =>
 beforeEach(() => vi.mocked(goto).mockClear());
 
 describe('role-aware routing', () => {
-  it('sends a standard user off an admin route to Home', () => {
+  it('leaves a standard user on an admin route so the shell can say it is not available', () => {
     signedIn('read');
     applyAuthRedirect('/dashboard');
-    expect(goto).toHaveBeenCalledWith('/');
+    expect(goto).not.toHaveBeenCalled();
   });
 
-  it('lets a standard user stay on Home routes', () => {
+  it('sends a signed-in user off the sign-in page to Home', () => {
     signedIn('read');
-    applyAuthRedirect('/browse');
-    expect(goto).not.toHaveBeenCalled();
+    applyAuthRedirect('/signin');
+    expect(goto).toHaveBeenCalledWith('/');
   });
 
   it('lets an admin open admin routes', () => {

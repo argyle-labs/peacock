@@ -34,41 +34,47 @@
   } = $props();
 </script>
 
-<table class="data-table">
-  <thead>
-    <tr>
-      {#each columns as col (col.label)}
-        <th style={col.width ? `width:${col.width}` : ''}>{col.label}</th>
-      {/each}
-    </tr>
-  </thead>
-  <tbody>
-    {#if loading}
-      <tr><td colspan={columns.length} class="empty">Loading…</td></tr>
-    {:else}
-      {#each rows as item, i (rowKey ? rowKey(item) : i)}
-        {#if rowSnippet}
-          <tr>{@render rowSnippet(item)}</tr>
-        {:else}
-          <tr>
-            {#each columns as col (col.label)}
-              <td
-                >{#if col.cell}{@render col.cell(item)}{:else if col.spec}<Cell
-                    spec={col.spec}
-                    row={item}
-                  />{/if}</td
-              >
-            {/each}
-          </tr>
-        {/if}
+<div class="data-table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {#each columns as col (col.label)}
+          <th style={col.width ? `width:${col.width}` : ''}>{col.label}</th>
+        {/each}
+      </tr>
+    </thead>
+    <tbody>
+      {#if loading}
+        <tr><td colspan={columns.length} class="empty">Loading…</td></tr>
       {:else}
-        <tr><td colspan={columns.length} class="empty">{emptyText}</td></tr>
-      {/each}
-    {/if}
-  </tbody>
-</table>
+        {#each rows as item, i (rowKey ? rowKey(item) : i)}
+          {#if rowSnippet}
+            <tr>{@render rowSnippet(item)}</tr>
+          {:else}
+            <tr>
+              {#each columns as col (col.label)}
+                <td
+                  >{#if col.cell}{@render col.cell(item)}{:else if col.spec}<Cell
+                      spec={col.spec}
+                      row={item}
+                    />{/if}</td
+                >
+              {/each}
+            </tr>
+          {/if}
+        {:else}
+          <tr><td colspan={columns.length} class="empty">{emptyText}</td></tr>
+        {/each}
+      {/if}
+    </tbody>
+  </table>
+</div>
 
 <style>
+  .data-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
   .data-table {
     width: 100%;
     border-collapse: collapse;

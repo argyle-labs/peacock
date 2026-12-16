@@ -1,14 +1,12 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { sessionSnapshot, signupStatus } from '$lib/stores/session.svelte';
-import { isAdmin, navArea } from '$lib/nav';
 
 const PUBLIC_ROUTES = ['/signin', '/signup'];
 
 // Wire auth-driven redirects:
 //   anonymous on private route → /signin or /signup (depending on first-user state)
 //   signed-in  on public route → /
-//   non-admin  on an admin route → /
 // Call once from a $effect that depends on the current pathname.
 export function applyAuthRedirect(pathname: string) {
   const session = sessionSnapshot();
@@ -23,10 +21,7 @@ export function applyAuthRedirect(pathname: string) {
     return;
   }
 
-  if (
-    session.kind === 'signed-in' &&
-    (onPublicRoute || (navArea(pathname) === 'admin' && !isAdmin(session.user.role)))
-  ) {
+  if (session.kind === 'signed-in' && onPublicRoute) {
     void goto(resolve('/'));
   }
 }

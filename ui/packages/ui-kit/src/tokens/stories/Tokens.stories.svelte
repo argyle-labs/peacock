@@ -8,9 +8,8 @@
   });
 
   const SCOPES = [
-    { label: 'light', mode: 'light', look: undefined },
-    { label: 'dark', mode: 'dark', look: undefined },
-    { label: 'media', mode: 'dark', look: 'media' },
+    { label: 'light', mode: 'light' },
+    { label: 'dark', mode: 'dark' },
   ] as const;
 
   const RAMP = [
@@ -56,7 +55,7 @@
 {#snippet swatches(tokens: string[])}
   <div style="display:flex; flex-direction:column; gap:1.5rem;">
     {#each SCOPES as scope (scope.label)}
-      <div data-mode={scope.mode} data-look={scope.look}>
+      <div data-mode={scope.mode}>
         <div
           style="padding:1rem; background:var(--gradient-page); border:1px solid var(--color-border); border-radius:var(--radius-lg);"
         >

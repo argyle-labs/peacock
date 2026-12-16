@@ -38,19 +38,20 @@ test.describe('Theme mode', () => {
     for (const value of tokens) expect(value).not.toBe('');
   });
 
-  test('the media look follows the chosen mode', async ({ page }) => {
+  test('signed-in users get one look that follows the chosen mode', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await mockOrca(page, { user: { ...operator, role: 'read' } });
+    await mockOrca(page, { user: { ...operator, role: 'member' } });
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-look', 'media');
+    await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-look', /.*/);
     const bg = () =>
       page.evaluate(() =>
         getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim(),
       );
-    const dark = await bg();
+    expect(await bg()).toBe('#0b1026');
     await page.getByRole('button', { name: 'Theme: System' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
-    expect(await bg()).not.toBe(dark);
+    expect(await bg()).toBe('#f8faff');
     await expect(page.getByRole('button', { name: 'Theme: Light' })).toBeVisible();
   });
 

@@ -55,13 +55,12 @@
   {/snippet}
 </Story>
 
-<Story name="Light, dark and media">
+<Story name="Light and dark">
   {#snippet template()}
     <div style="display:flex; flex-direction:column; gap:0.5rem;">
-      {#each [{ mode: 'light' }, { mode: 'dark' }, { mode: 'dark', look: 'media' }] as scope (`${scope.mode}${scope.look ?? ''}`)}
+      {#each ['light', 'dark'] as mode (mode)}
         <div
-          data-mode={scope.mode}
-          data-look={scope.look}
+          data-mode={mode}
           style="display:flex; gap:0.5rem; padding:1rem; background:var(--gradient-page);"
         >
           <Button variant="primary">＋ Add system</Button>

@@ -1,48 +1,106 @@
 import { expect, test } from '@playwright/test';
 import { mockOrca, operator } from './journeys/mock';
 
-const reader = { ...operator, role: 'read', username: 'sam' };
+const member = { ...operator, role: 'member', username: 'sam' };
+const EVERYONE = ['Home', 'Media', 'Requests'];
+const ADMIN_ONLY = ['Dashboard', 'Topology', 'Network', 'Systems'];
 
 test.describe('App shell', () => {
-  test('an admin lands on Home with an Admin entry into the admin nav', async ({ page }) => {
+  for (const role of ['super-admin', 'admin'])
+    test(`a ${role} sees every page in one nav`, async ({ page }) => {
+      await mockOrca(page, { user: { ...operator, role } });
+      await page.goto('/');
+      const main = page.getByRole('navigation', { name: 'Main', exact: true });
+      await expect(main.getByRole('link')).toHaveText([...EVERYONE, ...ADMIN_ONLY]);
+      await expect(page.getByRole('switch', { name: 'Privacy', exact: true })).toBeVisible();
+    });
+
+  for (const role of ['member', 'read'])
+    test(`a ${role} sees only Home, Media and Requests`, async ({ page }) => {
+      await mockOrca(page, { user: { ...operator, role } });
+      await page.goto('/');
+      const main = page.getByRole('navigation', { name: 'Main', exact: true });
+      await expect(main.getByRole('link')).toHaveText(EVERYONE);
+      await expect(page.getByRole('switch', { name: 'Privacy', exact: true })).toHaveCount(0);
+    });
+
+  test('the header carries no brand and no role badge', async ({ page }) => {
     await mockOrca(page, { user: operator });
     await page.goto('/');
-    const main = page.getByRole('navigation', { name: 'Main', exact: true });
-    await expect(main.getByRole('link')).toHaveText(['Home', 'Browse', 'My services & requests']);
-    await page.getByRole('link', { name: 'Admin', exact: true }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
-    const admin = page.getByRole('navigation', { name: 'Admin', exact: true });
-    await expect(admin.getByRole('link')).toHaveText(['Dashboard', 'Topology', 'Network', 'Media']);
-    await expect(page.getByRole('switch', { name: 'Privacy', exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+    const banner = page.getByRole('banner');
+    await expect(banner.getByText('peacock')).toHaveCount(0);
+    await expect(banner.locator('img')).toHaveCount(0);
+    await expect(banner.getByText('admin', { exact: true })).toHaveCount(0);
+    await banner.getByRole('button', { name: 'operator' }).click();
+    await expect(page.getByRole('menu').getByText('admin', { exact: true })).toBeVisible();
   });
 
-  test('a standard user is kept out of admin routes', async ({ page }) => {
-    await mockOrca(page, { user: reader });
+  test('a member opening an admin page sees Not available in the same shell', async ({ page }) => {
+    await mockOrca(page, { user: member });
     await page.goto('/topology');
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
-    await expect(page.locator('html')).toHaveAttribute('data-look', 'media');
+    await expect(page).toHaveURL(/\/topology$/);
+    await expect(page.getByRole('heading', { name: 'Not available' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeVisible();
   });
 
-  test('a phone gets a bottom tab bar', async ({ page }) => {
+  test('a single look with no media palette', async ({ page }) => {
+    await mockOrca(page, { user: member });
+    await page.goto('/media');
+    await expect(page.getByRole('heading', { name: 'Media' })).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-look', /.*/);
+  });
+
+  test('a phone member gets three tabs and no More', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await mockOrca(page, { user: operator });
-    await page.goto('/dashboard');
-    const tabs = page.getByRole('navigation', { name: 'Admin tabs' });
-    await expect(tabs).toBeVisible();
-    for (const name of ['Dashboard', 'Topology', 'Network', 'Media'])
-      await expect(tabs.getByRole('link', { name, exact: true })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Admin', exact: true })).toBeHidden();
-    await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+    await mockOrca(page, { user: member });
+    await page.goto('/');
+    const tabs = page.getByRole('navigation', { name: 'Tabs' });
+    await expect(tabs.getByRole('link')).toHaveText(EVERYONE);
+    await expect(tabs.getByRole('button', { name: 'More' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeHidden();
   });
 
-  test('on a phone a super-admin reaches Admin from Home', async ({ page }) => {
+  test('a phone admin reaches the rest through More', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await mockOrca(page, { user: { ...operator, role: 'super-admin' } });
     await page.goto('/');
-    await page.getByRole('link', { name: 'Admin', exact: true }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    const tabs = page.getByRole('navigation', { name: 'Tabs' });
+    await expect(tabs.getByRole('link')).toHaveText(['Home', 'Media', 'Requests', 'Dashboard']);
+    await tabs.getByRole('button', { name: 'More' }).click();
+    const more = page.getByRole('navigation', { name: 'More' });
+    await expect(more.getByRole('link')).toHaveText(['Topology', 'Network', 'Systems']);
+    await more.getByRole('link', { name: 'Topology' }).click();
+    await expect(page).toHaveURL(/\/topology$/);
+    await expect(more).toHaveCount(0);
+  });
+
+  test('the phone header stays on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await mockOrca(page, { user: { ...operator, username: 'a-rather-long-username' } });
+    await page.goto('/');
+    const box = await page.getByRole('banner').boundingBox();
+    expect(box?.height).toBeLessThanOrEqual(56);
+  });
+
+  test('every icon-only header button has a tooltip', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockOrca(page, { user: operator });
+    await page.goto('/');
+    for (const [name, tip] of [
+      ['Search', 'Search (/ or ⌘K)'],
+      ['Notifications', 'Notifications'],
+      ['Privacy', 'Privacy off'],
+      ['Theme: System', 'Theme: System'],
+    ] as const) {
+      await page
+        .getByRole('banner')
+        .getByRole(name === 'Privacy' ? 'switch' : 'button', {
+          name,
+          exact: true,
+        })
+        .hover();
+      await expect(page.getByRole('tooltip', { name: tip })).toBeVisible();
+    }
   });
 
   test('privacy mode masks names and addresses on every screen', async ({ page }) => {
@@ -58,5 +116,34 @@ test.describe('App shell', () => {
     await expect(page.getByRole('banner').getByRole('button', { name: 'user 1' })).toBeVisible();
     await page.goto('/');
     await expect(page.getByRole('status').getByText('Privacy mode on')).toBeVisible();
+  });
+
+  test('the sidebar collapses to a rail and remembers it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockOrca(page, { user: operator });
+    await page.goto('/');
+    const main = page.getByRole('navigation', { name: 'Main', exact: true });
+    await expect(main.locator('.side-label').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(main.locator('.side-label').first()).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    await main.getByRole('link', { name: 'Dashboard' }).hover();
+    await expect(page.getByRole('tooltip', { name: 'Dashboard' })).toBeVisible();
+    await page.getByRole('button', { name: 'Expand sidebar' }).click();
+    await expect(main.locator('.side-label').first()).toBeVisible();
+  });
+
+  test('a narrow window shows the rail with tooltips', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await mockOrca(page, { user: operator });
+    await page.goto('/topology');
+    const main = page.getByRole('navigation', { name: 'Main', exact: true });
+    const current = main.getByRole('link', { name: 'Topology' });
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await expect(main.locator('.side-label').first()).toBeHidden();
+    await current.focus();
+    await expect(page.getByRole('tooltip', { name: 'Topology' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /sidebar/ })).toHaveCount(0);
   });
 });
