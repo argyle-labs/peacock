@@ -2,178 +2,197 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Service detail</title>
+<title>media-1 page</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
 body{margin:0}
-a{color:var(--accent)}
-button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 0 0 1.5px var(--cb,#e0e7ff),0 6px 18px rgba(30,27,75,.05);display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--h,#4338ca)}
+.cnt{font-size:11px;font-weight:800;background:#e0e7ff;color:#4338ca;padding:1px 7px;border-radius:999px}
+.link{font-size:13px;font-weight:700;color:#fff;background:#4f46e5;padding:4px 10px;border-radius:8px;letter-spacing:0}
+.row{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:600}
+.row:nth-child(even){background:#f8faff}
+.name{flex-grow:1}
+.meta{color:#64748b;font-size:13px;font-weight:500}
+.val{font-size:14px;font-weight:700}
+.pen{font-size:13px;color:#a5b4fc}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--t);color:var(--tc);white-space:nowrap}
+.dk{font-size:10.5px;font-weight:800;color:#fff;background:var(--d);padding:3px 7px;border-radius:6px;width:34px;text-align:center}
+.use{width:110px;height:7px;border-radius:4px;background:#e2e8f0;overflow:hidden}
+.use i{display:block;height:100%;background:#059669;border-radius:4px}
+.tile{border-radius:14px;padding:12px 14px;background:var(--b);color:var(--f)}
+.tile .k{font-size:11.5px;font-weight:700;opacity:.8}
+.tile .v{font-size:18px;font-weight:800;margin-top:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:11px;font-size:14px;font-weight:700}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes flow{from{background-position:0 0}to{background-position:28px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#dc2626;letter-spacing:.06em}
+.live::before{content:"";width:8px;height:8px;border-radius:4px;background:#ef4444;animation:pulse 1.4s infinite}
+.gear{display:inline-block;animation:spin 2s linear infinite}
+.ses{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-radius:12px;background:#fffbeb}
+.st{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.st small{font-size:12.5px;font-weight:600;color:#78716c}
+.mode{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;color:#fff;background:var(--m)}
+.prog{height:7px;border-radius:4px;background:#fde68a;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:4px;background:repeating-linear-gradient(90deg,var(--m) 0 14px,color-mix(in srgb,var(--m) 70%,#fff) 14px 28px);background-size:28px 100%;animation:flow .8s linear infinite}
+.tree,.tree .kids{display:flex;justify-content:center;padding:0;margin:0}
+.tree .kids{padding-top:20px;position:relative}
+.item{display:flex;flex-direction:column;align-items:center;position:relative;padding:20px 6px 0}
+.item::before,.item::after{content:"";position:absolute;top:0;right:50%;width:50%;height:20px;border-top:2px solid #a5b4fc}
+.item::after{right:auto;left:50%;border-left:2px solid #a5b4fc}
+.item:only-child::before,.item:only-child::after{display:none}
+.item:only-child{padding-top:0}
+.item:first-child::before,.item:last-child::after{border:0 none}
+.item:last-child::before{border-right:2px solid #a5b4fc;border-radius:0 8px 0 0}
+.item:first-child::after{border-radius:8px 0 0 0}
+.kids::before{content:"";position:absolute;top:0;left:50%;height:20px;border-left:2px solid #a5b4fc}
+.root>.item{padding-top:0}
+.root>.item::before,.root>.item::after{display:none}
+.node{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:11px;background:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(30,27,75,.08),0 0 0 1.5px var(--c,#c7d2fe);border-left:5px solid var(--c,#6366f1)}
+.dot{width:8px;height:8px;border-radius:4px;background:#10b981;flex-shrink:0}
+.ico{width:20px;height:20px;border-radius:5px;object-fit:contain;flex-shrink:0;vertical-align:middle}
 </style>
 </helmet>
-<span id="control-a-service"></span><span id="run-a-tool-action"></span>
-<div style="width: 1280px; height: 860px; display: flex; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: hidden">
-  <nav aria-label="Main" style="width: 248px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
-    <button aria-label="Switch mesh" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; margin-bottom: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; text-align: left">
-      <span style="width: 24px; height: 24px; border-radius: 6px; background: var(--accent); flex: none"></span>
-      <span style="flex: 1"><span style="display: block; font-weight: 600">home</span><span style="display: block; font-size: 12px; color: var(--muted)">9 systems · 1 down</span></span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
-      <div>
-        <div style="font-size: 12px; color: var(--muted); padding: 10px 12px 4px; letter-spacing: .04em">{{g.name}}</div>
-        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
-          <a href="#" aria-current="{{i.cur}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 12px; border-radius: 8px; background: {{i.bg}}; color: var(--text); text-decoration: none"><span>{{i.n}}</span><span style="font-size: 12px; color: {{i.c}}">{{i.b}}</span></a>
-        </sc-for>
-      </div>
-    </sc-for>
-    <div style="flex: 1"></div>
-    <sc-for list="{{footer}}" as="i" hint-placeholder-count="2">
-      <a href="#" aria-current="{{i.cur}}" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; background: {{i.bg}}; color: var(--text); text-decoration: none">{{i.n}}</a>
-    </sc-for>
-    <button aria-label="Collapse sidebar" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: inherit; text-align: left">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg>
-      <span>Collapse</span>
-    </button>
-  </nav>
-  <main style="flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative">
-    <header style="height: 64px; flex: none; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px">
-      <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; max-width: 680px; box-sizing: border-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-        <input id="q" placeholder="Search or run a command" aria-label="Search or run a command" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
-        <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">Ctrl K</span>
-      </label>
-      <div style="flex: 1"></div>
-      <button aria-label="Notifications, 3 unread" style="width: 44px; height: 44px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); position: relative">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
-        <span style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
-      </button>
-      <button aria-label="Account menu" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600">SK</button>
-    </header>
-    <div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 16px 24px 8px">
-      <a href="#" aria-label="Back to Inventory" style="width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
-      </a>
-      <div style="flex: 1; min-width: 0">
-        <div style="display: flex; align-items: center; gap: 10px">
-          <h1 style="margin: 0; font-size: 20px; font-weight: 600">TV downloader · Sonarr</h1>
-          <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--ok); font-size: 12px; font-weight: 500"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Healthy</span>
-        </div>
-        <div style="font-size: 12px; color: var(--muted)">Service on baldur · frigg · Docker · up 6 days</div>
-      </div>
-      <div role="group" aria-label="Service actions" style="display: flex; gap: 8px">
-        <sc-for list="{{controls}}" as="c" hint-placeholder-count="4">
-          <button disabled="{{c.off}}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 13px">{{c.n}}</button>
-        </sc-for>
-      </div>
-      <button style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600">Open</button>
-      <button aria-label="More actions for Sonarr" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
-      </button>
-    </div>
-    <p style="flex: none; margin: 0; padding: 0 24px 8px; font-size: 12px; color: var(--muted); text-align: right">Update to 4.1.0 appears only when the server reports an update.</p>
-    <div role="tablist" aria-label="Service sections" style="flex: none; display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--border)">
-      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
-        <button role="tab" aria-selected="{{t.sel}}" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid {{t.bd}}; background: transparent; color: {{t.fg}}; font: inherit; font-size: 13px">{{t.n}}</button>
-      </sc-for>
-    </div>
-    <section role="tabpanel" aria-label="Overview" style="flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
-      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 16px">
-        <sc-for list="{{attention}}" as="a" hint-placeholder-count="2">
-          <div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: {{a.bt}}">
-            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{a.sb.color}}; font-size: 12px; font-weight: 500">
-              <sc-if value="{{a.sb.ok}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg></sc-if>
-              <sc-if value="{{a.sb.warn}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-              <sc-if value="{{a.sb.err}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg></sc-if>
-              <sc-if value="{{a.sb.info}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></sc-if>
-              {{a.sb.label}}
-            </span>
-            <span style="flex: 1">{{a.msg}}</span>
-            <button style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{a.fix}}</button>
-          </div>
-        </sc-for>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
-        <sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
-          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
-            <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em">{{t.label}}</div>
-            <div style="font-size: 18px; font-weight: 600">{{t.value}}</div>
-            <div style="font-size: 12px; color: var(--muted)">{{t.sub}}</div>
-            <span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{t.sb.color}}; font-size: 12px; font-weight: 500">
-              <sc-if value="{{t.sb.ok}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg></sc-if>
-              <sc-if value="{{t.sb.warn}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-              <sc-if value="{{t.sb.err}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg></sc-if>
-              <sc-if value="{{t.sb.info}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></sc-if>
-              {{t.sb.label}}
-            </span>
-          </div>
-        </sc-for>
-      </div>
-      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px">
-        <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em; min-height: 28px">DETAILS</div>
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px">
-          <sc-for list="{{caps}}" as="c" hint-placeholder-count="6">
-            <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border)">
-              <span style="width: 64px; font-size: 12px; color: var(--muted); flex: none">{{c.n}}</span>
-              <span style="flex: 1; min-width: 0"><span style="display: block">{{c.v}}</span><span style="display: block; font-size: 12px; color: var(--muted)">{{c.sub}}</span></span>
-            </div>
-          </sc-for>
-        </div>
-      </div>
-    </section>
-    <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" style="position: absolute; top: 172px; right: 24px; width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25)">
-      <h2 id="confirm-title" style="margin: 0; font-size: 15px; font-weight: 600">Restart TV downloader · Sonarr?</h2>
-      <p style="margin: 0; font-size: 13px; color: var(--muted)">Restarts the Sonarr container on baldur. Downloads in progress pause until it is back up.</p>
-      <div style="display: flex; justify-content: flex-end; gap: 8px">
-        <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">Cancel</button>
-        <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 600">Restart</button>
-      </div>
-    </div>
-  </main>
+<a id="back-up-and-restore"></a>
+<a id="control-a-service"></a><a id="run-a-tool-action"></a><a id="adopt-a-service"></a><a id="place-workloads"></a>
+<div style="width: 1440px; min-height: 1400px; box-sizing: border-box; background: #f8faff; font-family: Inter, system-ui, sans-serif; color: #1e1b4b">
+<div style="padding: 22px 40px 26px; background: linear-gradient(135deg,#059669,#0891b2); color: #fff; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 700; opacity: .85">Home › MikroTik › cluster-1 › node-1 › <span style="font-weight: 800">media-1</span></div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 14px; height: 14px; border-radius: 7px; background: #6ee7b7; box-shadow: 0 0 0 5px rgba(110,231,183,.35)"></span>
+<img class="ico" style="width: 40px; height: 40px; border-radius: 10px; background: #fff; padding: 4px" src="icon-plex.svg" alt=""><h1 style="margin: 0; font-size: 34px; font-weight: 800">media-1</h1>
+<span class="tag" style="--t:rgba(255,255,255,.22);--tc:#fff">LXC 104</span>
+<span class="tag" style="--t:#fde047;--tc:#713f12">Plex</span>
+<span class="tag" style="--t:rgba(255,255,255,.22);--tc:#fff">on node-1</span>
+<span style="flex-grow: 1"></span>
+<span class="btn" style="background: #fff; color: #a16207">Open Plex ↗</span>
+<span class="btn" style="background: rgba(255,255,255,.18); color: #fff">Back up now</span>
+<span class="btn" style="background: rgba(255,255,255,.18); color: #fff">Reboot</span>
+</div>
+<div style="display: flex; gap: 4px; font-size: 14px; font-weight: 700; margin-bottom: -26px">
+<span style="background: #f8faff; color: #047857; padding: 10px 16px; border-radius: 10px 10px 0 0">Overview</span>
+<span style="padding: 10px 14px; opacity: .85">Streams</span><span style="padding: 10px 14px; opacity: .85">Libraries</span><span style="padding: 10px 14px; opacity: .85">Routes</span><span style="padding: 10px 14px; opacity: .85">Storage</span><span style="padding: 10px 14px; opacity: .85">Backups</span><span style="padding: 10px 14px; opacity: .85">Settings</span><span style="padding: 10px 14px; opacity: .85">Logs</span>
+</div>
+</div>
+<div style="padding: 28px 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px">
+<div class="tile" style="--b:#d1fae5;--f:#065f46"><div class="k">PLEX</div><div class="v">Running</div></div>
+<div class="tile" style="--b:#fef9c3;--f:#854d0e"><div class="k">VERSION</div><div class="v">1.42.1 ✓</div></div>
+<div class="tile" style="--b:#fee2e2;--f:#991b1b"><div class="k">STREAMS</div><div class="v">3 · 1 transcoding</div></div>
+<div class="tile" style="--b:#e0e7ff;--f:#3730a3"><div class="k">REMOTE ACCESS</div><div class="v">Reachable</div></div>
+<div class="tile" style="--b:#cffafe;--f:#155e75"><div class="k">CPU · MEMORY</div><div class="v">4 cores · 3.1/8 GB</div></div>
+<div class="tile" style="--b:#f3e8ff;--f:#6b21a8"><div class="k">UPTIME</div><div class="v">12 days</div></div>
+</div>
+<div style="display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: start">
+<div class="card" style="--cb:#fde68a; --h:#854d0e">
+<div class="sh"><img class="ico" src="icon-plex.svg" alt=""> NOW PLAYING <span class="live">LIVE</span><span style="flex-grow: 1"></span><span class="meta" style="letter-spacing: 0">iGPU 38% · 24 Mbps out</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+<div class="tile" style="--b:#fee2e2;--f:#991b1b"><div class="v"><span class="gear">⚙</span> 1</div><div class="k">Transcoding</div></div>
+<div class="tile" style="--b:#d1fae5;--f:#065f46"><div class="v">1</div><div class="k">Direct play</div></div>
+<div class="tile" style="--b:#e0e7ff;--f:#3730a3"><div class="v">1</div><div class="k">Direct stream</div></div>
+</div>
+<div class="ses" style="--m:#ef4444"><div class="st">Dune: Part Two<span class="mode">TRANSCODE</span><span style="flex-grow: 1"></span><small>alex · Living room TV</small></div><div class="st"><small>4K HEVC → 1080p H.264 (hw) · 1h12m of 2h46m · 1.4× speed</small></div><div class="prog"><i style="width: 43%"></i></div></div>
+<div class="ses" style="--m:#10b981"><div class="st">Severance S2E4<span class="mode">DIRECT PLAY</span><span style="flex-grow: 1"></span><small>sam · iPad</small></div><div class="st"><small>1080p H.264 · 22m of 51m</small></div><div class="prog"><i style="width: 44%"></i></div></div>
+<div class="ses" style="--m:#6366f1"><div class="st">Blue Train — John Coltrane<span class="mode">DIRECT STREAM</span><span style="flex-grow: 1"></span><small>jo · Kitchen speaker</small></div><div class="st"><small>FLAC → remux · 3m of 10m</small></div><div class="prog"><i style="width: 30%"></i></div></div>
+</div>
+<div class="card">
+<div class="sh">WHAT MEDIA-1 CONNECTS TO</div>
+<div class="tree root" style="padding: 6px 0">
+<div class="item">
+<div class="node" style="--c:#0891b2"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-1</div>
+<div class="kids"><div class="item">
+<div class="node" style="--c:#059669"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">media-1</div>
+<div class="kids">
+<div class="item"><div class="node" style="--c:#eab308"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">Plex</div></div>
+<div class="item"><div class="node" style="--c:#7c3aed"><img class="ico" src="icon-nfs.svg" alt="">media share</div></div>
+<div class="item"><div class="node" style="--c:#94a3b8">2 disks</div></div>
+</div>
+</div></div>
+</div>
+</div>
+<div class="meta" style="font-size: 12px">Parent, service, mounts and disks. Each opens its own page.</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card" style="--cb:#fde68a; --h:#854d0e">
+<div class="sh">LIBRARIES <span class="cnt">3</span><span style="flex-grow: 1"></span><span class="btn" style="padding: 6px 14px; font-size: 13px; background: linear-gradient(135deg,#eab308,#f97316); color: #fff; letter-spacing: 0">Scan all</span></div>
+<div class="row"><span class="name"><img class="ico" src="icon-plex.svg" alt=""> Movies<div class="meta">2,184 items · scanned 2h ago</div></span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #fef9c3; color: #854d0e">Scan</span></div>
+<div class="row"><span class="name"><img class="ico" src="icon-plex.svg" alt=""> TV<div class="meta">412 shows · scanned 2h ago</div></span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #fef9c3; color: #854d0e">Scan</span></div>
+<div class="row"><span class="name"><img class="ico" src="icon-plex.svg" alt=""> Music<div class="meta" style="color: #b45309"><span class="gear">⟳</span> scanning · 64%</div></span><span class="use"><i style="width: 64%; background: #eab308"></i></span></div>
+</div>
+<div class="card">
+<div class="sh">STORAGE <span class="cnt">4</span><span style="flex-grow: 1"></span><span class="link">＋ Mount a share</span><span class="link" style="background: #eef2ff; color: #4338ca">＋ Add disk</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-proxmox.svg" alt=""><span class="dk" style="--d:#059669">ROOT</span><span class="name">rootfs<div class="meta">rpool on node-1 · 18 of 64 GB</div></span><span class="use"><i style="width: 28%"></i></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-proxmox.svg" alt=""><span class="dk" style="--d:#059669">MP0</span><span class="name">Plex metadata<div class="meta">rpool on node-1 · 140 of 250 GB · grow</div></span><span class="use"><i style="width: 56%"></i></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-nfs.svg" alt=""><span class="dk" style="--d:#7c3aed">NFS</span><span class="name">media → /mnt/media<div class="meta">share from nas-1 · mounted inside media-1 by the proxmox plugin · read-only · healthy</div><div class="meta" style="font-size: 11.5px">routes: nas-1 LAN → nas-1 10GbE (failover)</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">plex-metadata bucket<div class="meta">backup target only, not mounted</div></span><span class="pen">✎</span></div>
+<div style="margin-top: 6px; border-radius: 16px; padding: 16px; background: #f5f3ff; box-shadow: inset 0 0 0 1.5px #c4b5fd; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 15px; font-weight: 800; color: #5b21b6">Mount a share</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #6d28d9">1 · SHARE</div>
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px">
+<div class="row" style="background: #fff; box-shadow: 0 0 0 2px #7c3aed"><img class="ico" src="icon-smb.svg" alt=""><span class="name">backups<div class="meta">SMB · nas-2</div></span>✓</div>
+<div class="row" style="background: #fff"><img class="ico" src="icon-nfs.svg" alt=""><span class="name">media<div class="meta">NFS · nas-1 · already here</div></span></div>
+<div class="row" style="background: #fff"><img class="ico" src="icon-s3.svg" alt=""><span class="name">photos-archive<div class="meta">S3 · nas-1</div></span></div>
+<div class="row" style="background: #fff; color: #6d28d9">＋ New share<div class="meta" style="margin-left: 6px">NFS · SMB · S3</div></div>
+</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #6d28d9">2 · WHERE TO MOUNT IT</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div class="row" style="background: #fff; box-shadow: 0 0 0 2px #7c3aed"><img class="ico" src="icon-plex.svg" alt=""><span class="name">Inside media-1<div class="meta">proxmox plugin adds it to the LXC; follows the guest's lifecycle</div></span>●</div>
+<div class="row" style="background: #fff"><img class="ico" src="icon-proxmox.svg" alt=""><span class="name">On node-1 (host)<div class="meta">host mount; guests can then be given a bind mount</div></span>○</div>
+<div class="row" style="background: #fff"><img class="ico" src="icon-docker.svg" alt=""><span class="name">Into a container<div class="meta">as a docker volume on a guest like docker-1</div></span>○</div>
+</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #6d28d9">3 · OPTIONS</div>
+<div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px">
+<div class="row" style="background: #fff">Path <b style="margin-left: auto">/mnt/backups</b></div>
+<div class="row" style="background: #fff">Read-only <span style="margin-left: auto; width: 34px; height: 20px; border-radius: 10px; background: #cbd5e1"></span></div>
+<div class="row" style="background: #fff">Remount <b style="margin-left: auto">auto ▾</b></div>
+</div>
+<div style="font-size: 12.5px; font-weight: 600; color: #6d28d9; background: #ede9fe; border-radius: 10px; padding: 8px 12px">orca will: add a mount for share <b>backups</b> on node-1, applied inside guest 104 at /mnt/backups. Same flow on any system and any level.</div>
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 8px"><span class="btn" style="background: #fff; color: #5b21b6">Preview changes</span><span class="btn" style="background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; box-shadow: 0 4px 12px rgba(124,58,237,.35)">Mount</span></div>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card">
+<div class="sh">REACHABLE AT <span class="cnt">5</span><span style="flex-grow: 1"></span><span class="link">＋ Add route</span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">1</span><span class="dk" style="--d:#0891b2; width: auto; padding: 3px 8px">LAN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://192.0.2.104:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v4 · learned from <img class="ico" src="icon-proxmox.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> proxmox</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>2 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">2</span><span class="dk" style="--d:#7c3aed; width: auto; padding: 3px 8px">FQDN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://plex.example.internal<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-caddy.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> caddy route + <img class="ico" src="icon-adguard.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> adguard DNS</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>4 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">3</span><span class="dk" style="--d:#2563eb; width: auto; padding: 3px 8px">TAILSCALE</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://198.51.100.14:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">Tailscale v4 · for away from home</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>31 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">4</span><span class="dk" style="--d:#0e7490; width: auto; padding: 3px 8px">LAN v6</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://[2001:db8::104]:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v6 · learned from mdns</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>3 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">5</span><span class="dk" style="--d:#ea580c; width: auto; padding: 3px 8px">PUBLIC</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://plex.example.net:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-opnsense.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> opnsense port forward · Plex remote access</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #f59e0b"><span style="width: 8px; height: 8px; border-radius: 4px; background: #f59e0b"></span>reachable</span><span class="pen">✎</span></div>
+<div class="meta" style="font-size: 12px">Tried in order; drag to reorder. A route set to <b>register</b> is created for real: an FQDN becomes a caddy route + adguard record, a public route an opnsense port forward. Turn one off to skip it without deleting.</div>
+</div>
+<div class="card">
+<div class="sh">SYSTEM · LXC 104</div>
+<div class="row"><span class="name">GPU</span><span class="val">Intel iGPU passed through</span></div>
+
+<div class="row"><span class="name">Remote access</span><span class="val" style="color: #047857">Reachable · port 32400</span></div>
+</div>
+<div class="card">
+<div class="sh">SETTINGS</div>
+<div class="row"><img class="ico" src="icon-plex.svg" alt=""><span class="name">Plex update channel</span><span class="val">public</span><span class="pen">✎</span></div>
+<div class="row"><img class="ico" src="icon-plex.svg" alt=""><span class="name">Transcoder</span><span class="val">hardware, max 2</span><span class="pen">✎</span></div>
+<div class="row"><img class="ico" src="icon-orca.svg" alt=""><span class="name">Remediation</span><span class="val">Ask first</span><span class="pen">✎</span></div>
+</div>
+<div class="card">
+<div class="sh">BACKUP TARGETS <span class="cnt">2</span><span style="flex-grow: 1"></span><span class="link">＋ Add target</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-pbs.svg" alt=""><span class="dk" style="--d:#d97706">PBS</span><span class="name">nas-1 PBS<div class="meta">inherited from node-1 · daily 03:00 · keep 7</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">plex-metadata bucket<div class="meta">media-1 only · every 6h · keep 20</div></span><span class="pen">✎</span></div>
+<div class="sh" style="margin-top: 6px">RECENT BACKUPS</div>
+<div class="row"><span class="name">today 12:00 · S3</span><span class="meta">✓ verified · 1.1 GB</span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #d1fae5; color: #065f46">Restore…</span></div>
+<div class="row"><span class="name">today 03:00 · nas-1 PBS</span><span class="meta">✓ verified · 3.2 GB</span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #d1fae5; color: #065f46">Restore…</span></div>
+<div class="row"><span class="name">yesterday 03:00 · nas-1 PBS</span><span class="meta">✓ verified · 3.2 GB</span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #d1fae5; color: #065f46">Restore…</span></div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
 class Component extends DCLogic {
-renderVals() {
-const i = (n, cur, b, c) => ({n, b: b || '', c: c || 'var(--muted)', cur: cur ? 'page' : 'false', bg: cur ? 'var(--surface-2)' : 'transparent'});
-const SB = {Healthy: 'var(--ok)', Warning: 'var(--warn)', Failed: 'var(--err)', Info: 'var(--info)', Idle: 'var(--muted)', Planned: 'var(--muted)'};
-const sb = (label) => ({label, color: SB[label], ok: label === 'Healthy', warn: label === 'Warning', err: label === 'Failed', info: label === 'Info', idle: label === 'Idle', plan: label === 'Planned'});
-const ctl = (n, off) => ({n, off: off ? 'true' : 'false', bg: 'transparent', fg: off ? 'var(--muted)' : 'var(--text)'});
-const tab = (n, sel) => ({n, sel: sel ? 'true' : 'false', bd: sel ? 'var(--accent)' : 'transparent', fg: sel ? 'var(--text)' : 'var(--muted)'});
-return {
-groups: [
-{name: 'DASHBOARDS', items: [i('Home control'), i('Media')]},
-{name: 'MANAGE', items: [i('Topology'), i('Inventory', true), i('Plugins', false, '2 updates', 'var(--info)'), i('Backups', false, '2 gaps', 'var(--warn)'), i('Jobs'), i('People')]},
-{name: 'SHARED', items: [i('Family')]}
-],
-footer: [i('Account'), i('Settings')],
-controls: [ctl('Start', true), ctl('Stop'), ctl('Restart'), ctl('Update to 4.1.0')],
-tabs: [tab('Overview', true), tab('Connections'), tab('Storage'), tab('Logs'), tab('Metrics'), tab('Backups'), tab('Settings')],
-attention: [
-{sb: sb('Failed'), msg: 'Media player · Jellyfin: scan failed, library path not found', fix: 'Repair', bt: '0'},
-{sb: sb('Info'), msg: 'Update 4.1.0 available', fix: 'Update', bt: '1px solid var(--border)'}
-],
-tiles: [
-{label: 'CONNECTIONS', value: '5', sub: '4 connected · 1 broken', sb: sb('Failed')},
-{label: 'STORAGE', value: '2 mounts', sub: 'TV library · Downloads', sb: sb('Healthy')},
-{label: 'RESOURCES', value: '3% CPU', sub: '412 MB memory · 24h', sb: sb('Healthy')},
-{label: 'BACKUPS', value: 'Today 03:00', sub: 'Nightly services · verified', sb: sb('Healthy')}
-],
-caps: [
-{n: 'Role', v: 'TV downloader', sub: 'Sonarr 4.0.10'},
-{n: 'Host', v: 'baldur', sub: 'LXC on frigg'},
-{n: 'Runtime', v: 'Docker', sub: 'up 6 days'},
-{n: 'Indexers', v: 'Prowlarr', sub: '6 indexers'},
-{n: 'Clients', v: 'qBittorrent, SABnzbd', sub: 'category tv'},
-{n: 'Players', v: 'Plex, Jellyfin', sub: 'scan after import'}
-]
-};
-}
+renderVals() { return {}; }
 }
 </script>
 </body>

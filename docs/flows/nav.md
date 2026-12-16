@@ -1,6 +1,6 @@
 # nav — Search, navigation & dashboards
 
-Low-fidelity wireframes for every flow in the `nav` area of [INDEX.md](INDEX.md). Phone frame first (about 40 columns), then desktop (about 90 columns) where the layout differs. Each screen is an orca JSON dashboard or widget. Plugins declare what a widget shows and does; each UI decides how to render it. Widget kinds named under frames are generic kinds, not peacock components.
+Flow spec for every flow in the `nav` area of [INDEX.md](INDEX.md). Phone frame first (about 40 columns), then desktop (about 90 columns) where the layout differs. Each screen is an orca JSON dashboard or widget. Plugins declare what a widget shows and does; each UI decides how to render it. Widget kinds named under frames are generic kinds, not peacock components.
 
 Legend: `[ ]` button, `( )` toggle/radio, `[x]` checked, `___` text input, `░` disabled control, `▓` skeleton/loading, `≡` drawer, `⌕` search bar (also the command palette), `⋯` per-item actions, `⚠` warning, `🔒` lock (drawn as `[L]`).
 

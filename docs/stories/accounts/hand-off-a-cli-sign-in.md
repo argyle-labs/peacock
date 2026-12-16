@@ -12,7 +12,7 @@ Layouts: phone, one centred column for the form, the code and its buttons · fol
 
 ## Acceptance criteria
 
-1. Opening the link signed out shows the sign-in form with a line naming the client waiting on it (for example "orca CLI on odin").
+1. Opening the link signed out shows the sign-in form with a line naming the client waiting on it (for example "orca CLI on workstation-1").
 2. After sign-in, or straight away when already signed in, the page shows the code and asks whether it matches the one in the terminal, with the client, the system it runs on and when it asked.
 3. Approve asks for an MFA step-up unless the session is already elevated. No step asks for a password in a terminal.
 4. After step-up the client is signed in as the approving operator; the page says it is done and the tab can be closed.

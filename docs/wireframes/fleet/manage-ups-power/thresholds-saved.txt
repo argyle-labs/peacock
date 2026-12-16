@@ -1,9 +1,0 @@
-+--------------------------------------+
-| Power                                |
-|--------------------------------------|
-| (●) Thresholds saved for serverups   |
-| Battery below    20 %                |
-| Runtime below    300 s               |
-| Cut UPS power    on                  |
-| Audit record                         |
-+--------------------------------------+

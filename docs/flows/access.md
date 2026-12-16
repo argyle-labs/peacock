@@ -1,6 +1,6 @@
-# Access & identity — wireframes
+# Access & identity — flow spec
 
-Low-fidelity wireframes for every `access` flow in `docs/flows/INDEX.md`. Each flow shows the phone frame (about 40 columns) first, then desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard or widget. Plugins and orca declare what is shown; each UI decides how to render it. Widget kinds named under each frame are the generic kinds from the interview: status tile, chart, table (with row actions), form (runs an action), log stream, console, topology graph. Where a frame needs a building block the interview does not list (for example a QR image or a one-time secret reveal), it appears in Open questions and is not treated as a settled widget kind.
+Flow spec for every `access` flow in `docs/flows/INDEX.md`. Each flow shows the phone frame (about 40 columns) first, then desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard or widget. Plugins and orca declare what is shown; each UI decides how to render it. Widget kinds named under each frame are the generic kinds from the interview: status tile, chart, table (with row actions), form (runs an action), log stream, console, topology graph. Where a frame needs a building block the interview does not list (for example a QR image or a one-time secret reveal), it appears in Open questions and is not treated as a settled widget kind.
 
 Intent names that already exist in the orca API (`docs/analysis/story-gaps.md`) are written as-is. Intents with no API today are marked `(no API)`.
 

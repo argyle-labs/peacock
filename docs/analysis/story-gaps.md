@@ -1,6 +1,6 @@
 # User story gap analysis
 
-Inputs: `docs/stories/**`, `docs/wireframes/*`, `ui/packages/app/openapi.json`, `ui/packages/app/src`.
+Inputs: `docs/stories/**`, `ui/packages/app/openapi.json`, `ui/packages/app/src`.
 "API, no story" = the spec supports it and no story covers it. "No API" = neither exists.
 
 ## Blocking

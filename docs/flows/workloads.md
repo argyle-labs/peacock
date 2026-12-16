@@ -1,6 +1,6 @@
 # workloads — Containers/VMs, services & storage passthrough
 
-Low-fidelity wireframes for every flow in the `workloads` area of `INDEX.md`. Each flow shows the phone frame first (about 40 columns). A desktop frame (about 90 columns) follows where the layout differs. Every screen is an orca JSON dashboard. Plugins declare widget kinds and the UI decides how to render them. "Grant holder" means whoever holds the grant for the action, and the super grant holds every grant.
+Flow spec for every flow in the `workloads` area of `INDEX.md`. Each flow shows the phone frame first (about 40 columns). A desktop frame (about 90 columns) follows where the layout differs. Every screen is an orca JSON dashboard. Plugins declare widget kinds and the UI decides how to render them. "Grant holder" means whoever holds the grant for the action, and the super grant holds every grant.
 
 Shared chrome on every screen:
 

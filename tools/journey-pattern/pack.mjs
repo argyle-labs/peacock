@@ -4,7 +4,6 @@ import { pathToFileURL } from 'node:url';
 
 export const inputFiles = [
   'docs/stories',
-  'docs/wireframes',
   'journeys/steps.json',
   'journeys/chrome.json',
   'journeys/coverage.json',

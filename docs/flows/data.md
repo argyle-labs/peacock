@@ -1,6 +1,6 @@
 # data — Backups, migration, secrets, config/git sync, metrics/logs, audit
 
-Low-fidelity wireframes for every flow in the `data` area of [INDEX.md](INDEX.md). Phone frame first (about 40 columns), then desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them.
+Flow spec for every flow in the `data` area of [INDEX.md](INDEX.md). Phone frame first (about 40 columns), then desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them.
 
 Legend:
 

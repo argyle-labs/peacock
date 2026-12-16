@@ -1,6 +1,6 @@
-# Plugins & updates — wireframes
+# Plugins & updates — flow spec
 
-Low-fidelity wireframes for area `plugins` in [INDEX.md](INDEX.md). Phone frame first (~40 cols), desktop (~90 cols) where layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them. Every control is grant-gated: a control the viewer lacks the grant for is hidden or disabled per the widget's rule.
+Flow spec for area `plugins` in [INDEX.md](INDEX.md). Phone frame first (~40 cols), desktop (~90 cols) where layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them. Every control is grant-gated: a control the viewer lacks the grant for is hidden or disabled per the widget's rule.
 
 Intent names are written as `domain.verb`. `system.update`, `system.update.status` and `break_lock` exist in orca; the other names describe the operation and are confirmed against orca's API before build (see Open questions).
 

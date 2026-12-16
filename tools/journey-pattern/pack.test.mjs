@@ -18,7 +18,6 @@ function repoFixture() {
     writeFileSync(path.join(root, file), text);
   };
   put('docs/stories/accounts/sign-in.md', '# Sign in');
-  put('docs/wireframes/accounts/sign-in/empty.txt', '+--+');
   for (const file of ['steps', 'chrome', 'coverage', 'gates', 'retired']) put(`journeys/${file}.json`, '{}');
   for (const file of ['journey-pattern/check.mjs', 'journeys/compare.mjs', 'journeys/png.mjs']) put(`tools/${file}`, '');
   return { root, put };
@@ -46,6 +45,4 @@ it('fails on a missing input, except the retiring coverage.json', () => {
   assert.ok(!existsSync(path.join(inputs, 'journeys/coverage.json')));
   rmSync(path.join(root, 'journeys/gates.json'));
   assert.throws(() => pack(root, path.join(root, 'out')), /journeys\/gates\.json is missing/);
-  rmSync(path.join(root, 'docs/wireframes'), { recursive: true });
-  assert.throws(() => pack(root, path.join(root, 'out')), /docs\/wireframes is missing/);
 });

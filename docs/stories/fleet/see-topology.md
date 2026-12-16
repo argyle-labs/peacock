@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a node is down
 
 Scope: post-mvp · decided · Down-propagation insight beyond the MVP health tree.
 
-Design: [TopologyGraph](../../design/boards/TopologyGraph.dc.html#see-topology)
+Design: [Topology](../../design/boards/Topology.dc.html#see-topology)
 
 ## Acceptance criteria
 

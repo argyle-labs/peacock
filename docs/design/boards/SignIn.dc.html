@@ -8,44 +8,114 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
 body{margin:0}
-a{color:var(--accent)}
-.chips{display:flex;gap:8px;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,black 85%,transparent)}
+.ph{width:390px;height:844px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #111827,0 30px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;background:radial-gradient(500px 300px at 0% 0%,#3730a3 0%,transparent 60%),radial-gradient(400px 300px at 100% 0%,#0e7490 0%,transparent 55%),#0b1026;color:#fff;position:relative;flex-shrink:0}
+.desk{width:1000px;height:700px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.12),0 30px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(900px 500px at 10% -10%,#4338ca 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#0e7490 0%,transparent 55%),#0b1026;color:#fff;flex-shrink:0}
+.bd{padding:96px 24px 32px;display:flex;flex-direction:column;gap:14px;flex-grow:1}
+.card{width:420px;display:flex;flex-direction:column;gap:14px;padding:32px;border-radius:22px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12)}
+.logo{width:64px;height:64px;border-radius:16px;background:#fff;padding:6px;box-sizing:border-box;object-fit:contain;align-self:center}
+.t{margin:0;font-size:26px;font-weight:800;text-align:center;letter-spacing:-.02em}
+.sub{font-size:14px;color:#a5b4fc;font-weight:600;text-align:center}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.06em;color:#a5b4fc}
+.in{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);font-size:15px;font-weight:600;color:#e0e7ff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 20px;border-radius:14px;font-size:15.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#6366f1,#0891b2)}
+.alt{background:rgba(255,255,255,.1);color:#e0e7ff}
+.ft{font-size:13px;color:#94a3b8;font-weight:600;text-align:center}
+.ft b{color:#5eead4}
+.code{display:flex;justify-content:center;gap:8px}
+.code span{width:40px;height:54px;border-radius:12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(94,234,212,.5);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#5eead4}
+.code i{width:10px;align-self:center;height:3px;border-radius:2px;background:#64748b}
+.term{padding:12px 14px;border-radius:12px;background:#05081a;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#c7d2fe;line-height:1.6}
+.cap{font-size:13px;font-weight:800;color:#a5b4fc;letter-spacing:.04em;margin-bottom:14px}
 </style>
 </helmet>
-<span id="sign-in"></span><span id="sign-up"></span><span id="hand-off-a-cli-sign-in"></span>
-<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 15px; display: flex; flex-direction: column">
-  <header style="height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 20px; border-bottom: 1px solid var(--border); flex: none">
-    <h1 style="flex: 1; margin: 0; font-weight: 600; font-size: 16px">Sign in</h1>
-  </header>
-  <div style="flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 20px">
-    <div style="font-size: 14px; color: var(--muted)">Signing in as <span style="color: var(--text)">scott@example.com</span> · <a href="#" style="display: inline-flex; align-items: center; min-height: 44px">Not you?</a></div>
-    <div><div style="font-size: 22px; font-weight: 600">Enter your authenticator code</div><div style="font-size: 14px; color: var(--muted); margin-top: 4px">Two-factor is on for this account. Open your authenticator app for the 6-digit code.</div></div>
-    <div style="display: flex; flex-direction: column; gap: 6px">
-      <label for="otp" style="font-size: 13px; color: var(--muted)">6-digit code</label>
-      <input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-invalid="{{bad}}" style="height: 48px; box-sizing: border-box; width: 100%; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; height: 56px; font-size: 24px; letter-spacing: .5em; text-align: center; border-color: {{border}}" value="">
-      <sc-if value="{{bad}}" hint-placeholder-val="{{ false }}">
-        <div role="alert" style="display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--err)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg><span>That code did not match. Try the newest code.</span></div>
-      </sc-if>
-    </div>
-    <label style="display: flex; align-items: center; gap: 12px; min-height: 44px"><input type="checkbox" style="width: 22px; height: 22px; accent-color: var(--accent)"><span>Trust this device for 30 days</span></label>
-    <a href="#" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px">Use a recovery code instead</a>
-  </div>
-  <div style="padding: 12px 24px 24px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px">
-    <button style="height: 50px; border-radius: 10px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600">Verify</button>
-    <button style="height: 44px; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 500">Back to password</button>
-  </div>
+<div style="width: 2440px; height: 1000px; box-sizing: border-box; padding: 60px 50px; background: #05081a; font-family: Inter, system-ui, sans-serif; display: flex; gap: 56px; align-items: flex-start">
+
+<div>
+<div class="cap">DESKTOP · SIGN IN</div>
+<a id="sign-in"></a>
+<div class="desk">
+<div class="card">
+<img class="logo" src="icon-orca.svg" alt="">
+<h1 class="t">Sign in to orca</h1>
+<div class="sub">Your homelab, one place</div>
+<div class="lbl">USERNAME</div>
+<div class="in">sam</div>
+<div class="lbl">PASSWORD</div>
+<div class="in">••••••••••••</div>
+<span class="btn">Sign in</span>
+<div class="ft">No account? <b>Create one</b></div>
+</div>
+</div>
+</div>
+
+<div>
+<div class="cap">PHONE · SIGN IN</div>
+<div class="ph">
+<div class="bd">
+<img class="logo" src="icon-orca.svg" alt="">
+<h1 class="t">Sign in to orca</h1>
+<div class="sub">Your homelab, one place</div>
+<div class="lbl">USERNAME</div>
+<div class="in">sam</div>
+<div class="lbl">PASSWORD</div>
+<div class="in">••••••••••••</div>
+<span class="btn">Sign in</span>
+<span style="flex-grow: 1"></span>
+<div class="ft">No account? <b>Create one</b></div>
+</div>
+</div>
+</div>
+
+<div>
+<div class="cap">PHONE · SIGN UP</div>
+<a id="sign-up"></a>
+<div class="ph">
+<div class="bd">
+<img class="logo" src="icon-orca.svg" alt="">
+<h1 class="t">Create your account</h1>
+<div class="sub">Alex invited you to the homelab</div>
+<div class="lbl">INVITE CODE</div>
+<div class="in">HX4-92PL</div>
+<div class="lbl">USERNAME</div>
+<div class="in">sam</div>
+<div class="lbl">PASSWORD</div>
+<div class="in">••••••••••••</div>
+<div class="lbl">CONFIRM PASSWORD</div>
+<div class="in">••••••••••••</div>
+<span class="btn">Create account</span>
+<span style="flex-grow: 1"></span>
+<div class="ft">Have an account? <b>Sign in</b></div>
+</div>
+</div>
+</div>
+
+<div>
+<div class="cap">PHONE · CLI SIGN-IN CODE</div>
+<a id="hand-off-a-cli-sign-in"></a>
+<div class="ph">
+<div class="bd">
+<img class="logo" src="icon-orca.svg" alt="">
+<h1 class="t">Sign in the CLI</h1>
+<div class="sub">Check this code matches your terminal</div>
+<div class="term">$ orca auth login<br>Open https://orca.example.internal/link<br>and confirm code <b style="color: #5eead4">K7Q-4MZ</b></div>
+<div class="code"><span>K</span><span>7</span><span>Q</span><i></i><span>4</span><span>M</span><span>Z</span></div>
+<div class="sub" style="color: #94a3b8">orca CLI on workstation-1 · asked just now</div>
+<span class="btn">Approve sign-in</span>
+<span class="btn alt">Deny</span>
+<div class="ft">Approve asks for your authenticator code</div>
+<span style="flex-grow: 1"></span>
+<div class="ft">Signed in as <b>Sam</b></div>
+</div>
+</div>
+</div>
+
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"select","default":"empty","options":["empty","wrong-code"]},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2440,"height":1000}}'>
 class Component extends DCLogic {
-renderVals() {
-const bad = (this.props.state ?? 'empty') === 'wrong-code';
-return { bad: bad, border: bad ? 'var(--err)' : 'var(--border)' };
-}
+renderVals() { return {}; }
 }
 </script>
 </body>

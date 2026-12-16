@@ -2,141 +2,56 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Peacock desktop shell</title>
+<title>Home</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
 body{margin:0}
-a{color:var(--accent)}
-.chips{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,var(--bg) 92%,transparent);mask-image:linear-gradient(90deg,var(--bg) 92%,transparent)}
-.chips::-webkit-scrollbar{display:none}
-button:disabled{opacity:.45;cursor:not-allowed}
+.nav{display:flex;gap:6px;font-size:14px;font-weight:700;align-items:center}
+.nav span{padding:7px 14px;border-radius:10px;color:#e0e7ff}
+.nav .on{background:rgba(255,255,255,.18);color:#fff}
+.sh{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;margin-bottom:12px}
+.sh small{font-size:13px;font-weight:700;color:#a5b4fc}
+.row{display:grid;grid-template-columns:repeat(7,1fr);gap:16px}
+.poster{border-radius:14px;aspect-ratio:1/1;background:linear-gradient(160deg,var(--a),var(--b));position:relative;box-shadow:0 8px 20px rgba(0,0,0,.35);display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.pt{font-size:13px;font-weight:700;margin-top:8px;color:#e0e7ff}
+.pm{font-size:12px;color:#94a3b8;font-weight:500}
+.prog{position:absolute;left:10px;right:10px;bottom:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.prog i{display:block;height:100%;border-radius:2px;background:#fbbf24}
+.badge{position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--fg);text-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:12px;font-size:14.5px;font-weight:800}
+.res{display:flex;gap:16px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.mini{width:54px;height:80px;border-radius:8px;background:linear-gradient(160deg,var(--a),var(--b));flex-shrink:0}
+.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--t);color:var(--tc)}
 </style>
 </helmet>
-<div style="width: 1280px; height: 860px; display: flex; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: hidden">
-  <nav aria-label="Main" style="width: 248px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
-    <button aria-label="Switch mesh" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; text-align: left">
-      <span style="width: 24px; height: 24px; border-radius: 6px; background: var(--accent)"></span>
-      <span style="flex: 1"><span style="display: block; font-weight: 600">{{mesh.name}}</span><span style="display: block; font-size: 12px; color: var(--muted)">{{mesh.sub}}</span></span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
-      <div>
-        <div style="font-size: 12px; color: var(--muted); padding: 12px 12px 4px; letter-spacing: .04em">{{g.name}}</div>
-        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="6">
-          <a href="#" aria-current="{{i.cur}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 8px; background: {{i.bg}}; color: var(--text); text-decoration: none"><span>{{i.n}}</span><span style="font-size: 12px; color: {{i.c}}">{{i.b}}</span></a>
-        </sc-for>
-      </div>
-    </sc-for>
-    <div style="flex: 1"></div>
-    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); text-decoration: none">Account</a>
-    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); text-decoration: none">Settings</a>
-    <button aria-label="Collapse sidebar" style="width: 44px; height: 44px; margin-top: 4px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg>
-    </button>
-  </nav>
-  <main style="flex: 1; display: flex; flex-direction: column; min-width: 0">
-    <header style="height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px">
-      <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; max-width: 680px; box-sizing: border-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-        <input id="q" placeholder="Search or run a command" aria-label="Search or run a command" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
-        <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">Ctrl K</span>
-      </label>
-      <div style="flex: 1"></div>
-      <button aria-label="Notifications, 3 unread" style="width: 44px; height: 44px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); position: relative">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
-        <span style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
-      </button>
-      <button aria-label="Account menu" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600">SK</button>
-    </header>
-    <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
-      <div role="status" style="display: flex; align-items: center; gap: 10px; padding: 10px 24px; background: var(--surface-2); border-bottom: 1px solid var(--warn); color: var(--text)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" aria-hidden="true"><path d="M2 8.8a15 15 0 0120 0"></path><path d="M5 12.5a10 10 0 0114 0"></path><path d="M8.5 16a5 5 0 017 0"></path><path d="M3 3l18 18"></path></svg>
-        <span style="flex: 1"><span style="font-weight: 600; color: var(--warn)">Offline</span> · Can't reach orca · showing results from 14:02. Actions are off until the connection returns.</span>
-        <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit">Retry now</button>
-      </div>
-    </sc-if>
-    <section style="padding: 24px 40px; display: flex; flex-direction: column; gap: 20px; overflow: hidden; flex: 1">
-      <div class="chips" role="toolbar" aria-label="Filter results" style="display: flex; gap: 8px; overflow-x: auto; flex-wrap: nowrap">
-        <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
-          <button aria-pressed="{{f.on}}" style="flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-size: 13px">{{f.n}}</button>
-        </sc-for>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
-        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px">
-          <div style="display: flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-size: 12px; color: var(--muted); letter-spacing: .04em">NEEDS ATTENTION</div>
-          <sc-for list="{{attention}}" as="a" hint-placeholder-count="3">
-            <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border)">
-              <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{a.color}}; font-size: 12px; font-weight: 500; flex: none">
-                <sc-if value="{{a.isErr}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg></sc-if>
-                <sc-if value="{{a.isWarn}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
-                <sc-if value="{{a.isInfo}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></sc-if>
-                {{a.status}}
-              </span>
-              <div style="flex: 1; min-width: 0"><div>{{a.title}}</div><div style="font-size: 12px; color: var(--muted)">{{a.sub}}</div></div>
-              <sc-if value="{{online}}" hint-placeholder-val="{{ true }}">
-                <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px">{{a.action}}</button>
-              </sc-if>
-              <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
-                <button disabled="disabled" aria-disabled="true" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px">{{a.action}}</button>
-              </sc-if>
-            </div>
-          </sc-for>
-        </div>
-        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px">
-          <div style="display: flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-size: 12px; color: var(--muted); letter-spacing: .04em">RECENT<sc-if value="{{offline}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; color: var(--warn); letter-spacing: 0">· stale, from 14:02</span></sc-if></div>
-          <sc-for list="{{recent}}" as="r" hint-placeholder-count="4">
-            <div style="display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--border)">
-              <a href="#" style="flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; color: var(--text); text-decoration: none"><span>{{r.name}}</span><span style="color: var(--muted); font-size: 12px">{{r.kind}}</span></a>
-              <sc-if value="{{online}}" hint-placeholder-val="{{ true }}">
-                <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{r.action}}</button>
-              </sc-if>
-              <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
-                <button disabled="disabled" aria-disabled="true" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{r.action}}</button>
-              </sc-if>
-            </div>
-          </sc-for>
-        </div>
-      </div>
-    </section>
-  </main>
+<a id="work-the-inbox"></a>
+<div style="width: 1440px; min-height: 1250px; box-sizing: border-box; background: radial-gradient(900px 500px at 10% -10%, #4338ca 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #0e7490 0%, transparent 55%), #0b1026; font-family: Inter, system-ui, sans-serif; color: #fff; display: flex; flex-direction: column">
+<div style="padding: 22px 40px; display: flex; align-items: center; gap: 16px">
+<div class="nav"><b style="font-size: 18px; margin-right: 18px">🦚 peacock</b><span class="on">Home</span><span>Browse</span><span>My services &amp; requests</span></div>
+<span style="flex-grow: 1"></span>
+<span style="width: 36px; height: 36px; border-radius: 18px; background: linear-gradient(135deg,#f472b6,#a78bfa); display: flex; align-items: center; justify-content: center; font-weight: 800">S</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 30px; padding: 60px 40px 40px">
+<div style="font-size: 34px; font-weight: 800; letter-spacing: -.02em">Good evening, Sam</div>
+<div style="width: 720px; padding: 18px 22px; border-radius: 18px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.2), 0 20px 50px rgba(0,0,0,.35); font-size: 18px; font-weight: 600; color: #a5b4fc">🔍  Search movies, shows, music, books…</div>
+<div style="width: 720px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #a5b4fc">NOTIFICATIONS <span style="margin-left: 8px; background: #ec4899; color: #fff; border-radius: 999px; padding: 1px 8px; letter-spacing: 0">2 new</span><span style="flex-grow: 1"></span><span style="letter-spacing: 0; font-weight: 700">Mark all read</span></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.09)"><span style="width: 9px; height: 9px; border-radius: 5px; background: #ec4899; box-shadow: 0 0 0 4px rgba(236,72,153,.25)"></span><img src="icon-plex.svg" alt="" style="width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 3px; object-fit: contain; flex-shrink: 0"><div style="flex-grow: 1"><div style="font-size: 15px; font-weight: 800">Past Lives is ready to watch</div><div style="font-size: 13px; color: #94a3b8; font-weight: 500">Your request was approved and added to Movies</div></div><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600; width: 90px; text-align: right">2 min ago</span><span class="btn" style="padding: 9px 16px; background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff">▶ Play</span></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.09)"><span style="width: 9px; height: 9px; border-radius: 5px; background: #ec4899; box-shadow: 0 0 0 4px rgba(236,72,153,.25)"></span><img src="icon-audiobookshelf.svg" alt="" style="width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 3px; object-fit: contain; flex-shrink: 0"><div style="flex-grow: 1"><div style="font-size: 15px; font-weight: 800">Your Audiobookshelf account is ready</div><div style="font-size: 13px; color: #94a3b8; font-weight: 500">Sign-in details are in your email · how to listen</div></div><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600; width: 90px; text-align: right">1 h ago</span><span class="btn" style="padding: 9px 16px; background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff">Get started</span></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.04)"><span style="width: 9px"></span><img src="icon-radarr.svg" alt="" style="width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 3px; object-fit: contain; flex-shrink: 0"><div style="flex-grow: 1"><div style="font-size: 15px; font-weight: 800">The Brutalist is downloading</div><div style="font-size: 13px; color: #94a3b8; font-weight: 500">62% · approved by an admin today</div></div><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600; width: 90px; text-align: right">3 h ago</span><span class="btn" style="padding: 9px 16px; background: rgba(255,255,255,.1); color: #c7d2fe">Details</span></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.04)"><span style="width: 9px"></span><img src="icon-komga.svg" alt="" style="width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 3px; object-fit: contain; flex-shrink: 0"><div style="flex-grow: 1"><div style="font-size: 15px; font-weight: 800">Comics request received</div><div style="font-size: 13px; color: #94a3b8; font-weight: 500">An admin will look at it soon</div></div><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600; width: 90px; text-align: right">yesterday</span><span class="btn" style="padding: 9px 16px; background: rgba(255,255,255,.1); color: #c7d2fe">View</span></div>
+</div>
+<div style="width: 1000px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px"><div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08)"><div style="font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #a5b4fc">PLAYING ON YOUR ACCOUNT</div><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><img src="icon-plex.svg" alt="" style="width: 26px; height: 26px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><span style="flex-grow: 1">Severance S2E4</span><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600">iPad · 22 of 51 min</span></div><div style="height: 5px; border-radius: 3px; background: rgba(255,255,255,.12)"><div style="width: 44%; height: 100%; border-radius: 3px; background: #fbbf24"></div></div><span class="btn" style="background: rgba(255,255,255,.1); color: #c7d2fe; padding: 8px">Resume here ▶</span></div><div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08)"><div style="font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #a5b4fc">YOUR SERVICES</div><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><img src="icon-plex.svg" alt="" style="width: 26px; height: 26px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><span style="flex-grow: 1">Plex</span><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600"><span style="color: #34d399">● up</span></span></div><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><img src="icon-jellyfin.svg" alt="" style="width: 26px; height: 26px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><span style="flex-grow: 1">Jellyfin</span><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600"><span style="color: #34d399">● up</span></span></div><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><img src="icon-audiobookshelf.svg" alt="" style="width: 26px; height: 26px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0"><span style="flex-grow: 1">Audiobookshelf</span><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600"><span style="color: #f472b6">new · set up ›</span></span></div></div><div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08)"><div style="font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #a5b4fc">YOUR REQUESTS</div><div style="display: flex; gap: 8px"><div style="flex: 1; border-radius: 12px; background: rgba(52,211,153,.15); padding: 10px; text-align: center"><div style="font-size: 22px; font-weight: 800; color: #34d399">4</div><div style="font-size: 11.5px; color: #a7f3d0; font-weight: 700">ready</div></div><div style="flex: 1; border-radius: 12px; background: rgba(99,102,241,.2); padding: 10px; text-align: center"><div style="font-size: 22px; font-weight: 800; color: #a5b4fc">1</div><div style="font-size: 11.5px; color: #c7d2fe; font-weight: 700">downloading</div></div><div style="flex: 1; border-radius: 12px; background: rgba(251,191,36,.15); padding: 10px; text-align: center"><div style="font-size: 22px; font-weight: 800; color: #fbbf24">2</div><div style="font-size: 11.5px; color: #fde68a; font-weight: 700">waiting</div></div></div><span style="font-size: 13px; color: #94a3b8; font-weight: 600">Open My services &amp; requests ›</span></div><div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08)"><div style="font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #a5b4fc">SERVER STATUS</div><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><span style="width: 10px; height: 10px; border-radius: 5px; background: #34d399"></span><span style="flex-grow: 1">Everything is running</span><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600"></span></div><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><span style="width: 10px; height: 10px; border-radius: 5px; background: #fbbf24"></span><span style="flex-grow: 1">Plex restarts for an update</span><span style="font-size: 12.5px; color: #94a3b8; font-weight: 600">tonight 03:00 · ~5 min</span></div></div><div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08)"><div style="font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #a5b4fc">NEW THIS WEEK</div><div style="display: flex; gap: 14px; font-size: 14px; font-weight: 700"><span><b style="font-size: 20px">12</b> movies</span><span><b style="font-size: 20px">5</b> shows</span><span><b style="font-size: 20px">3</b> books</span></div><span style="font-size: 13px; color: #94a3b8; font-weight: 600">Browse what&#39;s new ›</span></div><div style="background: rgba(255,255,255,.06); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08)"><div style="font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #a5b4fc">NEED HELP?</div><span style="font-size: 13.5px; color: #cbd5e1; font-weight: 500">How to watch on your TV, phone or in the car, and who to ask.</span><span class="btn" style="background: rgba(255,255,255,.1); color: #c7d2fe; padding: 8px">Watching guides ›</span></div></div>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"offline":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":860}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
 class Component extends DCLogic {
-renderVals() {
-const offline = !!this.props.offline;
-const i = (n, b, c, cur) => ({n, b: b || '', c: c || 'var(--muted)', cur: cur ? 'page' : 'false', bg: cur ? 'var(--surface-2)' : 'transparent'});
-const chip = (n, on) => ({n, on: on ? 'true' : 'false', bg: on ? 'var(--accent)' : 'var(--surface)', fg: on ? 'var(--on-accent)' : 'var(--text)', bd: on ? 'var(--accent)' : 'var(--border)'});
-const st = (k) => ({isErr: k === 'err', isWarn: k === 'warn', isInfo: k === 'info', color: 'var(--' + k + ')', status: {err: 'Failed', warn: 'Warning', info: 'Info'}[k]});
-return {
-offline,
-online: !offline,
-mesh: {name: 'home', sub: offline ? 'Offline · last seen 14:02' : '9 systems · 1 down'},
-groups: [
-{name: 'DASHBOARDS', items: [i('Home control'), i('Media')]},
-{name: 'MANAGE', items: [i('Topology'), i('Inventory'), i('Plugins', '2 updates', 'var(--info)'), i('Backups', '2 gaps', 'var(--warn)'), i('Jobs'), i('People')]},
-{name: 'SHARED', items: [i('Family')]}
-],
-filters: [chip('All', true), chip('Inventory'), chip('Media'), chip('Home control'), chip('Backups'), chip('Actions')],
-attention: [
-Object.assign(st('err'), {title: 'Shared data storage is unreachable', sub: 'Storage · a fix is available', action: 'Review fix'}),
-Object.assign(st('warn'), {title: 'Mesh certificate expires in 6 days', sub: 'Security', action: 'Review'}),
-Object.assign(st('info'), {title: '2 plugin updates available', sub: 'Plugins · stable channel', action: 'View'})
-],
-recent: [
-{name: 'Media player · Plex', kind: 'Service · running', action: 'Open'},
-{name: 'Living room', kind: 'Home control · 6 devices', action: 'Lights off'},
-{name: 'TV downloader · Sonarr', kind: 'Service · running', action: 'Restart'},
-{name: 'Nightly backups', kind: 'Backup job · last ran 03:00', action: 'Run now'}
-]
-};
-}
+renderVals() { return {}; }
 }
 </script>
 </body>
