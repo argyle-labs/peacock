@@ -138,6 +138,14 @@ void it('fills every dark board to its corners and bottom edge at its preview si
   await renderBoards(boardsDir, shots);
   const light = shots.flatMap(({ board, target, viewport: { width, height } }) => {
     const png = readFileSync(target);
+    assert.deepEqual(
+      { width: png.readUInt32BE(16), height: png.readUInt32BE(20) },
+      { width, height },
+      `${board}: screenshot size differs from viewport`,
+    );
+    assert.equal(png.readUInt8(24), 8, `${board}: PNG bit depth is not 8`);
+    assert.ok([2, 6].includes(png.readUInt8(25)), `${board}: PNG colour type is not 2 or 6`);
+    assert.equal(png.readUInt8(28), 0, `${board}: PNG is interlaced`);
     const channels = png.readUInt8(25) === 6 ? 4 : 3;
     const idat = [];
     for (let at = 8; at < png.length; at += png.readUInt32BE(at) + 12)

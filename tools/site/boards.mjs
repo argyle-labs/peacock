@@ -79,8 +79,9 @@ export async function withBoardPage(boardsDir, use, { launchArgs = [], stubWebRt
 export function renderBoards(boardsDir, shots) {
   return withBoardPage(boardsDir, async (page, urlOf, refused) => {
     for (const { board, anchor, target, viewport } of shots) {
+      if (viewport && anchor) throw new Error(`${String(board)}: a shot takes either viewport or anchor, not both`);
       if (viewport) await page.setViewportSize(viewport);
-      await Promise.race([page.goto(urlOf(board), { waitUntil: 'networkidle' }), refused]);
+      await Promise.race([page.goto(urlOf(board), { waitUntil: 'load', timeout: 15_000 }), refused]);
       // Anchors are empty marker elements, possibly several in a row; the board
       // frame is the first following sibling that is not one.
       const frame = viewport ? page : page.locator(`[id="${anchor}"] ~ :not([id]:empty) >> nth=0`);
