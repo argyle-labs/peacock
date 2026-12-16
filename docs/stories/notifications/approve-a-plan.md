@@ -8,7 +8,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a high-risk plan 
 
 Scope: post-mvp · decided · Super-admin consent for high-risk actions; MVP actions are the safe ones.
 
-Design: [Approval](../../design/boards/Approval.dc.html#approve-a-plan)
+Design: [AdminHome](../../design/boards/AdminHome.dc.html#approve-a-plan)
 
 ## Acceptance criteria
 

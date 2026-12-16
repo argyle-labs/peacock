@@ -170,7 +170,7 @@ Shared states every flow needs, not repeated per flow: loading, empty, populated
 14. Extended-downtime alert threshold.
 15. Multi-mesh unified view: what is merged and how identity across meshes is presented.
 16. Schedules: no update/delete API.
-17. Storage-server failover API (nas-1/nas-2) is unknown.
+17. Storage-server failover API (willow/maple) is unknown.
 18. Container delete and stack/LXC/VM-specific endpoints are absent from the spec.
 19. Device account grant scope and kiosk exit/lock behavior.
 20. Visual design direction: the interview marks a follow-up TODO.

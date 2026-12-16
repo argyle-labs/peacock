@@ -1,8 +1,0 @@
-+--------------------------------------+
-| Updating 4 systems            1 of 4 |
-|--------------------------------------|
-| (●) ct-2     0.2.6 · plugins 2/2     |
-| (○) node-2   deferred until wake     |
-| (◐) ct-1     updating · plugins 0/1  |
-| ( ) node-1   waiting, gateway last   |
-+--------------------------------------+

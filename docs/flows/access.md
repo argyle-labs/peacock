@@ -1,6 +1,6 @@
-# Access & identity — wireframes
+# Access & identity — flow spec
 
-Low-fidelity wireframes for every `access` flow in `docs/flows/INDEX.md`. Each flow shows the phone frame (about 40 columns) first, then desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard or widget. Plugins and orca declare what is shown; each UI decides how to render it. Widget kinds named under each frame are the generic kinds from the interview: status tile, chart, table (with row actions), form (runs an action), log stream, console, topology graph. Where a frame needs a building block the interview does not list (for example a QR image or a one-time secret reveal), it appears in Open questions and is not treated as a settled widget kind.
+Flow spec for every `access` flow in `docs/flows/INDEX.md`. Each flow shows the phone frame (about 40 columns) first, then desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard or widget. Plugins and orca declare what is shown; each UI decides how to render it. Widget kinds named under each frame are the generic kinds from the interview: status tile, chart, table (with row actions), form (runs an action), log stream, console, topology graph. Where a frame needs a building block the interview does not list (for example a QR image or a one-time secret reveal), it appears in Open questions and is not treated as a settled widget kind.
 
 Intent names that already exist in the orca API (`docs/analysis/story-gaps.md`) are written as-is. Intents with no API today are marked `(no API)`.
 
@@ -503,9 +503,9 @@ Intents: user list / get `(no API beyond auth/web/me)`.
 | Access                         | | Add grant                      |
 |--------------------------------| | Grant  [ Search grants... ]    |
 | plex.use      mesh   [Revoke]  | |   plex.use                     |
-| ha.lights     node-4 [Revoke]  | |   plex.admin   (you don't hold)|
+| ha.lights     loki   [Revoke]  | |   plex.admin   (you don't hold)|
 |               exp. 12/26       | | Scope  (*) Whole mesh          |
-| Media users   group  [Remove]  | |        ( ) Machine [ node-4 v] |
+| Media users   group  [Remove]  | |        ( ) Machine [ loki v]   |
 |--------------------------------| |        ( ) Resource [      v]  |
 | [ + Add grant ] [ + Add group ]| | Expiry ( ) None (*) On [date]  |
 +--------------------------------+ | [ Grant ]                      |
@@ -558,10 +558,10 @@ Intents: group list / create / update / delete `(no API)`.
 15a Pick resource                  15b Breakdown
 +--------------------------------+ +--------------------------------+
 | [=] [ Search...           ] (o)| | < Who has what                 |
-| Who has what                   | | Plex on node-6                 |
+| Who has what                   | | Plex on mimir                  |
 | Resource [ Search...      ]    | |--------------------------------|
-|  Plex on node-6                | | Ana    plex.use  via Media usrs|
-|  node-4 (machine)              | | Bo     plex.use  direct, exp.  |
+|  Plex on mimir                 | | Ana    plex.use  via Media usrs|
+|  loki (machine)                | | Bo     plex.use  direct, exp.  |
 |  whole mesh                    | | Scott  super                   |
 +--------------------------------+ | token ci-bot  plex.use         |
                                    +--------------------------------+

@@ -1,9 +1,0 @@
-+--------------------------------------+
-| < Systems                            |
-| node-3 workstation (◐) waking        |
-|--------------------------------------|
-| Waking node-3                        |
-| Magic packet from node-2 07:30:02    |
-| Waiting for node-3 to report up      |
-| [ ......                         ]   |
-+--------------------------------------+

@@ -1,6 +1,6 @@
 # mesh: Topology, systems & mesh
 
-Low-fidelity wireframes for every flow in the `mesh` area of [INDEX.md](INDEX.md). Phone frame first (about 40 columns), desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them. Every control is grant-gated: "grant holder" means whoever holds the grant for that action, and the super grant holds all grants.
+Flow spec for every flow in the `mesh` area of [INDEX.md](INDEX.md). Phone frame first (about 40 columns), desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them. Every control is grant-gated: "grant holder" means whoever holds the grant for that action, and the super grant holds all grants.
 
 Shared chrome on every frame: `[=]` opens the drawer menu, the search bar is the command palette. Shared states from INDEX.md (loading, empty, error, 401, 403, offline, lock, step-up) are drawn where a flow needs them and use the same pattern everywhere.
 
@@ -37,13 +37,13 @@ Widgets: navigation list (entries limited to what the user's grants allow), mesh
 |--------------------------------------|
 | Topology        [Graph|List] [Filt]  |
 |--------------------------------------|
-|        (nas-1)        (nas-2)        |
+|        (willow)       (maple)        |
 |          storage       storage       |
 |             \            /           |
 |              \          /            |
-|              (node-1) hypervisor     |
+|              (frigg) hypervisor      |
 |               /     \                |
-|        (ct-1)      (node-2)          |
+|        (baldur)    (thor)            |
 |         lxc         lxc              |
 |        /   |   \                     |
 |  [tv-dl] [idx] [player]              |
@@ -64,15 +64,15 @@ Widgets: topology graph (nodes = systems, guests, services, storage; edges = par
 |--------------------------------------|
 | Topology        [Graph|List] [Filt]  |
 |--------------------------------------|
-| v nas-1          storage      ok     |
-| v nas-2          storage      ok     |
-| v node-1         hypervisor   ok     |
-|   v ct-1         lxc          ok     |
+| v willow         storage      ok     |
+| v maple          storage      ok     |
+| v frigg          hypervisor   ok     |
+|   v baldur       lxc          ok     |
 |     > tv-dl      tv downldr   ok     |
 |     > indexer    indexer      ok     |
 |     > player     media player !      |
 |        link tv-dl->player broken     |
-|   > node-2       lxc          ok     |
+|   > thor         lxc          ok     |
 +--------------------------------------+
 ```
 Widgets: table (tree rows, expand/collapse, status column).
@@ -84,11 +84,11 @@ Widgets: table (tree rows, expand/collapse, status column).
 |  ...graph dimmed above...            |
 |======================================|
 | player            media player   !   |
-| on ct-1 > node-1                     |
+| on baldur > frigg                    |
 |--------------------------------------|
 | Depends on                           |
-|   ct-1 (lxc)                ok       |
-|   nas-1:/data/media         ok       |
+|   baldur (lxc)              ok       |
+|   willow:/data/media        ok       |
 | Linked from                          |
 |   tv-dl -> scan folder      broken   |
 | Affects                              |
@@ -105,15 +105,15 @@ Widgets: status tile, table (depends on / linked from / affects), form-action bu
 +--------------------------------------+
 | [=] [ Search topology...         ]   |
 |--------------------------------------|
-| x node-1 is down (last seen 4m ago)  |
+| x frigg is down (last seen 4m ago)   |
 |--------------------------------------|
-|              (node-1) x              |
+|              (frigg) x               |
 |               /     \                |
-|        (ct-1)x     (node-2)x         |
+|        (baldur)x   (thor)x           |
 |        /   |   \                     |
 |  [tv-dl]x [idx]x [player]x           |
 |                                      |
-|  6 items affected by node-1 [List]   |
+|  6 items affected by frigg  [List]   |
 +--------------------------------------+
 ```
 Widgets: topology graph (affected subtree highlighted), status tile.
@@ -126,12 +126,12 @@ Widgets: topology graph (affected subtree highlighted), status tile.
 |------+-----------------------------------------------------------------------------------|
 | Srch | Topology                          [Graph|List]  [Filter: all v]  [Fit] [+][-]    |
 | Dash |---------------------------------------------------------+-------------------------|
-| Topo |      (nas-1)             (nas-2)                        | player   media player ! |
-| Sys  |         \                  /                            | on ct-1 > node-1        |
+| Topo |      (willow)            (maple)                        | player   media player ! |
+| Sys  |         \                  /                            | on baldur > frigg       |
 | C&VM |          \                /                             |-------------------------|
-| Svc  |           (node-1) hypervisor                           | Depends on              |
-| Sch  |            /          \                                 |  ct-1            ok     |
-| File |     (ct-1)          (node-2)                            |  nas-1:/data     ok     |
+| Svc  |           (frigg) hypervisor                            | Depends on              |
+| Sch  |            /          \                                 |  baldur          ok     |
+| File |     (baldur)        (thor)                              |  willow:/data    ok     |
 | VPN  |     /   |    \                                          | Linked from             |
 | Plug |  [tv-dl][idx][player]!                                  |  tv-dl scan     broken  |
 | Jobs |                                                         |                         |
@@ -240,8 +240,8 @@ Intents: `system.join` (addr, token); job cancel.
 | Discovered on this network           |
 |  (scanning...)                       |
 |--------------------------------------|
-| workstation-1 10.x.x.x     [Offer]   |
-| laptop-1    10.x.x.x       [Offer]   |
+| hemlock     10.x.x.x       [Offer]   |
+| mint        10.x.x.x       [Offer]   |
 | unknown-3   10.x.x.x       [Offer]   |
 |--------------------------------------|
 | Not listed? [Join by address]        |
@@ -265,13 +265,13 @@ Widgets: table with row actions (live-updating from mDNS discovery).
 
 ```text
 +--------------------------------------+
-| < Offer to workstation-1             |
+| < Offer to hemlock                   |
 |--------------------------------------|
-| Enter this code on workstation-1:    |
+| Enter this code on hemlock:          |
 |                                      |
 |          [ K 7 Q 2 M 9 ]             |
 |                                      |
-| Waiting for workstation-1 to join    |
+| Waiting for hemlock to accept...     |
 |                                      |
 |            [ Withdraw offer ]        |
 +--------------------------------------+
@@ -282,7 +282,7 @@ Widgets: status tile (pairing code, large), form-action button.
 
 ```text
 +--------------------------------------+
-| v workstation-1 joined the mesh      |
+| v hemlock joined the mesh            |
 | [Open in topology]  [View system]    |
 +--------------------------------------+
 ```
@@ -295,9 +295,9 @@ Desktop: discovered table on the left, offer/code panel on the right.
 |------+-----------------------------------------------------------------------------------|
 | ...  | Add a machine   [Join by address | Offer | Enter code]                            |
 |      |-----------------------------------------+-----------------------------------------|
-|      | Discovered            (scanning...)     | Offer to workstation-1                  |
-|      | workstation-1 10.x.x.x [Offer] <-       |   Code:  K7Q2M9                         |
-|      | laptop-1  10.x.x.x   [Offer]            |   Waiting for workstation-1 to accept   |
+|      | Discovered            (scanning...)     | Offer to hemlock                        |
+|      | hemlock   10.x.x.x   [Offer] <-         |   Code:  K7Q2M9                         |
+|      | mint      10.x.x.x   [Offer]            |   Waiting for hemlock to accept...      |
 |      |                                         |   [Withdraw offer]                      |
 +------+-----------------------------------------+-----------------------------------------+
 ```
@@ -358,19 +358,19 @@ Intents: `system.join` accept (code).
 
 ```text
 +--------------------------------------+
-| < Remove node-2 from mesh            |
+| < Remove thor from mesh              |
 |--------------------------------------|
-| Removing node-2 affects:             |
-|  - 2 services hosted on node-2       |
-|  - 1 mount passed through node-2     |
-|  - 3 schedules on node-2             |
-|  - plugins installed on node-2: 2    |
+| Removing thor affects:               |
+|  - 2 services hosted on thor         |
+|  - 1 mount passed through thor       |
+|  - 3 schedules on thor               |
+|  - plugins installed on thor: 2      |
 |  [See full list]                     |
 |                                      |
-| Type "node-2" to confirm             |
+| Type "thor" to confirm               |
 | [                                ]   |
 |                                      |
-|  [Cancel]          [Remove node-2]   |
+|  [Cancel]          [Remove thor]     |
 +--------------------------------------+
 ```
 Widgets: table (impact list from orca), form that runs an action (typed confirm).
@@ -396,7 +396,7 @@ Widgets: step-up prompt (second factor as configured for the user).
 
 ```text
 +--------------------------------------+ +--------------------------------------+
-| Removing node-2                      | | v node-2 removed from the mesh       |
+| Removing thor                        | | v thor removed from the mesh         |
 |  [x] Revoke mesh identity            | | [Back to topology]                   |
 |  [>] Update roster                   | +--------------------------------------+
 |  [ ] Clean up references             |
@@ -409,7 +409,7 @@ Widgets: job progress (cancel with rollback), status tile.
 
 ```text
 +--------------------------------------+ +--------------------------------------+
-| ! node-2 is being edited by alex.    | | Remove machine                       |
+| ! thor is being edited by alex.      | | Remove machine                       |
 |   Removal unavailable until the      | |  (control hidden or disabled per     |
 |   lock is released.                  | |   widget rule; no mesh grant)        |
 +--------------------------------------+ +--------------------------------------+
@@ -434,16 +434,16 @@ One Systems screen (decided 2026-12-03). Hosts, VMs, LXCs, containers and servic
 |--------------------------------------|
 | Systems (5)          [Filter] [+Add] |
 |--------------------------------------|
-| node-1       hypervisor     ok       |
+| frigg        hypervisor     ok       |
 |  GPU: NVIDIA   cert 81d   cpu 22%    |
 |--------------------------------------|
-| ct-1         lxc            ok       |
+| baldur       lxc            ok       |
 |  QuickSync     cert 81d   cpu 40%    |
 |--------------------------------------|
-| nas-1        storage        ok       |
+| willow       storage        ok       |
 |  disks 6       cert 12d!  cpu  5%    |
 |--------------------------------------|
-| node-2       lxc            x down   |
+| thor         lxc            x down   |
 |  last seen 2h ago (last known)       |
 +--------------------------------------+
 ```
@@ -455,8 +455,8 @@ Widgets: table with row actions (status, capabilities, cert expiry, load). `+Add
 +--------------------------------------+
 | [=] [ Search...                  ]   |
 |--------------------------------------|
-| < node-1                     [...]   |
-| hypervisor  ok  connected via node-1 |
+| < frigg                      [...]   |
+| hypervisor  ok   connected via frigg |
 |--------------------------------------|
 | [Overview|Storage|Certs|Metrics|Logs]|
 |--------------------------------------|
@@ -467,7 +467,7 @@ Widgets: table with row actions (status, capabilities, cert expiry, load). `+Add
 |  orca agent      ok                  |
 |  guest agent     ok                  |
 | Hosts                                |
-|  ct-1 (lxc), node-2 (lxc)            |
+|  baldur (lxc), thor (lxc)            |
 |--------------------------------------|
 | [...] Edit settings / Install orca / |
 |       Schedules / Remove from mesh   |
@@ -483,9 +483,9 @@ Storage                                 Certs
 | Own disks                            | | mesh cert     expires in 81d   ok    |
 |  nvme0  1 TB   42% used              | | web cert      expires in 12d   !     |
 | Mounted network storage              | |                                      |
-|  nas-1:/data   -> /mnt/data   ok     | |                                      |
+|  willow:/data  -> /mnt/data   ok     | |                                      |
 | Passed through to                    | |                                      |
-|  ct-1: /mnt/data -> /data            | |                                      |
+|  baldur: /mnt/data -> /data          | |                                      |
 +--------------------------------------+ +--------------------------------------+
 ```
 Widgets: tables. Metrics tab: charts over the retention window. Logs tab: live log stream.
@@ -494,7 +494,7 @@ Widgets: tables. Metrics tab: charts over the retention window. Logs tab: live l
 
 ```text
 +--------------------------------------+
-| < node-2                             |
+| < thor                               |
 | lxc  x unreachable                   |
 | Last known state from 2h ago.        |
 | Actions disabled until it returns.   |
@@ -514,13 +514,13 @@ Widgets: tables. Metrics tab: charts over the retention window. Logs tab: live l
 | ...  | Systems (5)                 [Filter v]  [+ Add machine]                           |
 |      |-----------------------------------------------------------------------------------|
 |      | Name    Kind        Status  Capabilities      Cert    CPU   RAM                  |
-|      | node-1  hypervisor  ok      NVIDIA GPU        81d     22%   61%   [...]          |
-|      | ct-1    lxc         ok      QuickSync         81d     40%   55%   [...]          |
-|      | nas-1   storage     ok      6 disks           12d !    5%   20%   [...]          |
-|      | node-2  lxc         x down  QuickSync (last)  --      --    --    (disabled)     |
+|      | frigg   hypervisor  ok      NVIDIA GPU        81d     22%   61%   [...]          |
+|      | baldur  lxc         ok      QuickSync         81d     40%   55%   [...]          |
+|      | willow  storage     ok      6 disks           12d !    5%   20%   [...]          |
+|      | thor    lxc         x down  QuickSync (last)  --      --    --    (disabled)     |
 |      |-----------------------------------------------------------------------------------|
-|      | node-1 [Overview | Storage | Certs | Metrics | Logs]                             |
-|      |  CPU [~~~/\~~~~~]   RAM [~~~~~~~~]   GPU [~~~~]    Hosts: ct-1, node-2           |
+|      | frigg  [Overview | Storage | Certs | Metrics | Logs]                             |
+|      |  CPU [~~~/\~~~~~]   RAM [~~~~~~~~]   GPU [~~~~]    Hosts: baldur, thor           |
 +------+-----------------------------------------------------------------------------------+
 ```
 
@@ -537,12 +537,12 @@ Intents: systems list, per-system telemetry, storage, cert expiry, metrics and l
 
 ```text
 +--------------------------------------+
-| < Edit node-1                        |
+| < Edit frigg                         |
 | You are editing. Others see          |
 | "being edited by you".               |
 |--------------------------------------|
 | Hostname                             |
-| [ node-1                         ]   |
+| [ frigg                          ]   |
 | Settings                             |
 |  (fields declared by orca for this   |
 |   system)                            |
@@ -557,12 +557,12 @@ Widgets: form that runs an action (fields declared by orca). Opening the form ta
 
 ```text
 +--------------------------------------+
-| < node-1                             |
+| < frigg                              |
 | ! Being edited by alex.              |
 |   You can view; editing is           |
 |   unavailable until alex finishes.   |
 |--------------------------------------|
-| Hostname   node-1                    |
+| Hostname   frigg                     |
 | [Edit] (disabled)                    |
 +--------------------------------------+
 ```
@@ -640,8 +640,8 @@ Widgets: job progress (cancel with rollback), live log stream (expandable).
 
 ```text
 +--------------------------------------+
-| < Uninstall orca from node-2         |
-| This removes orca from node-2:       |
+| < Uninstall orca from thor           |
+| This removes orca from thor:         |
 |  (impact list from orca)             |
 |                                      |
 |  [Cancel]           [Uninstall]      |
@@ -667,10 +667,10 @@ Intents: install (target, channel); uninstall (target); job cancel.
 |--------------------------------------|
 | Schedules   [System: all v]  [+New]  |
 |--------------------------------------|
-| nightly backup     node-1            |
+| nightly backup     frigg             |
 |  daily 02:00   last ok   next 02:00  |
 |--------------------------------------|
-| library scan       ct-1              |
+| library scan       baldur            |
 |  every 6h      last !    next 14:00  |
 +--------------------------------------+
 ```
@@ -682,7 +682,7 @@ Widgets: table with row actions, filter.
 +--------------------------------------+
 | < New schedule                       |
 |--------------------------------------|
-| System     [ node-1              v ] |
+| System     [ frigg               v ] |
 | Work       [ select action...    v ] |
 | When       [ daily at 02:00      v ] |
 |            (advanced: cron expr)     |
@@ -699,7 +699,7 @@ Widgets: form that runs an action.
 ```text
 +--------------------------------------+
 | < nightly backup                     |
-| on node-1  daily 02:00               |
+| on frigg   daily 02:00               |
 |--------------------------------------|
 | Recent runs                          |
 |  Thu 02:00   ok      3m              |
@@ -754,7 +754,7 @@ Widgets: table with row actions (VPN-provider generic; entries come from plugins
 | (fields declared by the VPN plugin)  |
 | [ ...                            ]   |
 | Systems to include                   |
-|  [x] node-1 [x] ct-1    [ ] node-2   |
+|  [x] frigg  [x] baldur  [ ] thor     |
 |                                      |
 |              [ Set up ]              |
 +--------------------------------------+
@@ -769,9 +769,9 @@ Widgets: form that runs an action (plugin-declared fields), job progress.
 +--------------------------------------+
 | Remote access     <provider>   ok    |
 |--------------------------------------|
-| node-1     connected                 |
-| ct-1       connected                 |
-| node-2     not enrolled  [Enroll]    |
+| frigg      connected                 |
+| baldur     connected                 |
+| thor       not enrolled  [Enroll]    |
 | Users with VPN access: 4  [View]     |
 +--------------------------------------+
 ```
@@ -794,7 +794,7 @@ Intents: VPN provider list (generic); VPN setup (plugin action); VPN status; enr
 |--------------------------------------|
 | Files     [Shares|Container config]  |
 |--------------------------------------|
-| nas-1:/data   >  media  >            |
+| willow:/data  >  media  >            |
 |--------------------------------------|
 | [dir] movies                     >   |
 | [dir] tv                         >   |
@@ -810,7 +810,7 @@ Widgets: table with row actions (tree navigation, breadcrumb), form-action butto
 ```text
 +--------------------------------------+
 | < notes.txt                    [...] |
-| nas-1:/data/media    2 KB            |
+| willow:/data/media   2 KB            |
 |--------------------------------------|
 | (file contents, read-only preview)   |
 |                                      |
@@ -836,7 +836,7 @@ Widgets: job progress.
 ```text
 Empty folder                Permission-limited              Offline
 +------------------------+  +---------------------------+  +------------------------+
-| This folder is empty.  |  | Only shares your grants   |  | ! nas-1 unreachable.   |
+| This folder is empty.  |  | Only shares your grants   |  | ! willow unreachable.  |
 | [Upload]               |  | cover are listed; Upload  |  |   Last known listing.  |
 +------------------------+  | hidden without write.     |  |   Upload/Download off. |
                             +---------------------------+  +------------------------+
@@ -848,12 +848,12 @@ Desktop: two panes, folder tree left, listing right, preview as a third pane.
 +------------------------------------------------------------------------------------------+
 | [<] orca  [ Search everything...                                          ]   mesh: home |
 |------+----------------------+------------------------------+-----------------------------|
-| ...  | Shares               | nas-1:/data/media            | notes.txt   2 KB            |
-|      |  v nas-1:/data       |  [dir] movies                |  (preview)                  |
+| ...  | Shares               | willow:/data/media           | notes.txt   2 KB            |
+|      |  v willow:/data      |  [dir] movies                |  (preview)                  |
 |      |     v media          |  [dir] tv                    |                             |
-|      |  > nas-2:/backups    |  [   ] notes.txt   <-        |  [Download]                 |
+|      |  > maple:/backups    |  [   ] notes.txt   <-        |  [Download]                 |
 |      | Container config     |                              |                             |
-|      |  > ct-1/player       |  [Upload]  (drop files here) |                             |
+|      |  > baldur/player     |  [Upload]  (drop files here) |                             |
 +------+----------------------+------------------------------+-----------------------------+
 ```
 

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template data-dc><x-dc>
+<helmet>
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #111827,0 30px 60px rgba(30,27,75,.3);display:flex;flex-direction:column;background:#f8faff;color:#1e1b4b;position:relative}
+.dk{background:#0b1026;color:#e0e7ff}
+.top{padding:50px 18px 12px;display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:24px;font-weight:800;flex-grow:1}
+.bd{padding:0 16px;display:flex;flex-direction:column;gap:12px;flex-grow:1;overflow:hidden}
+.card{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 0 0 1.5px #e0e7ff;display:flex;flex-direction:column;gap:8px}
+.dk .card{background:#141a3a;box-shadow:0 0 0 1.5px #2a3266}
+.h{font-size:11px;font-weight:800;letter-spacing:.06em;color:#4338ca}
+.dk .h{color:#a5b4fc}
+.r{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;min-height:34px}
+.m{font-size:12px;color:#64748b;font-weight:600}
+.dk .m{color:#94a3b8}
+.sp{flex-grow:1}
+.ico{width:22px;height:22px;border-radius:6px;object-fit:contain;background:#fff;flex-shrink:0}
+.dot{width:8px;height:8px;border-radius:4px;background:#10b981;flex-shrink:0}
+.w{background:#f59e0b}
+.bar{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden}
+.dk .bar{background:#232b5c}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4f46e5,#0891b2)}
+.tab{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;background:rgba(255,255,255,.95);box-shadow:0 -1px 0 #e0e7ff;font-size:11px;font-weight:800;color:#94a3b8}
+.dk .tab{background:rgba(11,16,38,.95);box-shadow:0 -1px 0 #2a3266}
+.tab span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab .on{color:#4f46e5}
+.dk .tab .on{color:#a5b4fc}
+.btn{display:flex;align-items:center;justify-content:center;padding:12px;border-radius:12px;font-size:14px;font-weight:800}
+.pri{background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff}
+.gh{background:#eef2ff;color:#4338ca}
+.i1{padding-left:18px;border-left:2px solid #a5b4fc;margin-left:10px}
+.i2{padding-left:18px;border-left:2px solid #a5b4fc;margin-left:28px}
+.tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--t);color:var(--tc)}
+.more{font-size:11px;font-weight:800;color:#fff;background:#6366f1;padding:1px 7px;border-radius:999px}
+.dsrch{position:absolute;left:12px;right:12px;bottom:86px;height:40px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;font-size:14px;background:#fff;color:#64748b;box-shadow:inset 0 0 0 1px #c7d2fe}
+.dk .dsrch{background:#1a2048;color:#a5b4fc;box-shadow:inset 0 0 0 1px #2a3266}
+</style>
+</helmet>
+<div style="width: 1760px; height: 1000px; box-sizing: border-box; padding: 60px 50px; background: #eef0f7; font-family: Inter, system-ui, sans-serif; display: flex; gap: 56px; align-items: flex-start">
+
+<div class="ph">
+<div class="top"><h1>Dashboard</h1><span style="font-size: 20px">🔔</span></div>
+<div class="bd">
+<div style="border-radius: 14px; padding: 11px 14px; background: linear-gradient(90deg,#f59e0b,#f97316); color: #fff; font-size: 14px; font-weight: 800; display: flex">⚠ 3 stopped<span class="sp"></span>Review ›</div>
+<div class="card"><div class="h">FLEET</div>
+<div class="r" style="min-height: 0">CPU<span class="sp"></span><span class="m">212 cores · 18%</span></div><div class="bar"><i style="width: 18%"></i></div>
+<div class="r" style="min-height: 0">Memory<span class="sp"></span><span class="m">312 / 768 GB</span></div><div class="bar"><i style="width: 41%"></i></div>
+<div class="r" style="min-height: 0">Disks<span class="sp"></span><span class="m" style="color: #b45309">61 / 118 TB · 1 warning</span></div><div class="bar"><i style="width: 52%"></i></div></div>
+<div class="card"><div class="h">MEDIA NOW · <span style="color: #dc2626">● LIVE</span></div>
+<div class="r"><img class="ico" src="icon-plex.svg" alt="">Dune: Part Two<span class="sp"></span><span class="tag" style="--t:#ef4444;--tc:#fff">TRANSCODE</span></div>
+<div class="r"><img class="ico" src="icon-jellyfin.svg" alt="">The Bear<span class="sp"></span><span class="tag" style="--t:#ef4444;--tc:#fff">TRANSCODE</span></div>
+<div class="m">+ 3 direct · 41 Mbps out</div></div>
+<div style="border-radius: 14px; padding: 12px 14px; background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center">⬆ 4 updates<span class="sp"></span><span style="background: #fff; color: #5b21b6; padding: 6px 12px; border-radius: 9px">Update all</span></div>
+<div class="card"><div class="r">🔔 Requests<span class="sp"></span><span class="tag" style="--t:#fef3c7;--tc:#92400e">5 waiting</span></div></div>
+</div>
+<div class="dsrch"><span aria-hidden="true">⌕</span> Search</div><div class="tab"><span>⌂<br>Home</span><span>▶<br>Media</span><span class="on">◉<br>Dashboard</span><span>⋯<br>More</span></div>
+</div>
+
+<div class="ph dk">
+<div class="top"><h1>Topology</h1><span class="tag" style="--t:#232b5c;--tc:#c7d2fe; padding: 6px 10px">Expand all</span></div>
+<div class="bd" style="gap: 4px">
+<div class="r"><img class="ico" src="icon-opnsense.svg" alt="">Home network</div>
+<div class="i1">
+<div class="r"><img class="ico" src="icon-mikrotik.svg" alt="">MikroTik switch</div>
+<div class="i1">
+<div class="r" style="color: #67e8f9"><img class="ico" src="icon-proxmox.svg" alt="">cluster-1</div>
+<div class="i1">
+<div class="r"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-2<span class="sp"></span><span class="more">6</span></div>
+<div class="r"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-3<span class="sp"></span><span class="more">3</span></div>
+<div class="r"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-1<span class="tag" style="--t:#7c3aed;--tc:#fff">⬆2</span><span class="sp"></span><span class="more">▾</span></div>
+<div class="i1">
+<div class="r"><span class="dot"></span><img class="ico" src="icon-docker.svg" alt="">docker-1<span class="sp"></span><span class="more">22</span></div>
+<div class="r"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">media-1</div>
+<div class="r"><span class="dot"></span><img class="ico" src="icon-jellyfin.svg" alt="">jellyfin</div>
+<div class="r"><span class="dot"></span><img class="ico" src="icon-homeassistant.svg" alt="">haos</div>
+</div>
+</div>
+<div class="r"><span class="dot w"></span><img class="ico" src="icon-unraid.svg" alt="">nas-1<span class="sp"></span><span class="more">8</span></div>
+<div class="r"><span class="dot"></span><img class="ico" src="icon-penguin.svg" alt="">workstation-1</div>
+<div class="r"><span class="dot"></span><img class="ico" src="icon-penguin.svg" alt="">workstation-2</div>
+</div>
+<div class="r"><img class="ico" src="icon-unifi.svg" alt="">UniFi Wi-Fi</div>
+<div class="i1"><div class="r"><span class="dot"></span><img class="ico" src="icon-orca.svg" alt="">laptop-1</div></div>
+</div>
+<div class="m" style="margin-top: 6px">On a phone the tree turns vertical with guide lines, so it never scrolls sideways. Tap a count to expand, a name to open.</div>
+</div>
+<div class="dsrch"><span aria-hidden="true">⌕</span> Search</div><div class="tab"><span>⌂<br>Home</span><span>▶<br>Media</span><span>◉<br>Dashboard</span><span class="on">⋯<br>More</span></div>
+</div>
+
+<div class="ph">
+<div style="padding: 50px 18px 16px; background: linear-gradient(135deg,#0891b2,#4f46e5); color: #fff; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 700; opacity: .85">‹ cluster-1</div>
+<div style="display: flex; align-items: center; gap: 10px"><img src="icon-proxmox.svg" alt="" style="width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 3px"><span style="font-size: 26px; font-weight: 800">node-1</span><span class="sp"></span><span class="dot" style="width: 12px; height: 12px; background: #34d399"></span></div>
+<div style="display: flex; gap: 14px; font-size: 13px; font-weight: 800; margin-top: 4px"><span style="border-bottom: 2px solid #fff; padding-bottom: 4px">Overview</span><span style="opacity: .8">Guests</span><span style="opacity: .8">Storage</span><span style="opacity: .8">Plugins</span><span style="opacity: .8">···</span></div>
+</div>
+<div class="bd" style="padding-top: 12px">
+<div style="border-radius: 14px; padding: 11px 14px; background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; font-size: 14px; font-weight: 800; display: flex">⬆ 2 updates<span class="sp"></span>Update all</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<div style="border-radius: 12px; padding: 10px 12px; background: #d1fae5; color: #065f46"><div style="font-size: 11px; font-weight: 700">STATUS</div><div style="font-size: 16px; font-weight: 800">Healthy</div></div>
+<div style="border-radius: 12px; padding: 10px 12px; background: #e0e7ff; color: #3730a3"><div style="font-size: 11px; font-weight: 700">CPU · MEM</div><div style="font-size: 16px; font-weight: 800">12% · 64%</div></div>
+<div style="border-radius: 12px; padding: 10px 12px; background: #fef3c7; color: #92400e"><div style="font-size: 11px; font-weight: 700">DISKS</div><div style="font-size: 16px; font-weight: 800">3 · 1 warn</div></div>
+<div style="border-radius: 12px; padding: 10px 12px; background: #fce7f3; color: #9d174d"><div style="font-size: 11px; font-weight: 700">GUESTS</div><div style="font-size: 16px; font-weight: 800">5</div></div>
+</div>
+<div class="card"><div class="h">PLUGINS</div>
+<div class="r"><img class="ico" src="icon-proxmox.svg" alt="">proxmox<span class="sp"></span><span class="m">0.4.1 · stable ✎</span></div>
+<div class="r"><img class="ico" src="icon-docker.svg" alt="">docker<span class="sp"></span><span class="m">0.3.2 · stable ✎</span></div>
+<div class="r"><img class="ico" src="icon-pbs.svg" alt="">pbs<span class="sp"></span><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">⬆0.2.1</span><span class="m">beta ✎</span></div></div>
+<div class="btn pri">Back up now</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><div class="btn gh">Update orca</div><div class="btn" style="background: #fee2e2; color: #b91c1c">Restart orca</div></div>
+</div>
+<div class="dsrch"><span aria-hidden="true">⌕</span> Search</div><div class="tab"><span>⌂<br>Home</span><span>▶<br>Media</span><span>◉<br>Dashboard</span><span class="on">⋯<br>More</span></div>
+</div>
+
+</div>
+</x-dc></template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1760,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

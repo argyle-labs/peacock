@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { check, formatManifest, hashOf } from './design-boards.mjs';
+import { check, formatManifest, hashOf, load } from './design-boards.mjs';
 
 const board = '<span id="sign-in"></span>';
 const dark = '<dc-import name="SignIn" theme="dark"></dc-import>';
@@ -48,4 +51,13 @@ test('a Design link must resolve to the board from the story file', () => {
     'docs/stories/accounts/sign-in.md': story.replace('../../design/', '../design/'),
   };
   assert.match(check(fixture({ stories })).join('\n'), /missing board \.\.\/design\/boards/);
+});
+
+test('load reads only the files in boards', () => {
+  const root = mkdtempSync(join(tmpdir(), 'design-boards-'));
+  mkdirSync(join(root, 'docs/design/boards/nested'), { recursive: true });
+  mkdirSync(join(root, 'docs/stories'), { recursive: true });
+  writeFileSync(join(root, 'docs/design/boards/SignIn.dc.html'), board);
+  writeFileSync(join(root, 'docs/design/README.md'), '');
+  assert.deepEqual(Object.keys(load(root).boards), ['SignIn.dc.html']);
 });

@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a system is not a
 
 Scope: post-mvp · proposed · One-tap recovery for the three not-answering states; extends see-systems.
 
-Design: [Workloads](../../design/boards/Workloads.dc.html#triage-an-unreachable-system)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#triage-an-unreachable-system)
 
 Layouts: phone, the roster as stacked rows with the attention chip on top and the evidence as a full-height sheet · foldable, the same rows at a wider measure · tablet, the roster with the evidence in a side sheet · desktop, the roster tree with the evidence sheet open beside it.
 

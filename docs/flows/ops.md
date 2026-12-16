@@ -1,6 +1,6 @@
 # ops — Notifications, remediation, approvals & jobs
 
-Low-fidelity wireframes for every flow in the `ops` area of [INDEX.md](INDEX.md). Phone frames (about 40 cols) come first; desktop frames (about 90 cols) appear where the layout differs. Every screen is an orca JSON dashboard built from generic widget kinds; each UI decides how to render them. Every control is grant-gated: "grant holder" means whoever holds the grant for that action, and the super grant holds all grants.
+Flow spec for every flow in the `ops` area of [INDEX.md](INDEX.md). Phone frames (about 40 cols) come first; desktop frames (about 90 cols) appear where the layout differs. Every screen is an orca JSON dashboard built from generic widget kinds; each UI decides how to render them. Every control is grant-gated: "grant holder" means whoever holds the grant for that action, and the super grant holds all grants.
 
 Shared chrome on every frame: `≡` opens the slide-out drawer (collapsible rail on desktop), and the search bar doubles as the command palette. Shared states (loading, empty, error, offline, permission-limited, lock, step-up) are drawn once in ops-01 and only redrawn where a flow changes them.
 
@@ -22,7 +22,7 @@ As any user I can see my notifications, resolve them and act on them.
 │ [Open ▾] [All classes ▾]   [Select]  │
 ├──────────────────────────────────────┤
 │ ● Backup failed: media-db      ×3    │
-│   nas-1 · 4m ago                     │
+│   willow · 4m ago                    │
 │   [View job] [Resolve]               │
 ├──────────────────────────────────────┤
 │ ● Approval needed: restart sonarr    │
@@ -30,7 +30,7 @@ As any user I can see my notifications, resolve them and act on them.
 │   [Review]                           │
 ├──────────────────────────────────────┤
 │ ● Fix needs input: mount path        │
-│   nas-2 · 20m ago                    │
+│   maple · 20m ago                    │
 │   [Provide input]                    │
 ├──────────────────────────────────────┤
 │ ○ Plugin update available: plex      │
@@ -71,11 +71,11 @@ Widgets: table with row actions (multi-select), form that runs actions.
 │ Dashboards   ├────┬────────────────────────────────────┬──────────┬────────┬─────────────┤
 │ Notifications│ [ ]│ Title                              │ System   │ When   │             │
 │ Jobs         ├────┼────────────────────────────────────┼──────────┼────────┼─────────────┤
-│ Approvals    │ [ ]│ ● Backup failed: media-db      ×3  │ nas-1    │ 4m     │ [View job]  │
-│ …            │ [ ]│ ● Approval needed: restart sonarr  │ ct-2     │ 8m     │ [Review]    │
-│              │ [ ]│ ● Fix needs input: mount path      │ nas-2    │ 20m    │ [Input]     │
-│              │ [ ]│ ○ Plugin update available: plex    │ node-6   │ 1h     │ [Resolve]   │
-│              │ [ ]│ ○ Job finished: library rescan     │ node-2   │ 2h     │ [Resolve]   │
+│ Approvals    │ [ ]│ ● Backup failed: media-db      ×3  │ willow   │ 4m     │ [View job]  │
+│ …            │ [ ]│ ● Approval needed: restart sonarr  │ freyr    │ 8m     │ [Review]    │
+│              │ [ ]│ ● Fix needs input: mount path      │ maple    │ 20m    │ [Input]     │
+│              │ [ ]│ ○ Plugin update available: plex    │ mimir    │ 1h     │ [Resolve]   │
+│              │ [ ]│ ○ Job finished: library rescan     │ thor     │ 2h     │ [Resolve]   │
 │              ├────┴────────────────────────────────────┴──────────┴────────┴─────────────┤
 │              │ 0 selected                                            [Resolve selected]  │
 └──────────────┴───────────────────────────────────────────────────────────────────────────┘
@@ -90,7 +90,7 @@ Widgets: table with row actions, form that runs actions. Selecting a row opens i
 │ ←  Backup failed: media-db           │
 ├──────────────────────────────────────┤
 │ Class      backup                    │
-│ System     nas-1                     │
+│ System     willow                    │
 │ First      12:02   Last  12:41   ×3  │
 │ Source     backup plugin             │
 ├──────────────────────────────────────┤
@@ -430,11 +430,11 @@ As an approver grant holder I can review a pending action with its exact argumen
 │ Approvals                [Pending ▾] │
 ├──────────────────────────────────────┤
 │ Restart sonarr                       │
-│   containers · ct-2 · expires 52m    │
+│   containers · freyr · expires 52m   │
 │   requested by remediation           │
 ├──────────────────────────────────────┤
-│ Remount /data on node-2              │
-│   storage · node-2 · expires 3h      │
+│ Remount /data on thor                │
+│   storage · thor · expires 3h        │
 │   requested by alex                  │
 └──────────────────────────────────────┘
 ```
@@ -448,7 +448,7 @@ Widgets: table with row actions.
 │ ←  Restart sonarr                    │
 ├──────────────────────────────────────┤
 │ Action   containers.restart          │
-│ Target   sonarr on ct-2              │
+│ Target   sonarr on freyr             │
 │ Reason   health check failed ×5      │
 │ Requested 12:31 by remediation       │
 │ Expires  13:31 (52m)                 │
@@ -472,7 +472,7 @@ Widgets: status tiles, form that runs actions (arguments shown read-only, as sen
 ┌──────────────┬───────────────────────────────┬───────────────────────────────────────────┐
 │ ≡ orca       │ Approvals          [Pending ▾]│ Restart sonarr                            │
 │              ├───────────────────────────────┤ Action   containers.restart               │
-│ …            │ ▸ Restart sonarr      52m     │ Target   sonarr on ct-2                   │
+│ …            │ ▸ Restart sonarr      52m     │ Target   sonarr on freyr                  │
 │              │   Remount /data       3h      │ Reason   health check failed ×5           │
 │              │                               │ Expires  13:31 (52m)                      │
 │              │                               │ Arguments                                 │
@@ -524,11 +524,11 @@ As a grant holder I can supply the input a fix requires so it can run. Reached f
 ┌──────────────────────────────────────┐
 │ ←  Fix mount path                    │
 ├──────────────────────────────────────┤
-│ storage · nas-2                      │
+│ storage · maple                      │
 │ Mount /data is missing its source.   │
 ├──────────────────────────────────────┤
 │ Fields declared by the fix:          │
-│ Source server [nas-1 ▾         ]     │
+│ Source server [willow ▾        ]     │
 │ Share         [data            ]     │
 │ Read-only     [ ]                    │
 ├──────────────────────────────────────┤
@@ -574,16 +574,16 @@ As any user I can see running and recently finished jobs my grants allow.
 │ [Running ▾] [All kinds ▾]            │
 ├──────────────────────────────────────┤
 │ ⟳ Backup media-db                    │
-│   nas-1 · step 3/5 · 4m              │
+│   willow · step 3/5 · 4m             │
 │   ███████████░░░░░░░  60%            │
 ├──────────────────────────────────────┤
 │ ⟳ Update plex plugin                 │
-│   node-6 · step 1/4 · 30s            │
+│   mimir · step 1/4 · 30s             │
 ├──────────────────────────────────────┤
 │ Recently finished                    │
-│ ✓ Library rescan     node-2 2h       │
-│ ✕ Backup media-db    nas-1 3h        │
-│ ↺ Remount /data      nas-2  5h       │
+│ ✓ Library rescan     thor   2h       │
+│ ✕ Backup media-db    willow 3h       │
+│ ↺ Remount /data      maple  5h       │
 │   (cancelled, rolled back)           │
 └──────────────────────────────────────┘
 ```
@@ -600,11 +600,11 @@ Widgets: table with row actions (with progress), form that runs actions (filters
 │              ├─────────────────────┬─────────┬──────────────┬──────────┬────────┬────────┤
 │              │ Job                 │ System  │ Progress     │ Started  │ By     │        │
 │              ├─────────────────────┼─────────┼──────────────┼──────────┼────────┼────────┤
-│              │ ⟳ Backup media-db   │ nas-1   │ ███░░ 3/5    │ 12:40    │ sched  │[Cancel]│
-│              │ ⟳ Update plex       │ node-6  │ █░░░░ 1/4    │ 12:44    │ dana   │[Cancel]│
-│              │ ✓ Library rescan    │ node-2  │ done         │ 10:41    │ alex   │        │
-│              │ ✕ Backup media-db   │ nas-1   │ failed 4/5   │ 09:40    │ sched  │        │
-│              │ ↺ Remount /data     │ nas-2   │ rolled back  │ 07:12    │ remed. │        │
+│              │ ⟳ Backup media-db   │ willow  │ ███░░ 3/5    │ 12:40    │ sched  │[Cancel]│
+│              │ ⟳ Update plex       │ mimir   │ █░░░░ 1/4    │ 12:44    │ dana   │[Cancel]│
+│              │ ✓ Library rescan    │ thor    │ done         │ 10:41    │ alex   │        │
+│              │ ✕ Backup media-db   │ willow  │ failed 4/5   │ 09:40    │ sched  │        │
+│              │ ↺ Remount /data     │ maple   │ rolled back  │ 07:12    │ remed. │        │
 └──────────────┴─────────────────────┴─────────┴──────────────┴──────────┴────────┴────────┘
 ```
 
@@ -641,7 +641,7 @@ As a job's grant holder I can follow step-by-step progress and cancel, rolling b
 ┌──────────────────────────────────────┐
 │ ←  Backup media-db         ⟳ live    │
 ├──────────────────────────────────────┤
-│ nas-1 · started 12:40 by schedule    │
+│ willow · started 12:40 by schedule   │
 │ ███████████░░░░░░░  step 3/5         │
 ├──────────────────────────────────────┤
 │ ✓ 1 Snapshot database        0:12    │
@@ -702,7 +702,7 @@ Widgets: status tiles (progress), table (steps), live log stream, form that runs
 
 ```text
 ┌──────────────┬───────────────────────────────────────────────────────────────────────────┐
-│ ≡ orca       │ ← Backup media-db · nas-1 · ⟳ live                             [Cancel]   │
+│ ≡ orca       │ ← Backup media-db · willow · ⟳ live                            [Cancel]   │
 │              ├──────────────────────────────────┬────────────────────────────────────────┤
 │ …            │ ███████████░░░░░░  3/5           │ Log                          ⟳ follow  │
 │              │ ✓ 1 Snapshot database    0:12    │ 12:44:02 uploaded 1.2/2.0 GB           │
@@ -736,13 +736,13 @@ As a security grant holder I can run scans, watch progress and triage findings.
 │ [Open ▾] [All severities ▾]          │
 ├──────────────────────────────────────┤
 │ ▲ HIGH  Port exposed to WAN          │
-│   node-6 · plex · new                │
+│   mimir · plex · new                 │
 ├──────────────────────────────────────┤
 │ ▲ HIGH  Outdated image with CVE      │
-│   ct-2 · lazylibrarian               │
+│   freyr · lazylibrarian              │
 ├──────────────────────────────────────┤
 │ ■ MED   Secret in env var            │
-│   node-2 · sonarr · acknowledged     │
+│   thor · sonarr · acknowledged       │
 └──────────────────────────────────────┘
 ```
 
@@ -755,8 +755,8 @@ Widgets: status tiles (summary), table with row actions, form that runs actions.
 │ ←  Scan                    ⟳ live    │
 │ Scope [All systems ▾]                │
 │ ████████░░░░░░░░  4/9 systems        │
-│ ✓ nas-1   ✓ nas-2  ✓ node-2 ✓ ct-2   │
-│ ⟳ node-6  ○ node-5 ○ …               │
+│ ✓ willow  ✓ maple  ✓ thor  ✓ freyr   │
+│ ⟳ mimir   ○ njord  ○ …               │
 │ Findings so far: 3                   │
 │ [Cancel]                             │
 └──────────────────────────────────────┘
@@ -771,7 +771,7 @@ Widgets: status tiles, table. A scan is a job; cancel and detail follow ops-08.
 │ ←  Port exposed to WAN               │
 ├──────────────────────────────────────┤
 │ Severity  HIGH                       │
-│ Target    plex on node-6             │
+│ Target    plex on mimir              │
 │ Found     08:00 by security plugin   │
 │ Evidence  32400/tcp reachable from   │
 │           outside the mesh           │
@@ -794,9 +794,9 @@ Widgets: status tiles, form that runs actions. Run fix follows ops-04 policy (au
 │              ├──────┬──────────────────────────────┬─────────┬──────────────┬────────────┤
 │ …            │ Sev  │ Finding                      │ System  │ Target       │ Status     │
 │              ├──────┼──────────────────────────────┼─────────┼──────────────┼────────────┤
-│              │ HIGH │ Port exposed to WAN          │ node-6  │ plex         │ open       │
-│              │ HIGH │ Outdated image with CVE      │ ct-2    │ lazylibrarian│ open       │
-│              │ MED  │ Secret in env var            │ node-2  │ sonarr       │ acked      │
+│              │ HIGH │ Port exposed to WAN          │ mimir   │ plex         │ open       │
+│              │ HIGH │ Outdated image with CVE      │ freyr   │ lazylibrarian│ open       │
+│              │ MED  │ Secret in env var            │ thor    │ sonarr       │ acked      │
 └──────────────┴──────┴──────────────────────────────┴─────────┴──────────────┴────────────┘
 ```
 

@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, an update is avai
 
 Scope: post-mvp · decided · Fleet-wide bulk update; single-system update is in MVP.
 
-Design: [UpdatePolicy](../../design/boards/UpdatePolicy.dc.html#roll-out-an-update)
+Design: [Dashboard](../../design/boards/Dashboard.dc.html#roll-out-an-update)
 
 Layouts: phone, a banner on top and the preview as stacked rows with the action bar pinned to the bottom · foldable, the same stacked rows at a wider measure · tablet, the preview as a table with a system's detail in a side sheet · desktop, the table with the detail sheet open beside it.
 

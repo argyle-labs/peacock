@@ -3,7 +3,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { missingContent } from '../journeys/compare.mjs';
-import { staleWireframes, svgState } from './wireframe.mjs';
 
 export const PATTERN = 1;
 export const platformNames = ['web', 'ios', 'android', 'macos', 'tui'];
@@ -125,8 +124,6 @@ export function storyGaps({
   manifest,
   exists,
   readJson,
-  wireframe = step => (exists(`docs/wireframes/${story}/${step}.txt`) ? 'fresh' : 'none'),
-  gates = {},
   content = {},
 }) {
   const errors = [];
@@ -136,9 +133,6 @@ export function storyGaps({
   const done = (manifest.done ?? []).includes(story);
   const dir = stage => `docs/journeys/${story}/${stage}`;
   for (const step of steps) {
-    const frame = wireframe(step);
-    if (frame === 'none') gap(mvp && gates.wireframes === 'fail', `${step}: no wireframe`);
-    else if (frame === 'stale') gap(true, `${step}: stale generated SVG`);
     for (const theme of manifest.themes)
       for (const viewport of manifest.designViewports) {
         const own = `${dir('design')}/${step}.${theme}.${viewport}.png`;
@@ -236,7 +230,6 @@ export function check({ inputs, repo }) {
   if (!existsSync(manifestFile)) return { errors: ['docs/journeys/platform.json is missing'], warnings };
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
   const steps = readJsonIn(inputs)('journeys/steps.json');
-  const gates = readJsonOr(inputs, 'journeys/gates.json', {});
   const retired = readJsonOr(inputs, 'journeys/retired.json', {});
   const stories = storyIdsIn(inputs).filter(story => !retired[story]);
   errors.push(
@@ -244,7 +237,7 @@ export function check({ inputs, repo }) {
   );
   errors.push(...stepProblems(steps).map(problem => `journeys/steps.json: ${problem}`));
   if (errors.length) return { errors, warnings };
-  const exists = file => existsSync(path.join(file.startsWith('docs/wireframes/') ? inputs : repo, file));
+  const exists = file => existsSync(path.join(repo, file));
   for (const story of stories) {
     const markdown = readFileSync(path.join(inputs, 'docs/stories', `${story}.md`), 'utf8');
     const platforms = parsePlatforms(markdown);
@@ -268,11 +261,6 @@ export function check({ inputs, repo }) {
       manifest,
       exists,
       readJson: readJsonIn(repo),
-      wireframe: step => {
-        const source = `docs/wireframes/${story}/${step}.txt`;
-        return existsSync(path.join(inputs, source)) ? svgState(inputs, source) : 'none';
-      },
-      gates,
       content: {
         must: Object.fromEntries(Object.entries(entry.content ?? {}).map(([step, value]) => [step, value.must])),
         aliases: entry.aliases,
@@ -331,9 +319,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   };
   const inputs = path.resolve(flag('inputs') ?? '.');
   if (process.argv[2] === 'stories') {
-    const problems = [...storyLineProblems(inputs), ...staleWireframes(inputs), ...storySurfaceProblems(inputs)];
+    const problems = [...storyLineProblems(inputs), ...storySurfaceProblems(inputs)];
     for (const problem of problems) console.error(`ERROR ${problem}`);
-    console.log(`story lines, wireframes and story-surface mappings: ${problems.length} problem(s)`);
+    console.log(`story lines and story-surface mappings: ${problems.length} problem(s)`);
     process.exit(problems.length ? 1 : 0);
   }
   if (process.argv[2] === 'history') {

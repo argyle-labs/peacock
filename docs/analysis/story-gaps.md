@@ -1,6 +1,6 @@
 # User story gap analysis
 
-Inputs: `docs/stories/**`, `docs/wireframes/*`, `ui/packages/app/openapi.json`, `ui/packages/app/src`.
+Inputs: `docs/stories/**`, `ui/packages/app/openapi.json`, `ui/packages/app/src`.
 "API, no story" = the spec supports it and no story covers it. "No API" = neither exists.
 
 ## Blocking
@@ -42,7 +42,7 @@ Inputs: `docs/stories/**`, `docs/wireframes/*`, `ui/packages/app/openapi.json`, 
 
 ### Storage
 - API, no story: mount create/edit/delete, shares + repair-permissions, replication, exports.
-- Unknown: storage-server failover API (nas-1/nas-2).
+- Unknown: storage-server failover API (willow/maple).
 
 ### Backup
 - API, no story: list/status, run now, `backup.check` checksum verify, restore with approval, sync.

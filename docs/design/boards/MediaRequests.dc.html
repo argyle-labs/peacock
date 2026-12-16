@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My services</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template data-dc><x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
+body{margin:0}
+a{color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.nav{display:flex;gap:6px;font-size:14px;font-weight:700;align-items:center}
+.nav span{padding:7px 14px;border-radius:10px;color:var(--text)}
+.nav .on{background:var(--surface-2);color: var(--text)}
+.sh{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;margin-bottom:12px}
+.sh small{font-size:13px;font-weight:700;color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(7,1fr);gap:16px}
+.poster{border-radius:14px;aspect-ratio:1/1;background:linear-gradient(160deg,var(--a),var(--b));position:relative;box-shadow:0 8px 20px rgba(0,0,0,.12);display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-size:14px;font-weight:800;color: var(--text);text-shadow:0 1px 6px rgba(0,0,0,.12)}
+.pt{font-size:13px;font-weight:700;margin-top:8px;color:var(--text)}
+.pm{font-size:12px;color:var(--muted);font-weight:500}
+.prog{position:absolute;left:10px;right:10px;bottom:6px;height:4px;border-radius:2px;background:var(--surface-2)}
+.prog i{display:block;height:100%;border-radius:2px;background:#fbbf24}
+.badge{position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--fg);text-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:12px;font-size:14.5px;font-weight:800}
+.res{display:flex;gap:16px;align-items:center;padding:12px;border-radius:14px;background:var(--surface-2)}
+.mini{width:54px;height:80px;border-radius:8px;background:linear-gradient(160deg,var(--a),var(--b));flex-shrink:0}
+.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--t);color:var(--tc)}
+</style>
+</helmet>
+<div style="width: 1672px; min-height: 1100px; display: flex; flex-direction: column; position: relative; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: visible">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); box-sizing: border-box">
+    <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 40px; max-width: 560px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; box-sizing: border-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="q" placeholder="Search" aria-label="Search" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
+      <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">/ or Ctrl K</span>
+    </label>
+    <div style="flex: 1"></div>
+    <button aria-label="Notifications, 3 unread" aria-expanded="false" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); position: relative">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
+      <span style="position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
+    </button>
+    <button aria-label="Theme: System. Switch to Light" title="Theme: System" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
+    <button aria-label="Account menu, Alex, Member" aria-haspopup="menu" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit">
+      <span style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">AL</span>
+      <span style="font-size: 13px">Alex</span>
+      <span style="font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 1px 6px">Member</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+  </header>
+  <div style="flex: 1; display: flex; min-height: 0">
+    <nav aria-label="Main" style="width: 232px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg><span>Home</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M10 9l5 3-5 3z"></path></svg><span>Media</span></a>
+      <a href="#" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--accent); background: var(--surface-2); font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"></path><path d="M12 8v4M10 10h4"></path></svg><span>Requests</span></a>
+      <div style="flex: 1"></div>
+      <button aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg></button>
+    </nav>
+    <main style="flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative">
+<div style="box-sizing: border-box; background: var(--bg); font-family: Inter, system-ui, sans-serif; color: var(--text); display: flex; flex-direction: column; position: relative">
+<div style="padding: 22px 40px; display: flex; align-items: center; gap: 16px">
+<span style="flex-grow: 1"></span>
+</div>
+<div style="padding: 0 40px 40px; display: flex; flex-direction: column; gap: 34px">
+<div>
+<div class="sh">Your services <small>where you watch, read and listen</small></div>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--surface-2)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-plex.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: var(--surface); padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Plex</div><div class="pm">Movies · TV · Music</div></div></div><span class="tag" style="--t:var(--surface-2);--tc:var(--ok); align-self: flex-start">✓ You have access</span><span class="btn" style="background: var(--surface-2); color: var(--text); padding: 9px">How to watch ›</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--surface-2)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-jellyfin.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: var(--surface); padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Jellyfin</div><div class="pm">Movies · TV</div></div></div><span class="tag" style="--t:var(--surface-2);--tc:var(--ok); align-self: flex-start">✓ You have access</span><span class="btn" style="background: var(--surface-2); color: var(--text); padding: 9px">How to watch ›</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--surface-2)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-audiobookshelf.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: var(--surface); padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Audiobookshelf</div><div class="pm">Audiobooks · podcasts</div></div></div><span class="tag" style="--t:var(--surface-2);--tc:var(--warn); align-self: flex-start">Requested · waiting for admin</span><span class="btn" style="background: var(--surface-2); color: var(--muted); padding: 9px">Cancel request</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--surface-2)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-komga.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: var(--surface); padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Komga</div><div class="pm">Comics · manga</div></div></div><span class="tag" style="--t:var(--surface-2);--tc:var(--muted); align-self: flex-start">No account yet</span><span class="btn" style="background: var(--accent); color: var(--text); padding: 9px">Request access</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--surface-2)"><div style="display: flex; align-items: center; gap: 10px"><img src="icon-calibre-web.svg" alt="" style="width: 34px; height: 34px; border-radius: 7px; background: var(--surface); padding: 2px; object-fit: contain; flex-shrink: 0"><div><div style="font-size: 15px; font-weight: 800">Calibre-Web</div><div class="pm">Ebooks</div></div></div><span class="tag" style="--t:var(--surface-2);--tc:var(--muted); align-self: flex-start">No account yet</span><span class="btn" style="background: var(--accent); color: var(--text); padding: 9px">Request access</span></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 3fr 2fr; gap: 20px">
+<div style="background: var(--surface-2); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 0 0 1.5px rgba(165,180,252,.25)">
+<div style="display: flex; align-items: center; gap: 10px"><img src="icon-plex.svg" alt="" style="width: 28px; height: 28px; border-radius: 7px; background: var(--surface); padding: 2px; object-fit: contain; flex-shrink: 0"><div style="font-size: 16px; font-weight: 800">How to watch on Plex</div><span style="flex-grow: 1"></span><span class="pm">TV · Phone · Web · Car</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13.5px; font-weight: 600; color: var(--text)">
+<div style="background: var(--surface-2); border-radius: 12px; padding: 12px"><b style="color: #fbbf24">1</b> Install the Plex app on your TV, phone or computer</div>
+<div style="background: var(--surface-2); border-radius: 12px; padding: 12px"><b style="color: #fbbf24">2</b> Sign in as <b>sam@…</b> (the invite we sent)</div>
+<div style="background: var(--surface-2); border-radius: 12px; padding: 12px"><b style="color: #fbbf24">3</b> Pick the <b>Home</b> server. Movies, TV and Music appear</div>
+</div>
+<div style="display: flex; gap: 8px"><span class="btn" style="background: var(--accent); color: var(--text); padding: 10px 16px">Open Plex in browser ↗</span><span class="btn" style="background: var(--surface-2); color: var(--text); padding: 10px 16px">Resend invite</span><span class="btn" style="background: var(--surface-2); color: var(--text); padding: 10px 16px">It isn't working</span></div>
+</div>
+<div style="background: var(--surface-2); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 16px; font-weight: 800">Want something we don't have?</div>
+<div class="pm" style="font-size: 13.5px">Ask for a whole kind of media to be added. An admin is notified and sets it up.</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span class="tag" style="--t:var(--surface-2);--tc:var(--ok); padding: 7px 12px; font-size: 12.5px">✓ Movies</span><span class="tag" style="--t:var(--surface-2);--tc:var(--ok); padding: 7px 12px; font-size: 12.5px">✓ TV</span><span class="tag" style="--t:var(--surface-2);--tc:var(--ok); padding: 7px 12px; font-size: 12.5px">✓ Music</span>
+<span class="tag" style="--t:var(--surface-2);--tc:var(--warn); padding: 7px 12px; font-size: 12.5px">⏳ Audiobooks</span>
+<span class="btn" style="background: var(--accent); color: var(--text); padding: 7px 12px; font-size: 12.5px">＋ Comics</span><span class="btn" style="background: var(--accent); color: var(--text); padding: 7px 12px; font-size: 12.5px">＋ Ebooks</span>
+</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+<div style="background: var(--surface-2); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 16px; font-weight: 800">My requests</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">Shōgun<span class="tag" style="--t:var(--surface-2);--tc:var(--warn)">Waiting for admin</span><span style="flex-grow: 1"></span><span class="pm">asked 5 min ago</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">Past Lives<span class="tag" style="--t:var(--surface-2);--tc:var(--ok)">Available ▶</span><span style="flex-grow: 1"></span><span class="pm">approved yesterday</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">The Brutalist<span class="tag" style="--t:var(--text);--tc:var(--text)">Downloading · 62%</span><span style="flex-grow: 1"></span><span class="pm">approved today</span></div>
+</div>
+<div style="background: linear-gradient(135deg,rgba(236,72,153,.25),rgba(139,92,246,.25)); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: inset 0 0 0 1.5px rgba(236,72,153,.35)">
+<div style="font-size: 16px; font-weight: 800">How requests work</div>
+<div style="font-size: 14px; color: var(--text); font-weight: 500; line-height: 1.5">Search for anything. If it isn't here, press Request. An admin gets a notification, approves it, and it's fetched into the library. You're notified when it's ready to play.</div>
+</div>
+</div>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc></template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1672,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

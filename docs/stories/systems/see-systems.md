@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, systems are joine
 
 Scope: mvp · decided · Fleet, system, service and container health with state in one tree.
 
-Design: [Workloads](../../design/boards/Workloads.dc.html#see-systems)
+Design: [Topology](../../design/boards/Topology.dc.html#see-systems)
 
 ## Acceptance criteria
 

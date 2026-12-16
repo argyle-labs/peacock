@@ -1,9 +1,0 @@
-+--------------------------------------+
-| < Systems                            |
-| ct-2   lxc  (◐) restarting           |
-|--------------------------------------|
-| Restarting orca on ct-2 via node-1   |
-| 1. (●) reach ct-2 through node-1     |
-| 2. (◐) start orca-daemon             |
-| 3. ( ) wait for daemon to report up  |
-+--------------------------------------+

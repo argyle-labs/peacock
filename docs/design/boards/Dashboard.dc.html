@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<template data-dc><x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
+body{margin:0}
+a{color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tree,.tree .kids{display:flex;justify-content:center;padding:0;margin:0}
+.tree .kids{padding-top:24px;position:relative}
+.item{display:flex;flex-direction:column;align-items:center;position:relative;padding:24px 7px 0}
+.item::before,.item::after{content:"";position:absolute;top:0;right:50%;width:50%;height:24px;border-top:2px solid var(--border)}
+.item::after{right:auto;left:50%;border-left:2px solid var(--border)}
+.item:only-child::before,.item:only-child::after{display:none}
+.item:only-child{padding-top:0}
+.item:first-child::before,.item:last-child::after{border:0 none}
+.item:last-child::before{border-right:2px solid var(--border);border-radius:0 8px 0 0}
+.item:first-child::after{border-radius:8px 0 0 0}
+.kids::before{content:"";position:absolute;top:0;left:50%;height:24px;border-left:2px solid var(--border)}
+.root>.item{padding-top:0}
+.root>.item::before,.root>.item::after{display:none}
+.node{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:12px;background:var(--surface);font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(30,27,75,.08),0 0 0 1.5px var(--c,var(--border));border-left:5px solid var(--c,var(--accent))}
+.net{background:var(--accent);color: var(--on-accent);border:0;box-shadow:0 4px 14px rgba(79,70,229,.35);padding:9px 16px;font-size:14px}
+.sw{--c:var(--accent);background:var(--surface-2);color:var(--accent)}
+.pve{--c:var(--accent)}
+.sto{--c:var(--warn)}
+.ws{--c:var(--accent)}
+.lxc{--c:var(--ok)}
+.vm{--c:var(--err)}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--ok);box-shadow:0 0 0 3px var(--surface-2);flex-shrink:0}
+.warn{background:var(--warn);box-shadow:0 0 0 3px var(--surface-2)}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--t,var(--surface-2));color:var(--tc,var(--accent))}
+.more{font-size:12px;font-weight:700;color: var(--on-accent);background:var(--c,var(--accent));padding:2px 8px;border-radius:999px}
+.cluster{border:2px dashed #67e8f9;border-radius:16px;padding:10px 10px 14px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,var(--surface-2),#f0f9ff)}
+.ctitle{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.03em;margin-bottom:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:11px;font-size:14px;font-weight:700}
+.primary{background:var(--accent);color: var(--on-accent);box-shadow:0 4px 12px rgba(79,70,229,.3)}
+.ghost{background:var(--surface-2);color:var(--accent)}
+.lg{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.rc{background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 0 0 1.5px var(--surface-2);display:flex;flex-direction:column;gap:8px}
+.rh{display:flex;align-items:baseline;gap:10px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--accent)}
+.rh span{font-size:15px;font-weight:800;color:var(--text);letter-spacing:0}
+.sb{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.sb i{display:block;background:var(--c)}
+.rl{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:var(--muted)}
+.mini{display:flex;gap:2px;margin-left:2px}
+.mini b{width:4px;height:14px;border-radius:2px;background:var(--surface-2);position:relative;overflow:hidden}
+.mini b::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--v);background:var(--c)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes flow{from{background-position:0 0}to{background-position:28px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--err);letter-spacing:.06em}
+.live::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--err);animation:pulse 1.4s infinite}
+.gear{display:inline-block;animation:spin 2s linear infinite}
+.ms{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mc{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:700}
+.mc small{font-size:11.5px;font-weight:600;color:var(--muted)}
+.mode{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;color: var(--on-accent);background:var(--m);align-self:flex-start}
+.prog{height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--m) 0 14px,color-mix(in srgb,var(--m) 70%,var(--surface)) 14px 28px);background-size:28px 100%;animation:flow .8s linear infinite}
+.sw2{width:12px;height:12px;border-radius:4px;background:var(--c)}
+@keyframes zoomin{0%,12%{transform:scale(.55);opacity:.6}40%,88%{transform:scale(1);opacity:1}100%{transform:scale(.55);opacity:.6}}
+@keyframes grow{0%,18%{opacity:0;transform:translateY(-14px) scale(.4)}45%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px) scale(.4)}}
+@keyframes ring{0%,10%{box-shadow:0 0 0 0 rgba(8,145,178,.6),0 0 0 1.5px var(--c)}25%{box-shadow:0 0 0 12px rgba(8,145,178,0),0 0 0 1.5px var(--c)}100%{box-shadow:0 0 0 0 rgba(8,145,178,0),0 0 0 1.5px var(--c)}}
+.zoomstage{transform-origin:50% 0;animation:zoomin 5s cubic-bezier(.2,.8,.2,1) infinite}
+.zoomstage .kids>.item{animation:grow 5s cubic-bezier(.2,.8,.2,1) infinite}
+.zoomstage .kids>.item:nth-child(2){animation-delay:.06s}
+.zoomstage .kids>.item:nth-child(3){animation-delay:.12s}
+.zoomstage .kids>.item:nth-child(4){animation-delay:.18s}
+.zoomstage .kids>.item:nth-child(5){animation-delay:.24s}
+.zoomstage>.item>.node{animation:ring 5s ease-out infinite}
+.ico{width:20px;height:20px;border-radius:5px;object-fit:contain;flex-shrink:0;vertical-align:middle}
+</style>
+</helmet>
+<a id="roll-out-an-update"></a>
+<div style="width: 1672px; min-height: 760px; display: flex; flex-direction: column; position: relative; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: visible">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); box-sizing: border-box">
+    <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 40px; max-width: 560px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; box-sizing: border-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="q" placeholder="Search" aria-label="Search" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
+      <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">/ or Ctrl K</span>
+    </label>
+    <div style="flex: 1"></div>
+    <button aria-label="Notifications, 3 unread" aria-expanded="false" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); position: relative">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
+      <span style="position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
+    </button>
+    <button aria-label="Privacy mode" aria-pressed="false" title="Privacy mode" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+    <button aria-label="Theme: System. Switch to Light" title="Theme: System" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
+    <button aria-label="Account menu, Alex, Admin" aria-haspopup="menu" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit">
+      <span style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">AL</span>
+      <span style="font-size: 13px">Alex</span>
+      <span style="font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 1px 6px">Admin</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+  </header>
+  <div style="flex: 1; display: flex; min-height: 0">
+    <nav aria-label="Main" style="width: 232px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg><span>Home</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M10 9l5 3-5 3z"></path></svg><span>Media</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"></path><path d="M12 8v4M10 10h4"></path></svg><span>Requests</span></a>
+      <a href="#" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--accent); background: var(--surface-2); font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg><span>Dashboard</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle><path d="M12 7v5M12 12l-6 5M12 12l6 5"></path></svg><span>Topology</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"></path></svg><span>Network</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1"></rect><rect x="3" y="13" width="18" height="7" rx="1"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg><span>Systems</span></a>
+      <div style="flex: 1"></div>
+      <button aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg></button>
+    </nav>
+    <main style="flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative">
+<div style="box-sizing: border-box; padding: 28px 40px; background: var(--surface-2); font-family: Inter, system-ui, sans-serif; color: var(--text); display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; align-items: center; gap: 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em">Dashboard</h1>
+<span class="tag" style="--t:var(--surface-2)">9 machines</span><span class="tag" style="--t:var(--surface-2);--tc:var(--ok)">22 guests</span><span class="tag" style="--t:var(--surface-2);--tc:var(--accent)">64 containers</span>
+<div style="flex-grow: 1"></div>
+<span class="btn ghost">Expand all</span>
+<span class="btn primary">＋ Add system</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; background: linear-gradient(90deg,var(--warn),#f97316); color: var(--on-accent); font-size: 14px; box-shadow: 0 4px 14px rgba(249,115,22,.3)">
+<span style="font-weight: 800">⚠ 3 stopped</span><span style="font-weight: 500"><img src="icon-sonarr.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">sonarr on arr-1 · <img src="icon-pbs.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">pbs on nas-1 · <img src="icon-ollama.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">ollama on nas-1</span>
+<span style="flex-grow: 1"></span><span class="btn" style="background: var(--surface); color: var(--warn); padding: 6px 12px; font-size: 13px">Review</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px">
+<div class="rc"><div class="rh">CPU<span>212 cores · 18% busy</span></div><div class="sb"><i style="flex: 64; --c:var(--accent)"></i><i style="flex: 32; --c:var(--accent)"></i><i style="flex: 24; --c:#22d3ee"></i><i style="flex: 32; --c:var(--warn)"></i><i style="flex: 24; --c:var(--accent)"></i><i style="flex: 36; --c:#60a5fa"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-2 64</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-3 32</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-1 24</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">nas-1 32</span><span><img src="icon-penguin.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">workstation-1 24</span><span>+2</span></div></div>
+<div class="rc"><div class="rh">MEMORY<span>312 of 768 GB used</span></div><div class="sb"><i style="flex: 128; --c:var(--accent)"></i><i style="flex: 64; --c:var(--accent)"></i><i style="flex: 64; --c:#22d3ee"></i><i style="flex: 256; --c:var(--warn)"></i><i style="flex: 128; --c:var(--accent)"></i><i style="flex: 128; --c:#60a5fa"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-2 128</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-3 64</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-1 64</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">nas-1 256</span><span><img src="icon-penguin.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">workstation-1 128</span><span>+2</span></div></div>
+<div class="rc"><div class="rh">DISKS<span>23 disks · 61 of 118 TB · <b style="color: var(--warn)">1 warning</b></span></div><div class="sb"><i style="flex: 4; --c:var(--accent)"></i><i style="flex: 2; --c:var(--accent)"></i><i style="flex: 5; --c:#22d3ee"></i><i style="flex: 40; --c:var(--warn)"></i><i style="flex: 16; --c:var(--warn)"></i><i style="flex: 6; --c:var(--accent)"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-2 4</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-3 2</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-1 5</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">nas-1 40</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">nas-2 16</span><span>+3</span></div></div>
+</div>
+<div style="background: var(--surface); border-radius: 16px; padding: 14px 16px; box-shadow: 0 0 0 1.5px var(--surface-2); display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--warn)">MEDIA NOW <span class="live">LIVE</span>
+<span class="tag" style="--t:var(--surface-2);--tc:var(--err)"><span class="gear">⚙</span> 2 transcoding</span><span class="tag" style="--t:var(--surface-2);--tc:var(--ok)">2 direct play</span><span class="tag" style="--t:var(--surface-2);--tc:var(--text)">1 direct stream</span>
+<span style="flex-grow: 1"></span><span style="font-weight: 600; letter-spacing: 0; color: var(--muted)">41 Mbps out · media-1 iGPU 38% · jellyfin CPU 64%</span></div>
+<div class="ms">
+<div class="mc" style="--m:var(--err)"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">TRANSCODE · PLEX</span></span>Dune: Part Two<small>alex · Living room TV · 4K→1080p hw</small><div class="prog"><i style="width: 43%"></i></div></div>
+<div class="mc" style="--m:var(--err)"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-jellyfin.svg" alt=""><span class="mode">TRANSCODE · JELLYFIN</span></span>The Bear S3E2<small>kim · phone · 1080p→720p sw</small><div class="prog"><i style="width: 61%"></i></div></div>
+<div class="mc" style="--m:var(--ok)"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">DIRECT PLAY · PLEX</span></span>Severance S2E4<small>sam · iPad</small><div class="prog"><i style="width: 44%"></i></div></div>
+<div class="mc" style="--m:var(--ok)"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-jellyfin.svg" alt=""><span class="mode">DIRECT PLAY · JELLYFIN</span></span>Arrival<small>lee · Apple TV</small><div class="prog"><i style="width: 12%"></i></div></div>
+<div class="mc" style="--m:var(--accent)"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">DIRECT STREAM · PLEX</span></span>Blue Train<small>jo · Kitchen speaker</small><div class="prog"><i style="width: 30%"></i></div></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+<div style="border-radius: 16px; padding: 14px 18px; background: var(--accent); color: var(--on-accent); display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; font-weight: 800; font-size: 15px">⬆ 4 updates across 3 systems<span style="flex-grow: 1"></span><span class="btn" style="background: var(--surface); color: var(--accent); padding: 7px 14px">Update all</span></div><div style="font-size: 13px; font-weight: 600; opacity: .9"><img src="icon-proxmox.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-1 2 · <img src="icon-unraid.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">nas-1 1 · <img src="icon-docker.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">docker-1 1</div></div>
+<div style="border-radius: 16px; padding: 14px 18px; background: var(--surface); box-shadow: 0 0 0 1.5px var(--surface-2); display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; font-weight: 800; font-size: 15px; color: var(--err)">✗ 1 backup failed<span style="flex-grow: 1"></span><span class="btn" style="background: var(--surface-2); color: var(--err); padding: 7px 14px">Run now</span></div><div style="font-size: 13px; font-weight: 600; color: var(--muted)"><img src="icon-proxmox.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">node-1 → <img src="icon-s3.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: var(--surface); border-radius: 4px">offsite bucket · 14 others ✓ in the last 24h</div></div>
+</div>
+<div style="background: var(--surface); border-radius: 16px; padding: 14px 18px; box-shadow: 0 0 0 1.5px var(--surface-2); display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700">🔔 Requests<span class="tag" style="--t:var(--surface-2);--tc:var(--warn)">5 waiting</span><span style="font-weight: 500; color: var(--muted)">sam: Shōgun · kim: Past Lives · lee: Dune Messiah · <b style="color: var(--accent)">sam: Audiobookshelf account</b> · <b style="color: var(--accent)">kim: add Comics</b></span><span style="flex-grow: 1"></span><span class="btn primary" style="padding: 7px 14px">Review</span></div>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc></template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1672,"height":760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

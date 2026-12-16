@@ -97,7 +97,7 @@
   },
   {
     "role": "button",
-    "text": "node-1",
+    "text": "frigg",
     "x": 36,
     "y": 232,
     "width": 27,
@@ -153,7 +153,7 @@
   },
   {
     "role": "button",
-    "text": "node-2",
+    "text": "thor",
     "x": 36,
     "y": 287,
     "width": 23,
@@ -201,7 +201,7 @@
   },
   {
     "role": "button",
-    "text": "node-4",
+    "text": "loki",
     "x": 36,
     "y": 333,
     "width": 20,
@@ -249,7 +249,7 @@
   },
   {
     "role": "text",
-    "text": "ct-2",
+    "text": "freyr",
     "x": 36,
     "y": 378,
     "width": 27,

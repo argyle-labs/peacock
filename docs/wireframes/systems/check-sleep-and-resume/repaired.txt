@@ -1,9 +1,0 @@
-+--------------------------------------+
-| < Systems                [Actions v] |
-| node-3 workstation (●) up            |
-|--------------------------------------|
-| (●) Display restored on node-3       |
-| DP-1   144 Hz · HDR on               |
-| Checked 07:51                        |
-| Audit record                         |
-+--------------------------------------+

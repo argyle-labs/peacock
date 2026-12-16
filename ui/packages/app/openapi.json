@@ -339,8 +339,11 @@
       "ArmReport": {
         "properties": {
           "enabled": {
-            "description": "The mode now in effect, read back from the kernel.",
-            "type": "string"
+            "description": "The mode now in effect, read back from the kernel; null when unreadable.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "iface": {
             "type": "string"
@@ -366,12 +369,18 @@
               "string",
               "null"
             ]
+          },
+          "readError": {
+            "description": "Why the mode could not be read back.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "iface",
-          "mac",
-          "enabled"
+          "mac"
         ],
         "type": "object"
       },
@@ -6254,7 +6263,7 @@
             ]
           },
           "wakeOn": {
-            "description": "ethtool Wake-on letters in effect: `g` magic packet, `d` disabled.",
+            "description": "Wake-on letters in effect: `g` magic packet, `d` disabled.",
             "type": [
               "string",
               "null"
@@ -6269,8 +6278,11 @@
       "NicWol": {
         "properties": {
           "enabled": {
-            "description": "ethtool letters: `g` magic packet, `d` disabled.",
-            "type": "string"
+            "description": "ethtool letters: `g` magic packet, `d` disabled; null when unreadable.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "iface": {
             "type": "string"
@@ -6282,15 +6294,23 @@
             "description": "Only magic packets wake it; stray traffic cannot.",
             "type": "boolean"
           },
+          "readError": {
+            "description": "Why the modes could not be read.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "supported": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "iface",
           "mac",
-          "enabled",
-          "supported",
           "magicOnly"
         ],
         "type": "object"
@@ -10499,6 +10519,15 @@
       "SystemInfoReport": {
         "description": "Cross-platform OS / hardware / process / network snapshot. Every field is optional so the same shape works on macOS, Linux, and (eventually) Windows — a collector failure leaves the field `None` rather than breaking the whole report.",
         "properties": {
+          "amdGpuDeviceGids": {
+            "description": "Host GIDs owning `/dev/kfd` and `/dev/dri/renderD*`, for AMD ROCm container `group_add`. Numeric because containers resolve group names against the image's `/etc/group`.",
+            "items": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "arch": {
             "type": [
               "string",
@@ -11969,7 +11998,7 @@
       "name": "LicenseRef-PolyForm-Strict-1.0.0"
     },
     "title": "orca API",
-    "version": "0.2.9-rc.1"
+    "version": "0.2.9-rc.3"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
@@ -38895,6 +38924,13 @@
           "content": {
             "application/json": {
               "schema": {
+                "properties": {
+                  "force": {
+                    "default": false,
+                    "description": "Sleep even when no member could wake this system.",
+                    "type": "boolean"
+                  }
+                },
                 "title": "PowerSleepArgs",
                 "type": "object"
               }
@@ -38913,6 +38949,20 @@
                         "$ref": "#/components/schemas/AnnounceResult"
                       },
                       "type": "array"
+                    },
+                    "noWakePath": {
+                      "description": "Why no member can wake this system; set only when `force` slept anyway.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "unreadableNics": {
+                      "description": "NICs left out of the wake target because their mode is unreadable.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -39023,6 +39073,13 @@
                         "$ref": "#/components/schemas/NicWol"
                       },
                       "type": "array"
+                    },
+                    "wolUnreadableReason": {
+                      "description": "Interfaces whose mode is unknown, which is not the same as unarmed; null when every mode was read.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [

@@ -119,9 +119,9 @@ export type ApiTokenSummary = {
 
 export type ArmReport = {
   /**
-   * The mode now in effect, read back from the kernel.
+   * The mode now in effect, read back from the kernel; null when unreadable.
    */
-  enabled: string;
+  enabled?: string | null;
   iface: string;
   liveError?: string | null;
   mac: string;
@@ -130,6 +130,10 @@ export type ArmReport = {
    * `systemd-link` once the `.link` file names this NIC.
    */
   persistedBy?: string | null;
+  /**
+   * Why the mode could not be read back.
+   */
+  readError?: string | null;
 };
 
 export type AsleepSystem = {
@@ -2409,23 +2413,27 @@ export type NicWake = {
   iface: string;
   supportsWakeOn?: string | null;
   /**
-   * ethtool Wake-on letters in effect: `g` magic packet, `d` disabled.
+   * Wake-on letters in effect: `g` magic packet, `d` disabled.
    */
   wakeOn?: string | null;
 };
 
 export type NicWol = {
   /**
-   * ethtool letters: `g` magic packet, `d` disabled.
+   * ethtool letters: `g` magic packet, `d` disabled; null when unreadable.
    */
-  enabled: string;
+  enabled?: string | null;
   iface: string;
   mac: string;
   /**
    * Only magic packets wake it; stray traffic cannot.
    */
   magicOnly: boolean;
-  supported: string;
+  /**
+   * Why the modes could not be read.
+   */
+  readError?: string | null;
+  supported?: string | null;
 };
 
 /**
@@ -4083,6 +4091,10 @@ export type SystemHistoryPoint = {
  * Cross-platform OS / hardware / process / network snapshot. Every field is optional so the same shape works on macOS, Linux, and (eventually) Windows — a collector failure leaves the field `None` rather than breaking the whole report.
  */
 export type SystemInfoReport = {
+  /**
+   * Host GIDs owning `/dev/kfd` and `/dev/dri/renderD*`, for AMD ROCm container `group_add`. Numeric because containers resolve group names against the image's `/etc/group`.
+   */
+  amdGpuDeviceGids?: Array<number>;
   arch?: string | null;
   bootTimeUnix?: number | null;
   /**
@@ -16573,7 +16585,10 @@ export type SystemPowerSleepData = {
    * PowerSleepArgs
    */
   body: {
-    [key: string]: unknown;
+    /**
+     * Sleep even when no member could wake this system.
+     */
+    force?: boolean;
   };
   path?: never;
   query?: {
@@ -16610,6 +16625,14 @@ export type SystemPowerSleepResponses = {
    */
   200: {
     announcedTo: Array<AnnounceResult>;
+    /**
+     * Why no member can wake this system; set only when `force` slept anyway.
+     */
+    noWakePath?: string | null;
+    /**
+     * NICs left out of the wake target because their mode is unreadable.
+     */
+    unreadableNics?: string | null;
   };
 };
 
@@ -16662,6 +16685,10 @@ export type SystemPowerStatusResponses = {
      * Wake-on-LAN mode of each wired interface.
      */
     wol: Array<NicWol>;
+    /**
+     * Interfaces whose mode is unknown, which is not the same as unarmed; null when every mode was read.
+     */
+    wolUnreadableReason?: string | null;
   };
 };
 

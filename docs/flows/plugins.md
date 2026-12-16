@@ -1,6 +1,6 @@
-# Plugins & updates — wireframes
+# Plugins & updates — flow spec
 
-Low-fidelity wireframes for area `plugins` in [INDEX.md](INDEX.md). Phone frame first (~40 cols), desktop (~90 cols) where layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them. Every control is grant-gated: a control the viewer lacks the grant for is hidden or disabled per the widget's rule.
+Flow spec for area `plugins` in [INDEX.md](INDEX.md). Phone frame first (~40 cols), desktop (~90 cols) where layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them. Every control is grant-gated: a control the viewer lacks the grant for is hidden or disabled per the widget's rule.
 
 Intent names are written as `domain.verb`. `system.update`, `system.update.status` and `break_lock` exist in orca; the other names describe the operation and are confirmed against orca's API before build (see Open questions).
 
@@ -305,10 +305,10 @@ Widgets: status tiles (source trust), grouped list sections (permissions, access
 |                           |                            |  registers "media player"      |
 |------------------------------------------------------------------------------------------|
 | Target machines                                                                          |
-|  [x] ct-1     docker   online                                                            |
-|  [ ] node-2   docker   online                                                            |
-|  [-] node-1   proxmox  not supported by this plugin                                      |
-|  [-] node-4   docker   offline (last seen 2h)                                            |
+|  [x] baldur   docker   online                                                            |
+|  [ ] thor     docker   online                                                            |
+|  [-] frigg    proxmox  not supported by this plugin                                      |
+|  [-] loki     docker   offline (last seen 2h)                                            |
 |                                                                   [Cancel] [Install]    |
 +------------------------------------------------------------------------------------------+
 ```
@@ -320,11 +320,11 @@ Desktop merges review and machine pick into one screen.
 +--------------------------------------+
 | [<] Install Jellyfin — machines      |
 |--------------------------------------|
-| [x] ct-1     docker   online         |
-| [ ] node-2   docker   online         |
-| [-] node-1   not supported           |
-| [-] node-4   offline                 |
-| [-] node-6   no install grant here   |
+| [x] baldur   docker   online         |
+| [ ] thor     docker   online         |
+| [-] frigg    not supported           |
+| [-] loki     offline                 |
+| [-] mimir    no install grant here   |
 |--------------------------------------|
 |                [Back] [Install (1)]  |
 +--------------------------------------+
@@ -341,7 +341,7 @@ Same sheet as 02-d.
 +--------------------------------------+
 | [<] Installing Jellyfin              |
 |--------------------------------------|
-| ct-1                                 |
+| baldur                               |
 |  [✓] Verify signature                |
 |  [✓] Pull image                      |
 |  [>] Start container       ...       |
@@ -359,7 +359,7 @@ Widgets: job progress (step list, live), action button.
 +--------------------------------------+
 | [<] Install Jellyfin                 |
 |--------------------------------------|
-| x Install failed on ct-1:            |
+| x Install failed on baldur:          |
 |   container exited (code 1)          |
 | Rolled back: image removed, route    |
 | not added. Machine at prior state.   |
@@ -374,7 +374,7 @@ Widgets: status tile (result), live log stream link.
 ```text
 +--------------------------------------+
 | [<] Install Jellyfin                 |
-| ! Jellyfin on ct-1 is being edited   |
+| ! Jellyfin on baldur is being edited |
 |   by alex. You can't start a change  |
 |   until they finish.                 |
 |                            [Close]   |
@@ -396,14 +396,14 @@ Widgets: status tile (lock).
 | [<] Uninstall Proxmox                |
 |--------------------------------------|
 | Machines                             |
-| [x] node-1                           |
-| [ ] node-3                           |
-| [ ] node-7                           |
+| [x] frigg                            |
+| [ ] odin                             |
+| [ ] tyr                              |
 |--------------------------------------|
-| IMPACT on node-1 (preview)           |
+| IMPACT on frigg (preview)            |
 |  - widgets on 2 dashboards stop      |
 |    receiving data                    |
-|  - "hypervisor" generic loses node-1 |
+|  - "hypervisor" generic loses frigg  |
 |  - 4 VMs/LXCs stop being managed     |
 |    (they keep running)               |
 |--------------------------------------|
@@ -416,7 +416,7 @@ Widgets: form (multi-select), status tiles / list (impact from a dry-run).
 
 ```text
 +--------------------------------------+
-|  Uninstall Proxmox from node-1?      |
+|  Uninstall Proxmox from frigg?       |
 |  The impact above will apply.        |
 |                                      |
 |         [Cancel] [Uninstall]         |
@@ -429,7 +429,7 @@ Widgets: confirmation dialog. Step-up sheet (02-d) follows if the plugin marks u
 ```text
 +--------------------------------------+
 | [<] Uninstalling Proxmox             |
-|  node-1 [✓] Stop plugin              |
+|  frigg  [✓] Stop plugin              |
 |         [>] Remove registrations ... |
 |         [ ] Remove files             |
 |                 [Cancel and roll back]|
@@ -469,7 +469,7 @@ Widgets: select (scope), table with row actions.
 
 ```text
 +--------------------------------------+
-| [<] Proxmox on node-1                |
+| [<] Proxmox on frigg                 |
 |--------------------------------------|
 | Effective   notify-and-approve       |
 | Comes from  plugin: Proxmox          |
@@ -490,7 +490,7 @@ Widgets: status tiles (effective value, source), form.
 +------------------------------------------------------------------------------------------+
 | [<] Update policy                   Channel: [stable v]        Default: manual           |
 |------------------------------------------------------------------------------------------|
-|              | (plugin)       | node-1         | node-3         | ct-1                   |
+|              | (plugin)       | frigg          | odin           | baldur                 |
 | (system)     |       -        | manual         | automatic •    | manual                 |
 | Proxmox      | notify •       | automatic •    | notify  ↑      | -                      |
 | Caddy        | manual ↑       | -              | -              | manual ↑               |
@@ -531,9 +531,9 @@ Widgets: status tile (lock), table read-only.
 | Target: [Proxmox v] [All machines v] |
 |--------------------------------------|
 | PREVIEW (dry run)                    |
-| node-1  1.4 -> 1.5   ready           |
-| node-3  1.4 -> 1.5   ready           |
-| node-7  1.4 -> 1.5   unreachable     |
+| frigg   1.4 -> 1.5   ready           |
+| odin    1.4 -> 1.5   ready           |
+| tyr     1.4 -> 1.5   unreachable     |
 |   last seen 3h; will be skipped      |
 |--------------------------------------|
 | Changes in 1.5                       |
@@ -551,9 +551,9 @@ Widgets: select (target), table (per-machine preview), text block (release notes
 | [<] Update     Target [Proxmox v]  Machines [All v]  Channel: stable                     |
 |------------------------------------------------------------------------------------------|
 | Machine  Current  Target  Status        | Changes in 1.5                                 |
-| node-1   1.4      1.5     ready         |  (release notes from plugin)                   |
-| node-3   1.4      1.5     ready         |                                                |
-| node-7   1.4      1.5     unreachable   |                                                |
+| frigg    1.4      1.5     ready         |  (release notes from plugin)                   |
+| odin     1.4      1.5     ready         |                                                |
+| tyr      1.4      1.5     unreachable   |                                                |
 |                                         |                                                |
 |                                                              [Cancel] [Apply to 2]       |
 +------------------------------------------------------------------------------------------+
@@ -578,9 +578,9 @@ Widgets: status tile (lock), actions. Break lock shows a confirm and, if marked 
 +--------------------------------------+
 | [<] Updating Proxmox -> 1.5          |
 |--------------------------------------|
-| node-1 [✓] done                      |
-| node-3 [>] restarting ...            |
-| node-7 [-] skipped: unreachable      |
+| frigg  [✓] done                      |
+| odin   [>] restarting ...            |
+| tyr    [-] skipped: unreachable      |
 |--------------------------------------|
 | ▓▓▓▓▓▓▓▓░░░░░░  1 of 2               |
 |                 [Cancel and roll back]|
@@ -593,9 +593,9 @@ Widgets: job progress (per-machine rows, live), action button.
 ```text
 +--------------------------------------+
 | [<] Update Proxmox -> 1.5            |
-| node-1 1.5  done                     |
-| node-3 1.4  failed, rolled back      |
-| node-7 1.4  skipped: unreachable     |
+| frigg  1.5  done                     |
+| odin   1.4  failed, rolled back      |
+| tyr    1.4  skipped: unreachable     |
 |        [View logs] [Retry failed]    |
 +--------------------------------------+
 ```
@@ -630,7 +630,7 @@ Widgets: select (scope: plugin, system, plugin on one system), form (radio).
 +--------------------------------------+
 |  Switch Vaultwarden to stable?       |
 |  Versions after switch:              |
-|   ct-1    0.9 beta -> 0.8 stable     |
+|   baldur  0.9 beta -> 0.8 stable     |
 |  Update policy for stable applies    |
 |  from now on.                        |
 |         [Cancel] [Switch]            |

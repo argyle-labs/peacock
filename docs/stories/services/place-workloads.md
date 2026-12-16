@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, workloads exist
 
 Scope: 1.0 · decided · Placement and runner config editing; power-user tool.
 
-Design: [Workloads](../../design/boards/Workloads.dc.html#place-workloads)
+Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#place-workloads)
 
 ## Acceptance criteria
 

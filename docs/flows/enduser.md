@@ -1,6 +1,6 @@
-# enduser — End-user experience wireframes
+# enduser — End-user experience flow spec
 
-Low-fidelity wireframes for the `enduser` flows in `INDEX.md`. Phone frame first (~40 cols), desktop (~90 cols) where the layout differs. Every screen is an orca JSON dashboard; frames name the generic widget kinds requested, and each UI decides how to render them. Every control is grant-gated: a control the viewer lacks the grant for is hidden or disabled per that widget's rule.
+Flow spec for the `enduser` flows in `INDEX.md`. Phone frame first (~40 cols), desktop (~90 cols) where the layout differs. Every screen is an orca JSON dashboard; frames name the generic widget kinds requested, and each UI decides how to render them. Every control is grant-gated: a control the viewer lacks the grant for is hidden or disabled per that widget's rule.
 
 Shared chrome on every screen: `≡` opens the drawer menu, the search bar is the command palette, `◔` is the account menu. Offline banner, session-expired prompt and step-up prompt are shared frames, shown once in enduser-01 and enduser-02 and referenced after that.
 
