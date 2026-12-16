@@ -2,7 +2,6 @@
   import Empty from '$lib/design/Empty.svelte';
   import { Badge, Button, Card, Icon } from '@peacock/ui-kit';
   import Actions from '$lib/design/Actions.svelte';
-  import AdminOnly from '$lib/design/AdminOnly.svelte';
   import Field from '$lib/design/Field.svelte';
   import PageHeader from '$lib/design/PageHeader.svelte';
   import Rows from '$lib/design/Rows.svelte';
@@ -37,17 +36,22 @@
 
 <svelte:head><title>New service · orca</title></svelte:head>
 
-<AdminOnly>
-  <PageHeader title="New service" />
-  {#if data.serviceTypes.length === 0}
-    <Empty text="orca has no service types or create endpoint yet." />
-  {:else}
+<PageHeader title="New service" />
+{#if data.serviceTypes.length === 0}
+  <Empty text="orca has no service types or create endpoint yet." />
+{:else}
   <Card>
     <Stepper steps={STEPS} current={step} />
     {#if step === 0}
       <div class="types">
         {#each data.serviceTypes as t (t.id)}
-          <button type="button" class="type" onclick={() => { choose(t.id); }}>
+          <button
+            type="button"
+            class="type"
+            onclick={() => {
+              choose(t.id);
+            }}
+          >
             <Icon name={t.icon} size={32} label="" />
             <span><strong>{t.name}</strong><small>{t.role}</small></span>
           </button>
@@ -64,20 +68,31 @@
       <h3>Storage</h3>
       <Rows>
         {#each type.mounts as m, i (m)}
-          <li><span class="grow">{m}</span><Badge tone={i === 0 ? 'success' : 'accent'}>{i === 0 ? 'Healthy' : 'Planned'}</Badge></li>
+          <li>
+            <span class="grow">{m}</span><Badge tone={i === 0 ? 'success' : 'accent'}
+              >{i === 0 ? 'Healthy' : 'Planned'}</Badge
+            >
+          </li>
         {/each}
       </Rows>
       <Actions>
         <Button variant="ghost" onclick={() => (step = 0)}>Back</Button>
-        <Button variant="primary" disabled={!name || !hostId} onclick={() => (step = 2)}>Review</Button>
+        <Button variant="primary" disabled={!name || !hostId} onclick={() => (step = 2)}
+          >Review</Button
+        >
       </Actions>
     {:else if step === 2 && type}
       <dl class="review">
-        <dt>Service</dt><dd>{type.name} · {type.role}</dd>
-        <dt>Name</dt><dd>{name}</dd>
-        <dt>Runs on</dt><dd>{host?.name}</dd>
-        {#each type.chain as c (c)}<dt>Storage</dt><dd>{c}</dd>{/each}
-        {#each type.links as l (l)}<dt>Link</dt><dd>{l}</dd>{/each}
+        <dt>Service</dt>
+        <dd>{type.name} · {type.role}</dd>
+        <dt>Name</dt>
+        <dd>{name}</dd>
+        <dt>Runs on</dt>
+        <dd>{host?.name}</dd>
+        {#each type.chain as c (c)}<dt>Storage</dt>
+          <dd>{c}</dd>{/each}
+        {#each type.links as l (l)}<dt>Link</dt>
+          <dd>{l}</dd>{/each}
       </dl>
       <Actions>
         <Button variant="ghost" onclick={() => (step = 1)}>Back</Button>
@@ -88,8 +103,7 @@
       <Actions><a class="open" href={serviceHref(createdId)}>Open {name}</a></Actions>
     {/if}
   </Card>
-  {/if}
-</AdminOnly>
+{/if}
 
 <style>
   .types {

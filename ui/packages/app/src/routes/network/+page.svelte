@@ -1,7 +1,6 @@
 <script lang="ts">
   import { slide } from 'svelte/transition';
   import { Card, Icon } from '@peacock/ui-kit';
-  import AdminOnly from '$lib/design/AdminOnly.svelte';
   import Empty from '$lib/design/Empty.svelte';
   import PageHeader from '$lib/design/PageHeader.svelte';
   import StatusBadge from '$lib/design/StatusBadge.svelte';
@@ -46,49 +45,47 @@
 
 <svelte:head><title>Network · orca</title></svelte:head>
 
-<AdminOnly>
-  <PageHeader title="Network" sub="Every system and service, grouped." />
+<PageHeader title="Network" sub="Every system and service, grouped." />
 
-  {#if data.systems.length === 0}
-    <Empty text="No systems reported yet." />
+{#if data.systems.length === 0}
+  <Empty text="No systems reported yet." />
+{/if}
+
+{#each groups as group (group.title)}
+  {#if group.rows.length > 0}
+    <section class="group">
+      <button
+        type="button"
+        class="toggle"
+        aria-expanded={!closed[group.title]}
+        onclick={() => (closed[group.title] = !closed[group.title])}
+      >
+        <span class="chev" class:open={!closed[group.title]}>›</span>
+        {group.title}
+        <span class="n">{group.rows.length}</span>
+      </button>
+      {#if !closed[group.title]}
+        <div transition:slide={{ duration: 160 }}>
+          <Card>
+            <ul>
+              {#each group.rows as row (row.id)}
+                <li>
+                  <a href={row.href}>
+                    <Icon name={row.icon} size={22} label="" />
+                    <span class="text"
+                      ><span class="name">{row.name}</span><span class="sub">{row.sub}</span></span
+                    >
+                    <StatusBadge status={row.status} />
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          </Card>
+        </div>
+      {/if}
+    </section>
   {/if}
-
-  {#each groups as group (group.title)}
-    {#if group.rows.length > 0}
-      <section class="group">
-        <button
-          type="button"
-          class="toggle"
-          aria-expanded={!closed[group.title]}
-          onclick={() => (closed[group.title] = !closed[group.title])}
-        >
-          <span class="chev" class:open={!closed[group.title]}>›</span>
-          {group.title}
-          <span class="n">{group.rows.length}</span>
-        </button>
-        {#if !closed[group.title]}
-          <div transition:slide={{ duration: 160 }}>
-            <Card>
-              <ul>
-                {#each group.rows as row (row.id)}
-                  <li>
-                    <a href={row.href}>
-                      <Icon name={row.icon} size={22} label="" />
-                      <span class="text"
-                        ><span class="name">{row.name}</span><span class="sub">{row.sub}</span></span
-                      >
-                      <StatusBadge status={row.status} />
-                    </a>
-                  </li>
-                {/each}
-              </ul>
-            </Card>
-          </div>
-        {/if}
-      </section>
-    {/if}
-  {/each}
-</AdminOnly>
+{/each}
 
 <style>
   .group {

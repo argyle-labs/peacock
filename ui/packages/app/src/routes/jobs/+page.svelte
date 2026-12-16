@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Badge, Button, Card, Spinner, type Tone } from '@peacock/ui-kit';
-  import AdminOnly from '$lib/design/AdminOnly.svelte';
   import Empty from '$lib/design/Empty.svelte';
   import PageHeader from '$lib/design/PageHeader.svelte';
   import Rows from '$lib/design/Rows.svelte';
@@ -34,39 +33,50 @@
   <ol class="steps">
     {#each job.steps as s, i (i)}
       <li class={s.state}>
-        <span class="mark">{#if s.state === 'running'}<Spinner size={12} />{:else}{MARK[s.state]}{/if}</span>
+        <span class="mark"
+          >{#if s.state === 'running'}<Spinner size={12} />{:else}{MARK[s.state]}{/if}</span
+        >
         {s.title}
       </li>
     {/each}
   </ol>
 {/snippet}
 
-<AdminOnly>
-  <PageHeader title="Jobs" sub={`${String(running.length)} running`} />
-  <Stack>
-    {#each running as job (job.id)}
-      <Card title={job.title}>
-        {#snippet actions()}<Button size="sm" variant="ghost" onclick={() => { act().cancelJob(job.id); }}>Cancel</Button>{/snippet}
-        <p class="dim">{job.when}</p>
-        {@render steps(job)}
-      </Card>
-    {:else}
-      <Empty text="Nothing is running." />
-    {/each}
-    <Card title="Recent" count={recent.length}>
-      <Rows>
-        {#each recent as job (job.id)}
-          <li>
-            <span class="grow"><strong>{job.title}</strong> <span class="dim">{job.when}</span></span>
-            <Badge tone={TONE[job.status]}>{LABEL[job.status]}</Badge>
-            <Button size="sm" variant="ghost" ariaExpanded={open === job.id} onclick={() => (open = open === job.id ? null : job.id)}>Steps</Button>
-            {#if open === job.id}<div class="full">{@render steps(job)}</div>{/if}
-          </li>
-        {/each}
-      </Rows>
+<PageHeader title="Jobs" sub={`${String(running.length)} running`} />
+<Stack>
+  {#each running as job (job.id)}
+    <Card title={job.title}>
+      {#snippet actions()}<Button
+          size="sm"
+          variant="ghost"
+          onclick={() => {
+            act().cancelJob(job.id);
+          }}>Cancel</Button
+        >{/snippet}
+      <p class="dim">{job.when}</p>
+      {@render steps(job)}
     </Card>
-  </Stack>
-</AdminOnly>
+  {:else}
+    <Empty text="Nothing is running." />
+  {/each}
+  <Card title="Recent" count={recent.length}>
+    <Rows>
+      {#each recent as job (job.id)}
+        <li>
+          <span class="grow"><strong>{job.title}</strong> <span class="dim">{job.when}</span></span>
+          <Badge tone={TONE[job.status]}>{LABEL[job.status]}</Badge>
+          <Button
+            size="sm"
+            variant="ghost"
+            ariaExpanded={open === job.id}
+            onclick={() => (open = open === job.id ? null : job.id)}>Steps</Button
+          >
+          {#if open === job.id}<div class="full">{@render steps(job)}</div>{/if}
+        </li>
+      {/each}
+    </Rows>
+  </Card>
+</Stack>
 
 <style>
   .dim {

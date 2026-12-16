@@ -23,12 +23,32 @@ describe('nav', () => {
     expect(isAdmin(role)).toBe(admin);
   });
 
-  it.each(['/dashboard', '/topology', '/network', '/systems/abc'])('%s is admin-only', path => {
+  it.each([
+    '/dashboard',
+    '/topology',
+    '/network',
+    '/systems/abc',
+    '/services/new',
+    '/plugins',
+    '/people',
+    '/backups',
+    '/jobs',
+    '/setup',
+    '/kiosk',
+  ])('%s is admin-only', path => {
     expect(isAdminPath(path)).toBe(true);
   });
 
-  it.each(['/', '/media', '/requests', '/account/password'])('%s is open to everyone', path => {
-    expect(isAdminPath(path)).toBe(false);
+  it.each(['/', '/media', '/requests', '/account/password', '/kiosky'])(
+    '%s is open to everyone',
+    path => {
+      expect(isAdminPath(path)).toBe(false);
+    },
+  );
+
+  it('every admin nav item is an admin path', () => {
+    for (const item of NAV_ITEMS.filter(i => i.adminOnly))
+      expect(isAdminPath(item.href)).toBe(true);
   });
 
   it('Home is current only on the root', () => {

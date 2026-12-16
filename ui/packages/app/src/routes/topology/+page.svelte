@@ -3,7 +3,6 @@
   import { Button, Card, SegmentedControl, ToggleSwitch } from '@peacock/ui-kit';
   import Inspector from '$lib/design/Inspector.svelte';
   import TopologyGraph from '$lib/design/TopologyGraph.svelte';
-  import AdminOnly from '$lib/design/AdminOnly.svelte';
   import Empty from '$lib/design/Empty.svelte';
   import PageHeader from '$lib/design/PageHeader.svelte';
   import TreeNode from '$lib/design/TreeNode.svelte';
@@ -40,47 +39,71 @@
 
 <svelte:head><title>Topology · orca</title></svelte:head>
 
-<AdminOnly>
-  <PageHeader title="Topology" sub="Everything on the network, from the gateway down.">
-    {#snippet actions()}
-      <SegmentedControl items={VIEWS} value={view} ariaLabel="View" onchange={(v: 'tree' | 'graph') => { view = v; selected = null; }} />
-      <span class="toggle"><ToggleSwitch checked={expectedDown} ariaLabel="Show expected-down" onchange={() => (expectedDown = !expectedDown)} /> Expected-down</span>
-      {#if view === 'tree'}
-        <Button size="sm" onclick={() => (expandAll = !expandAll)}
-          >{expandAll ? 'Collapse all' : 'Expand all'}</Button
-        >
-      {/if}
-    {/snippet}
-  </PageHeader>
-
-  <nav class="zoom-path" aria-label="Zoom">
-    <button type="button" class:here={zoomId === null} onclick={() => (zoomId = null)}>Network</button>
-    {#each path as step (step.id)}
-      <span>/</span>
-      <button type="button" class:here={zoomId === step.id} onclick={() => (zoomId = step.id)}
-        >{step.name}</button
+<PageHeader title="Topology" sub="Everything on the network, from the gateway down.">
+  {#snippet actions()}
+    <SegmentedControl
+      items={VIEWS}
+      value={view}
+      ariaLabel="View"
+      onchange={(v: 'tree' | 'graph') => {
+        view = v;
+        selected = null;
+      }}
+    />
+    <span class="toggle"
+      ><ToggleSwitch
+        checked={expectedDown}
+        ariaLabel="Show expected-down"
+        onchange={() => (expectedDown = !expectedDown)}
+      /> Expected-down</span
+    >
+    {#if view === 'tree'}
+      <Button size="sm" onclick={() => (expandAll = !expandAll)}
+        >{expandAll ? 'Collapse all' : 'Expand all'}</Button
       >
-    {/each}
-  </nav>
+    {/if}
+  {/snippet}
+</PageHeader>
 
-  {#if view === 'graph'}
-    <div class="graph" class:with-panel={selected !== null}>
-      <Card>
-        {#key zoomId}
-          <div in:scale={{ start: 0.92, duration: 220 }}>
-            <TopologyGraph rootId={zoomId} showExpectedDown={expectedDown} {selected} onselect={(id: string) => (selected = id)} />
-          </div>
-        {/key}
-      </Card>
-      {#if selected}<Inspector id={selected} onclose={() => (selected = null)} />{/if}
-    </div>
-  {:else}
+<nav class="zoom-path" aria-label="Zoom">
+  <button type="button" class:here={zoomId === null} onclick={() => (zoomId = null)}>Network</button
+  >
+  {#each path as step (step.id)}
+    <span>/</span>
+    <button type="button" class:here={zoomId === step.id} onclick={() => (zoomId = step.id)}
+      >{step.name}</button
+    >
+  {/each}
+</nav>
+
+{#if view === 'graph'}
+  <div class="graph" class:with-panel={selected !== null}>
+    <Card>
+      {#key zoomId}
+        <div in:scale={{ start: 0.92, duration: 220 }}>
+          <TopologyGraph
+            rootId={zoomId}
+            showExpectedDown={expectedDown}
+            {selected}
+            onselect={(id: string) => (selected = id)}
+          />
+        </div>
+      {/key}
+    </Card>
+    {#if selected}<Inspector id={selected} onclose={() => (selected = null)} />{/if}
+  </div>
+{:else}
   <Card>
     {#key zoomId}
       <ul class="tree" in:scale={{ start: 0.92, duration: 220 }}>
         {#each roots.filter(n => expectedDown || n.item.status !== 'Idle') as node (node.item.id)}
           {#key expandAll}
-            <TreeNode {node} open={zoomId !== null || expandAll} cascade={expandAll} onzoom={(id: string) => (zoomId = id)} />
+            <TreeNode
+              {node}
+              open={zoomId !== null || expandAll}
+              cascade={expandAll}
+              onzoom={(id: string) => (zoomId = id)}
+            />
           {/key}
         {:else}
           <Empty text="No systems reported yet." />
@@ -88,8 +111,7 @@
       </ul>
     {/key}
   </Card>
-  {/if}
-</AdminOnly>
+{/if}
 
 <style>
   .toggle {

@@ -61,8 +61,22 @@ export function isCurrent(item: NavItem, pathname: string): boolean {
     : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
+export const ADMIN_PATHS = [
+  '/dashboard',
+  '/topology',
+  '/network',
+  '/systems',
+  '/services',
+  '/plugins',
+  '/people',
+  '/backups',
+  '/jobs',
+  '/setup',
+  '/kiosk',
+] as const;
+
 export function isAdminPath(pathname: string): boolean {
-  return NAV_ITEMS.some(i => i.adminOnly && isCurrent(i, pathname));
+  return ADMIN_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`));
 }
 
 export function splitTabs(items: NavItem[]): { tabs: NavItem[]; more: NavItem[] } {

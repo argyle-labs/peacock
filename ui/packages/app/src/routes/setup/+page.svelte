@@ -4,7 +4,6 @@
   import { resolve } from '$app/paths';
   import { Button, Card, Icon } from '@peacock/ui-kit';
   import Actions from '$lib/design/Actions.svelte';
-  import AdminOnly from '$lib/design/AdminOnly.svelte';
   import Field from '$lib/design/Field.svelte';
   import PageHeader from '$lib/design/PageHeader.svelte';
   import Rows from '$lib/design/Rows.svelte';
@@ -48,32 +47,60 @@
 
 <svelte:head><title>Set up orca · orca</title></svelte:head>
 
-<AdminOnly>
-  <PageHeader title="Set up orca" />
-  {#if !design().setupKey}
-    <Empty text="orca has no first-run setup endpoint yet. Set orca up from its command line." />
-  {:else}
+<PageHeader title="Set up orca" />
+{#if !design().setupKey}
+  <Empty text="orca has no first-run setup endpoint yet. Set orca up from its command line." />
+{:else}
   <div class="narrow">
     <Card>
       <Stepper steps={STEPS} current={finished ? 3 : step} />
       {#if finished}
         <p class="ok" role="status">✓ orca is ready with {picked.length} machines.</p>
-        <Actions><Button variant="primary" onclick={() => { void goto(resolve('/dashboard')); }}>Go to dashboard</Button></Actions>
+        <Actions
+          ><Button
+            variant="primary"
+            onclick={() => {
+              void goto(resolve('/dashboard'));
+            }}>Go to dashboard</Button
+          ></Actions
+        >
       {:else if step === 0}
         <form onsubmit={account}>
           <Field label="Access code from the setup logs">
-            <input bind:value={code} inputmode="numeric" required aria-invalid={codeError !== null} />
+            <input
+              bind:value={code}
+              inputmode="numeric"
+              required
+              aria-invalid={codeError !== null}
+            />
           </Field>
           {#if codeError}<p class="error" role="alert">{codeError}</p>{/if}
-          <Field label="Username"><input bind:value={username} required autocomplete="username" /></Field>
-          <Field label="Password"><input type="password" bind:value={password} required minlength="8" autocomplete="new-password" /></Field>
+          <Field label="Username"
+            ><input bind:value={username} required autocomplete="username" /></Field
+          >
+          <Field label="Password"
+            ><input
+              type="password"
+              bind:value={password}
+              required
+              minlength="8"
+              autocomplete="new-password"
+            /></Field
+          >
           <Actions><Button type="submit" variant="primary">Continue</Button></Actions>
         </form>
       {:else if step === 1}
         <form onsubmit={twoFactor}>
           <p>Add orca to your authenticator app with this key:</p>
           <p class="key">{design().setupKey}</p>
-          <Field label="6-digit code"><input bind:value={totp} inputmode="numeric" autocomplete="one-time-code" required /></Field>
+          <Field label="6-digit code"
+            ><input
+              bind:value={totp}
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              required
+            /></Field
+          >
           {#if totpError}<p class="error" role="alert">{totpError}</p>{/if}
           <Actions>
             <Button variant="ghost" onclick={() => (step = 0)}>Back</Button>
@@ -85,19 +112,24 @@
         <Rows>
           {#each machines as m (m.id)}
             <li>
-              <label class="grow pick"><input type="checkbox" value={m.id} bind:group={picked} /> <Icon name={m.icon} size={20} label="" /> {m.name} <span class="dim">{m.address}</span></label>
+              <label class="grow pick"
+                ><input type="checkbox" value={m.id} bind:group={picked} />
+                <Icon name={m.icon} size={20} label="" />
+                {m.name} <span class="dim">{m.address}</span></label
+              >
             </li>
           {/each}
         </Rows>
         <Actions>
           <Button variant="ghost" onclick={() => (step = 1)}>Back</Button>
-          <Button variant="primary" disabled={picked.length === 0} onclick={() => (finished = true)}>Finish</Button>
+          <Button variant="primary" disabled={picked.length === 0} onclick={() => (finished = true)}
+            >Finish</Button
+          >
         </Actions>
       {/if}
     </Card>
   </div>
-  {/if}
-</AdminOnly>
+{/if}
 
 <style>
   .narrow {

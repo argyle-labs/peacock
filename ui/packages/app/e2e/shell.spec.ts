@@ -43,6 +43,21 @@ test.describe('App shell', () => {
     await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeVisible();
   });
 
+  for (const path of [
+    '/kiosk',
+    '/plugins',
+    '/people',
+    '/backups',
+    '/jobs',
+    '/setup',
+    '/services/new',
+  ])
+    test(`a member opening ${path} sees Not available`, async ({ page }) => {
+      await stubOrca(page, { user: member });
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: 'Not available' })).toBeVisible();
+    });
+
   test('a single look with no media palette', async ({ page }) => {
     await stubOrca(page, { user: member });
     await page.goto('/media');
