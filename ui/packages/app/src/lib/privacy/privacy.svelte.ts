@@ -4,7 +4,7 @@ import { isAdmin } from '$lib/nav';
 import { PrivacyMasker, clusterInventory, systemInventory, type Claim } from './mask';
 
 const ENABLED_KEY = 'orca-privacy';
-const ALIAS_CHANNEL = 'orca-privacy-aliases';
+const ALIAS_CHANNEL = 'orca-privacy-aliases-v2';
 const EMPTY_STATUSES = new Set([204, 205, 304]);
 const NDJSON = /ndjson|jsonl|jsonlines|json-seq/;
 

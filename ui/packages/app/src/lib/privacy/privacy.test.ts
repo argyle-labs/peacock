@@ -252,6 +252,19 @@ describe('privacy mode', () => {
     expect(out).not.toMatch(/(?<![\w-])lab(?![\w-])/);
   });
 
+  it('masks a tool value that carries a host', async () => {
+    const { maskResponse, masker } = await privacyOn();
+    masker.learn([]);
+    const out = await maskResponse(
+      json({ tool: 'ssh nas.lab', toolName: 'system.update@nas.lab', tool_name: 'notify.list' }),
+    );
+    expect(await out.json()).toEqual({
+      tool: 'ssh ••••.••••',
+      toolName: 'system.update@••••.••••',
+      tool_name: 'notify.list',
+    });
+  });
+
   it('keeps tool names and dotted identifiers readable', async () => {
     const { maskResponse, masker } = await privacyOn();
     masker.learn([]);
@@ -260,14 +273,14 @@ describe('privacy mode', () => {
         items: [
           {
             tool: 'system.update',
-            detail: 'runs system.update then plugin.install on host.example.com',
+            detail: 'runs system.update then plugin.list on host.example.com',
           },
         ],
       }),
     );
     expect(await out.json()).toEqual({
       items: [
-        { tool: 'system.update', detail: 'runs system.update then plugin.install on ••••.••••' },
+        { tool: 'system.update', detail: 'runs system.update then plugin.list on ••••.••••' },
       ],
     });
   });
@@ -284,7 +297,7 @@ describe('privacy mode', () => {
   });
 
   it('takes the earliest claim another tab announces', async () => {
-    const other = new BroadcastChannel('orca-privacy-aliases');
+    const other = new BroadcastChannel('orca-privacy-aliases-v2');
     const messages: unknown[] = [];
     other.onmessage = (event: MessageEvent) => {
       messages.push(event.data);

@@ -1,9 +1,12 @@
+import { OPERATION_IDS } from './allowlist.gen';
+
 export const MASK = '•';
 export const ALIAS_MARK = '◆';
 
 const LOCAL_SUFFIXES = new Set(['home', 'lan', 'local', 'internal', 'arpa', 'localdomain']);
 const FILE_SUFFIXES = new Set([
   'json',
+  'svelte',
   'yml',
   'yaml',
   'toml',
@@ -43,7 +46,7 @@ const FILE_SUFFIXES = new Set([
   'timer',
 ]);
 
-const GENERIC_TLDS = new Set([
+const HOST_TLDS = new Set([
   'com',
   'net',
   'org',
@@ -51,7 +54,6 @@ const GENERIC_TLDS = new Set([
   'gov',
   'mil',
   'int',
-  'arpa',
   'io',
   'dev',
   'app',
@@ -64,60 +66,20 @@ const GENERIC_TLDS = new Set([
   'online',
   'site',
   'tech',
-  'store',
-  'shop',
-  'blog',
-  'page',
-  'link',
-  'live',
-  'network',
-  'systems',
-  'host',
-  'website',
-  'space',
-  'zone',
-  'one',
-  'top',
   'pro',
   'name',
-  'mobi',
-  'family',
-  'house',
-  'casa',
-  'digital',
-  'email',
-  'media',
-  'services',
-  'solutions',
-  'tools',
-  'works',
-  'world',
-  'club',
-  'cc',
   'tv',
   'fm',
   'gg',
   'sh',
-  'ly',
-  'run',
-  'build',
-  'codes',
-  'software',
-  'technology',
-  'lol',
-  'fun',
-  'design',
-  'studio',
-  'garden',
-  'internal',
-  'home',
-  'lan',
-  'local',
-  'localdomain',
 ]);
 
-function isTld(label: string): boolean {
-  return label.length === 2 || GENERIC_TLDS.has(label);
+const COUNTRY_FILE_SUFFIXES = new Set(['sh', 'rs', 'md', 'py']);
+const TOOL_KEY = /^(?:.+_)?tool(?:_name)?$/;
+const OPERATION_ID = /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/;
+
+function isHostTld(label: string): boolean {
+  return label.length === 2 || HOST_TLDS.has(label);
 }
 
 const IPV4 = /(?<![\d.])(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}(?!\d|\.\d)/g;
@@ -144,8 +106,13 @@ function maskFqdn(
   const singleLabel = labels.split('.').length === 2;
   const isHost = /(\/\/|@)[^\s/]*$/.test(text.slice(0, offset));
   const isPathPrefix = text[offset + match.length] === '/';
-  if (singleLabel && !isHost && !isPathPrefix && FILE_SUFFIXES.has(tail)) return match;
-  if (!isHost && !isPathPrefix && !FILE_SUFFIXES.has(tail) && !isTld(tail)) return match;
+  if (!isHost && !isPathPrefix) {
+    if (OPERATION_IDS.has(match)) return match;
+    const owner = labels.split('.').at(-2)?.toLowerCase() ?? '';
+    const fileLike = FILE_SUFFIXES.has(tail);
+    if (fileLike && singleLabel) return match;
+    if (fileLike && !COUNTRY_FILE_SUFFIXES.has(tail) && !isHostTld(owner)) return match;
+  }
   return `${head}${MASK.repeat(4)}`;
 }
 
@@ -286,6 +253,12 @@ export interface InventoryEntry {
   prefix: string;
 }
 
+function claimKey(claim: Record<string, Json>): string | null {
+  const { provider_instance: instance, id, uuid } = claim;
+  if (typeof instance === 'string' && typeof id === 'string') return `claim:${instance}/${id}`;
+  return typeof uuid === 'string' && uuid !== '' ? `claim:${uuid}` : null;
+}
+
 export function systemInventory(json: unknown): InventoryEntry[] | null {
   if (typeof json !== 'object' || json === null || !('members' in json)) return null;
   const { members } = json;
@@ -300,10 +273,10 @@ export function systemInventory(json: unknown): InventoryEntry[] | null {
     return [
       { id: member['id'], name: member['label'], prefix: `${kind}-` },
       ...claims.flatMap((claim: Json) =>
-        isRecord(claim) && typeof claim['name'] === 'string'
+        isRecord(claim) && typeof claim['name'] === 'string' && claimKey(claim) !== null
           ? [
               {
-                id: `claim:${JSON.stringify([claim['provider_instance'] ?? null, claim['id'] ?? null])}`,
+                id: claimKey(claim) ?? '',
                 name: claim['name'],
                 prefix: claim['kind'] === 'lxc' ? 'lxc-' : 'vm-',
               },
@@ -389,6 +362,7 @@ export class PrivacyMasker {
   }
 
   receive(name: string, claim: Claim): void {
+    if (!claim.alias.startsWith(ALIAS_MARK)) return;
     const mine = this.claimed.get(name);
     if (mine && !precedes(claim, mine)) {
       if (mine.alias !== claim.alias || mine.tab !== claim.tab) this.onClaim(name, mine);
@@ -501,7 +475,7 @@ export class PrivacyMasker {
 
   private rewrite(value: Json, key = ''): Json {
     if (typeof value === 'string') {
-      if (key === 'tool') return value;
+      if (TOOL_KEY.test(snakeKey(key)) && OPERATION_ID.test(value)) return value;
       return FREE_TEXT_KEYS.has(snakeKey(key)) ? this.maskFreeText(value) : this.maskText(value);
     }
     if (Array.isArray(value)) return value.map(item => this.rewrite(item, key));

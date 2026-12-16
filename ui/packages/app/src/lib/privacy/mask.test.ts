@@ -27,7 +27,37 @@ describe('maskAddresses', () => {
     ['files.example.sh', '••••.••••'],
     ['git.example.rs', '••••.••••'],
     ['config.app.json', '••••.••••'],
+    ['nas.corp', '••••.••••'],
+    ['pve1.intra', '••••.••••'],
+    ['plex.argyle', '••••.••••'],
+    ['node.mesh', '••••.••••'],
+    ['vault.priv', '••••.••••'],
+    ['box.homelab', '••••.••••'],
+    ['app.localhost', '••••.••••'],
+    ['site.test', '••••.••••'],
+    ['host.example', '••••.••••'],
+    ['gitea.invalid', '••••.••••'],
+    ['storage.lab', '••••.••••'],
     ['lscr.io/linuxserver/sonarr:latest', '••••.••••/linuxserver/sonarr:latest'],
+  ])('masks %s', (input, expected) => {
+    expect(maskAddresses(input)).toBe(expected);
+  });
+
+  it.each([
+    'notify.list',
+    'system.update',
+    'system.history',
+    'lib.design.ts',
+    'mask.test.ts',
+    'app.svelte',
+  ])('keeps %s readable', input => {
+    expect(maskAddresses(input)).toBe(input);
+  });
+
+  it.each([
+    ['nas.lab', '••••.••••'],
+    ['system.host', '••••.••••'],
+    ['config.app.json', '••••.••••'],
   ])('masks %s', (input, expected) => {
     expect(maskAddresses(input)).toBe(expected);
   });
@@ -242,6 +272,18 @@ describe('PrivacyMasker', () => {
       peer_id: 'peer-◆system-1',
       origin: 'http://192.•.•.•:12000',
     });
+  });
+});
+
+describe('aliases from other tabs', () => {
+  it('ignores an alias without the mark', () => {
+    const m = new PrivacyMasker(
+      'tab-b',
+      () => undefined,
+      () => 5,
+    );
+    m.receive('node-alpha', { alias: 'node-1', stamp: 1, tab: 'tab-a' });
+    expect(m.aliases()).toEqual([]);
   });
 });
 
