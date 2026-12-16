@@ -90,14 +90,13 @@ export function startOrcaDesign(userId: string, isAdminUser: boolean): () => voi
 
   async function load() {
     const ticket = ++latest;
-    const notes = await Promise.allSettled([unwrap(notifyList({ body: { limit: 100 } }))]);
-    const adminData = isAdminUser ? await loadAdmin() : null;
+    const [notes, adminData] = await Promise.all([
+      unwrap(notifyList({ body: { limit: 100 } })).catch(() => null),
+      isAdminUser ? loadAdmin() : Promise.resolve(null),
+    ]);
     if (ticket !== latest) return;
     const now = Date.now();
-    const [notesResult] = notes;
-    if (notesResult.status === 'fulfilled') {
-      data.notifications = notesResult.value.notifications.map(n => toNotification(n, userId, now));
-    }
+    if (notes) data.notifications = notes.notifications.map(n => toNotification(n, userId, now));
     if (adminData) {
       data.systems = adminData.systems ?? data.systems;
       data.apps = adminData.apps ?? data.apps;

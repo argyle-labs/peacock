@@ -302,6 +302,40 @@ describe('orca design source', () => {
       expect(out.find(s => s.name === 'vm-x')).toBeUndefined();
     });
 
+    it('keeps the first report when two reports tie on rank', () => {
+      const lost = (n: string) => guest('901', `ct-${n}`, 'pve-z');
+      const out = toTopology(
+        [
+          member('a', 'node-a', { hostname: 'node-a', claims: [lost('first')] }),
+          member('b', 'node-b', { hostname: 'node-b', claims: [lost('second')] }),
+        ],
+        {
+          clusters: [
+            { endpoint: 'x', name: 'cluster-1', nodes: [] },
+            { endpoint: 'y', name: 'cluster-2', nodes: [] },
+          ],
+          cluster_membership: { 'peer-a': 'cluster-1', 'peer-b': 'cluster-2' },
+        },
+      );
+      expect(out.find(s => s.name === 'ct-first')?.parent).toBe('cluster:cluster-1');
+      expect(out.find(s => s.name === 'ct-second')).toBeUndefined();
+    });
+
+    it('never lets an unknown host outside a cluster override a cluster placement', () => {
+      const lost = guest('902', 'ct-kept', 'pve-z');
+      const out = toTopology(
+        [
+          member('a', 'node-a', { hostname: 'node-a', claims: [lost] }),
+          member('d', 'attic', { hostname: 'attic', claims: [lost] }),
+        ],
+        {
+          clusters: [{ endpoint: 'x', name: 'cluster-1', nodes: [] }],
+          cluster_membership: { 'peer-a': 'cluster-1' },
+        },
+      );
+      expect(out.find(s => s.name === 'ct-kept')?.parent).toBe('cluster:cluster-1');
+    });
+
     it('shows guests with kind icons', () => {
       expect(named('ct-dns')?.icon).toBe('lxc');
     });
