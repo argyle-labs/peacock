@@ -63,7 +63,7 @@ test.describe('Theme mode', () => {
     await expect(toggle).not.toHaveAttribute('title');
     await toggle.hover();
     await expect(page.getByRole('tooltip', { name: 'Theme: System' })).toBeVisible();
-    await expect(toggle).toHaveAccessibleDescription('Theme: System');
+    await expect(toggle).not.toHaveAttribute('aria-describedby');
     await expect(toggle).toHaveText('');
     await toggle.focus();
     await page.keyboard.press('Enter');

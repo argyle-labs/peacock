@@ -16,8 +16,6 @@
   const open = $derived(isCommandPaletteOpen());
   const overlayToken = {};
 
-  // Registering as the topmost overlay keeps an open Drawer's Escape and Tab
-  // trap from acting while the palette is up.
   $effect(() => {
     return open ? pushOverlay(overlayToken) : undefined;
   });
@@ -57,19 +55,16 @@
     return scored.slice(0, 60).map(s => s.e);
   }
 
-  /** Simple substring + prefix bonus + acronym match. Good enough for v1. */
   function score(hay: string, needle: string): number {
     if (hay === needle) return 1000;
     if (hay.startsWith(needle)) return 500 + needle.length;
     const idx = hay.indexOf(needle);
     if (idx >= 0) return 200 - idx;
-    // acronym: first letters of each token
     const initials = hay
       .split(/[\s._-]+/)
       .map(w => w[0])
       .join('');
     if (initials.startsWith(needle)) return 150;
-    // fuzzy: chars appear in order
     let hi = 0;
     for (const c of needle) {
       hi = hay.indexOf(c, hi);
@@ -90,7 +85,7 @@
       closeCommandPalette();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      activeIdx = Math.min(activeIdx + 1, filtered.length - 1);
+      activeIdx = Math.max(0, Math.min(activeIdx + 1, filtered.length - 1));
       scrollActiveIntoView();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
@@ -122,8 +117,13 @@
     <div class="cmd-panel" role="dialog" aria-modal="true" aria-label="Command palette">
       <input
         bind:this={inputEl}
-        bind:value={query}
-        oninput={() => (activeIdx = 0)}
+        bind:value={
+          () => query,
+          next => {
+            query = next;
+            activeIdx = 0;
+          }
+        }
         onkeydown={handleKey}
         type="search"
         class="cmd-input"
@@ -163,13 +163,13 @@
 <style>
   .cmd-scrim {
     position: fixed;
-    inset: 0;
+    inset: var(--nav-height) 0 0 0;
     background: var(--color-scrim);
     backdrop-filter: blur(6px);
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 12vh var(--space-4) 0;
+    padding: 8vh var(--space-4) 0;
     z-index: var(--z-modal);
   }
   .cmd-panel {

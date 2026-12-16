@@ -19,14 +19,7 @@
   type Kind = 'proxmox' | 'storage' | 'workstation' | 'lxc' | 'vm' | 'switch';
 
   interface Props {
-    /** Semantic intent — the DEFAULT, preferred prop. Maps to --color-{success,warning,error,info}
-        or --color-accent. Use this unless the meaning genuinely is "this specific colour". */
     tone?: Tone;
-    /** Named-colour escape hatch, from the full ramp (src/tokens/tokens.css). Use only when the
-        meaning is a specific colour rather than a state. Accepts the legacy color names
-        (green/yellow/red/blue/gray/purple/accent) for backward compatibility.
-        Precedence: if both `tone` and `color` are passed, `color` wins — an explicit escape
-        hatch should beat a default. */
     color?: NamedColor;
     kind?: Kind;
     children: Snippet;
@@ -56,7 +49,6 @@
     accent: 'var(--color-accent)',
   };
 
-  // `kind` wins over `color`, which wins over `tone`.
   const resolved = $derived(
     kind !== undefined
       ? `var(--kind-${kind})`

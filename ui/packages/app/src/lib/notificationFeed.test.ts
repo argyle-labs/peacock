@@ -1,23 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import type { ActionItem, NotificationView } from '$lib/client/types.gen';
 import {
+  actionsFor,
+  approvalId,
   badgeLabel,
   fromApprovals,
   fromNotifications,
+  isInternalLink,
   newestFirst,
   unreadCount,
 } from './notificationFeed';
 
-const view = (key: string, state: string, createdAt = 1): NotificationView => ({
+const view = (
+  key: string,
+  state: string,
+  extra: Partial<NotificationView> = {},
+): NotificationView => ({
   key,
   state,
-  createdAt,
-  updatedAt: createdAt,
+  createdAt: 1,
+  updatedAt: 1,
   source: 'plex',
   severity: 'info',
   actionable: false,
   title: key,
   audience: 'user',
+  ...extra,
 });
 
 const approval = (id: string, state: ActionItem['state']): ActionItem => ({
@@ -28,28 +36,56 @@ const approval = (id: string, state: ActionItem['state']): ActionItem => ({
   dedupKey: id,
   createdAt: 5,
   updatedAt: 5,
-  steps: [] as unknown as ActionItem['steps'],
+  steps: {} as ActionItem['steps'],
 });
 
 describe('notification feed', () => {
-  it('counts active notifications and pending approvals as unread', () => {
+  it('lists active notifications and pending approvals, all unread', () => {
     const items = [
       ...fromNotifications([view('a', 'active'), view('b', 'dismissed'), view('c', 'suppressed')]),
       ...fromApprovals([approval('x', 'pending'), approval('y', 'completed')]),
     ];
-    expect(items.map(i => i.id)).toEqual(['a', 'b', 'approval:x']);
+    expect(items.map(i => i.id)).toEqual(['a', 'approval:x']);
     expect(unreadCount(items)).toBe(2);
   });
 
-  it('labels the approval with its tool and plugin', () => {
+  it('an approval stops being unread once seen', () => {
+    const [item] = fromApprovals([approval('x', 'pending')], new Set(['x']));
+    expect(item?.unread).toBe(false);
+  });
+
+  it('carries the link, fix url and actionable flag from orca', () => {
+    const [item] = fromNotifications([
+      view('a', 'active', { sourceRef: '/systems/1', actionable: true, fix: { url: 'https://x' } }),
+    ]);
+    expect(item).toMatchObject({ link: '/systems/1', fixUrl: 'https://x', actionable: true });
+  });
+
+  it('offers approve and a destructive deny only on approvals', () => {
     const [item] = fromApprovals([approval('x', 'pending')]);
-    expect(item?.title).toBe('Approval needed: system.reboot');
-    expect(item?.source).toBe('system');
-    expect(item?.dismissable).toBe(false);
+    expect(item && approvalId(item)).toBe('x');
+    expect(item && actionsFor(item)).toEqual([
+      { id: 'approve', label: 'Approve', destructive: false },
+      { id: 'deny', label: 'Deny', destructive: true },
+    ]);
+    const [note] = fromNotifications([view('a', 'active', { actionable: true })]);
+    expect(note && actionsFor(note)).toEqual([]);
+  });
+
+  it.each([
+    ['/systems/1', true],
+    ['//evil.example', false],
+    ['https://plex.tv', false],
+    ['abc-123', false],
+  ])('%s is an in-app link: %s', (link, internal) => {
+    expect(isInternalLink(link)).toBe(internal);
   });
 
   it('sorts newest first', () => {
-    const items = fromNotifications([view('old', 'active', 1), view('new', 'active', 9)]);
+    const items = fromNotifications([
+      view('old', 'active', { createdAt: 1 }),
+      view('new', 'active', { createdAt: 9 }),
+    ]);
     expect(newestFirst(items).map(i => i.id)).toEqual(['new', 'old']);
   });
 

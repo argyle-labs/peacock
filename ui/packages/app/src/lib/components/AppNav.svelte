@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import { tick } from 'svelte';
   import { Tooltip } from '@peacock/ui-kit';
   import type { MeOk } from '$lib/client/types.gen';
   import { isCurrent, navItems, splitTabs, type NavItem } from '$lib/nav';
@@ -18,6 +19,9 @@
   const collapsed = $derived(isSidebarCollapsed());
   let narrow = $state(false);
   let moreOpen = $state(false);
+  let moreButton: HTMLButtonElement | undefined = $state();
+  let moreSheet: HTMLElement | undefined = $state();
+  let openedAt = '';
   const rail = $derived(narrow || collapsed);
 
   $effect(() => {
@@ -30,12 +34,46 @@
     };
   });
 
-  function closeOnEscape(e: KeyboardEvent) {
-    if (e.key === 'Escape') moreOpen = false;
+  $effect(() => {
+    if (moreOpen && pathname !== openedAt) moreOpen = false;
+  });
+
+  function moreLinks(): HTMLElement[] {
+    return moreSheet ? [...moreSheet.querySelectorAll<HTMLElement>('a')] : [];
+  }
+
+  async function openMore() {
+    openedAt = pathname;
+    moreOpen = true;
+    await tick();
+    moreLinks()[0]?.focus();
+  }
+
+  function toggleMore() {
+    if (moreOpen) closeMore();
+    else void openMore();
+  }
+
+  function closeMore() {
+    moreOpen = false;
+    moreButton?.focus();
+  }
+
+  function onSheetKey(e: KeyboardEvent) {
+    const links = moreLinks();
+    const at = links.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeMore();
+    } else if (e.key === 'Tab') {
+      const edge = e.shiftKey ? 0 : links.length - 1;
+      if (at === edge) {
+        e.preventDefault();
+        links[e.shiftKey ? links.length - 1 : 0]?.focus();
+      }
+    }
   }
 </script>
-
-<svelte:window onkeydown={closeOnEscape} />
 
 {#snippet sideLink(item: NavItem)}
   <a
@@ -53,14 +91,14 @@
   <nav class="side-links" aria-label="Main">
     {#each items as item (item.href)}
       {#if rail}
-        <Tooltip text={item.label}>{@render sideLink(item)}</Tooltip>
+        <Tooltip text={item.label} placement="right">{@render sideLink(item)}</Tooltip>
       {:else}
         {@render sideLink(item)}
       {/if}
     {/each}
   </nav>
   {#if !narrow}
-    <Tooltip text={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+    <Tooltip text={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} placement="right">
       <button
         type="button"
         class="collapse"
@@ -78,19 +116,28 @@
 
 {#if moreOpen}
   <div class="more-scrim" role="presentation" onclick={() => (moreOpen = false)}></div>
-  <nav id="more-sheet" class="more-sheet" aria-label="More">
-    {#each tabbar.more as item (item.href)}
-      <a
-        class="more-link"
-        href={resolve(item.href)}
-        aria-current={isCurrent(item, pathname) ? 'page' : undefined}
-        onclick={() => (moreOpen = false)}
-      >
-        <NavIcon d={item.icon} />
-        {item.label}
-      </a>
-    {/each}
-  </nav>
+  <div
+    bind:this={moreSheet}
+    id="more-sheet"
+    class="more-sheet"
+    role="dialog"
+    aria-label="More pages"
+    tabindex="-1"
+    onkeydown={onSheetKey}
+  >
+    <nav class="more-links" aria-label="More">
+      {#each tabbar.more as item (item.href)}
+        <a
+          class="more-link"
+          href={resolve(item.href)}
+          aria-current={isCurrent(item, pathname) ? 'page' : undefined}
+        >
+          <NavIcon d={item.icon} />
+          {item.label}
+        </a>
+      {/each}
+    </nav>
+  </div>
 {/if}
 <nav class="tabbar" aria-label="Tabs">
   {#each tabbar.tabs as item (item.href)}
@@ -105,12 +152,13 @@
   {/each}
   {#if tabbar.more.length > 0}
     <button
+      bind:this={moreButton}
       type="button"
       class="tab"
       class:current={moreCurrent}
       aria-expanded={moreOpen}
       aria-controls="more-sheet"
-      onclick={() => (moreOpen = !moreOpen)}
+      onclick={toggleMore}
     >
       <NavIcon d="M5 12h.01M12 12h.01M19 12h.01" size={22} />
       More
@@ -248,7 +296,7 @@
     }
     .more-scrim {
       position: fixed;
-      inset: 0;
+      inset: var(--nav-height) 0 0 0;
       z-index: var(--z-nav);
       display: block;
       background: var(--color-scrim);
@@ -263,6 +311,10 @@
       background: var(--color-surface);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
+    }
+    .more-links {
+      display: flex;
+      flex-direction: column;
     }
     .more-link {
       display: flex;

@@ -170,4 +170,64 @@ test.describe('App shell', () => {
       const scrolled = await page.getByRole('banner').boundingBox();
       expect(scrolled?.y).toBe(0);
     });
+
+  test('rail tooltips open to the right without covering the next item', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await mockOrca(page, { user: operator });
+    await page.goto('/');
+    const main = page.getByRole('navigation', { name: 'Main', exact: true });
+    const media = main.getByRole('link', { name: 'Media' });
+    await media.hover();
+    const tip = page.getByRole('tooltip', { name: 'Media' });
+    await expect(tip).toBeVisible();
+    const link = await media.boundingBox();
+    const box = await tip.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual((link?.x ?? 0) + (link?.width ?? 0));
+    await tip.hover();
+    await expect(tip).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tip).toBeHidden();
+  });
+
+  test('a rail link has no duplicate description', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await mockOrca(page, { user: operator });
+    await page.goto('/');
+    const home = page
+      .getByRole('navigation', { name: 'Main', exact: true })
+      .getByRole('link', { name: 'Home' });
+    await expect(home).not.toHaveAttribute('aria-describedby');
+  });
+
+  test('the More sheet takes focus, traps Tab and returns focus on Escape', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockOrca(page, { user: operator });
+    await page.goto('/');
+    const moreButton = page.getByRole('navigation', { name: 'Tabs' }).getByRole('button', {
+      name: 'More',
+    });
+    await moreButton.click();
+    const links = page.getByRole('navigation', { name: 'More' }).getByRole('link');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(links.last()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(links).toHaveCount(0);
+    await expect(moreButton).toBeFocused();
+    await moreButton.click();
+    await page.goBack().catch(() => undefined);
+    await page.goto('/media');
+    await expect(page.getByRole('navigation', { name: 'More' })).toHaveCount(0);
+  });
+
+  test('the More sheet never covers the header', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockOrca(page, { user: operator });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+  });
 });

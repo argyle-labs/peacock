@@ -3,9 +3,6 @@ import { openCommandPalette, toggleCommandPalette } from '$lib/stores/commandPal
 type CommandPaletteModule = typeof import('$lib/components/CommandPalette.svelte');
 type CommandPaletteComponent = CommandPaletteModule['default'];
 
-// Lazy module-level cache for the CommandPalette component. The first open()
-// call resolves the dynamic import; subsequent opens reuse the cached module.
-// Keeps the heavy SDK + palette code off the first-paint critical path.
 class PaletteLoader {
   component = $state<CommandPaletteComponent | null>(null);
   private loading = false;

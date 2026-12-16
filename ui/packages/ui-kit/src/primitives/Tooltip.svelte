@@ -5,8 +5,15 @@
     text,
     delay = 300,
     touchMs = 1500,
+    placement = 'bottom',
     children,
-  }: { text: string; delay?: number; touchMs?: number; children: Snippet } = $props();
+  }: {
+    text: string;
+    delay?: number;
+    touchMs?: number;
+    placement?: 'bottom' | 'right';
+    children: Snippet;
+  } = $props();
 
   const id = `tooltip-${Math.random().toString(36).slice(2, 10)}`;
   let root: HTMLSpanElement | undefined = $state();
@@ -17,11 +24,13 @@
 
   $effect(() => {
     const target = root?.querySelector<HTMLElement>('button, a, [tabindex]');
-    target?.setAttribute('aria-describedby', id);
+    if (!target) return;
+    if (target.getAttribute('aria-label') === text) target.removeAttribute('aria-describedby');
+    else target.setAttribute('aria-describedby', id);
   });
 
   $effect(() => {
-    if (!visible || !tip || !text) return;
+    if (!visible || !tip || !text || placement !== 'bottom') return;
     shift = 0;
     const rect = tip.getBoundingClientRect();
     const gutter = 8;
@@ -38,6 +47,9 @@
     clearTimeout(timer);
     visible = false;
   }
+  function onKeydown(e: KeyboardEvent) {
+    if (visible && e.key === 'Escape') hide();
+  }
   function onPointerUp(e: PointerEvent) {
     if (e.pointerType !== 'touch') return;
     clearTimeout(timer);
@@ -45,6 +57,8 @@
     timer = setTimeout(() => (visible = false), touchMs);
   }
 </script>
+
+<svelte:window onkeydown={onKeydown} />
 
 <span
   class="tooltip-anchor"
@@ -61,8 +75,13 @@
   onpointerup={onPointerUp}
 >
   {@render children()}
-  <span bind:this={tip} {id} role="tooltip" class="tooltip" class:visible style:--shift="{shift}px"
-    >{text}</span
+  <span
+    bind:this={tip}
+    {id}
+    role="tooltip"
+    class="tooltip {placement}"
+    class:visible
+    style:--shift="{shift}px">{text}</span
   >
 </span>
 
@@ -92,10 +111,24 @@
       transform 120ms ease,
       visibility 120ms;
   }
+  .tooltip::before {
+    position: absolute;
+    inset: -8px;
+    content: '';
+  }
   .tooltip.visible {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
     transform: translate(calc(-50% + var(--shift)), 0);
+  }
+  .tooltip.right {
+    top: 50%;
+    left: calc(100% + 8px);
+    transform: translate(-2px, -50%);
+  }
+  .tooltip.right.visible {
+    transform: translate(0, -50%);
   }
   @media (prefers-reduced-motion: reduce) {
     .tooltip {

@@ -1,17 +1,3 @@
-/* ── Color system: two layers, one hard rule ────────────────────────────── *
- *
- * Layer 1 — the NAMED RAMP (--color-red … --color-gray) plus one colour per
- *   system KIND (--kind-proxmox, --kind-storage, --kind-workstation,
- *   --kind-lxc, --kind-vm, --kind-switch), defined per mode.
- *
- * Layer 2 — SEMANTIC tokens (--color-success, --color-warning, --color-error,
- *   --color-info, accent, text, surface, border, gradients). A component
- *   reaches for a SEMANTIC token by default; a named colour is an escape hatch
- *   for when the meaning is "this specific colour" rather than "this state".
- *
- * Modes: [data-mode='light'] and [data-mode='dark'] (navy).
- * ───────────────────────────────────────────────────────────────────────── */
-
 :root {
   --space-1: 4px;
   --space-2: 8px;

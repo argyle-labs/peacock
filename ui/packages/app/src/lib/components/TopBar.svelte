@@ -42,7 +42,6 @@
     height: var(--nav-height);
     padding: 0 var(--gutter);
     background: var(--nav-bg);
-    backdrop-filter: blur(8px);
   }
   .actions {
     display: flex;
@@ -83,7 +82,6 @@
 
   @media (max-width: 767px) {
     .topbar {
-      height: 52px;
       padding: 0 var(--space-3);
     }
     .search {

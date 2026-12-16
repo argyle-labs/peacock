@@ -46,8 +46,7 @@
     });
 
     return () => {
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- teardown must not throw if a stopper is missing at runtime
-      stopHealth?.();
+      stopHealth();
       stopSystemMode();
     };
   });
@@ -136,17 +135,6 @@
     color: var(--color-text-muted);
   }
   @media (max-width: 767px) {
-    .frame {
-      display: flex;
-      flex: 1;
-      min-width: 0;
-    }
-    .column {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      min-width: 0;
-    }
     .content {
       padding-top: var(--space-3);
       padding-bottom: calc(var(--tabbar-height) + var(--space-6));

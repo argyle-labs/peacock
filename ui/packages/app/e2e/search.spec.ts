@@ -54,4 +54,28 @@ test.describe('Search', () => {
     await expect(page).toHaveURL(/\/topology$/);
     await expect(searchInput(page)).toHaveCount(0);
   });
+
+  test('typing resets the highlight and ArrowDown on no results is safe', async ({ page }) => {
+    await page.keyboard.press('/');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await searchInput(page).pressSequentially('zzzz');
+    await page.keyboard.press('ArrowDown');
+    await searchInput(page).fill('');
+    await searchInput(page).pressSequentially('net');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/network$/);
+  });
+
+  test('the palette leaves the header visible', async ({ page }) => {
+    await page.keyboard.press('/');
+    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+    const hit = await page.evaluate(() => {
+      const b = document.querySelector('header.topbar');
+      const r = b?.getBoundingClientRect();
+      const el = r ? document.elementFromPoint(r.right - 20, r.top + r.height / 2) : null;
+      return b?.contains(el) ?? false;
+    });
+    expect(hit).toBe(true);
+  });
 });

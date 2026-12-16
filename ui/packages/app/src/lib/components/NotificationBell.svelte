@@ -1,60 +1,130 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { Icon, Tooltip } from '@peacock/ui-kit';
-  import { actionList, notifyList, notifyUpdate } from '$lib/client/sdk.gen';
+  import {
+    actionComplete,
+    actionDismiss,
+    actionList,
+    notifyList,
+    notifyUpdate,
+  } from '$lib/client/sdk.gen';
   import { unwrap } from '$lib/stores/runTool';
   import { relTime } from '$lib/utils/format';
+  import { errorMessage } from '$lib/utils/error';
+  import { createPoller } from '$lib/utils/polling';
+  import { mutationsLocked, READ_ONLY_MESSAGE } from '$lib/privacy/privacy.svelte';
+  import NotificationDetail from '$lib/components/NotificationDetail.svelte';
   import {
+    approvalId,
     badgeLabel,
     fromApprovals,
     fromNotifications,
     newestFirst,
     unreadCount,
+    type FeedAction,
     type FeedItem,
   } from '$lib/notificationFeed';
 
   let { admin }: { admin: boolean } = $props();
 
+  const SEEN_KEY = 'orca-seen-approvals';
+  const POLL_MS = 30_000;
+
   let items = $state<FeedItem[]>([]);
+  let loadError = $state('');
+  let listError = $state('');
   let open = $state(false);
+  let detail = $state<FeedItem | null>(null);
   let bell: HTMLButtonElement | undefined = $state();
   let panel: HTMLDivElement | undefined = $state();
+  let latestLoad = 0;
+  let seen = new Set<string>(readSeen());
 
   const unread = $derived(unreadCount(items));
   const badge = $derived(badgeLabel(unread));
+  const locked = $derived(mutationsLocked());
+
+  function readSeen(): string[] {
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]');
+      return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function markSeen(ids: string[]) {
+    seen = new Set([...seen, ...ids]);
+    try {
+      localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
+    } catch {
+      return;
+    }
+    items = items.map(i =>
+      i.kind === 'approval' && seen.has(approvalId(i)) ? { ...i, unread: false } : i,
+    );
+  }
 
   async function load() {
+    const ticket = ++latestLoad;
     const [notes, approvals] = await Promise.allSettled([
-      unwrap(notifyList({ body: { limit: 50 } })),
+      unwrap(notifyList({ body: { state: 'active', limit: 50 } })),
       admin ? unwrap(actionList({ body: { state: 'pending' } })) : Promise.resolve({ items: [] }),
     ]);
+    if (ticket !== latestLoad) return;
+    loadError = notes.status === 'rejected' ? errorMessage(notes.reason) : '';
     items = newestFirst([
       ...(notes.status === 'fulfilled' ? fromNotifications(notes.value.notifications) : []),
-      ...(approvals.status === 'fulfilled' ? fromApprovals(approvals.value.items) : []),
+      ...(approvals.status === 'fulfilled' ? fromApprovals(approvals.value.items, seen) : []),
     ]);
   }
 
   onMount(() => {
-    void load();
+    const poller = createPoller({ fn: load, intervalMs: POLL_MS });
+    poller.start();
+    return poller.stop;
   });
 
-  async function markRead(item: FeedItem) {
-    if (!item.dismissable) return;
-    await unwrap(notifyUpdate({ body: { action: 'dismiss', key: item.id } }));
-    items = items.map(i => (i.id === item.id ? { ...i, unread: false, dismissable: false } : i));
+  function remove(item: FeedItem) {
+    items = items.filter(i => i.id !== item.id);
+  }
+
+  async function dismiss(item: FeedItem): Promise<string | null> {
+    try {
+      await unwrap(notifyUpdate({ body: { action: 'dismiss', key: item.id } }));
+      remove(item);
+      if (detail?.id === item.id) closeDetail();
+      return null;
+    } catch (e) {
+      return errorMessage(e);
+    }
+  }
+
+  async function dismissFromList(item: FeedItem) {
+    listError = (await dismiss(item)) ?? '';
+  }
+
+  async function runAction(item: FeedItem, action: FeedAction): Promise<string> {
+    const id = approvalId(item);
+    if (action.id === 'deny') {
+      await unwrap(actionDismiss({ body: { id } }));
+      remove(item);
+      return 'Denied.';
+    }
+    const out = await unwrap(actionComplete({ body: { id } }));
+    if (out.item.state === 'completed') {
+      remove(item);
+      return 'Approved and done.';
+    }
+    return out.item.outcome ?? `Approved. Now ${out.item.state}.`;
   }
 
   async function markAllRead() {
-    await Promise.allSettled(items.filter(i => i.dismissable).map(markRead));
+    markSeen(items.filter(i => i.kind === 'approval').map(approvalId));
+    const errors = await Promise.all(items.filter(i => i.dismissable).map(dismiss));
+    listError = errors.find(e => e !== null) ?? '';
     await tick();
     focusables()[0]?.focus();
-  }
-
-  function closeOnEscape(e: KeyboardEvent) {
-    if (open && e.key === 'Escape') {
-      e.preventDefault();
-      hide();
-    }
   }
 
   function toggle() {
@@ -63,10 +133,11 @@
   }
 
   async function show() {
+    detail = null;
     open = true;
     void load();
     await tick();
-    focusables()[0]?.focus();
+    (panel?.querySelector<HTMLElement>('.item') ?? focusables()[0])?.focus();
   }
 
   function hide() {
@@ -74,8 +145,26 @@
     bell?.focus();
   }
 
+  function openDetail(item: FeedItem) {
+    if (item.kind === 'approval') markSeen([approvalId(item)]);
+    open = false;
+    detail = item;
+  }
+
+  function closeDetail() {
+    detail = null;
+    bell?.focus();
+  }
+
+  function closeOnEscape(e: KeyboardEvent) {
+    if (open && !detail && e.key === 'Escape' && !e.defaultPrevented) {
+      e.preventDefault();
+      hide();
+    }
+  }
+
   function focusables(): HTMLElement[] {
-    return panel ? [...panel.querySelectorAll<HTMLElement>('button')] : [];
+    return panel ? [...panel.querySelectorAll<HTMLElement>('button:not([disabled])')] : [];
   }
 
   function onPanelKey(e: KeyboardEvent) {
@@ -138,21 +227,30 @@
     >
       <div class="head">
         <h2>Notifications</h2>
-        {#if items.some(i => i.dismissable)}
-          <button type="button" class="mark-all" onclick={markAllRead}>Mark all read</button>
+        {#if items.some(i => i.unread)}
+          <Tooltip text={locked ? READ_ONLY_MESSAGE : 'Mark all read'}>
+            <button type="button" class="mark-all" disabled={locked} onclick={markAllRead}>
+              Mark all read
+            </button>
+          </Tooltip>
         {/if}
       </div>
-      {#if items.length === 0}
+      {#if listError}<p class="error" role="alert">{listError}</p>{/if}
+      {#if loadError}
+        <p class="error" role="alert">Couldn't load notifications: {loadError}</p>
+      {:else if items.length === 0}
         <p class="empty">You're all caught up</p>
-      {:else}
+      {/if}
+      {#if items.length > 0}
         <ul>
           {#each items as item (item.id)}
-            <li>
+            <li class:unread={item.unread}>
               <button
                 type="button"
                 class="item"
-                class:unread={item.unread}
-                onclick={() => markRead(item)}
+                onclick={() => {
+                  openDetail(item);
+                }}
               >
                 <Icon name={item.source} size={24} />
                 <span class="body">
@@ -160,8 +258,21 @@
                   {#if item.text}<span class="text">{item.text}</span>{/if}
                   <span class="time">{relTime(item.at).text}</span>
                 </span>
-                {#if item.unread}<span class="dot" aria-label="Unread"></span>{/if}
               </button>
+              {#if item.unread}<span class="dot" role="img" aria-label="Unread"></span>{/if}
+              {#if item.dismissable}
+                <Tooltip text={locked ? READ_ONLY_MESSAGE : 'Dismiss'}>
+                  <button
+                    type="button"
+                    class="dismiss"
+                    aria-label="Dismiss {item.title}"
+                    disabled={locked}
+                    onclick={() => {
+                      void dismissFromList(item);
+                    }}>×</button
+                  >
+                </Tooltip>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -169,6 +280,17 @@
     </div>
   {/if}
 </div>
+
+{#if detail}
+  <NotificationDetail
+    item={detail}
+    {locked}
+    lockedReason={READ_ONLY_MESSAGE}
+    onclose={closeDetail}
+    ondismiss={dismiss}
+    onaction={runAction}
+  />
+{/if}
 
 <style>
   .bell-root {
@@ -213,20 +335,20 @@
   }
   .scrim {
     position: fixed;
-    inset: 0;
+    inset: var(--nav-height) 0 0 0;
     z-index: var(--z-popover);
     background: var(--color-scrim);
     backdrop-filter: blur(4px);
   }
   .panel {
-    position: absolute;
-    top: calc(100% + var(--space-2));
-    right: 0;
+    position: fixed;
+    top: calc(var(--nav-height) + var(--space-2));
+    right: var(--space-3);
     z-index: var(--z-popover);
     display: flex;
     flex-direction: column;
-    width: min(380px, calc(100vw - 2 * var(--space-3)));
-    max-height: 70vh;
+    width: min(400px, calc(100vw - 2 * var(--space-3)));
+    max-height: calc(100vh - var(--nav-height) - var(--space-6));
     background: var(--color-surface);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-lg);
@@ -254,11 +376,20 @@
     font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
   }
-  .empty {
+  .mark-all:disabled,
+  .dismiss:disabled {
+    opacity: var(--opacity-disabled);
+  }
+  .empty,
+  .error {
     margin: 0;
     padding: var(--space-8) var(--space-4);
     text-align: center;
     color: var(--color-text-dim);
+  }
+  .error {
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-danger-text);
   }
   ul {
     margin: 0;
@@ -266,11 +397,21 @@
     overflow-y: auto;
     list-style: none;
   }
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    border-radius: var(--radius-md);
+  }
+  li:hover {
+    background: var(--color-accent-soft);
+  }
   .item {
     display: flex;
+    flex: 1;
     gap: var(--space-3);
     align-items: flex-start;
-    width: 100%;
+    min-width: 0;
     padding: var(--space-3);
     border: 0;
     border-radius: var(--radius-md);
@@ -279,10 +420,10 @@
     font: inherit;
     text-align: left;
   }
-  .item:hover,
-  .item:focus-visible {
-    background: var(--color-accent-soft);
-    outline: none;
+  .item:focus-visible,
+  .dismiss:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
   }
   .body {
     display: flex;
@@ -309,20 +450,23 @@
     flex-shrink: 0;
     width: 8px;
     height: 8px;
-    margin-top: 6px;
+    margin-top: 18px;
     border-radius: 50%;
     background: var(--color-accent);
   }
-  @media (max-width: 767px) {
-    .bell-root {
-      position: static;
-    }
-    .panel {
-      position: fixed;
-      top: 56px;
-      right: var(--space-3);
-      left: var(--space-3);
-      width: auto;
-    }
+  .dismiss {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin: var(--space-2) var(--space-1) 0 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-dim);
+    font-size: 1.1rem;
+  }
+  .dismiss:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
   }
 </style>
