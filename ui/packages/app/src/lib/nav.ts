@@ -33,8 +33,10 @@ const ADMIN_PREFIXES = [
   '/releases',
 ];
 
+const ADMIN_ROLES = new Set(['admin', 'super-admin']);
+
 export function isAdmin(role: string): boolean {
-  return role === 'admin';
+  return ADMIN_ROLES.has(role);
 }
 
 export function navArea(pathname: string): NavArea {

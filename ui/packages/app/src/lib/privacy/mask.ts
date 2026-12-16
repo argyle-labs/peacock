@@ -1,6 +1,6 @@
 export const MASK = '•';
 
-const LOCAL_SUFFIXES = new Set(['home', 'lan', 'local', 'internal', 'arpa', 'localdomain', 'ts']);
+const LOCAL_SUFFIXES = new Set(['home', 'lan', 'local', 'internal', 'arpa', 'localdomain']);
 const FILE_SUFFIXES = new Set([
   'json',
   'yml',
@@ -53,11 +53,20 @@ function maskIpv6(address: string): string {
   return head === '' ? `::${MASK}` : `${head}::${MASK}`;
 }
 
-function maskFqdn(match: string, labels: string, suffix: string): string {
+function maskFqdn(
+  match: string,
+  labels: string,
+  suffix: string,
+  offset: number,
+  text: string,
+): string {
   const tail = suffix.toLowerCase();
-  if (FILE_SUFFIXES.has(tail) && labels.split('.').length === 2) return match;
   const head = `${MASK.repeat(4)}.`;
-  return LOCAL_SUFFIXES.has(tail) ? `${head}${suffix}` : `${head}${MASK.repeat(4)}`;
+  if (LOCAL_SUFFIXES.has(tail)) return `${head}${suffix}`;
+  const isUrlHost = text.slice(0, offset).endsWith('//');
+  const isPathPrefix = text[offset + match.length] === '/';
+  if (!isUrlHost && (FILE_SUFFIXES.has(tail) || isPathPrefix)) return match;
+  return `${head}${MASK.repeat(4)}`;
 }
 
 export function maskAddresses(text: string): string {
@@ -67,15 +76,16 @@ export function maskAddresses(text: string): string {
     .replace(FQDN, maskFqdn);
 }
 
+export type AliasTable = Record<string, string>;
+
 export interface AliasStore {
   load(): AliasTable | null;
   save(table: AliasTable): void;
 }
 
-export interface AliasTable {
-  names: Record<string, string>;
-  people: Record<string, string>;
-}
+export type Hasher = (value: string) => Promise<string>;
+
+export const MAX_STORED_ALIASES = 1000;
 
 const PERSON_KEYS = new Set([
   'username',
@@ -104,7 +114,7 @@ const SYSTEM_KEYS = new Set([
   'cluster_name',
 ]);
 const KIND_KEYS = ['guest_type', 'system_type', 'kind', 'type', 'os', 'platform'];
-const IDENTITY_MARKERS = ['hostname', 'vmid', 'guest_type', 'system_type', 'os', 'peer_id'];
+const IDENTITY_MARKERS = ['hostname', 'vmid', 'guest_type', 'system_type', 'peer_id'];
 const IDENTIFIED_NAME_KEYS = new Set(['name', 'label']);
 const KIND_ALIASES: Record<string, string> = {
   'proxmox-ve': 'node',
@@ -148,6 +158,19 @@ const IGNORED_NAMES = new Set([
   'unknown',
   'remote',
   'system',
+  'default',
+  'all',
+  'any',
+  'true',
+  'false',
+  'null',
+  'n/a',
+  'admin',
+  'root',
+  'user',
+  'host',
+  'node',
+  'guest',
 ]);
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -173,90 +196,108 @@ function isVerbatim(key: string): boolean {
   return VERBATIM_KEYS.has(key) || key.endsWith('_id');
 }
 
+function isName(value: string): boolean {
+  const trimmed = value.trim().toLowerCase();
+  return (
+    trimmed.length > 1 &&
+    !/^[\d.]+$/.test(trimmed) &&
+    !IGNORED_NAMES.has(trimmed) &&
+    !Object.hasOwn(KIND_ALIASES, trimmed) &&
+    maskAddresses(trimmed) === trimmed
+  );
+}
+
 function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+interface Sighting {
+  name: string;
+  prefix: string;
+}
+
+function sight(sightings: Map<string, Sighting>, key: string, name: string, prefix: string) {
+  if (!sightings.has(key)) sightings.set(key, { name, prefix });
+}
+
 export class PrivacyMasker {
-  private table: AliasTable;
+  private stored: AliasTable;
+  private readonly known = new Map<string, string>();
   private pattern: RegExp | null = null;
 
-  constructor(private readonly store: AliasStore) {
-    this.table = store.load() ?? { names: {}, people: {} };
+  constructor(
+    private readonly store: AliasStore,
+    private readonly hash: Hasher,
+  ) {
+    this.stored = store.load() ?? {};
   }
 
-  aliasFor(name: string, kind: string): string {
-    const key = name.toLowerCase();
-    const existing = this.table.names[key];
-    if (existing) return existing;
-    const prefix = `${kind}-`;
-    const used = Object.values(this.table.names).filter(a => a.startsWith(prefix)).length;
-    const alias = `${prefix}${String(used + 1)}`;
-    this.table.names[key] = alias;
-    this.pattern = null;
-    return alias;
-  }
-
-  personFor(name: string): string {
-    const key = name.toLowerCase();
-    const existing = this.table.people[key];
-    if (existing) return existing;
-    const alias = `user ${String(Object.keys(this.table.people).length + 1)}`;
-    this.table.people[key] = alias;
-    this.pattern = null;
-    return alias;
-  }
-
-  mask<T>(data: T): T {
-    const before = JSON.stringify(this.table);
-    this.collect(data as Json);
-    if (JSON.stringify(this.table) !== before) this.store.save(this.table);
+  async mask<T>(data: T): Promise<T> {
+    const sightings = new Map<string, Sighting>();
+    this.collect(data as Json, sightings);
+    let changed = false;
+    for (const [key, { name, prefix }] of sightings) {
+      if (this.known.has(name)) continue;
+      const digest = await this.hash(key);
+      let alias = this.stored[digest];
+      if (!alias) {
+        alias = this.nextAlias(prefix);
+        if (Object.keys(this.stored).length < MAX_STORED_ALIASES) {
+          this.stored[digest] = alias;
+          changed = true;
+        }
+      }
+      this.known.set(name, alias);
+      this.pattern = null;
+    }
+    if (changed) this.store.save(this.stored);
     return this.rewrite(data as Json) as T;
   }
 
   maskText(text: string): string {
-    const replacements = this.replacements();
     const masked = maskAddresses(text);
-    if (!this.pattern) return masked;
-    return masked.replace(this.pattern, match => replacements.get(match.toLowerCase()) ?? match);
+    const pattern = this.namePattern();
+    if (!pattern) return masked;
+    return masked.replace(pattern, match => this.known.get(match.toLowerCase()) ?? match);
   }
 
-  private collect(value: Json): void {
+  reset(): void {
+    this.stored = {};
+    this.known.clear();
+    this.pattern = null;
+  }
+
+  private nextAlias(prefix: string): string {
+    const taken = new Set([...Object.values(this.stored), ...this.known.values()]);
+    let n = 1;
+    while (taken.has(`${prefix}${String(n)}`)) n += 1;
+    return `${prefix}${String(n)}`;
+  }
+
+  private collect(value: Json, sightings: Map<string, Sighting>): void {
     if (Array.isArray(value)) {
-      for (const item of value) this.collect(item);
+      for (const item of value) this.collect(item, sightings);
       return;
     }
     if (!isRecord(value)) return;
     const identified = IDENTITY_MARKERS.some(k => k in value);
     for (const [key, field] of Object.entries(value)) {
-      if (typeof field === 'string' && this.isName(field)) {
-        if (PERSON_KEYS.has(key)) this.personFor(field);
+      if (typeof field === 'string' && isName(field)) {
+        const name = field.trim().toLowerCase();
+        if (PERSON_KEYS.has(key)) sight(sightings, `person:${name}`, name, 'user ');
         else if (SYSTEM_KEYS.has(key) || (IDENTIFIED_NAME_KEYS.has(key) && identified))
-          this.aliasFor(field, kindOf(value, key));
+          sight(sightings, `name:${name}`, name, `${kindOf(value, key)}-`);
       }
-      this.collect(field);
+      this.collect(field, sightings);
     }
   }
 
-  private isName(value: string): boolean {
-    const trimmed = value.trim();
-    return (
-      trimmed.length > 1 &&
-      !IGNORED_NAMES.has(trimmed.toLowerCase()) &&
-      maskAddresses(trimmed) === trimmed
-    );
-  }
-
-  private replacements(): Map<string, string> {
-    const map = new Map<string, string>([
-      ...Object.entries(this.table.names),
-      ...Object.entries(this.table.people),
-    ]);
-    if (!this.pattern && map.size > 0) {
-      const names = [...map.keys()].sort((a, b) => b.length - a.length).map(escape);
+  private namePattern(): RegExp | null {
+    if (!this.pattern && this.known.size > 0) {
+      const names = [...this.known.keys()].sort((a, b) => b.length - a.length).map(escape);
       this.pattern = new RegExp(`(?<![\\w-])(?:${names.join('|')})(?![\\w-])`, 'gi');
     }
-    return map;
+    return this.pattern;
   }
 
   private rewrite(value: Json): Json {
@@ -265,7 +306,7 @@ export class PrivacyMasker {
     if (!isRecord(value)) return value;
     return Object.fromEntries(
       Object.entries(value).map(([key, field]) => [
-        this.maskText(key),
+        key,
         isVerbatim(key) ? field : this.rewrite(field),
       ]),
     );

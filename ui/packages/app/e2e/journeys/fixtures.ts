@@ -29,9 +29,9 @@ export const operatorPassword = 'correct horse battery staple';
 
 const signupStatus: SignupStatus = { allowed: false, reason: 'closed' };
 
-const FRIGG_ID = '0193a6f0-0000-7000-8000-000000000001';
-const THOR_ID = '0193a6f0-0000-7000-8000-000000000002';
-const LOKI_ID = '0193a6f0-0000-7000-8000-000000000003';
+const NODE_ID = '0193a6f0-0000-7000-8000-000000000001';
+const NAS_ID = '0193a6f0-0000-7000-8000-000000000002';
+const MEDIA_ID = '0193a6f0-0000-7000-8000-000000000003';
 
 export const fleetAt = (at: Date): MeshInstancesOutput => ({
   candidates: [],
@@ -41,10 +41,10 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
       addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.10:12000' }],
       available_versions: [],
       health: 'unknown',
-      id: FRIGG_ID,
-      label: 'frigg',
+      id: NODE_ID,
+      label: 'node-1',
       origin: '',
-      peer_id: 'peer-frigg',
+      peer_id: 'peer-node-1',
       port: 12000,
       reachable_addrs: ['192.0.2.10:12000'],
       role: 'local',
@@ -55,10 +55,10 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
       addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.11:12000' }],
       available_versions: [],
       health: 'up',
-      id: THOR_ID,
-      label: 'thor',
+      id: NAS_ID,
+      label: 'nas-1',
       origin: 'http://192.0.2.11:12000',
-      peer_id: 'peer-thor',
+      peer_id: 'peer-nas-1',
       port: 12000,
       reachable_addrs: ['192.0.2.11:12000'],
       role: 'remote',
@@ -70,10 +70,10 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
       addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.12:12000' }],
       available_versions: [],
       health: 'up',
-      id: LOKI_ID,
-      label: 'loki',
+      id: MEDIA_ID,
+      label: 'media-1',
       origin: 'http://192.0.2.12:12000',
-      peer_id: 'peer-loki',
+      peer_id: 'peer-media-1',
       port: 12000,
       reachable_addrs: ['192.0.2.12:12000'],
       role: 'remote',
@@ -84,10 +84,10 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
   stale: [
     {
       addr: '192.0.2.13',
-      hostname: 'freyr',
+      hostname: 'workstation-1',
       id: '0193a6f0-0000-7000-8000-000000000004',
       last_seen_at: Math.floor(at.getTime() / 1000) - 3 * 3600,
-      peer_id: 'peer-freyr',
+      peer_id: 'peer-workstation-1',
       port: 12000,
       reason: 'unreachable',
     },
@@ -112,9 +112,9 @@ const healthOf = (at: Date, id: string, host: string, usedPct: number) => ({
 
 export const fleetHealthAt = (at: Date): MeshHealthReport => ({
   systems: [
-    healthOf(at, FRIGG_ID, 'frigg', 41),
-    healthOf(at, THOR_ID, 'thor', 91),
-    { id: LOKI_ID, host: 'loki', error: 'connection refused' },
+    healthOf(at, NODE_ID, 'node-1', 41),
+    healthOf(at, NAS_ID, 'nas-1', 91),
+    { id: MEDIA_ID, host: 'media-1', error: 'connection refused' },
   ],
 });
 

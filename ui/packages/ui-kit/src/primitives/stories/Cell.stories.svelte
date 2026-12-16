@@ -11,7 +11,7 @@
 
 <Story name="text">
   {#snippet template()}
-    <Cell spec={{ kind: 'text', field: 'name' }} row={{ name: 'frigg' }} />
+    <Cell spec={{ kind: 'text', field: 'name' }} row={{ name: 'node-1' }} />
   {/snippet}
 </Story>
 
@@ -78,7 +78,7 @@
   {#snippet template()}
     <Cell
       spec={{ kind: 'addr', hostField: 'addr', portField: 'port' }}
-      row={{ addr: '10.0.0.5', port: 8080 }}
+      row={{ addr: '192.0.2.5', port: 8080 }}
     />
   {/snippet}
 </Story>

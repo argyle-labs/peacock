@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { mockOrca, operator } from './journeys/mock';
 
 test.describe('Theme mode', () => {
   test('follows the system setting with no saved choice', async ({ page }) => {
@@ -35,5 +36,22 @@ test.describe('Theme mode', () => {
       ].map(name => style.getPropertyValue(name).trim());
     });
     for (const value of tokens) expect(value).not.toBe('');
+  });
+
+  test('the media look follows the chosen mode', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await mockOrca(page, { user: { ...operator, role: 'read' } });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-look', 'media');
+    const bg = () =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim(),
+      );
+    const dark = await bg();
+    await page.getByRole('button', { name: /^Appearance/ }).click();
+    await page.getByRole('button', { name: 'Light', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
+    expect(await bg()).not.toBe(dark);
+    await expect(page.getByRole('button', { name: 'Appearance: Light' })).toBeVisible();
   });
 });

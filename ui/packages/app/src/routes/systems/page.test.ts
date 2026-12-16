@@ -54,7 +54,7 @@ function report(over: Partial<HealthReport> = {}): HealthReport {
 
 function staleRow(over: Partial<MeshStaleRow>): MeshStaleRow {
   return {
-    addr: '10.0.0.50',
+    addr: '192.0.2.50',
     hostname: 'stale',
     id: 'stale-peer',
     last_seen_at: NOW_S,
@@ -70,16 +70,16 @@ const members: MeshInstance[] = [
     id: 'sys-bravo',
     peer_id: 'peer-healthy',
     label: 'bravo',
-    origin: '10.0.0.2:12000',
-    reachable_addrs: ['10.0.0.2:12000'],
-    addresses: [{ kind: 'lan', kind_label: 'LAN', value: '10.0.0.2' }],
+    origin: '192.0.2.2:12000',
+    reachable_addrs: ['192.0.2.2:12000'],
+    addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.2' }],
   }),
   member({
     id: 'peer-sick',
     peer_id: 'peer-sick',
     label: 'charlie',
-    origin: '10.0.0.9:12000',
-    reachable_addrs: ['10.0.0.3:12000'],
+    origin: '192.0.2.9:12000',
+    reachable_addrs: ['192.0.2.3:12000'],
   }),
   member({ id: 'peer-down', peer_id: 'peer-down', label: 'delta' }),
   member({ id: 'peer-disk', peer_id: 'peer-disk', label: 'echo' }),
@@ -191,7 +191,7 @@ describe('/systems page', () => {
 
   it('opens a route popover through the function binding', async () => {
     await renderPage();
-    const trigger = within(rowNamed('bravo')).getByRole('button', { name: /10\.0\.0\.2/ });
+    const trigger = within(rowNamed('bravo')).getByRole('button', { name: /192\.0\.2\.2/ });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await fireEvent.click(trigger);
     await tick();

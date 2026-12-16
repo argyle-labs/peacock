@@ -15,7 +15,8 @@ test.describe('See every system', () => {
     const row = (name: string) => page.getByRole('row').filter({ hasText: name });
 
     await test.step('criterion 1: every system the operator can see has a row', async () => {
-      for (const name of ['frigg', 'thor', 'loki', 'freyr']) await expect(row(name)).toBeVisible();
+      for (const name of ['node-1', 'nas-1', 'media-1', 'workstation-1'])
+        await expect(row(name)).toBeVisible();
       notAsserted(1, `row kind and the workstation badge: ${missing}`);
     });
 
@@ -25,17 +26,17 @@ test.describe('See every system', () => {
     });
 
     await test.step('criteria 4 to 6: each row shows one state and stale rows are never up', async () => {
-      await expect(row('frigg')).toContainText('up');
-      await expect(row('loki')).toContainText('unreachable');
-      await expect(row('freyr')).not.toContainText(/\bup\b/);
+      await expect(row('node-1')).toContainText('up');
+      await expect(row('media-1')).toContainText('unreachable');
+      await expect(row('workstation-1')).not.toContainText(/\bup\b/);
       notAsserted(4, `the client still derives state; ${missing}`);
       notAsserted(5, missing);
       notAsserted(6, `last seen is a tooltip, not shown; ${missing}`);
     });
 
     await test.step('criterion 7: each row shows its orca version', async () => {
-      await expect(row('thor')).toContainText('0.2.5');
-      await expect(row('frigg')).toContainText('0.2.6-rc.3');
+      await expect(row('nas-1')).toContainText('0.2.5');
+      await expect(row('node-1')).toContainText('0.2.6-rc.3');
       notAsserted(7, 'the update-available badge is not rendered');
     });
 

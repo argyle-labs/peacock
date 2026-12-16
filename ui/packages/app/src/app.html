@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="%sveltekit.assets%/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>orca</title>
     <script>
@@ -13,6 +15,8 @@
           var FONT_PX = { sm: 13, md: 15, lg: 17 };
           var m = localStorage.getItem('orca-mode');
           var f = localStorage.getItem('orca-font-size');
+          if (localStorage.getItem('orca-look') === 'media')
+            root.setAttribute('data-look', 'media');
           var system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           root.setAttribute('data-mode', m === 'light' || m === 'dark' ? m : system);
           root.style.fontSize = (FONT_PX[f] || 15) + 'px';

@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="108"/></clipPath>
-    <pattern id="argyle" width="120" height="160" patternUnits="userSpaceOnUse">
-      <rect width="120" height="160" fill="#170C03"/>
-      <polygon points="60,0 120,80 60,160 0,80" fill="#4F2A0A"/>
-      <polygon points="0,0 60,80 0,160" fill="#311A06"/>
-      <polygon points="120,0 60,80 120,160" fill="#311A06"/>
-      <g stroke="#EA7E20" stroke-width="2" opacity="0.30" stroke-dasharray="6 7">
-        <path d="M60 -80 L200 80 M60 -80 L-80 80 M60 80 L200 240 M60 80 L-80 240 M60 240 L200 400 M60 240 L-80 400"/>
-      </g>
-    </pattern>
-  </defs>
-  <g clip-path="url(#tile)"><rect x="16" y="16" width="480" height="480" fill="url(#argyle)"/></g>
-  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#2BD3D3" stroke-width="6"/>
-  <g transform="translate(142.0 142.0) scale(9.5)" fill="#EA7E20"><path d="M12 .357C5.385.357 0 5.69 0 12.254c0 4.36 2.358 8.153 5.896 10.204l.77-5.076a7.046 7.046 0 01-1.846-4.719c0-3.897 3.18-7.076 7.13-7.076 3.948 0 7.126 3.18 7.126 7.076 0 1.847-.717 3.488-1.846 4.77L18 22.51c3.59-2.05 6-5.899 6-10.258C24 5.69 18.615.357 12 .357zm-.05 8.157a3.786 3.786 0 00-3.796 3.795 3.738 3.738 0 002.461 3.54L9.13 23.643h5.64l-1.435-7.795c1.385-.564 2.41-1.898 2.41-3.54a3.786 3.786 0 00-3.795-3.794z"/></g>
-</svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" width="512" height="512"><defs><clipPath id="a"><rect width="480" height="480" x="16" y="16" rx="108"/></clipPath><pattern id="b" width="120" height="160" patternUnits="userSpaceOnUse"><path fill="#170C03" d="M0 0h120v160H0z"/><path fill="#4F2A0A" d="m60 0 60 80-60 80L0 80z"/><path fill="#311A06" d="m0 0 60 80-60 80zM120 0 60 80l60 80z"/><path stroke="#EA7E20" stroke-dasharray="6 7" stroke-width="2" d="M60-80 200 80M60-80-80 80m140 0 140 160M60 80-80 240m140 0 140 160M60 240-80 400" opacity=".3"/></pattern></defs><g clip-path="url(#a)"><path fill="url(#b)" d="M16 16h480v480H16z"/></g><rect width="480" height="480" x="16" y="16" fill="none" stroke="#2BD3D3" stroke-width="6" rx="108"/><path fill="#EA7E20" d="M256 145.392c-62.842 0-114 50.663-114 113.021 0 41.42 22.401 77.454 56.012 96.938l7.315-48.222a66.94 66.94 0 0 1-17.537-44.83c0-37.022 30.21-67.222 67.735-67.222 37.506 0 67.697 30.21 67.697 67.222 0 17.546-6.811 33.136-17.537 45.315L313 355.845c34.105-19.475 57-56.04 57-97.451 0-62.339-51.158-113.002-114-113.002m-.475 77.491a35.967 35.967 0 0 0-36.062 36.053 35.51 35.51 0 0 0 23.38 33.63l-14.108 74.043h53.58l-13.632-74.053c13.157-5.358 22.895-18.031 22.895-33.63a35.967 35.967 0 0 0-36.053-36.043"/></svg>

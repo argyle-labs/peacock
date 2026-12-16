@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="108"/></clipPath>
-    <pattern id="argyle" width="120" height="160" patternUnits="userSpaceOnUse">
-      <rect width="120" height="160" fill="#09160D"/>
-      <polygon points="60,0 120,80 60,160 0,80" fill="#1F4B2F"/>
-      <polygon points="0,0 60,80 0,160" fill="#132E1D"/>
-      <polygon points="120,0 60,80 120,160" fill="#132E1D"/>
-      <g stroke="#5CDD8B" stroke-width="2" opacity="0.30" stroke-dasharray="6 7">
-        <path d="M60 -80 L200 80 M60 -80 L-80 80 M60 80 L200 240 M60 80 L-80 240 M60 240 L200 400 M60 240 L-80 400"/>
-      </g>
-    </pattern>
-  </defs>
-  <g clip-path="url(#tile)"><rect x="16" y="16" width="480" height="480" fill="url(#argyle)"/></g>
-  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#2BD3D3" stroke-width="6"/>
-  <g transform="translate(142.0 142.0) scale(9.5)" fill="#5CDD8B"><path d="M11.759.955c-4.071 0-7.93 2.265-10.06 5.774l-.16.263-.116.284c-1.81 4.44-2.188 9.118.621 12.459 2.67 3.174 6.221 3.328 9.477 3.308 3.256-.02 6.323-.482 8.995-2.032C22.75 19.714 24 16.917 24 14.53c0-2.388-.724-4.698-1.882-7.343l-.112-.257-.148-.238C19.683 3.2 15.83.955 11.758.955Zm0 3.868c2.919 0 5.19 1.305 6.816 3.914 2.076 4.747 2.076 7.724 0 8.929-3.116 1.808-11.234 2.359-13.57-.42-1.558-1.853-1.558-4.69 0-8.51 1.584-2.608 3.835-3.913 6.754-3.913z"/></g>
-</svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" width="512" height="512"><defs><clipPath id="a"><rect width="480" height="480" x="16" y="16" rx="108"/></clipPath><pattern id="b" width="120" height="160" patternUnits="userSpaceOnUse"><path fill="#09160D" d="M0 0h120v160H0z"/><path fill="#1F4B2F" d="m60 0 60 80-60 80L0 80z"/><path fill="#132E1D" d="m0 0 60 80-60 80zM120 0 60 80l60 80z"/><path stroke="#5CDD8B" stroke-dasharray="6 7" stroke-width="2" d="M60-80 200 80M60-80-80 80m140 0 140 160M60 80-80 240m140 0 140 160M60 240-80 400" opacity=".3"/></pattern></defs><g clip-path="url(#a)"><path fill="url(#b)" d="M16 16h480v480H16z"/></g><rect width="480" height="480" x="16" y="16" fill="none" stroke="#2BD3D3" stroke-width="6" rx="108"/><path fill="#5CDD8B" d="M253.71 151.073c-38.674 0-75.334 21.517-95.57 54.852l-1.52 2.499-1.102 2.698c-17.195 42.18-20.786 86.621 5.9 118.36 25.365 30.153 59.1 31.616 90.031 31.426s60.069-4.579 85.453-19.304C358.125 329.284 370 302.713 370 280.036c0-22.686-6.878-44.631-17.879-69.759l-1.064-2.441-1.406-2.261c-20.663-33.174-57.266-54.502-95.95-54.502Zm0 36.745c27.731 0 49.305 12.398 64.752 37.183 19.722 45.097 19.722 73.378 0 84.826-29.602 17.176-106.723 22.41-128.914-3.99-14.802-17.603-14.802-44.555 0-80.845 15.047-24.776 36.432-37.173 64.162-37.173"/></svg>

@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import { changePassword } from '$lib/stores/session.svelte';
   import { notifications } from '$lib/stores/notifications';
+  import { mutationsLocked } from '$lib/privacy/privacy.svelte';
 
   let current = $state('');
   let next = $state('');
@@ -54,7 +55,7 @@
     {/if}
     <div class="row">
       <button type="button" class="cancel" onclick={() => goto(resolve('/'))}> Cancel </button>
-      <button type="submit" disabled={submitting}>
+      <button type="submit" disabled={submitting || mutationsLocked()}>
         {submitting ? 'Saving…' : 'Save'}
       </button>
     </div>

@@ -97,7 +97,7 @@ describe('releases page', () => {
               job: 'build',
               stage: 'step',
               step: 'cargo build',
-              runnerName: 'willow',
+              runnerName: 'nas-1',
               logTail: ['line 1', 'error[E0425]'],
               url: 'https://g/job/7',
             },
@@ -110,7 +110,7 @@ describe('releases page', () => {
               job: 'build',
               stage: 'setup',
               step: null,
-              runnerName: 'mint',
+              runnerName: 'workstation-1',
               logTail: [],
               url: null,
             },
@@ -128,7 +128,7 @@ describe('releases page', () => {
       'https://g/job/7',
     );
     expect(
-      within(failed).getByText('Failed before any step (runner setup) on mint'),
+      within(failed).getByText('Failed before any step (runner setup) on workstation-1'),
     ).toBeInTheDocument();
     const details = within(failed).getByText('Log tail').closest('details');
     expect(details).not.toHaveAttribute('open');
@@ -141,7 +141,7 @@ describe('releases page', () => {
         fleet: {
           runners: [
             {
-              name: 'willow',
+              name: 'nas-1',
               labels: ['ubuntu-latest'],
               online: true,
               busy: true,
@@ -149,7 +149,7 @@ describe('releases page', () => {
               setupFailures: ['2 setup failures'],
             },
             {
-              name: 'hemlock',
+              name: 'workstation-2',
               labels: [],
               online: false,
               busy: false,

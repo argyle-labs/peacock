@@ -51,7 +51,7 @@ function item(over: Partial<ActionItem> = {}): ActionItem {
       ],
       completion: {
         inputs: [{ name: 'password', label: 'Guest password', secret: true, arg: 'password' }],
-        retry: { tool: 'proxmox.post_create_vm_nodes_node_lxc', args: { node: 'thor' } },
+        retry: { tool: 'proxmox.post_create_vm_nodes_node_lxc', args: { node: 'node-1' } },
       },
     },
     ...over,
@@ -79,7 +79,7 @@ describe('actions page', () => {
             { name: 'host', label: 'Host', secret: false, arg: 'host' },
             { name: 'password', label: 'Guest password', secret: true, arg: 'password' },
           ],
-          retry: { tool: 'proxmox.post_create_vm_nodes_node_lxc', args: { node: 'thor' } },
+          retry: { tool: 'proxmox.post_create_vm_nodes_node_lxc', args: { node: 'node-1' } },
         },
       },
     });
@@ -127,7 +127,7 @@ describe('actions page', () => {
     expect(
       await screen.findByText('proxmox.post_create_vm_nodes_node_lxc', { selector: '.call code' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('{"node":"thor"}')).toBeInTheDocument();
+    expect(screen.getByText('{"node":"node-1"}')).toBeInTheDocument();
   });
 
   it('dismisses an item', async () => {
@@ -177,12 +177,12 @@ describe('actions page', () => {
       data: { item: item({ state: 'completed' }) },
     } as never);
     render(Page);
-    await fireEvent.input(await screen.findByLabelText('Host'), { target: { value: 'thor' } });
+    await fireEvent.input(await screen.findByLabelText('Host'), { target: { value: 'node-1' } });
     await fireEvent.input(screen.getByLabelText('Guest password'), { target: { value: 'pw' } });
     await fireEvent.click(screen.getByRole('button', { name: doneName }));
     await waitFor(() => {
       expect(actionComplete).toHaveBeenCalledWith({
-        body: { id: 'a1', values: ['host=thor'], secretValues: ['password=pw'] },
+        body: { id: 'a1', values: ['host=node-1'], secretValues: ['password=pw'] },
       });
     });
   });

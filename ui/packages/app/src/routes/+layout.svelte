@@ -6,10 +6,10 @@
   import { serverHealth } from '$lib/stores/serverHealth';
   import { sessionSnapshot, refreshSession } from '$lib/stores/session.svelte';
   import { applyAuthRedirect } from '$lib/stores/authRedirect.svelte';
-  import { applyThemeToDocument } from '$lib/stores/themeApply.svelte';
+  import { applyLookToDocument, applyThemeToDocument } from '$lib/stores/themeApply.svelte';
   import { followSystemMode } from '$lib/stores/theme.svelte';
   import { paletteLoader } from '$lib/stores/paletteLoader.svelte';
-  import { navArea } from '$lib/nav';
+  import { isAdmin, navArea } from '$lib/nav';
   import Notification from '$lib/components/Notification.svelte';
   import AppNav from '$lib/components/AppNav.svelte';
   import PrivacyBanner from '$lib/components/PrivacyBanner.svelte';
@@ -21,6 +21,10 @@
   const session = $derived(sessionSnapshot());
   const user = $derived(session.kind === 'signed-in' ? session.user : null);
   const area = $derived(navArea(page.url.pathname));
+  const look = $derived(user && area === 'home' ? 'media' : undefined);
+  const canRender = $derived(
+    session.kind !== 'loading' && (area !== 'admin' || (user !== null && isAdmin(user.role))),
+  );
 
   $effect(() => {
     applyAuthRedirect(page.url.pathname);
@@ -28,6 +32,10 @@
 
   $effect(() => {
     applyThemeToDocument();
+  });
+
+  $effect(() => {
+    if (session.kind !== 'loading') applyLookToDocument(look);
   });
 
   onMount(() => {
@@ -59,11 +67,13 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<div class="app" data-look={user && area === 'home' ? 'media' : undefined}>
+<div class="app">
   <PrivacyBanner />
   <AppNav {user} {area} pathname={page.url.pathname} />
   <ServerHealthBanner />
-  <main class="content">{@render children()}</main>
+  <main class="content">
+    {#if canRender}{@render children()}{/if}
+  </main>
 </div>
 
 <CommandPaletteHost />

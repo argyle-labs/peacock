@@ -1,4 +1,5 @@
 import { writable } from 'svelte/store';
+import { client } from '$lib/client/client.gen';
 
 export type ServerStatus = 'unknown' | 'up' | 'down';
 
@@ -13,13 +14,8 @@ function createServerHealth() {
     // /api/health is open (no auth). Any HTTP response — even a non-2xx —
     // proves reachability. Only a thrown fetch error means "down". A 401
     // elsewhere is "not signed in", NOT a backend outage.
-    let ok: boolean;
-    try {
-      const res = await fetch('/api/health', { credentials: 'include' });
-      ok = !!res;
-    } catch {
-      ok = false;
-    }
+    const res = await client.get({ url: '/api/health', throwOnError: false });
+    const ok = res.response !== undefined;
     set(ok ? 'up' : 'down');
     timer = setTimeout(() => void check(), ok ? POLL_UP_MS : POLL_DOWN_MS);
   }

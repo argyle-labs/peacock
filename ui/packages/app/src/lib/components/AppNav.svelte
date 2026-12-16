@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
   import { Icon } from '@peacock/ui-kit';
   import type { MeOk } from '$lib/client/types.gen';
   import { isAdmin, isCurrent, navFor, type NavArea } from '$lib/nav';
@@ -19,9 +19,9 @@
 </script>
 
 <header class="topbar">
-  <a class="brand" href={resolve('/')}>
-    <Icon name="peacock" size={24} />
-    peacock
+  <a class="brand" href={resolve('/')} aria-label="peacock">
+    <Icon src={asset('/favicon.svg')} size={28} />
+    <span class="brand-name">peacock</span>
   </a>
 
   {#if user}
@@ -41,9 +41,9 @@
   <div class="actions">
     {#if user && area === 'admin'}
       <PrivacyToggle />
-      <a class="home" href={resolve('/')}>⌂ Home</a>
+      <a class="home" href={resolve('/')}><span aria-hidden="true">⌂</span> Home</a>
     {:else if admin}
-      <a class="admin" href={resolve('/dashboard')}>Admin ›</a>
+      <a class="admin" href={resolve('/dashboard')}>Admin <span aria-hidden="true">›</span></a>
     {/if}
     <ThemeMenu />
     {#if user}<UserMenu {user} />{/if}
@@ -130,7 +130,7 @@
       padding: var(--space-2) var(--space-4);
     }
     .links,
-    .home {
+    .brand-name {
       display: none;
     }
     .tabbar {

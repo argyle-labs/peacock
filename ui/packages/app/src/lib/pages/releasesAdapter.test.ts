@@ -84,7 +84,7 @@ const releaseRuns = {
         jobId: 9,
         stage: 'step',
         step: 'cargo build',
-        runnerName: 'willow',
+        runnerName: 'nas-1',
         logTail: ['a', 'b'],
         url: 'j3',
       },
@@ -110,7 +110,7 @@ const runnerFleet = {
     {
       scope: 'org',
       id: 1,
-      name: 'willow',
+      name: 'nas-1',
       status: 'online',
       online: true,
       busy: false,
@@ -122,7 +122,7 @@ const runnerFleet = {
   flags: [
     {
       kind: 'setupFailures',
-      runner: 'willow',
+      runner: 'nas-1',
       labels: [],
       count: 2,
       detail: '2 setup failures',

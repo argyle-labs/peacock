@@ -32,6 +32,21 @@ describe('nav', () => {
     expect(isAdmin('read')).toBe(false);
   });
 
+  it.each([
+    [
+      { role: 'super-admin', user_id: '0193a6f0-0000-7000-8000-000000000009', username: 'owner' },
+      true,
+    ],
+    [
+      { role: 'admin', user_id: '0193a6f0-0000-7000-8000-00000000000a', username: 'operator' },
+      true,
+    ],
+    [{ role: 'member', user_id: '0193a6f0-0000-7000-8000-00000000000b', username: 'sam' }, false],
+    [{ role: 'read', user_id: '0193a6f0-0000-7000-8000-00000000000c', username: 'jo' }, false],
+  ])('reads admin off the /api/auth/web/me payload %o', (me, admin) => {
+    expect(isAdmin(me.role)).toBe(admin);
+  });
+
   it('Home is current only on the root', () => {
     const [home] = HOME_NAV;
     expect(home && isCurrent(home, '/')).toBe(true);

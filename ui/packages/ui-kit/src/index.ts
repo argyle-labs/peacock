@@ -76,5 +76,4 @@ export { default as CheckIcon } from './primitives/icons/CheckIcon.svelte';
 export { default as ChevronDownIcon } from './primitives/icons/ChevronDownIcon.svelte';
 export { default as MoonIcon } from './primitives/icons/MoonIcon.svelte';
 export { default as SearchIcon } from './primitives/icons/SearchIcon.svelte';
-export { default as SidebarToggleIcon } from './primitives/icons/SidebarToggleIcon.svelte';
 export { default as SunIcon } from './primitives/icons/SunIcon.svelte';

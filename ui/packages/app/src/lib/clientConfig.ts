@@ -11,7 +11,7 @@
 //    SameSite=Lax forbids cross-site cookie storage.
 
 import { client } from './client/client.gen';
-import { maskResponse } from './privacy/privacy.svelte';
+import { guardRequest, maskResponse } from './privacy/privacy.svelte';
 
 client.setConfig({
   baseUrl: '',
@@ -31,6 +31,5 @@ client.interceptors.request.use(request => {
   return request;
 });
 
-// Privacy mode masks every response here, before any store, route or screen
-// reads it, so no view can render an unmasked address or name.
+client.interceptors.request.use(guardRequest);
 client.interceptors.response.use(maskResponse);

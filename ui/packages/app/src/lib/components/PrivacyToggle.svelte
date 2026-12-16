@@ -10,11 +10,12 @@
   class:on
   role="switch"
   aria-checked={on}
+  aria-label="Privacy"
   onclick={() => {
     setPrivacy(!on);
   }}
 >
-  🕶 Privacy {on ? 'on' : 'off'}
+  <span aria-hidden="true">🕶</span> <span class="text">Privacy {on ? 'on' : 'off'}</span>
 </button>
 
 <style>
@@ -28,6 +29,11 @@
     font-size: var(--text-sm);
     font-weight: var(--weight-bold);
     white-space: nowrap;
+  }
+  @media (max-width: 767px) {
+    .text {
+      display: none;
+    }
   }
   .on {
     background: var(--gradient-primary);

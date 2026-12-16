@@ -8,6 +8,7 @@
   import { createPoller } from '$lib/utils/polling';
   import { relTime } from '$lib/utils/format';
   import { errorMessage } from '$lib/utils/error';
+  import { mutationsLocked } from '$lib/privacy/privacy.svelte';
 
   let items = $state<ActionItem[]>([]);
   let loading = $state(true);
@@ -192,14 +193,17 @@
             variant="primary"
             ariaLabel="{item.steps.completion?.retry ? 'Done, retry' : 'Done'} {item.code ??
               item.tool}"
-            disabled={busy[item.id] === true || item.state === 'running' || !ready(item)}
+            disabled={busy[item.id] === true ||
+              item.state === 'running' ||
+              !ready(item) ||
+              mutationsLocked()}
             onclick={() => complete(item)}
           >
             {item.steps.completion?.retry ? 'Done, retry' : 'Done'}
           </Button>
           <Button
             ariaLabel="Dismiss {item.code ?? item.tool}"
-            disabled={busy[item.id] === true}
+            disabled={busy[item.id] === true || mutationsLocked()}
             onclick={() => dismiss(item)}>Dismiss</Button
           >
         </div>

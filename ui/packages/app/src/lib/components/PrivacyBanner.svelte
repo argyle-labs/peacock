@@ -4,9 +4,10 @@
 
 {#if isPrivacyOn()}
   <div class="banner" role="status">
-    <strong>🕶 Privacy mode on</strong>
+    <strong><span aria-hidden="true">🕶</span> Privacy mode on</strong>
     <span class="detail">
-      Addresses masked · names replaced with stable aliases · people shown as user 1, 2, 3
+      Addresses masked · names replaced with stable aliases · people shown as user 1, 2, 3 · changes
+      disabled
     </span>
     <button
       type="button"

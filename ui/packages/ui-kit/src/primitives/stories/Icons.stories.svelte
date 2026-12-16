@@ -4,7 +4,6 @@
   import ChevronDownIcon from '../icons/ChevronDownIcon.svelte';
   import MoonIcon from '../icons/MoonIcon.svelte';
   import SearchIcon from '../icons/SearchIcon.svelte';
-  import SidebarToggleIcon from '../icons/SidebarToggleIcon.svelte';
   import SunIcon from '../icons/SunIcon.svelte';
 
   const { Story } = defineMeta({
@@ -17,7 +16,6 @@
     { name: 'ChevronDownIcon', component: ChevronDownIcon },
     { name: 'MoonIcon', component: MoonIcon },
     { name: 'SearchIcon', component: SearchIcon },
-    { name: 'SidebarToggleIcon', component: SidebarToggleIcon },
     { name: 'SunIcon', component: SunIcon },
   ];
 </script>

@@ -14,8 +14,8 @@ beforeEach(() => {
 
 describe('Cell', () => {
   it('renders text, with an em-dash for a missing field', () => {
-    const { container } = renderCell({ kind: 'text', field: 'name' }, { name: 'frigg' });
-    expect(container.textContent).toContain('frigg');
+    const { container } = renderCell({ kind: 'text', field: 'name' }, { name: 'node-1' });
+    expect(container.textContent).toContain('node-1');
   });
 
   it('renders em-dash for text when the field is missing', () => {
@@ -98,12 +98,12 @@ describe('Cell', () => {
   it('renders addr as host:port, and em-dash when either side is missing', () => {
     const { container: a } = renderCell(
       { kind: 'addr', hostField: 'addr', portField: 'port' },
-      { addr: '10.0.0.5', port: 8080 },
+      { addr: '192.0.2.5', port: 8080 },
     );
-    expect(a.textContent.trim()).toBe('10.0.0.5:8080');
+    expect(a.textContent.trim()).toBe('192.0.2.5:8080');
     const { container: b } = renderCell(
       { kind: 'addr', hostField: 'addr', portField: 'port' },
-      { addr: '10.0.0.5' },
+      { addr: '192.0.2.5' },
     );
     expect(b.textContent.trim()).toBe('—');
   });

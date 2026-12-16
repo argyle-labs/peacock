@@ -7,3 +7,17 @@ export function applyThemeToDocument() {
   const px = FONT_SIZES.find(f => f.id === getFontSize())?.px ?? 15;
   document.documentElement.style.fontSize = `${px}px`;
 }
+
+const LOOK_KEY = 'orca-look';
+
+export function applyLookToDocument(look: 'media' | undefined) {
+  const root = document.documentElement;
+  if (look) root.setAttribute('data-look', look);
+  else root.removeAttribute('data-look');
+  try {
+    if (look) localStorage.setItem(LOOK_KEY, look);
+    else localStorage.removeItem(LOOK_KEY);
+  } catch {
+    return;
+  }
+}

@@ -19,14 +19,29 @@ export default defineConfig(
   },
   {
     files: ['packages/app/src/**/*.{ts,svelte}'],
-    ignores: ['packages/app/src/lib/client/**', 'packages/app/src/lib/stores/serverHealth.ts'],
+    ignores: ['packages/app/src/lib/client/**'],
     rules: {
       'no-restricted-globals': [
         'error',
-        ...['fetch', 'EventSource', 'WebSocket'].map(name => ({
+        ...['fetch', 'EventSource', 'WebSocket', 'XMLHttpRequest'].map(name => ({
           name,
           message: 'Fetch through the generated client so privacy mode masks the response.',
         })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis', 'self'].flatMap(object =>
+          ['fetch', 'EventSource', 'WebSocket', 'XMLHttpRequest'].map(property => ({
+            object,
+            property,
+            message: 'Fetch through the generated client so privacy mode masks the response.',
+          })),
+        ),
+        {
+          object: 'navigator',
+          property: 'sendBeacon',
+          message: 'Send through the generated client so privacy mode can refuse it.',
+        },
       ],
     },
   },

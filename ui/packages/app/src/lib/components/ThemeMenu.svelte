@@ -15,6 +15,9 @@
   const mode = $derived(getMode());
   const preference = $derived(getModePreference());
   const fontSize = $derived(getFontSize());
+  const preferenceLabel = $derived(
+    MODE_PREFERENCES.find(m => m.id === preference)?.label ?? 'System',
+  );
 </script>
 
 <Popover bind:open align="end" width={220}>
@@ -22,10 +25,11 @@
     <button
       class="trigger"
       onclick={() => (open = !open)}
-      aria-label="Appearance"
-      title="Appearance"
+      aria-label="Appearance: {preferenceLabel}"
+      title="Appearance: {preferenceLabel}"
     >
       {#if mode === 'dark'}<MoonIcon />{:else}<SunIcon />{/if}
+      <span class="trigger-text">{preferenceLabel}</span>
     </button>
   {/snippet}
 
@@ -74,13 +78,26 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
+    gap: 6px;
     height: 36px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
     background: var(--color-accent-soft);
     color: var(--color-accent-dim);
     border: 0;
     border-radius: var(--radius-md);
     cursor: pointer;
+  }
+  @media (max-width: 767px) {
+    .trigger {
+      width: 36px;
+      padding: 0;
+    }
+    .trigger-text {
+      display: none;
+    }
   }
   .trigger:hover {
     filter: brightness(0.97);
