@@ -16,76 +16,77 @@ a{color:var(--accent)}
 button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </helmet>
-<div style="width: 1280px; height: 860px; display: flex; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: hidden; position: relative">
-  <nav aria-label="Main" style="width: 248px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
-    <button aria-label="Switch mesh" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; text-align: left">
-      <span style="width: 24px; height: 24px; border-radius: 6px; background: var(--accent)"></span>
-      <span style="flex: 1"><span style="display: block; font-weight: 600">home</span><span style="display: block; font-size: 12px; color: var(--muted)">9 systems · 1 down</span></span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
-      <div>
-        <div style="font-size: 12px; color: var(--muted); padding: 12px 12px 4px; letter-spacing: .04em">{{g.name}}</div>
-        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="6">
-          <a href="#" aria-current="{{i.cur}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 12px; border-radius: 8px; background: {{i.bg}}; color: var(--text); text-decoration: none"><span>{{i.n}}</span><span style="font-size: 12px; color: {{i.c}}">{{i.b}}</span></a>
-        </sc-for>
-      </div>
-    </sc-for>
+<div style="width: 1280px; height: 860px; display: flex; flex-direction: column; position: relative; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: hidden; position: relative">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); box-sizing: border-box">
+    <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 40px; max-width: 560px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; box-sizing: border-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="q" placeholder="Search or run a command" aria-label="Search or run a command" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
+      <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">Ctrl K</span>
+    </label>
     <div style="flex: 1"></div>
-    <a href="#" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--text); text-decoration: none">Account</a>
-    <a href="#" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--text); text-decoration: none">Settings</a>
-    <button aria-label="Collapse menu" style="width: 44px; height: 44px; margin-top: 4px; border-radius: 8px; border: 0; background: transparent; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v16M15 6l-6 6 6 6"></path></svg></button>
-  </nav>
-  <main style="flex: 1; display: flex; flex-direction: column; min-width: 0">
-    <header style="height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px">
-      <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; max-width: 560px; box-sizing: border-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-        <input id="q" placeholder="Search or run a command" aria-label="Search or run a command" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
-        <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">Ctrl K</span>
-      </label>
+    <button aria-label="Notifications, 3 unread" aria-expanded="false" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); position: relative">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
+      <span style="position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
+    </button>
+    <button aria-label="Privacy mode" aria-pressed="false" title="Privacy mode" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+    <button aria-label="Theme: System. Switch to Light" title="Theme: System" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
+    <button aria-label="Account menu, Alex, Admin" aria-haspopup="menu" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit">
+      <span style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">AL</span>
+      <span style="font-size: 13px">Alex</span>
+      <span style="font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 1px 6px">Admin</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+  </header>
+  <div style="flex: 1; display: flex; min-height: 0">
+    <nav aria-label="Main" style="width: 232px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg><span>Home</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M10 9l5 3-5 3z"></path></svg><span>Media</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"></path><path d="M12 8v4M10 10h4"></path></svg><span>Requests</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg><span>Dashboard</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle><path d="M12 7v5M12 12l-6 5M12 12l6 5"></path></svg><span>Topology</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"></path></svg><span>Network</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1"></rect><rect x="3" y="13" width="18" height="7" rx="1"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg><span>Systems</span></a>
       <div style="flex: 1"></div>
-      <button aria-label="Notifications, 3 unread" style="width: 44px; height: 44px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); position: relative">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
-        <span style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
-      </button>
-      <button aria-label="Account menu" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600">SK</button>
-    </header>
-    <section style="padding: 24px 32px; display: flex; flex-direction: column; gap: 18px; flex: 1; overflow: hidden; padding-right: 452px">
-      <div style="display: flex; align-items: center; gap: 12px">
-        <h1 style="margin: 0; font-size: 20px; font-weight: 600; flex: 1">People</h1>
-        <button style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600">Invite</button>
-      </div>
-      <div role="tablist" aria-label="People sections" style="display: flex; gap: 4px; border-bottom: 1px solid var(--border)">
-        <button role="tab" aria-selected="true" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid var(--accent); background: transparent; color: var(--text); font: inherit">People · 7</button>
-        <button role="tab" aria-selected="false" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--muted); font: inherit">Groups · 4</button>
-      </div>
-      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden">
-        <sc-for list="{{people}}" as="p" hint-placeholder-count="7">
-          <div style="display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--border)">
-            <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none">{{p.ini}}</span>
-            <a href="#" style="flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; color: var(--text); text-decoration: none"><span>{{p.name}}</span><span style="font-size: 12px; color: var(--muted)">{{p.groups}}{{p.note}}</span></a>
-            <span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--surface-2); color: {{p.c}}; font-size: 13px; flex: none">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="{{p.d}}"></path></svg>{{p.status}}
-            </span>
-            <sc-if value="{{p.hasAction}}" hint-placeholder-val="{{ false }}">
-              <button style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{p.action}}</button>
-            </sc-if>
-            <button aria-label="{{p.more}}" style="width: 44px; height: 44px; border-radius: 8px; border: 0; background: transparent; color: var(--muted)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
-            </button>
-          </div>
-        </sc-for>
-      </div>
-    </section>
-  </main>
-  <aside role="dialog" aria-modal="false" aria-labelledby="inv-t" style="position: absolute; top: 0; right: 0; bottom: 0; width: 428px; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; box-sizing: border-box">
+      <button aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg></button>
+    </nav>
+    <main style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+      <section style="padding: 24px 32px; display: flex; flex-direction: column; gap: 18px; flex: 1; overflow: hidden; padding-right: 452px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <h1 style="margin: 0; font-size: 20px; font-weight: 600; flex: 1">People</h1>
+          <button style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600">Invite</button>
+        </div>
+        <div role="tablist" aria-label="People sections" style="display: flex; gap: 4px; border-bottom: 1px solid var(--border)">
+          <button role="tab" aria-selected="true" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid var(--accent); background: transparent; color: var(--text); font: inherit">People · 7</button>
+          <button role="tab" aria-selected="false" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--muted); font: inherit">Groups · 4</button>
+        </div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden">
+          <sc-for list="{{people}}" as="p" hint-placeholder-count="7">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--border)">
+              <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none">{{p.ini}}</span>
+              <a href="#" style="flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; color: var(--text); text-decoration: none"><span>{{p.name}}</span><span style="font-size: 12px; color: var(--muted)">{{p.groups}}{{p.note}}</span></a>
+              <span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--surface-2); color: {{p.c}}; font-size: 13px; flex: none">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="{{p.d}}"></path></svg>{{p.status}}
+              </span>
+              <sc-if value="{{p.hasAction}}" hint-placeholder-val="{{ false }}">
+                <button style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{p.action}}</button>
+              </sc-if>
+              <button aria-label="{{p.more}}" style="width: 44px; height: 44px; border-radius: 8px; border: 0; background: transparent; color: var(--muted)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </main>
+  </div>
+  <aside role="dialog" aria-modal="false" aria-labelledby="inv-t" style="position: absolute; top: 56px; right: 0; bottom: 0; width: 428px; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; box-sizing: border-box">
     <div style="display: flex; align-items: center; height: 64px; padding: 0 12px 0 20px; border-bottom: 1px solid var(--border)">
       <h2 id="inv-t" style="margin: 0; flex: 1; font-size: 16px; font-weight: 600">Invite someone</h2>
       <button aria-label="Close" style="width: 44px; height: 44px; border-radius: 8px; border: 0; background: transparent; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>
     <div style="flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
       <label for="em" style="font-size: 12px; color: var(--muted)">Email</label>
-      <input id="em" type="email" value="jamie@example.com" style="margin-top: -8px; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit">
+      <input id="em" type="email" value="jamie@example.internal" style="margin-top: -8px; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit">
       <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
         <legend style="font-size: 12px; color: var(--muted); padding: 0; margin-bottom: 6px">Groups on join</legend>
         <sc-for list="{{inviteGroups}}" as="o" hint-placeholder-count="4">
@@ -121,7 +122,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
 class Component extends DCLogic {
 renderVals() {
-const i = (n, b, c, on) => ({n, b: b || '', c: c || 'var(--muted)', bg: on ? 'var(--surface-2)' : 'transparent', cur: on ? 'page' : 'false'});
 const S = {
 active: {status: 'Healthy', c: 'var(--ok)', d: 'M5 12l5 5L20 7', note: ''},
 invited: {status: 'Info', c: 'var(--info)', d: 'M12 11v6M12 7v.5M3 12a9 9 0 1018 0 9 9 0 00-18 0', note: ' · invited'},
@@ -130,13 +130,8 @@ disabled: {status: 'Idle', c: 'var(--muted)', d: 'M9 7v10M15 7v10', note: ' · d
 };
 const p = (name, ini, groups, k, action) => Object.assign({name, ini, groups, hasAction: !!action, action: action || '', more: 'More actions for ' + name}, S[k]);
 return {
-groups: [
-{name: 'DASHBOARDS', items: [i('Home control'), i('Media')]},
-{name: 'MANAGE', items: [i('Topology'), i('Inventory'), i('Plugins', '2 updates', 'var(--info)'), i('Backups', '2 gaps', 'var(--warn)'), i('Jobs'), i('People', '', '', true)]},
-{name: 'SHARED', items: [i('Family')]}
-],
 people: [
-p('Scott Key', 'SK', 'Everything · you', 'active'),
+p('Alex Lane', 'AL', 'Everything · you', 'active'),
 p('Alex Key', 'AK', 'Household', 'active'),
 p('Sam Key', 'SA', 'Household · Kids', 'active'),
 p('Jordan Lee', 'JL', 'Friends · Plex until Jan 31', 'active'),
@@ -150,7 +145,7 @@ inviteGroups: [
 {n: 'Kids', s: 'Media, bedtime lights', on: false, off: true},
 {n: 'None, assign later', s: '', on: false, off: true}
 ],
-inviteText: 'Scott invited you to the home media server.\n1. Join the network: https://login.tailscale.com/admin/invite/k3J9xQ\n2. Accept your invite: https://peacock.example.com/join/7HF2-QK4M'
+inviteText: 'Alex invited you to the home media server.\n1. Join the network: https://mesh.example.internal/invite/AB12CD\n2. Accept your invite: https://peacock.example.internal/join/7HF2-QK4M'
 };
 }
 }
