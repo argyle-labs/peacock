@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockOrca, now, operator } from './journeys/mock';
+import { stubOrca, now, operator } from './journeys/orca';
 
 const note = {
   key: 'n1',
@@ -16,7 +16,7 @@ const note = {
 
 async function phone(page: Page, role = 'admin') {
   await page.setViewportSize({ width: 390, height: 844 });
-  await mockOrca(
+  await stubOrca(
     page,
     { user: { ...operator, role } },
     {

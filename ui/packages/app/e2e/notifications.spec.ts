@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockOrca, now, operator } from './journeys/mock';
+import { stubOrca, now, operator } from './journeys/orca';
 
 const at = (minutesAgo: number) => now.getTime() - minutesAgo * 60_000;
 const note = (key: string, title: string, minutesAgo: number, extra: object = {}) => ({
@@ -36,7 +36,7 @@ interface Feed {
 async function withFeed(page: Page, feed: Feed = {}) {
   const calls: { path: string; body: unknown }[] = [];
   let approvals = [pending];
-  await mockOrca(
+  await stubOrca(
     page,
     { user: { ...operator, role: feed.role ?? 'member' } },
     {

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { captureStep } from './journeys/capture';
-import { mockOrca, operator } from './journeys/mock';
+import { stubOrca, operator } from './journeys/orca';
 import { notAsserted } from './journeys/steps';
 
 const story = 'systems/see-systems';
@@ -10,7 +10,7 @@ test.describe('See every system', () => {
   test('As an operator, I want to see every member, managed system and service in one tree, with its state, version, disk pressure and alerts so that I know at a glance what needs attention across the fleet.', async ({
     page,
   }) => {
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/systems');
     const row = (name: string) => page.getByRole('row').filter({ hasText: name });
 

@@ -1,11 +1,11 @@
 import { test } from '@playwright/test';
 import { captureStep } from './journeys/capture';
-import { mockOrca, operator } from './journeys/mock';
+import { stubOrca, operator } from './journeys/orca';
 import { notAsserted } from './journeys/steps';
 
 test.describe('{{title}}', () => {
   test('{{story}}', async ({ page }) => {
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/{{route}}');
 {{steps}}
     await captureStep(page, '{{id}}', 'result');

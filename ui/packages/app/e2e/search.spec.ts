@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { mockOrca, operator } from './journeys/mock';
+import { stubOrca, operator } from './journeys/orca';
 
 const field = (page: Page) =>
   page.getByRole('combobox', { name: 'Search' }).locator('visible=true');
@@ -7,7 +7,7 @@ const results = (page: Page) => page.getByRole('listbox', { name: 'Search result
 
 async function signedIn(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
-  await mockOrca(page, { user: operator });
+  await stubOrca(page, { user: operator });
   await page.goto('/');
   await expect(field(page)).toBeVisible();
 }

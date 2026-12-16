@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { mockOrca, operator } from './journeys/mock';
+import { stubOrca, operator } from './journeys/orca';
 
 test.describe('Smoke', () => {
   test.beforeEach(async ({ page }) => {
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
   });
 
   test('home page loads', async ({ page }) => {
@@ -27,7 +27,7 @@ test.describe('Smoke', () => {
 for (const width of [1000, 1440])
   test(`at ${String(width)}px the Fleet card spans the content width`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/dashboard');
     const fleet = page.getByRole('region', { name: 'Fleet' });
     await expect(fleet).toBeVisible();

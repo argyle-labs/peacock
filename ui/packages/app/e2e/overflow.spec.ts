@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mockOrca, operator } from './journeys/mock';
+import { stubOrca, operator } from './journeys/orca';
 
 const ROUTES = [
   '/',
@@ -17,7 +17,7 @@ test.describe('No horizontal overflow', () => {
     for (const privacy of [false, true])
       test(`${width}px with privacy ${privacy ? 'on' : 'off'}`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
-        await mockOrca(page, { user: { ...operator, role: 'super-admin' } });
+        await stubOrca(page, { user: { ...operator, role: 'super-admin' } });
         if (privacy)
           await page.addInitScript(() => {
             localStorage.setItem('orca-privacy', 'on');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mockOrca, operator } from './journeys/mock';
+import { stubOrca, operator } from './journeys/orca';
 
 const member = { ...operator, role: 'member', username: 'sam' };
 const EVERYONE = ['Home', 'Media', 'Requests'];
@@ -8,7 +8,7 @@ const ADMIN_ONLY = ['Dashboard', 'Topology', 'Network', 'Systems'];
 test.describe('App shell', () => {
   for (const role of ['super-admin', 'admin'])
     test(`a ${role} sees every page in one nav`, async ({ page }) => {
-      await mockOrca(page, { user: { ...operator, role } });
+      await stubOrca(page, { user: { ...operator, role } });
       await page.goto('/');
       const main = page.getByRole('navigation', { name: 'Main', exact: true });
       await expect(main.getByRole('link')).toHaveText([...EVERYONE, ...ADMIN_ONLY]);
@@ -17,7 +17,7 @@ test.describe('App shell', () => {
 
   for (const role of ['member', 'read'])
     test(`a ${role} sees only Home, Media and Requests`, async ({ page }) => {
-      await mockOrca(page, { user: { ...operator, role } });
+      await stubOrca(page, { user: { ...operator, role } });
       await page.goto('/');
       const main = page.getByRole('navigation', { name: 'Main', exact: true });
       await expect(main.getByRole('link')).toHaveText(EVERYONE);
@@ -25,7 +25,7 @@ test.describe('App shell', () => {
     });
 
   test('the header carries no brand and no role badge', async ({ page }) => {
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/');
     const banner = page.getByRole('banner');
     await expect(banner.getByText('peacock')).toHaveCount(0);
@@ -36,7 +36,7 @@ test.describe('App shell', () => {
   });
 
   test('a member opening an admin page sees Not available in the same shell', async ({ page }) => {
-    await mockOrca(page, { user: member });
+    await stubOrca(page, { user: member });
     await page.goto('/topology');
     await expect(page).toHaveURL(/\/topology$/);
     await expect(page.getByRole('heading', { name: 'Not available' })).toBeVisible();
@@ -44,7 +44,7 @@ test.describe('App shell', () => {
   });
 
   test('a single look with no media palette', async ({ page }) => {
-    await mockOrca(page, { user: member });
+    await stubOrca(page, { user: member });
     await page.goto('/media');
     await expect(page.getByRole('heading', { name: 'Media' })).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-look', /.*/);
@@ -52,7 +52,7 @@ test.describe('App shell', () => {
 
   test('a phone member gets Home and Media, with Requests in the menu', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await mockOrca(page, { user: member });
+    await stubOrca(page, { user: member });
     await page.goto('/');
     const tabs = page.getByRole('navigation', { name: 'Tabs' });
     await expect(tabs.getByRole('link')).toHaveText(['Home', 'Media']);
@@ -65,7 +65,7 @@ test.describe('App shell', () => {
 
   test('a phone admin reaches the rest through More', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await mockOrca(page, { user: { ...operator, role: 'super-admin' } });
+    await stubOrca(page, { user: { ...operator, role: 'super-admin' } });
     await page.goto('/');
     const tabs = page.getByRole('navigation', { name: 'Tabs' });
     await expect(tabs.getByRole('link')).toHaveText(['Home', 'Media', 'Dashboard']);
@@ -79,7 +79,7 @@ test.describe('App shell', () => {
 
   test('the phone header stays on one line', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
-    await mockOrca(page, { user: { ...operator, username: 'a-rather-long-username' } });
+    await stubOrca(page, { user: { ...operator, username: 'a-rather-long-username' } });
     await page.goto('/');
     const box = await page.getByRole('banner').boundingBox();
     expect(box?.height).toBeLessThanOrEqual(56);
@@ -87,7 +87,7 @@ test.describe('App shell', () => {
 
   test('every icon-only header button has a tooltip', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/');
     for (const [name, tip] of [
       ['Notifications', 'Notifications'],
@@ -106,7 +106,7 @@ test.describe('App shell', () => {
   });
 
   test('privacy mode masks names and addresses on every screen', async ({ page }) => {
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/systems');
     await expect(page.getByText('nas-1').first()).toBeVisible();
     await page.getByRole('switch', { name: 'Privacy', exact: true }).click();
@@ -122,7 +122,7 @@ test.describe('App shell', () => {
 
   test('the sidebar collapses to a rail and remembers it', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/');
     const main = page.getByRole('navigation', { name: 'Main', exact: true });
     await expect(main.locator('.side-label').first()).toBeVisible();
@@ -138,7 +138,7 @@ test.describe('App shell', () => {
 
   test('a narrow window shows the rail with tooltips', async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 800 });
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/topology');
     const main = page.getByRole('navigation', { name: 'Main', exact: true });
     const current = main.getByRole('link', { name: 'Topology' });
@@ -154,7 +154,7 @@ test.describe('App shell', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await mockOrca(page, { user: operator });
+      await stubOrca(page, { user: operator });
       await page.addInitScript(() => {
         localStorage.setItem('orca-privacy', 'on');
       });
@@ -175,7 +175,7 @@ test.describe('App shell', () => {
 
   test('rail tooltips open to the right without covering the next item', async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 800 });
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/');
     const main = page.getByRole('navigation', { name: 'Main', exact: true });
     const media = main.getByRole('link', { name: 'Media' });
@@ -193,7 +193,7 @@ test.describe('App shell', () => {
 
   test('a rail link has no duplicate description', async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 800 });
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/');
     const home = page
       .getByRole('navigation', { name: 'Main', exact: true })
@@ -203,7 +203,7 @@ test.describe('App shell', () => {
 
   test('the More sheet takes focus, traps Tab and returns focus on Escape', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/');
     const moreButton = page.getByRole('navigation', { name: 'Tabs' }).getByRole('button', {
       name: 'More',
@@ -226,7 +226,7 @@ test.describe('App shell', () => {
 
   test('the More sheet never covers the header', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await mockOrca(page, { user: operator });
+    await stubOrca(page, { user: operator });
     await page.goto('/');
     await page.getByRole('button', { name: 'More' }).click();
     await expect(page.getByRole('banner')).toBeVisible();

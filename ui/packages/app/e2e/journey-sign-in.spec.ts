@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { captureStep } from './journeys/capture';
-import { mockOrca, operator, operatorPassword, type Session } from './journeys/mock';
+import { stubOrca, operator, operatorPassword, type Session } from './journeys/orca';
 
 const story = 'accounts/sign-in';
 
@@ -9,7 +9,7 @@ test.describe('Sign in', () => {
     page,
   }) => {
     const session: Session = { user: null };
-    await mockOrca(page, session);
+    await stubOrca(page, session);
     const username = page.getByLabel('Username');
     const password = page.getByLabel('Password');
     const signIn = page.getByRole('button', { name: 'Sign in' });

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockOrca, operator } from './journeys/mock';
+import { stubOrca, operator } from './journeys/orca';
 
 test.describe('Theme mode', () => {
   test('follows the system setting with no saved choice', async ({ page }) => {
@@ -40,7 +40,7 @@ test.describe('Theme mode', () => {
 
   test('signed-in users get one look that follows the chosen mode', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await mockOrca(page, { user: { ...operator, role: 'member' } });
+    await stubOrca(page, { user: { ...operator, role: 'member' } });
     await page.goto('/');
     await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-look', /.*/);

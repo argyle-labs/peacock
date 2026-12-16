@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fleet, mockOrca, now, operator } from './journeys/mock';
+import { fleet, stubOrca, now, operator } from './journeys/orca';
 
 const NAMES = ['node-1', 'nas-1', 'attic'];
 const ADDRESS = /192\.0\.2\.\d|198\.51\.100\.\d/;
@@ -37,7 +37,7 @@ function leaks(text: string): string[] {
 }
 
 async function privacyOn(page: Page) {
-  await mockOrca(
+  await stubOrca(
     page,
     { user: { ...operator, role: 'super-admin' } },
     {

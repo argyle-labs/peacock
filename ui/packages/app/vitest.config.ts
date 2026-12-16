@@ -9,9 +9,9 @@ export default defineConfig({
     conditions: ['browser'],
     alias: {
       $lib: '/src/lib',
-      '$app/environment': '/src/mocks/app-environment.ts',
-      '$app/navigation': '/src/mocks/app-navigation.ts',
-      '$app/paths': '/src/mocks/app-paths.ts',
+      '$app/environment': '/src/test-stubs/app-environment.ts',
+      '$app/navigation': '/src/test-stubs/app-navigation.ts',
+      '$app/paths': '/src/test-stubs/app-paths.ts',
     },
   },
   test: {
