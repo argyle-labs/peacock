@@ -1,99 +1,206 @@
 <script lang="ts">
-  import { Card, Icon } from '@peacock/ui-kit';
-  import Empty from '$lib/design/Empty.svelte';
+  import { Icon } from '@peacock/ui-kit';
   import PageHeader from '$lib/design/PageHeader.svelte';
-  import Rows from '$lib/design/Rows.svelte';
-  import Tile from '$lib/design/Tile.svelte';
-  import TileGrid from '$lib/design/TileGrid.svelte';
   import { currentUser } from '$lib/design/currentUser.svelte';
   import { resolve } from '$app/paths';
-  import { targetHref } from '$lib/design/links';
-  import { actions, design } from '$lib/design/source.svelte';
+  import { design } from '$lib/design/source.svelte';
 
   const data = $derived(design());
   const me = $derived(currentUser());
-  const mine = $derived(data.notifications.filter(n => n.user === me?.id));
-  const unread = $derived(mine.filter(n => !n.read).length);
-  const myServices = $derived((me ? data.myServices[me.id] : undefined) ?? []);
-  const granted = $derived(myServices.filter(s => s.access === 'granted'));
-  const streams = $derived(data.services.reduce((n, s) => n + s.streams.length, 0));
 </script>
 
 <svelte:head><title>Home · orca</title></svelte:head>
 
-<PageHeader title={me ? `Hi, ${me.name}` : 'Home'} />
+<PageHeader
+  title={me ? `Hi, ${me.name}` : 'Welcome'}
+  sub="Open an app, or ask for something new."
+/>
 
-<TileGrid>
-  <Tile label="Your services" value={granted.length} sub="ready to use" href={resolve('/requests')} />
-  <Tile label="Unread" value={unread} sub="notifications" />
-  <Tile label="Playing now" value={streams} sub="streams on the server" href={resolve('/media')} />
-  <Tile label="Library" value={data.media.length} sub="titles" href={resolve('/media')} />
-  {#if data.home.lights.length > 0}
-    <Tile label="Home control" value={data.home.room} sub={`${String(data.home.lights.filter(l => l.on).length)} lights on`} href={resolve('/kiosk')} />
-  {/if}
-</TileGrid>
-
-<div class="cols">
-  <Card title="Notifications" count={unread}>
-    {#if mine.length === 0}
-      <Empty text="You're all caught up." />
-    {:else}
-      <Rows>
-        {#each mine as n (n.id)}
-          <li class:unread={!n.read}>
-            <span class="grow">
-              {#if n.target}<a href={targetHref(n.target)} onclick={() => { actions().markRead(n.id); }}>{n.title}</a>{:else}<strong>{n.title}</strong>{/if}
-              <span class="dim block">{n.body} · {n.at}</span>
+<section class="block" aria-labelledby="apps-title">
+  <h2 id="apps-title">Your apps</h2>
+  {#if data.apps.length === 0}
+    <div class="empty">
+      <p>There's nothing to open yet.</p>
+      <p>
+        Ask your admin to give you access, or <a href={resolve('/requests')}>make a request</a>.
+      </p>
+    </div>
+  {:else}
+    <ul class="apps">
+      {#each data.apps as app (app.id)}
+        <li>
+          <a class="app" href={app.url} target="_blank" rel="external noreferrer">
+            <Icon name={app.icon} size={44} label="" />
+            <span class="text">
+              <span class="name">{app.name}</span>
+              <span class="purpose">{app.purpose}</span>
             </span>
-            {#if !n.read}
-              <button type="button" class="read" onclick={() => { actions().markRead(n.id); }}>Mark read</button>
-            {/if}
-          </li>
-        {/each}
-      </Rows>
-    {/if}
-  </Card>
+            <span class="sr">(opens in a new tab)</span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</section>
 
-  <Card title="Your services" count={granted.length}>
-    {#if granted.length === 0}
-      <Empty text="No services yet. Ask for access on Requests." />
-    {:else}
-      <Rows>
-        {#each granted as g (g.serviceId)}
-          {@const svc = data.services.find(s => s.id === g.serviceId)}
-          {#if svc}
-            <li>
-              <Icon name={svc.icon} size={22} label="" />
-              <span class="grow"><strong>{svc.app}</strong> <span class="dim">{svc.url}</span></span>
-            </li>
-          {/if}
-        {/each}
-      </Rows>
+<section class="block" aria-labelledby="do-title">
+  <h2 id="do-title">Things you can do</h2>
+  <ul class="actions">
+    <li><a class="action" href={resolve('/requests')}>Ask for a movie, show or book</a></li>
+    <li><a class="action" href={resolve('/requests')}>See what you've asked for</a></li>
+    {#if me?.admin}
+      <li><a class="action" href={resolve('/people')}>Invite someone</a></li>
     {/if}
-  </Card>
-</div>
+  </ul>
+  <details class="help">
+    <summary>Watch on your TV or phone</summary>
+    <p>
+      Most of these apps also have a TV and phone app. Install the app with the same name and sign
+      in with the account your admin gave you.
+    </p>
+  </details>
+  <details class="help">
+    <summary>Get help</summary>
+    <p>If something doesn't work or you can't sign in, ask your admin.</p>
+  </details>
+</section>
+
+{#if me?.admin}
+  <nav class="admin" aria-label="Admin">
+    <span>Admin:</span>
+    <a href={resolve('/dashboard')}>Dashboard</a>
+    <a href={resolve('/systems')}>Systems</a>
+  </nav>
+{/if}
 
 <style>
-  .cols {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-    gap: var(--space-4);
-    align-items: start;
-    margin-top: var(--space-4);
-  }
   .block {
-    display: block;
+    margin-bottom: var(--space-6);
   }
-  .unread :global(a),
-  .unread strong {
-    font-weight: var(--weight-bold);
+  h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
   }
-  .read {
-    border: 0;
-    background: none;
+  .apps,
+  .actions {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .apps {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+  .actions {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    margin-bottom: var(--space-3);
+  }
+  .app {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 88px;
+    padding: var(--space-4);
+    box-sizing: border-box;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .app:hover {
+    border-color: var(--color-accent);
+  }
+  .app:focus-visible,
+  .action:focus-visible,
+  .admin a:focus-visible,
+  .help summary:focus-visible,
+  .empty a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .name {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+  .purpose {
+    color: var(--color-text-muted);
+  }
+  .action {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    box-sizing: border-box;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
     color: var(--color-accent);
-    font: inherit;
-    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+  .help {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    margin-bottom: var(--space-2);
+  }
+  .help summary {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--space-4);
     cursor: pointer;
+    font-weight: var(--weight-medium);
+  }
+  .help p {
+    margin: 0;
+    padding: 0 var(--space-4) var(--space-4);
+    color: var(--color-text-muted);
+  }
+  .empty {
+    padding: var(--space-4);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .empty p {
+    margin: 0 0 var(--space-2);
+  }
+  .empty p:last-child {
+    margin: 0;
+  }
+  .empty a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .admin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .admin a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 </style>

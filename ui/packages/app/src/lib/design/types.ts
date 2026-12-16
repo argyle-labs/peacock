@@ -301,7 +301,16 @@ export interface ServiceType {
   links: string[];
 }
 
+export interface LauncherApp {
+  id: string;
+  name: string;
+  icon: string;
+  purpose: string;
+  url: string;
+}
+
 export interface DesignData {
+  apps: LauncherApp[];
   systems: System[];
   services: Service[];
   media: MediaItem[];

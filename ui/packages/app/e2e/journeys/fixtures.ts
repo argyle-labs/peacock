@@ -1,5 +1,6 @@
 import type {
   MeOk,
+  MediaProvider,
   MeshHealthReport,
   MeshInstancesOutput,
   SignupStatus,
@@ -89,6 +90,44 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
 
 export const fleet = fleetAt(now);
 
+export const mediaProviders: MediaProvider[] = [
+  {
+    name: 'plex',
+    mediaType: 'movies',
+    roles: ['served_by'],
+    capabilities: [],
+    endpoint: 'http://192.0.2.12:32400',
+  },
+  {
+    name: 'plex',
+    mediaType: 'tv',
+    roles: ['served_by'],
+    capabilities: [],
+    endpoint: 'http://192.0.2.12:32400',
+  },
+  {
+    name: 'audiobookshelf',
+    mediaType: 'audiobooks',
+    roles: ['served_by'],
+    capabilities: [],
+    endpoint: 'http://192.0.2.12:13378',
+  },
+  {
+    name: 'komga',
+    mediaType: 'comics',
+    roles: ['served_by'],
+    capabilities: [],
+    endpoint: 'http://192.0.2.12:25600',
+  },
+  {
+    name: 'radarr',
+    mediaType: 'movies',
+    roles: ['downloaded_by'],
+    capabilities: [],
+    endpoint: 'http://192.0.2.12:7878',
+  },
+];
+
 const healthOf = (at: Date, id: string, host: string, usedPct: number) => ({
   id,
   host,
@@ -132,6 +171,7 @@ export function orcaHandlers(session: Session, clock: () => Date = () => now): O
       return { json: {} };
     },
     '/api/v1/system.list': () => ({ json: fleetAt(clock()) }),
+    '/api/v1/media.list': () => ({ json: { providers: mediaProviders } }),
     '/api/v1/system.health': () => ({ json: fleetHealthAt(clock()) }),
   };
 }

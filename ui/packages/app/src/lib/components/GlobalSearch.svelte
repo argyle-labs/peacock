@@ -155,7 +155,7 @@
       onfocus={expand}
       onkeydown={onKey}
     />
-    {#if !open}<kbd>/ or Ctrl K</kbd>{/if}
+    {#if !open && placement === 'top'}<kbd>/ or Ctrl K</kbd>{/if}
   </label>
   {#if open}
     <div

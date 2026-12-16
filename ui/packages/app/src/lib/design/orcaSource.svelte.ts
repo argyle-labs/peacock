@@ -4,11 +4,12 @@ import type {
   NotificationView,
   PluginListRow,
 } from '$lib/client/types.gen';
-import { notifyList, notifyUpdate, pluginList, systemList } from '$lib/client/sdk.gen';
+import { mediaList, notifyList, notifyUpdate, pluginList, systemList } from '$lib/client/sdk.gen';
 import { unwrap } from '$lib/stores/runTool';
 import { createPoller } from '$lib/utils/polling';
 import { emptyDesign, noActions, provideDesign } from './source.svelte';
 import type { Target } from './links';
+import { toLauncherApps } from './launcher';
 import { toTopology } from './topology';
 import type { CatalogPlugin, DesignActions, DesignData, UserNotification } from './types';
 
@@ -93,9 +94,10 @@ export function startOrcaDesign(userId: string): () => void {
       unwrap(systemList({ body: { instances: true } })),
       unwrap(systemList({ body: { snapshot: true } })),
     ]);
-    const [notes, plugins] = await Promise.allSettled([
+    const [notes, plugins, media] = await Promise.allSettled([
       unwrap(notifyList({ body: { limit: 100 } })),
       unwrap(pluginList({ body: { limit: 200 } })),
+      unwrap(mediaList({ body: { role: 'served_by', limit: 200 } })),
     ]);
     if (ticket !== latest) return;
     const now = Date.now();
@@ -107,6 +109,7 @@ export function startOrcaDesign(userId: string): () => void {
     if (notes.status === 'fulfilled') {
       data.notifications = notes.value.notifications.map(n => toNotification(n, userId, now));
     }
+    if (media.status === 'fulfilled') data.apps = toLauncherApps(media.value.providers);
     if (plugins.status === 'fulfilled') {
       const local = data.systems[0]?.id ?? null;
       data.catalog = plugins.value.plugins.map(p => toCatalog(p, local));

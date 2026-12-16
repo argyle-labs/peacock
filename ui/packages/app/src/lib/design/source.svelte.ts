@@ -1,6 +1,7 @@
 import type { DesignActions, DesignData, Service, System } from './types';
 
 const EMPTY: DesignData = {
+  apps: [],
   systems: [],
   services: [],
   media: [],
