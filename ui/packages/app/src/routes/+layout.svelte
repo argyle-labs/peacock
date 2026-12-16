@@ -34,7 +34,7 @@
   });
 
   $effect(() => {
-    if (session.kind !== 'loading') enforcePrivacyFor(user);
+    if (session.kind === 'anonymous' || session.kind === 'signed-in') enforcePrivacyFor(user);
   });
 
   const signedInId = $derived(user?.user_id ?? null);

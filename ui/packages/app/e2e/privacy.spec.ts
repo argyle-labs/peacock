@@ -108,3 +108,17 @@ test('signed out, the app logs no console errors', async ({ page }) => {
   await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a server error while checking the session leaves privacy mode on', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('orca-privacy', 'on');
+  });
+  await stubOrca(
+    page,
+    { user: operator },
+    { '/api/auth/web/me': () => ({ status: 500, json: { error: 'unavailable' } }) },
+  );
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => localStorage.getItem('orca-privacy'))).toBe('on');
+});

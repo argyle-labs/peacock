@@ -15,7 +15,11 @@ import {
 import type { MeOk, SignupStatus } from '$lib/client/types.gen';
 import { errorMessage } from '$lib/utils/error';
 
-type State = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'signed-in'; user: MeOk };
+type State =
+  | { kind: 'loading' }
+  | { kind: 'anonymous' }
+  | { kind: 'unreachable' }
+  | { kind: 'signed-in'; user: MeOk };
 
 let state = $state<State>({ kind: 'loading' });
 
@@ -28,12 +32,14 @@ export async function refreshSession(): Promise<State> {
     const res = await authMe({ throwOnError: false });
     if (res.response?.ok && res.data) {
       state = { kind: 'signed-in', user: res.data };
-    } else {
+    } else if (res.response?.status === 401) {
       state = { kind: 'anonymous' };
+    } else {
+      state = { kind: 'unreachable' };
     }
   } catch (e) {
     console.error('[session] authMe threw', e);
-    state = { kind: 'anonymous' };
+    state = { kind: 'unreachable' };
   }
   return state;
 }

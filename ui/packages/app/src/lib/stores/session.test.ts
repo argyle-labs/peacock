@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authChangePassword, authMe, authSignin, authSignup } from '$lib/client/sdk.gen';
-import { changePassword, signIn, signUp } from './session.svelte';
+import { changePassword, refreshSession, signIn, signUp } from './session.svelte';
 
 vi.mock('$lib/client/sdk.gen', () => ({
   authChangePassword: vi.fn(),
@@ -28,6 +28,25 @@ beforeEach(() => {
 // The global client throws on non-2xx; each call opts out so the store can
 // surface the server's message instead of the thrown error body.
 describe('session store', () => {
+  it.each([
+    [401, 'anonymous'],
+    [500, 'unreachable'],
+    [503, 'unreachable'],
+  ])('a %i from authMe means %s', async (status, kind) => {
+    vi.mocked(authMe).mockResolvedValue({
+      data: undefined,
+      error: undefined,
+      response: new Response(null, { status }),
+    } as never);
+    expect((await refreshSession()).kind).toBe(kind);
+  });
+
+  it('a network failure is unreachable, not signed out', async () => {
+    vi.mocked(authMe).mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect((await refreshSession()).kind).toBe('unreachable');
+  });
+
   it('signIn calls without throwing and surfaces the server error', async () => {
     vi.mocked(authSignin).mockResolvedValue(refused('invalid username or password'));
     await expect(signIn('operator', 'wrong')).rejects.toThrow('invalid username or password');
