@@ -53,6 +53,7 @@ export function createMockFetch(
 
   const handlers: OrcaMock = {
     ...orcaHandlers(session, () => new Date()),
+    '/api/auth/web/me': () => ({ json: session.user }),
     '/api/auth/web/signup_status': () => ({ json: signupOpen }),
     '/api/auth/web/signin': body => {
       const { username } = body as { username: string };

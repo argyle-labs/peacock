@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { Badge, Card, Icon, ProgressBar, SegmentedControl } from '@peacock/ui-kit';
   import AdminOnly from '$lib/design/AdminOnly.svelte';
@@ -17,7 +18,7 @@
   import TreeNode from '$lib/design/TreeNode.svelte';
   import UpdatesCard from '$lib/design/UpdatesCard.svelte';
   import { serviceHref, systemHref } from '$lib/design/links';
-  import { actions, design, systemById } from '$lib/design/source.svelte';
+  import { actions as act, design, systemById } from '$lib/design/source.svelte';
   import { childrenOf } from '$lib/design/tree';
   import type { Channel, System } from '$lib/design/types';
 
@@ -72,7 +73,11 @@
         { label: sys.name },
       ]}
     />
-    <PageHeader title={sys.name} icon={sys.icon} status={sys.status} sub={`${sys.os} · ${sys.uptime} · ${sys.fqdn}`} />
+    <PageHeader title={sys.name} icon={sys.icon} status={sys.status} sub={`${sys.os} · ${sys.uptime} · ${sys.fqdn}`}>
+      {#snippet actions()}
+        <a class="deploy" href={resolve('/services/new')}>Deploy here</a>
+      {/snippet}
+    </PageHeader>
     <Tabs tabs={TABS} value={tab} onchange={(t: Tab) => (tab = t)} label="System sections" />
 
     {#if tab === 'Overview'}
@@ -169,7 +174,7 @@
                   items={CHANNELS}
                   value={p.channel}
                   ariaLabel={`${p.name} channel`}
-                  onchange={(c: Channel) => { actions().setChannel(sys.id, p.id, c); }}
+                  onchange={(c: Channel) => { act().setChannel(sys.id, p.id, c); }}
                 />
               </li>
             {/each}
@@ -182,7 +187,7 @@
       <Card title="Settings">
         <Rows>
           {#each sys.settings as s (s.key)}
-            <SettingField setting={s} onsave={(v: string) => { actions().saveSetting(sys.id, s.key, v); }} />
+            <SettingField setting={s} onsave={(v: string) => { act().saveSetting(sys.id, s.key, v); }} />
           {/each}
         </Rows>
       </Card>
@@ -203,6 +208,15 @@
 </AdminOnly>
 
 <style>
+  .deploy {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
   .tree {
     margin: 0;
     padding: 0;

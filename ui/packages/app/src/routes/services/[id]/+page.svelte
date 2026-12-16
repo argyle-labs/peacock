@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Tween } from 'svelte/motion';
   import { page } from '$app/state';
-  import { Badge, Button, Card, Icon, ProgressBar, Spinner } from '@peacock/ui-kit';
+  import { Badge, Button, Card, Chart, Icon, ProgressBar, Spinner } from '@peacock/ui-kit';
   import AdminOnly from '$lib/design/AdminOnly.svelte';
   import BackupsCard from '$lib/design/BackupsCard.svelte';
   import Breadcrumb from '$lib/design/Breadcrumb.svelte';
@@ -15,10 +15,21 @@
   import Tile from '$lib/design/Tile.svelte';
   import TileGrid from '$lib/design/TileGrid.svelte';
   import UpdatesCard from '$lib/design/UpdatesCard.svelte';
-  import { systemHref } from '$lib/design/links';
+  import SettingField from '$lib/design/SettingField.svelte';
+  import { serviceHref, systemHref } from '$lib/design/links';
   import { actions as act, design, serviceById, systemById } from '$lib/design/source.svelte';
 
-  const TABS = ['Overview', 'Libraries', 'Storage', 'Routes', 'Backups'] as const;
+  const TABS = [
+    'Overview',
+    'Connections',
+    'Libraries',
+    'Storage',
+    'Routes',
+    'Logs',
+    'Metrics',
+    'Backups',
+    'Settings',
+  ] as const;
   type Tab = (typeof TABS)[number];
 
   let tab = $state<Tab>('Overview');
@@ -34,6 +45,8 @@
   const directs = Tween.of(() => streams.filter(s => s.mode === 'direct').length, {
     duration: 400,
   });
+  const toPoints = (values: number[]) =>
+    values.map((v, i) => ({ x: (i * 400) / Math.max(1, values.length - 1), y: 90 - (v / 100) * 90 }));
   const shareOf = (shareId: string) =>
     design()
       .systems.flatMap(s => s.shares.map(sh => ({ sh, on: s })))
@@ -153,6 +166,52 @@
       <MountShare service={svc} open={mounting} onclose={() => (mounting = false)} />
     {:else if tab === 'Routes'}
       <RoutesCard routes={svc.routes} />
+    {:else if tab === 'Connections'}
+      <Card title="Connections" count={svc.connections.length}>
+        <Rows>
+          {#each svc.connections as c (c.role + c.serviceId)}
+            {@const other = serviceById(c.serviceId)}
+            <li>
+              {#if other}<Icon name={other.icon} size={22} label="" />{/if}
+              <span class="grow">
+                <strong>{c.role}</strong>
+                {#if other}<a href={serviceHref(other.id)}>{other.name}</a>{/if}
+                <span class="dim">{c.note}</span>
+              </span>
+              <Badge tone={c.ok ? 'success' : 'error'}>{c.ok ? 'Connected' : 'Broken'}</Badge>
+            </li>
+          {/each}
+        </Rows>
+      </Card>
+    {:else if tab === 'Logs'}
+      <Card title="Logs">
+        <ol class="logs" aria-live="polite">
+          {#each svc.logs.slice(-20) as line (line.id)}
+            <li class={line.level}><span class="dim">{line.at}</span> {line.text}</li>
+          {/each}
+        </ol>
+      </Card>
+    {:else if tab === 'Metrics'}
+      <Stack>
+        <Card title="CPU · last 24 samples">
+          <div class="chart">
+            <Chart label="CPU" points={toPoints(svc.metrics.cpu)} gaps={[]} vmax={100} unit="%" lastValue={svc.metrics.cpu.at(-1) ?? null} />
+          </div>
+        </Card>
+        <Card title="Memory · last 24 samples">
+          <div class="chart">
+            <Chart label="Memory" points={toPoints(svc.metrics.mem)} gaps={[]} vmax={100} unit="%" lastValue={svc.metrics.mem.at(-1) ?? null} color="var(--color-info)" />
+          </div>
+        </Card>
+      </Stack>
+    {:else if tab === 'Settings'}
+      <Card title="Settings">
+        <Rows>
+          {#each svc.settings as s (s.key)}
+            <SettingField setting={s} onsave={(v: string) => { act().saveServiceSetting(svc.id, s.key, v); }} />
+          {/each}
+        </Rows>
+      </Card>
     {:else}
       <BackupsCard ownerId={svc.id} backups={svc.backups} />
     {/if}
@@ -160,6 +219,30 @@
 </AdminOnly>
 
 <style>
+  .logs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+  .logs li {
+    padding: 2px 0;
+  }
+  .logs .warn {
+    color: var(--color-warning);
+  }
+  .logs .error {
+    color: var(--color-error);
+  }
+  .dim {
+    color: var(--color-text-dim);
+  }
+  .chart {
+    max-width: 100%;
+    overflow: hidden;
+  }
   .meter {
     width: 8rem;
     max-width: 30%;

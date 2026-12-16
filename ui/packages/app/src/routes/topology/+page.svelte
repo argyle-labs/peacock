@@ -1,6 +1,8 @@
 <script lang="ts">
   import { scale } from 'svelte/transition';
-  import { Button, Card } from '@peacock/ui-kit';
+  import { Button, Card, SegmentedControl, ToggleSwitch } from '@peacock/ui-kit';
+  import Inspector from '$lib/design/Inspector.svelte';
+  import TopologyGraph from '$lib/design/TopologyGraph.svelte';
   import AdminOnly from '$lib/design/AdminOnly.svelte';
   import Empty from '$lib/design/Empty.svelte';
   import PageHeader from '$lib/design/PageHeader.svelte';
@@ -11,6 +13,13 @@
 
   let zoomId = $state<string | null>(null);
   let expandAll = $state(false);
+  let view = $state<'tree' | 'graph'>('tree');
+  let expectedDown = $state(true);
+  let selected = $state<string | null>(null);
+  const VIEWS: { label: string; value: 'tree' | 'graph' }[] = [
+    { label: 'Tree', value: 'tree' },
+    { label: 'Graph', value: 'graph' },
+  ];
 
   const data = $derived(design());
   const roots = $derived(
@@ -34,9 +43,13 @@
 <AdminOnly>
   <PageHeader title="Topology" sub="Everything on the network, from the gateway down.">
     {#snippet actions()}
-      <Button size="sm" onclick={() => (expandAll = !expandAll)}
-        >{expandAll ? 'Collapse all' : 'Expand all'}</Button
-      >
+      <SegmentedControl items={VIEWS} value={view} ariaLabel="View" onchange={(v: 'tree' | 'graph') => { view = v; selected = null; }} />
+      <span class="toggle"><ToggleSwitch checked={expectedDown} ariaLabel="Show expected-down" onchange={() => (expectedDown = !expectedDown)} /> Expected-down</span>
+      {#if view === 'tree'}
+        <Button size="sm" onclick={() => (expandAll = !expandAll)}
+          >{expandAll ? 'Collapse all' : 'Expand all'}</Button
+        >
+      {/if}
     {/snippet}
   </PageHeader>
 
@@ -50,10 +63,22 @@
     {/each}
   </nav>
 
+  {#if view === 'graph'}
+    <div class="graph" class:with-panel={selected !== null}>
+      <Card>
+        {#key zoomId}
+          <div in:scale={{ start: 0.92, duration: 220 }}>
+            <TopologyGraph rootId={zoomId} showExpectedDown={expectedDown} {selected} onselect={(id: string) => (selected = id)} />
+          </div>
+        {/key}
+      </Card>
+      {#if selected}<Inspector id={selected} onclose={() => (selected = null)} />{/if}
+    </div>
+  {:else}
   <Card>
     {#key zoomId}
       <ul class="tree" in:scale={{ start: 0.92, duration: 220 }}>
-        {#each roots as node (node.item.id)}
+        {#each roots.filter(n => expectedDown || n.item.status !== 'Idle') as node (node.item.id)}
           {#key expandAll}
             <TreeNode {node} open={zoomId !== null || expandAll} cascade={expandAll} onzoom={(id: string) => (zoomId = id)} />
           {/key}
@@ -63,9 +88,30 @@
       </ul>
     {/key}
   </Card>
+  {/if}
 </AdminOnly>
 
 <style>
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-dim);
+  }
+  .graph {
+    display: grid;
+    gap: var(--space-4);
+    align-items: start;
+  }
+  .graph.with-panel {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  @media (max-width: 1023px) {
+    .graph.with-panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .tree {
     margin: 0;
     padding: 0;

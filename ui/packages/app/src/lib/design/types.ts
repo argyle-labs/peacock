@@ -46,6 +46,10 @@ export interface PluginInstall {
   icon: string;
   version: string;
   channel: Channel;
+  loaded: boolean;
+  tools: number;
+  update: string | null;
+  reason: string;
 }
 
 export interface Setting {
@@ -147,6 +151,24 @@ export interface Service {
   routes: Route[];
   backups: BackupTarget[];
   updates: Update[];
+  connections: Connection[];
+  logs: LogLine[];
+  metrics: { cpu: number[]; mem: number[] };
+  settings: Setting[];
+}
+
+export interface Connection {
+  role: string;
+  serviceId: string;
+  ok: boolean;
+  note: string;
+}
+
+export interface LogLine {
+  id: number;
+  at: string;
+  level: 'info' | 'warn' | 'error';
+  text: string;
 }
 
 export interface MediaItem {
@@ -197,6 +219,88 @@ export interface Issue {
   target: Target;
 }
 
+export interface CatalogPlugin {
+  id: string;
+  name: string;
+  icon: string;
+  summary: string;
+  source: string;
+  unsigned: boolean;
+  installedOn: string[];
+}
+
+export interface PluginSource {
+  id: string;
+  name: string;
+  url: string;
+  plugins: number;
+  trusted: boolean;
+}
+
+export type PersonStatus = 'active' | 'invited' | 'pending' | 'disabled';
+
+export interface Person {
+  id: string;
+  name: string;
+  email: string;
+  role: 'super-admin' | 'admin' | 'member';
+  status: PersonStatus;
+  groups: string[];
+  lastSeen: string;
+}
+
+export interface Grant {
+  serviceId: string;
+  level: 'none' | 'use' | 'manage';
+  expires: string | null;
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  grants: Grant[];
+  vpn: boolean;
+  activity: string[];
+}
+
+export interface JobStep {
+  title: string;
+  state: 'done' | 'running' | 'waiting' | 'failed';
+}
+
+export interface Job {
+  id: string;
+  title: string;
+  status: 'running' | 'done' | 'failed' | 'cancelled';
+  when: string;
+  steps: JobStep[];
+}
+
+export interface Light {
+  id: string;
+  name: string;
+  level: number;
+  on: boolean;
+}
+
+export interface HomeControl {
+  room: string;
+  scenes: string[];
+  activeScene: string | null;
+  lights: Light[];
+  playing: { device: string; title: string; position: string; paused: boolean };
+}
+
+export interface ServiceType {
+  id: string;
+  name: string;
+  icon: string;
+  role: string;
+  mounts: string[];
+  chain: string[];
+  links: string[];
+}
+
 export interface DesignData {
   systems: System[];
   services: Service[];
@@ -206,6 +310,15 @@ export interface DesignData {
   notifications: UserNotification[];
   issues: Issue[];
   mediaTypes: string[];
+  catalog: CatalogPlugin[];
+  sources: PluginSource[];
+  people: Person[];
+  groups: Group[];
+  jobs: Job[];
+  home: HomeControl;
+  serviceTypes: ServiceType[];
+  totpRequired: boolean;
+  setupKey: string;
 }
 
 export interface DesignActions {
@@ -222,4 +335,17 @@ export interface DesignActions {
   requestMediaType(user: string, mediaType: string, note: string): void;
   decide(requestId: string, approve: boolean): void;
   markRead(notificationId: string): void;
+  approvePluginUpdate(systemId: string, pluginId: string): void;
+  installPlugin(catalogId: string, systemId: string): void;
+  setSourceTrusted(sourceId: string, trusted: boolean): void;
+  invite(name: string, email: string, groupId: string, vpn: boolean): void;
+  setPersonStatus(personId: string, status: PersonStatus): void;
+  setGrant(groupId: string, serviceId: string, level: Grant['level']): void;
+  cancelJob(jobId: string): void;
+  restore(ownerId: string, backupId: string, targetId: string): string;
+  setLight(lightId: string, on: boolean, level: number): void;
+  runScene(scene: string): void;
+  togglePlayback(): void;
+  createService(typeId: string, name: string, hostId: string): string;
+  saveServiceSetting(serviceId: string, key: string, value: string): void;
 }

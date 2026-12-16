@@ -51,4 +51,36 @@ describe('mock design state', () => {
     await mockFetch(post('/api/v1/notify.update', { key, action: 'dismiss' }));
     expect(data.notifications.find(n => n.id === key)?.read).toBe(true);
   });
+
+  it('starts a restore job that the ticker completes', () => {
+    const { data, actions, tick } = createMockDesign();
+    const id = actions.restore(IDS.media1, 'media-1-config', IDS.ctMedia);
+    const job = data.jobs.find(j => j.id === id);
+    expect(job?.status).toBe('running');
+    for (let i = 0; i < 30; i += 1) tick();
+    expect(job?.status).toBe('done');
+  });
+
+  it('creates a service and announces it to admins', () => {
+    const { data, actions } = createMockDesign();
+    const id = actions.createService('syncthing', 'sync-1', IDS.ctTools);
+    expect(data.services.find(s => s.id === id)?.host).toBe(IDS.ctTools);
+    expect(data.notifications[0]?.title).toBe('Service provisioned');
+  });
+
+  it('applies grants and scenes', () => {
+    const { data, actions } = createMockDesign();
+    actions.setGrant(IDS.groupFriends, IDS.music1, 'use');
+    expect(data.groups.find(g => g.id === IDS.groupFriends)?.grants.some(g => g.serviceId === IDS.music1)).toBe(true);
+    actions.runScene('All off');
+    expect(data.home.lights.every(l => !l.on)).toBe(true);
+  });
+
+  it('answers a signed-out /me without an error status', async () => {
+    localStorage.setItem('peacock-mock-role', 'signed-out');
+    const { data, actions } = createMockDesign();
+    const res = await createMockFetch(data, actions)(post('/api/auth/web/me', {}));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toBeNull();
+  });
 });

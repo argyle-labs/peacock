@@ -1,6 +1,13 @@
 import type { Target } from '$lib/design/links';
 import type {
   BackupTarget,
+  CatalogPlugin,
+  Connection,
+  Group,
+  Job,
+  LogLine,
+  Person,
+  ServiceType,
   DesignData,
   Disk,
   HistoryEvent,
@@ -37,6 +44,9 @@ export const IDS = {
   ctArr: uuid(12),
   vmHome: uuid(13),
   ctTools: uuid(14),
+  groupFamily: uuid(401),
+  groupFriends: uuid(402),
+  groupAdmins: uuid(403),
   media1: uuid(201),
   tv1: uuid(202),
   movies1: uuid(203),
@@ -77,12 +87,24 @@ const update = (id: string, name: string, from: string, to: string): Update => (
   state: 'available',
 });
 
-const plugin = (id: string, name: string, version: string, channel: PluginInstall['channel']) => ({
+const plugin = (
+  id: string,
+  name: string,
+  version: string,
+  channel: PluginInstall['channel'],
+  tools = 12,
+  update: string | null = null,
+  reason = '',
+): PluginInstall => ({
   id,
   name,
   icon: id,
   version,
   channel,
+  loaded: reason === '',
+  tools,
+  update,
+  reason,
 });
 
 const settings = (name: string, address: string): Setting[] => [
@@ -200,9 +222,9 @@ const systems: System[] = [
       { id: 'node1-iso', name: 'iso', protocol: 'nfs', path: '/var/lib/vz/template/iso', sizeGb: 200, usedPct: 34, tags: ['node-2'] },
     ],
     plugins: [
-      plugin('proxmox', 'Proxmox', '1.8.0', 'stable'),
+      plugin('proxmox', 'Proxmox', '1.8.0', 'stable', 24, '1.9.0'),
       plugin('docker', 'Docker', '2.1.3', 'stable'),
-      plugin('plex', 'Plex', '0.9.2', 'beta'),
+      plugin('plex', 'Plex', '0.9.2', 'beta', 0, null, 'library path not found'),
       plugin('pbs', 'Backup server', '1.2.0', 'stable'),
     ],
     backups: [
@@ -279,7 +301,7 @@ const systems: System[] = [
       { id: 'nas1-backups', name: 'backups', protocol: 'smb', path: '\\\\nas-1.example.internal\\backups', sizeGb: 6000, usedPct: 64, tags: ['node-1', 'backup-1'] },
       { id: 'nas1-archive', name: 'archive', protocol: 's3', path: 's3://archive.example.internal/media', sizeGb: 10000, usedPct: 12, tags: [] },
     ],
-    plugins: [plugin('unraid', 'Unraid', '0.7.1', 'stable'), plugin('nfs', 'NFS', '1.0.4', 'stable'), plugin('smb', 'SMB', '1.0.2', 'beta')],
+    plugins: [plugin('unraid', 'Unraid', '0.7.1', 'stable', 18, '0.8.0'), plugin('nfs', 'NFS', '1.0.4', 'stable'), plugin('smb', 'SMB', '1.0.2', 'beta')],
   }),
   system({
     id: IDS.node2,
@@ -334,7 +356,7 @@ const libraries: Library[] = [
   { id: 'lib-home', name: 'Home videos', kind: 'Other', items: 97, lastScan: 'Dec 10', state: 'idle' },
 ];
 
-interface ServiceSeed {
+export interface ServiceSeed {
   id: string;
   name: string;
   app: string;
@@ -348,9 +370,40 @@ interface ServiceSeed {
   libraries?: Library[];
   mounts?: Service['mounts'];
   updates?: Update[];
+  connections?: Connection[];
 }
 
-function service(seed: ServiceSeed): Service {
+const LOG_TEXT: [LogLine['level'], string][] = [
+  ['info', 'Started, listening on :8080'],
+  ['info', 'Health check passed'],
+  ['info', 'Scheduled task finished in 1.2s'],
+  ['warn', 'Slow response from upstream (2.4s)'],
+  ['info', 'Config reloaded'],
+  ['error', 'Retrying connection to downloads-1'],
+  ['info', 'Health check passed'],
+];
+
+const logsFor = (name: string): LogLine[] =>
+  LOG_TEXT.map(([level, text], i) => ({
+    id: i,
+    at: `12:${String(10 + i * 3).padStart(2, '0')}:0${String(i)}`,
+    level,
+    text: `${name}: ${text}`,
+  }));
+
+const series = (base: number, seedNum: number) =>
+  Array.from({ length: 24 }, (_, i) =>
+    Math.max(0, Math.min(100, Math.round(base + 8 * Math.sin((i + seedNum) / 3)))),
+  );
+
+const serviceSettings = (name: string): Setting[] => [
+  { key: 'name', label: 'Display name', value: name },
+  { key: 'url', label: 'Web address', value: `https://${name}.example.internal` },
+  { key: 'restart', label: 'Restart policy', value: 'Unless stopped' },
+  { key: 'memory', label: 'Memory limit', value: '2 GB' },
+];
+
+export function service(seed: ServiceSeed): Service {
   return {
     id: seed.id,
     name: seed.name,
@@ -376,6 +429,12 @@ function service(seed: ServiceSeed): Service {
       backup(`${seed.name}-offsite`, 'Offsite', 's3 · offsite.example.internal', 'Weekly Sun', 'Keep 8 weekly', 'Sun 05:00'),
     ],
     updates: seed.updates ?? [],
+    connections: seed.connections ?? [
+      { role: 'Name lookups', serviceId: IDS.dns1, ok: true, note: 'Resolves through dns-1' },
+    ],
+    logs: logsFor(seed.name),
+    metrics: { cpu: series(seed.usage.cpu, seed.name.length), mem: series(seed.usage.mem, seed.name.length + 5) },
+    settings: serviceSettings(seed.name),
   };
 }
 
@@ -394,6 +453,11 @@ const services: Service[] = [
       { shareId: 'nas1-media', path: '/data/media', level: 'guest', readOnly: true },
     ],
     updates: [update('plex', 'Plex Media Server', '1.41.3', '1.41.4')],
+    connections: [
+      { role: 'TV source', serviceId: IDS.tv1, ok: true, note: 'Imports new episodes' },
+      { role: 'Movie source', serviceId: IDS.movies1, ok: true, note: 'Imports new films' },
+      { role: 'Name lookups', serviceId: IDS.dns1, ok: true, note: 'Resolves through dns-1' },
+    ],
   }),
   service({
     id: IDS.music1,
@@ -428,6 +492,11 @@ const services: Service[] = [
       { shareId: 'nas1-downloads', path: '/downloads', level: 'guest', readOnly: false },
     ],
     updates: [update('sonarr', 'Sonarr', '4.0.10', '4.1.0')],
+    connections: [
+      { role: 'Download client', serviceId: IDS.downloads1, ok: false, note: 'Stopped, downloads are paused' },
+      { role: 'Media player', serviceId: IDS.media1, ok: true, note: 'Scans TV after import' },
+      { role: 'Name lookups', serviceId: IDS.dns1, ok: true, note: 'Resolves through dns-1' },
+    ],
   }),
   service({
     id: IDS.movies1,
@@ -515,6 +584,76 @@ const media: MediaItem[] = titles.map((title, i) => ({
   hue: (i * 47) % 360,
 }));
 
+
+const catalog: CatalogPlugin[] = [
+  { id: 'jellyfin', name: 'Jellyfin', icon: 'jellyfin', summary: 'Free media server', source: 'orca plugins', unsigned: false, installedOn: [] },
+  { id: 'navidrome', name: 'Navidrome', icon: 'navidrome', summary: 'Music streaming', source: 'orca plugins', unsigned: false, installedOn: [IDS.ctMedia] },
+  { id: 'immich', name: 'Immich', icon: 'immich', summary: 'Photo and video backup', source: 'orca plugins', unsigned: false, installedOn: [IDS.ctMedia] },
+  { id: 'syncthing', name: 'Syncthing', icon: 'syncthing', summary: 'File sync between devices', source: 'orca plugins', unsigned: false, installedOn: [] },
+  { id: 'uptime-kuma', name: 'Uptime Kuma', icon: 'uptime-kuma', summary: 'Uptime monitoring', source: 'community', unsigned: true, installedOn: [] },
+  { id: 'ntfy', name: 'ntfy', icon: 'ntfy', summary: 'Push notifications', source: 'orca plugins', unsigned: false, installedOn: [] },
+  { id: 'mqtt', name: 'MQTT', icon: 'mqtt', summary: 'Message broker for devices', source: 'community', unsigned: true, installedOn: [] },
+  { id: 'traefik', name: 'Traefik', icon: 'traefik', summary: 'Reverse proxy', source: 'orca plugins', unsigned: false, installedOn: [] },
+];
+
+const people: Person[] = [
+  { id: uuid(301), name: ADMIN_USER, email: 'admin-1@example.internal', role: 'super-admin', status: 'active', groups: [IDS.groupAdmins], lastSeen: 'Now' },
+  { id: uuid(302), name: MEMBER_USER, email: 'member-1@example.internal', role: 'member', status: 'active', groups: [IDS.groupFamily], lastSeen: '1 hour ago' },
+  { id: uuid(303), name: 'member-2', email: 'member-2@example.internal', role: 'member', status: 'active', groups: [IDS.groupFamily], lastSeen: 'Yesterday' },
+  { id: uuid(304), name: 'member-3', email: 'member-3@example.internal', role: 'member', status: 'pending', groups: [IDS.groupFriends], lastSeen: 'Never' },
+  { id: uuid(305), name: 'guest-1', email: 'guest-1@example.internal', role: 'member', status: 'invited', groups: [IDS.groupFriends], lastSeen: 'Never' },
+  { id: uuid(306), name: 'guest-2', email: 'guest-2@example.internal', role: 'member', status: 'disabled', groups: [], lastSeen: 'Oct 2' },
+];
+
+const groups: Group[] = [
+  { id: IDS.groupAdmins, name: 'Admins', vpn: true, grants: [], activity: ['admin-1 created Admins · Sep 3'] },
+  {
+    id: IDS.groupFamily,
+    name: 'Family',
+    vpn: true,
+    activity: ['admin-1 gave Family use of media-1 · Dec 2', 'admin-1 turned on VPN for Family · Nov 18'],
+    grants: [
+      { serviceId: IDS.media1, level: 'use', expires: null },
+      { serviceId: IDS.photos1, level: 'use', expires: null },
+      { serviceId: IDS.home1, level: 'manage', expires: null },
+    ],
+  },
+  {
+    id: IDS.groupFriends,
+    name: 'Friends',
+    vpn: false,
+    activity: ['admin-1 gave Friends use of media-1 until Mar 1 · Dec 1'],
+    grants: [{ serviceId: IDS.media1, level: 'use', expires: 'Mar 1' }],
+  },
+];
+
+const jobs: Job[] = [
+  {
+    id: uuid(501),
+    title: 'Move media-1 to node-2',
+    status: 'running',
+    when: 'Started 2 min ago',
+    steps: [
+      { title: 'Check the new host has room', state: 'done' },
+      { title: 'Stop media-1', state: 'done' },
+      { title: 'Copy settings and metadata', state: 'running' },
+      { title: 'Start on the new host', state: 'waiting' },
+      { title: 'Check it plays', state: 'waiting' },
+    ],
+  },
+  { id: uuid(502), title: 'Nightly backups', status: 'done', when: 'Finished 03:12 · 41 min', steps: [{ title: 'Back up 9 services', state: 'done' }] },
+  { id: uuid(503), title: 'Fix storage mount', status: 'failed', when: 'Failed 11:40 · rolled back', steps: [{ title: 'Remount nas-1 backups', state: 'failed' }] },
+  { id: uuid(504), title: 'Update 2 plugins', status: 'done', when: 'Finished yesterday 22:05', steps: [{ title: 'Update Proxmox and Unraid plugins', state: 'done' }] },
+  { id: uuid(505), title: 'Renew mesh certificate', status: 'cancelled', when: 'Cancelled Nov 24 · rolled back', steps: [{ title: 'Issue new certificate', state: 'waiting' }] },
+];
+
+const serviceTypes: ServiceType[] = [
+  { id: 'sonarr', name: 'TV downloader', icon: 'arr', role: 'Sonarr', mounts: ['TV library', 'Downloads'], chain: ['nas-1 media → /mnt/media/tv → container /tv', 'nas-1 downloads → /mnt/downloads → container /downloads'], links: ['Download client: downloads-1', 'Media player scans: media-1'] },
+  { id: 'jellyfin', name: 'Media player', icon: 'jellyfin', role: 'Jellyfin', mounts: ['Media library'], chain: ['nas-1 media → /mnt/media → container /media'], links: ['Sources: tv-1, movies-1'] },
+  { id: 'navidrome', name: 'Music player', icon: 'navidrome', role: 'Navidrome', mounts: ['Music library'], chain: ['nas-1 media → /mnt/media/music → container /music'], links: [] },
+  { id: 'syncthing', name: 'File sync', icon: 'syncthing', role: 'Syncthing', mounts: ['Sync folder'], chain: ['new share sync on nas-1 → /mnt/sync → container /sync'], links: [] },
+];
+
 const ago = (min: number) =>
   min < 60 ? `${String(min)} min ago` : min < 1440 ? `${String(Math.round(min / 60))} hours ago` : 'Yesterday';
 
@@ -572,6 +711,29 @@ export function seed(): DesignData {
       note('n8', ADMIN_USER, 'Service provisioned', 'books-1 (Audiobookshelf) is running on ct-arr.', 'info', 180, { kind: 'service', id: IDS.books1 }),
       note('n9', ADMIN_USER, 'Download progress', 'downloads-1 is stopped with 4 items queued.', 'warn', 30, { kind: 'service', id: IDS.downloads1 }),
     ],
+    catalog: structuredClone(catalog),
+    sources: [
+      { id: uuid(601), name: 'orca plugins', url: 'https://plugins.example.internal', plugins: 42, trusted: true },
+      { id: uuid(602), name: 'community', url: 'https://community.example.internal', plugins: 17, trusted: false },
+    ],
+    people: structuredClone(people),
+    groups: structuredClone(groups),
+    jobs: structuredClone(jobs),
+    home: {
+      room: 'Living room',
+      scenes: ['Movie night', 'Relax', 'Good night', 'All off'],
+      activeScene: null,
+      lights: [
+        { id: 'l1', name: 'Ceiling', level: 40, on: true },
+        { id: 'l2', name: 'Floor lamp', level: 60, on: true },
+        { id: 'l3', name: 'TV backlight', level: 30, on: true },
+        { id: 'l4', name: 'Reading light', level: 0, on: false },
+      ],
+      playing: { device: 'Living room TV', title: 'Big Buck Bunny', position: '4:12 of 9:56', paused: false },
+    },
+    serviceTypes: structuredClone(serviceTypes),
+    totpRequired: true,
+    setupKey: 'JBSW Y3DP EHPK 3PXP',
     issues: [
       { id: 'i1', status: 'Failed', title: 'node-2 is down', sub: 'Unreachable for 3 hours', target: { kind: 'system', id: IDS.node2 } },
       { id: 'i2', status: 'Warning', title: 'nas-1 disk1 is 93% full', sub: 'Storage', target: { kind: 'system', id: IDS.nas1 } },

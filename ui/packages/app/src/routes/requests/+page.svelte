@@ -68,7 +68,7 @@
           {#if svc}
             <li>
               <Icon name={svc.icon} size={24} label="" />
-              <span class="grow"><strong>{svc.app}</strong> <span class="dim">{svc.name}.example.internal</span></span>
+              <span class="grow"><strong>{svc.app}</strong> <span class="dim">{svc.url}</span></span>
               {#if m.access === 'granted'}
                 <Badge tone="success">Ready</Badge>
                 <Button size="sm" variant="ghost" ariaExpanded={howTo === m.serviceId} onclick={() => (howTo = howTo === m.serviceId ? null : m.serviceId)}>How to watch</Button>

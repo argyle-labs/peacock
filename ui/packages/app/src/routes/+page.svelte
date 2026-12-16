@@ -65,6 +65,9 @@
   <Tile label="Unread" value={unread} sub="notifications" />
   <Tile label="Playing now" value={streams} sub="streams on the server" href={resolve('/media')} />
   <Tile label="Library" value={data.media.length} sub="titles" href={resolve('/media')} />
+  {#if data.home.lights.length > 0}
+    <Tile label="Home control" value={data.home.room} sub={`${String(data.home.lights.filter(l => l.on).length)} lights on`} href={resolve('/kiosk')} />
+  {/if}
 </TileGrid>
 
 <div class="cols">

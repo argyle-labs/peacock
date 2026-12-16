@@ -9,6 +9,21 @@ const EMPTY: DesignData = {
   notifications: [],
   issues: [],
   mediaTypes: [],
+  catalog: [],
+  sources: [],
+  people: [],
+  groups: [],
+  jobs: [],
+  home: {
+    room: '',
+    scenes: [],
+    activeScene: null,
+    lights: [],
+    playing: { device: '', title: '', position: '', paused: true },
+  },
+  serviceTypes: [],
+  totpRequired: false,
+  setupKey: '',
 };
 
 const NO_ACTIONS: DesignActions = {
@@ -25,6 +40,19 @@ const NO_ACTIONS: DesignActions = {
   requestMediaType: () => undefined,
   decide: () => undefined,
   markRead: () => undefined,
+  approvePluginUpdate: () => undefined,
+  installPlugin: () => undefined,
+  setSourceTrusted: () => undefined,
+  invite: () => undefined,
+  setPersonStatus: () => undefined,
+  setGrant: () => undefined,
+  cancelJob: () => undefined,
+  restore: () => '',
+  setLight: () => undefined,
+  runScene: () => undefined,
+  togglePlayback: () => undefined,
+  createService: () => '',
+  saveServiceSetting: () => undefined,
 };
 
 let source = $state<{ data: DesignData; actions: DesignActions }>({

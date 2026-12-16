@@ -21,31 +21,37 @@
   }
 </script>
 
+<div class="dock">
 <div class="mock-role" data-testid="mock-role">
   <span>Mock</span>
   <SegmentedControl {items} value={role} onchange={(v: MockRole) => void choose(v)} ariaLabel="Mock role" />
 </div>
+</div>
 
 <style>
+  .dock {
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
   .mock-role {
-    position: fixed;
-    left: var(--space-3);
-    bottom: var(--space-3);
-    z-index: var(--z-toast);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
     padding: var(--space-1) var(--space-2);
     border: 1px dashed var(--color-warning);
     border-radius: var(--radius-md);
     background: var(--color-surface);
-    box-shadow: var(--shadow-md);
     font-size: var(--text-xs);
     color: var(--color-text-dim);
   }
   @media (max-width: 767px) {
-    .mock-role {
-      bottom: calc(var(--tabbar-height) + var(--space-2));
+    .dock {
+      padding-bottom: calc(var(--tabbar-height) + var(--space-10) + var(--space-10));
     }
   }
 </style>

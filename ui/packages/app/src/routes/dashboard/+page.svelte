@@ -8,7 +8,7 @@
   import Tile from '$lib/design/Tile.svelte';
   import TileGrid from '$lib/design/TileGrid.svelte';
   import { resolve } from '$app/paths';
-  import { serviceHref, systemHref, targetHref } from '$lib/design/links';
+  import { serviceHref, systemHref, targetHref, type Target } from '$lib/design/links';
   import { actions, design } from '$lib/design/source.svelte';
 
   const data = $derived(design());
@@ -30,6 +30,15 @@
   );
   const pending = $derived(data.requests.filter(r => r.status === 'pending'));
   const down = $derived(hosts.filter(h => h.status === 'Failed').length);
+  const MANAGE: { label: string; target: Extract<Target, { kind: 'page' }> }[] = [
+    { label: 'Plugins', target: { kind: 'page', path: '/plugins' } },
+    { label: 'People', target: { kind: 'page', path: '/people' } },
+    { label: 'Backups', target: { kind: 'page', path: '/backups' } },
+    { label: 'Jobs', target: { kind: 'page', path: '/jobs' } },
+    { label: 'New service', target: { kind: 'page', path: '/services/new' } },
+    { label: 'Home control', target: { kind: 'page', path: '/kiosk' } },
+    { label: 'Set up orca', target: { kind: 'page', path: '/setup' } },
+  ];
   const ownerHref = (id: string, system: boolean) => (system ? systemHref(id) : serviceHref(id));
 </script>
 
@@ -50,6 +59,14 @@
     <Empty text="orca hasn't reported any systems yet." />
   {:else}
     <div class="cols">
+      <Card title="Manage">
+        <ul class="manage">
+          {#each MANAGE as m (m.target.path)}
+            <li><a href={targetHref(m.target)}>{m.label}</a></li>
+          {/each}
+        </ul>
+      </Card>
+
       {#if data.issues.length > 0}
         <Card title="Needs attention" count={data.issues.length}>
           <Rows>
@@ -169,6 +186,18 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
     gap: var(--space-4);
     align-items: start;
+  }
+  .manage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .manage a {
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
   }
   .fleet {
     display: grid;
