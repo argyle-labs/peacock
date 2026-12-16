@@ -82,7 +82,7 @@
 
       <Card title="Stopped services" count={stopped.length}>
         {#if stopped.length === 0}
-          <p class="dim">Everything is running.</p>
+          <p class="dim">{data.services.length === 0 ? "orca doesn't report services yet." : 'Everything is running.'}</p>
         {:else}
           <Rows>
             {#each stopped as s (s.id)}
@@ -103,10 +103,12 @@
               <a href={systemHref(h.id)}><Icon name={h.icon} size={18} label="" /> {h.name}</a>
               {#if h.status === 'Failed'}
                 <StatusBadge status={h.status} />
-              {:else}
+              {:else if h.usage}
                 <MetricRow label="CPU" valueText={`${String(h.usage.cpu)}%`} pct={h.usage.cpu} />
                 <MetricRow label="Mem" valueText={`${String(h.usage.mem)}%`} pct={h.usage.mem} />
                 <MetricRow label="Disk" valueText={`${String(h.usage.disk)}%`} pct={h.usage.disk} />
+              {:else}
+                <span class="dim">No usage reported</span>
               {/if}
             </div>
           {/each}

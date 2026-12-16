@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Empty from '$lib/design/Empty.svelte';
   import { Badge, Button, Card, Icon } from '@peacock/ui-kit';
   import Actions from '$lib/design/Actions.svelte';
   import AdminOnly from '$lib/design/AdminOnly.svelte';
@@ -38,6 +39,9 @@
 
 <AdminOnly>
   <PageHeader title="New service" />
+  {#if data.serviceTypes.length === 0}
+    <Empty text="orca has no service types or create endpoint yet." />
+  {:else}
   <Card>
     <Stepper steps={STEPS} current={step} />
     {#if step === 0}
@@ -84,6 +88,7 @@
       <Actions><a class="open" href={serviceHref(createdId)}>Open {name}</a></Actions>
     {/if}
   </Card>
+  {/if}
 </AdminOnly>
 
 <style>

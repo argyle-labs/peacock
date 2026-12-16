@@ -50,7 +50,7 @@
       <span class="sub">{sub}</span>
     </span>
     {#if total > 0}<span class="count" title="Everything running below">{total}</span>{/if}
-    <UsageBars usage={node.item.usage} />
+    {#if node.item.usage}<UsageBars usage={node.item.usage} />{/if}
     <StatusBadge status={node.item.status} />
     {#if onzoom && node.type === 'system' && kids.length > 0}
       <button

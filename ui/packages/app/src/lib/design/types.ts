@@ -93,7 +93,7 @@ export interface System {
   address: string;
   fqdn: string;
   parent: string | null;
-  usage: Usage;
+  usage: Usage | null;
   cpuModel: string;
   memGb: number;
   updates: Update[];

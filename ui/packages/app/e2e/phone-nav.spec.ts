@@ -145,6 +145,10 @@ test.describe('Phone navigation', () => {
     await page.keyboard.press('Escape');
     await idle();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await expect(page.getByRole('navigation', { name: 'Tabs' })).toBeVisible();
+    await idle();
+    await page.waitForTimeout(300);
     expect(await movedWhileOpening('.tabbar button', '.more-sheet')).toBe(true);
     await page.keyboard.press('Escape');
     await idle();

@@ -63,7 +63,7 @@ export function toSystem(m: MeshInstance, all: MeshInstance[]): System {
     address: m.system?.primary_ipv4 ?? m.addresses[0]?.value ?? '',
     fqdn: m.system?.fqdn ?? '',
     parent: parentPeer ? (all.find(o => o.peer_id === parentPeer)?.id ?? null) : null,
-    usage: { cpu: 0, mem: 0, disk: 0 },
+    usage: null,
     cpuModel: '',
     memGb: 0,
     updates:

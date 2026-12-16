@@ -1,6 +1,6 @@
 <script lang="ts">
   import '@peacock/ui-kit/tokens.css';
-  import { mocksActive } from '$lib/clientConfig';
+  import '$lib/clientConfig';
   import { startOrcaDesign } from '$lib/design/orcaSource.svelte';
   import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
@@ -37,7 +37,7 @@
   const signedInId = $derived(user?.user_id ?? null);
 
   $effect(() => {
-    if (mocksActive || signedInId === null) return;
+    if (signedInId === null) return;
     return startOrcaDesign(signedInId);
   });
 

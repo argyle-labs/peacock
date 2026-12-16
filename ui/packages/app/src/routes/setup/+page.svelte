@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Empty from '$lib/design/Empty.svelte';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { Button, Card, Icon } from '@peacock/ui-kit';
@@ -49,6 +50,9 @@
 
 <AdminOnly>
   <PageHeader title="Set up orca" />
+  {#if !design().setupKey}
+    <Empty text="orca has no first-run setup endpoint yet. Set orca up from its command line." />
+  {:else}
   <div class="narrow">
     <Card>
       <Stepper steps={STEPS} current={finished ? 3 : step} />
@@ -92,6 +96,7 @@
       {/if}
     </Card>
   </div>
+  {/if}
 </AdminOnly>
 
 <style>

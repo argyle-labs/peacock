@@ -89,6 +89,7 @@
     {/if}
   </Card>
 
+  {#if data.mediaTypes.length > 0}
   <Card title="Ask for a new kind of media">
     {#if sent}
       <p class="ok" role="status">✓ Request sent. You'll get a notification when it's decided.</p>
@@ -110,6 +111,7 @@
       </form>
     {/if}
   </Card>
+  {/if}
 
   <Card title="My requests" count={myRequests.length}>
     {#if myRequests.length === 0}

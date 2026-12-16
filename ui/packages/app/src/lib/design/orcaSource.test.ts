@@ -11,7 +11,7 @@ describe('orca design source', () => {
       name: 'nas-1',
       status: 'Healthy',
       address: '192.0.2.11:12000',
-      usage: { cpu: 0, mem: 0, disk: 0 },
+      usage: null,
       disks: [],
       shares: [],
     });

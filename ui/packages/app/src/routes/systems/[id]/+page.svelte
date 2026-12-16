@@ -84,10 +84,18 @@
       <Stack>
         <TileGrid>
           <Tile label="Guests & services" value={kids.length} sub={`${String(running)} running`} status={running === kids.length ? 'Healthy' : 'Warning'} />
-          <Tile label="CPU" value={`${String(sys.usage.cpu)}%`} sub={sys.cpuModel} />
-          <Tile label="Memory" value={`${String(sys.usage.mem)}%`} sub={`of ${String(sys.memGb)} GB`} />
-          <Tile label="Disk" value={`${String(sys.usage.disk)}%`} sub={`${String(sys.disks.length)} disks`} status={sys.usage.disk >= 90 ? 'Warning' : 'Healthy'} />
-          <Tile label="Backups" value={sys.backups.length} sub={failedBackups ? `${String(failedBackups)} failed` : 'all passing'} status={failedBackups ? 'Failed' : 'Healthy'} />
+          {#if sys.usage}
+            <Tile label="CPU" value={`${String(sys.usage.cpu)}%`} sub={sys.cpuModel} />
+            <Tile label="Memory" value={`${String(sys.usage.mem)}%`} sub={`of ${String(sys.memGb)} GB`} />
+            <Tile label="Disk" value={`${String(sys.usage.disk)}%`} sub={`${String(sys.disks.length)} disks`} status={sys.usage.disk >= 90 ? 'Warning' : 'Healthy'} />
+          {:else}
+            <Tile label="Usage" value="—" sub="orca doesn't report CPU, memory or disk yet" status="Idle" />
+          {/if}
+          {#if sys.backups.length > 0}
+            <Tile label="Backups" value={sys.backups.length} sub={failedBackups ? `${String(failedBackups)} failed` : 'all passing'} status={failedBackups ? 'Failed' : 'Healthy'} />
+          {:else}
+            <Tile label="Backups" value="—" sub="orca doesn't report backup schedules yet" status="Idle" />
+          {/if}
         </TileGrid>
         <UpdatesCard ownerId={sys.id} updates={sys.updates} />
         <Card title={`Running on ${sys.name}`} count={kids.length}>

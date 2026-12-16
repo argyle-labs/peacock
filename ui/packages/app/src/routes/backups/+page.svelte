@@ -64,9 +64,9 @@
             <Icon name={o.icon} size={22} label="" />
             <span class="grow">
               <a {href}>{o.name}</a> <span class="dim">{sub}</span>
-              <span class="dim block">{o.backups.map(b => `${b.name}: ${b.schedule}, last ${b.lastRun}`).join(' · ') || 'Not scheduled'}</span>
+              <span class="dim block">{o.backups.map(b => `${b.name}: ${b.schedule}, last ${b.lastRun}`).join(' · ') || "orca doesn't report backup schedules yet"}</span>
             </span>
-            <StatusBadge status={o.backups.length ? worst(o.backups) : 'Warning'} />
+            <StatusBadge status={o.backups.length ? worst(o.backups) : 'Idle'} />
             {#if o.backups[0]}
               {@const first = o.backups[0]}
               <Button size="sm" disabled={first.state === 'running'} onclick={() => { act().runBackup(o.id, first.id); }}>{first.state === 'running' ? 'Running…' : 'Back up now'}</Button>
