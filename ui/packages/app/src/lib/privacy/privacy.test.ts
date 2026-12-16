@@ -19,9 +19,13 @@ const streamOf = (chunks: string[], type: string) =>
     { headers: { 'content-type': type } },
   );
 
+const admin = { role: 'admin', user_id: 'u1', username: 'alex' };
+
 async function privacyOn() {
   localStorage.setItem('orca-privacy', 'on');
-  return import('./privacy.svelte');
+  const privacy = await import('./privacy.svelte');
+  privacy.enforcePrivacyFor(admin);
+  return privacy;
 }
 
 describe('privacy mode', () => {
@@ -381,6 +385,38 @@ describe('privacy mode', () => {
       }
     });
 
+    const bodyOf = (input: RequestInfo | URL, init?: RequestInit) =>
+      typeof init?.body === 'string' ? init.body : '';
+
+    it('gives each caller the primed system.list for its own body', async () => {
+      const { privacyFetch } = await privacyOn();
+      const inner = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        if (pathOfCall(input) !== '/api/v1/system.list') return Promise.resolve(note());
+        const body = bodyOf(input, init);
+        if (body.includes('instances')) return Promise.resolve(list());
+        if (body.includes('snapshot')) return Promise.resolve(json({ clusters: [] }));
+        return Promise.resolve(json({ members: [], other: true }));
+      });
+      const fetcher = privacyFetch(inner);
+      const instances = await fetcher('/api/v1/system.list', {
+        method: 'POST',
+        body: '{"instances":true}',
+      });
+      const snapshot = await fetcher('/api/v1/system.list', {
+        method: 'POST',
+        body: '{"snapshot":true}',
+      });
+      const other = await fetcher('/api/v1/system.list', { method: 'POST', body: '{"limit":5}' });
+      expect(await instances.json()).toMatchObject({ members: [{ id: 'a' }] });
+      expect(await snapshot.json()).toEqual({ clusters: [] });
+      expect(await other.json()).toEqual({ members: [], other: true });
+      expect(inner.mock.calls.map(([input, init]) => bodyOf(input, init))).toEqual([
+        '{"instances":true}',
+        '{"snapshot":true}',
+        '{"limit":5}',
+      ]);
+    });
+
     it('shares the primed system.list with the first caller', async () => {
       const { privacyFetch } = await privacyOn();
       const inner = vi.fn((input: RequestInfo | URL) =>
@@ -395,6 +431,131 @@ describe('privacy mode', () => {
         '/api/v1/system.list',
         '/api/v1/notify.list',
       ]);
+    });
+
+    it('fetches a fresh system.list once the primed one is a few seconds old', async () => {
+      vi.useFakeTimers();
+      try {
+        const { privacyFetch } = await privacyOn();
+        const inner = vi.fn((input: RequestInfo | URL) =>
+          Promise.resolve(pathOfCall(input) === '/api/v1/system.list' ? list() : note()),
+        );
+        const fetcher = privacyFetch(inner);
+        await fetcher('/api/v1/notify.list', { method: 'POST' });
+        await vi.advanceTimersByTimeAsync(5_000);
+        await fetcher('/api/v1/system.list', { method: 'POST', body: '{"instances":true}' });
+        expect(
+          inner.mock.calls.filter(([input]) => pathOfCall(input) === '/api/v1/system.list'),
+        ).toHaveLength(3);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it.each([
+      ['signs out', null],
+      ['changes to another admin', { role: 'admin', user_id: 'u9', username: 'kit' }],
+    ] as const)('forgets the inventory when the user %s', async (_, next) => {
+      const { privacyFetch, enforcePrivacyFor, masker } = await privacyOn();
+      const inner = vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(pathOfCall(input) === '/api/v1/system.list' ? list() : note()),
+      );
+      await privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
+      expect(masker.aliases()).not.toEqual([]);
+      enforcePrivacyFor(next);
+      expect(masker.aliases()).toEqual([]);
+    });
+
+    it('never hands one user the system.list primed for another', async () => {
+      const { privacyFetch, enforcePrivacyFor } = await privacyOn();
+      let owner = 'alphahost';
+      const inner = vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(
+          pathOfCall(input) === '/api/v1/system.list'
+            ? json({ members: [{ id: owner, label: owner, peer_id: 'p' }] })
+            : note(),
+        ),
+      );
+      const fetcher = privacyFetch(inner);
+      await fetcher('/api/v1/notify.list', { method: 'POST' });
+      enforcePrivacyFor({ role: 'admin', user_id: 'u9', username: 'kit' });
+      owner = 'betahost';
+      const res = await fetcher('/api/v1/system.list', {
+        method: 'POST',
+        body: '{"instances":true}',
+      });
+      expect(await res.json()).toMatchObject({ members: [{ id: '◆system-1' }] });
+      expect(inner.mock.calls.filter(([input]) => pathOfCall(input) === '/api/v1/system.list'))
+        .toHaveLength(4);
+    });
+
+    it('drops a priming result that lands after privacy was reset', async () => {
+      const { privacyFetch, setPrivacy, masker } = await privacyOn();
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>(done => {
+        release = done;
+      });
+      const inner = vi.fn(async (input: RequestInfo | URL) => {
+        if (pathOfCall(input) !== '/api/v1/system.list') return note();
+        await gate;
+        return list();
+      });
+      const pending = privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
+      await new Promise(done => setTimeout(done, 0));
+      expect(inner).toHaveBeenCalled();
+      setPrivacy(false, vi.fn());
+      setPrivacy(true, vi.fn());
+      release();
+      await expect(pending).rejects.toMatchObject({ reason: 'unmaskable' });
+      expect(masker.aliases()).toEqual([]);
+    });
+
+    it('waits for a signed-in admin before priming', async () => {
+      localStorage.setItem('orca-privacy', 'on');
+      const { privacyFetch, enforcePrivacyFor } = await import('./privacy.svelte');
+      const inner = vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(pathOfCall(input) === '/api/v1/system.list' ? list() : note()),
+      );
+      const pending = privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
+      await new Promise(done => setTimeout(done, 10));
+      expect(inner).not.toHaveBeenCalled();
+      enforcePrivacyFor(admin);
+      expect(await (await pending).text()).not.toContain('alphahost');
+    });
+
+    it('never primes for a member, and reads unmasked once privacy turns off', async () => {
+      localStorage.setItem('orca-privacy', 'on');
+      const { privacyFetch, enforcePrivacyFor } = await import('./privacy.svelte');
+      const inner = vi.fn(() => Promise.resolve(note()));
+      const pending = privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
+      enforcePrivacyFor({ role: 'member', user_id: 'u2', username: 'sam' });
+      await pending;
+      expect(inner.mock.calls.map(([input]) => pathOfCall(input))).toEqual([
+        '/api/v1/notify.list',
+      ]);
+    });
+
+    it('reaches the session check and health probe while priming fails', async () => {
+      const { privacyFetch } = await privacyOn();
+      const inner = vi.fn((input: RequestInfo | URL) => {
+        const path = pathOfCall(input);
+        if (path === '/api/v1/system.list')
+          return Promise.resolve(new Response('expired', { status: 401 }));
+        if (path === '/api/auth/web/me')
+          return Promise.resolve(
+            new Response(JSON.stringify({ error: 'not signed in' }), {
+              status: 401,
+              headers: { 'content-type': 'application/json' },
+            }),
+          );
+        return Promise.resolve(json({ ok: true }));
+      });
+      const fetcher = privacyFetch(inner);
+      await expect(fetcher('/api/v1/notify.list', { method: 'POST' })).rejects.toMatchObject({
+        reason: 'unmaskable',
+      });
+      expect((await fetcher('/api/auth/web/me')).status).toBe(401);
+      expect((await fetcher('/api/health')).status).toBe(200);
     });
 
     it('primes again after privacy is turned off and back on', async () => {
@@ -493,7 +654,8 @@ describe('privacy mode is read-only', () => {
     localStorage.setItem('orca-privacy', 'on');
     await import('$lib/clientConfig');
     const { client } = await import('$lib/client/client.gen');
-    const { privacyFetch } = await import('./privacy.svelte');
+    const { privacyFetch, enforcePrivacyFor } = await import('./privacy.svelte');
+    enforcePrivacyFor(admin);
     const sdk = await import('$lib/client/sdk.gen');
     const sent: Request[] = [];
     const fetch = vi.fn((input: RequestInfo | URL) => {
@@ -567,7 +729,8 @@ describe('privacy mode is read-only', () => {
     localStorage.setItem('orca-privacy', 'on');
     await import('$lib/clientConfig');
     const { client } = await import('$lib/client/client.gen');
-    const { privacyFetch } = await import('./privacy.svelte');
+    const { privacyFetch, enforcePrivacyFor } = await import('./privacy.svelte');
+    enforcePrivacyFor(admin);
     client.setConfig({
       baseUrl: 'http://orca.example.internal',
       fetch: privacyFetch(input =>

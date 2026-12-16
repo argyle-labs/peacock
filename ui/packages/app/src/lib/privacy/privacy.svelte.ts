@@ -58,7 +58,13 @@ export function canTogglePrivacy(user: MeOk | null): boolean {
 }
 
 export function enforcePrivacyFor(user: MeOk | null): void {
-  if (enabled && !canTogglePrivacy(user)) setPrivacy(false, () => undefined);
+  const id = user !== null && canTogglePrivacy(user) ? user.user_id : null;
+  if (id !== adminId) {
+    adminId = id;
+    forgetInventory();
+  }
+  if (enabled && id === null) setPrivacy(false, () => undefined);
+  for (const wake of adminWaiters.splice(0)) wake();
 }
 
 export function mutationsLocked(): boolean {
@@ -79,11 +85,7 @@ export function setPrivacy(
     reload();
     return;
   }
-  if (!on) {
-    masker.reset();
-    primed = null;
-    primedLists = {};
-  }
+  if (!on) forgetInventory();
   reload();
 }
 
@@ -125,10 +127,44 @@ export async function guardRequest(request: Request): Promise<Request> {
 }
 
 const PRIME_TIMEOUT_MS = 10_000;
+const PRIMED_TTL_MS = 5_000;
 const PRIME_BODIES = [{ instances: true }, { snapshot: true }];
 
+type PrimedList = { text: string; at: number };
+
+let adminId: string | null = null;
+let adminWaiters: (() => void)[] = [];
+let generation = 0;
 let primed: Promise<void> | null = null;
-let primedLists: Partial<Record<string, string>> = {};
+let primedLists: Partial<Record<string, PrimedList>> = {};
+
+function forgetInventory() {
+  generation += 1;
+  primed = null;
+  primedLists = {};
+  masker.reset();
+}
+
+function signedInAdmin(): Promise<void> {
+  if (adminId !== null) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const wake = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      adminWaiters = adminWaiters.filter(waiter => waiter !== wake);
+      reject(new PrivacyModeError('unmaskable'));
+    }, PRIME_TIMEOUT_MS);
+    adminWaiters.push(wake);
+  });
+}
+
+function takePrimed(key: string): string | undefined {
+  const entry = primedLists[key];
+  primedLists = Object.fromEntries(Object.entries(primedLists).filter(([k]) => k !== key));
+  return entry && Date.now() - entry.at < PRIMED_TTL_MS ? entry.text : undefined;
+}
 
 function bodyKey(text: string): string {
   try {
@@ -155,7 +191,12 @@ async function readPrimed(
   return response.text();
 }
 
-async function fetchPrimed(inner: typeof fetch, origin: string, body: object): Promise<void> {
+async function fetchPrimed(
+  inner: typeof fetch,
+  origin: string,
+  body: object,
+  attempt: number,
+): Promise<void> {
   const abort = new AbortController();
   const timer = setTimeout(() => {
     abort.abort();
@@ -170,16 +211,21 @@ async function fetchPrimed(inner: typeof fetch, origin: string, body: object): P
   ]).finally(() => {
     clearTimeout(timer);
   });
+  if (attempt !== generation) throw new PrivacyModeError('unmaskable');
   maskJson(JSON.parse(text) as unknown, SYSTEM_LIST);
-  primedLists[bodyKey(JSON.stringify(body))] = text;
+  primedLists[bodyKey(JSON.stringify(body))] = { text, at: Date.now() };
 }
 
 function primeInventory(inner: typeof fetch, origin: string): Promise<void> {
-  primed ??= Promise.all(PRIME_BODIES.map(body => fetchPrimed(inner, origin, body))).then(
+  if (primed) return primed;
+  const attempt = generation;
+  primed = Promise.all(PRIME_BODIES.map(body => fetchPrimed(inner, origin, body, attempt))).then(
     () => undefined,
     () => {
-      primed = null;
-      primedLists = {};
+      if (attempt === generation) {
+        primed = null;
+        primedLists = {};
+      }
       throw new PrivacyModeError('unmaskable');
     },
   );
@@ -197,12 +243,13 @@ export function privacyFetch(inner: typeof fetch): typeof fetch {
     const path = pathOf(url);
     if (!enabled || !path.startsWith('/api/v1/'))
       return maskResponse(await inner(input, init), url);
+    await signedInAdmin();
+    if (!enabled) return inner(input, init);
+    if (adminId === null) throw new PrivacyModeError('unmaskable');
     await primeInventory(inner, url);
     if (path === SYSTEM_LIST) {
-      const key = bodyKey(await requestBody(input, init));
-      const cached = primedLists[key];
+      const cached = takePrimed(bodyKey(await requestBody(input, init)));
       if (cached !== undefined) {
-        primedLists = Object.fromEntries(Object.entries(primedLists).filter(([k]) => k !== key));
         return maskResponse(
           new Response(cached, { headers: { 'content-type': 'application/json' } }),
           url,
