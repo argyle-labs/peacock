@@ -57,8 +57,8 @@ export function canTogglePrivacy(user: MeOk | null): boolean {
   return user !== null && isAdmin(user.role);
 }
 
-export function enforcePrivacyFor(user: MeOk | null, reload?: () => void): void {
-  if (enabled && !canTogglePrivacy(user)) setPrivacy(false, reload);
+export function enforcePrivacyFor(user: MeOk | null): void {
+  if (enabled && !canTogglePrivacy(user)) setPrivacy(false, () => undefined);
 }
 
 export function mutationsLocked(): boolean {

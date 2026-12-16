@@ -305,19 +305,15 @@ describe('privacy mode', () => {
     ['a member', { role: 'member', user_id: 'u2', username: 'sam' }],
   ] as const)('turns off when %s cannot toggle it', async (_, user) => {
     const { enforcePrivacyFor, isPrivacyOn } = await privacyOn();
-    const reload = vi.fn();
-    enforcePrivacyFor(user, reload);
+    enforcePrivacyFor(user);
     expect(isPrivacyOn()).toBe(false);
     expect(localStorage.getItem('orca-privacy')).toBeNull();
-    expect(reload).toHaveBeenCalledOnce();
   });
 
   it('stays on for an admin', async () => {
     const { enforcePrivacyFor, isPrivacyOn } = await privacyOn();
-    const reload = vi.fn();
-    enforcePrivacyFor({ role: 'admin', user_id: 'u1', username: 'alex' }, reload);
+    enforcePrivacyFor({ role: 'admin', user_id: 'u1', username: 'alex' });
     expect(isPrivacyOn()).toBe(true);
-    expect(reload).not.toHaveBeenCalled();
   });
 });
 
