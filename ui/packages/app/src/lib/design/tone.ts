@@ -8,6 +8,7 @@ export const STATUS_TONE: Record<Status, Tone> = {
   Info: 'info',
   Idle: 'neutral',
   Planned: 'neutral',
+  Unknown: 'neutral',
 };
 
 export function usageTone(pct: number): Tone {

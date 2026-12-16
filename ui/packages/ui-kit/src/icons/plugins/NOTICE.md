@@ -56,5 +56,5 @@ on the tile.
 | zwave-js-ui.svg    | Z-Wave JS                     | https://github.com/zwave-js/zwave-js-ui (`public/logo.svg`)      | MIT                       | placed on tile       |
 
 The remaining icons (agents, beaver, mcp, nfs, orca, peacock, penguin, s3, smb, walrus,
-whisper-ai) are argyle-labs artwork, under the repository licence. peacock is a
+whisper-ai, workstation) are argyle-labs artwork, under the repository licence. peacock is a
 redrawn mark.

@@ -39,7 +39,7 @@
 
 <svelte:head><title>Topology · orca</title></svelte:head>
 
-<PageHeader title="Topology" sub="Everything on the network, from the gateway down.">
+<PageHeader title="Topology" sub="Every system orca reports, under the cluster or host it runs on.">
   {#snippet actions()}
     <SegmentedControl
       items={VIEWS}

@@ -29,6 +29,7 @@
     Info: 'var(--color-info)',
     Idle: 'var(--color-text-faint)',
     Planned: 'var(--color-text-faint)',
+    Unknown: 'var(--color-border-strong)',
   };
 
   const data = $derived(design());
@@ -99,11 +100,25 @@
         tabindex="0"
         aria-label={`${p.node.item.name}, ${p.node.item.status}`}
         aria-pressed={selected === p.node.item.id}
-        onclick={() => { onselect(p.node.item.id); }}
-        onkeydown={e => { key(e, p.node.item.id); }}
+        onclick={() => {
+          onselect(p.node.item.id);
+        }}
+        onkeydown={e => {
+          key(e, p.node.item.id);
+        }}
       >
         <circle r="18" style:stroke={COLOR[p.node.item.status]} />
-        {#if icon}<image href={icon} x="-11" y="-11" width="22" height="22" />{/if}
+        {#if icon}<image href={icon} x="-11" y="-11" width="22" height="22" />{:else}<g
+            class="generic"
+            aria-hidden="true"
+            ><rect x="-8" y="-8" width="16" height="6" rx="1.5" /><rect
+              x="-8"
+              y="2"
+              width="16"
+              height="6"
+              rx="1.5"
+            /></g
+          >{/if}
         <text y="34" text-anchor="middle">{p.node.item.name}</text>
       </g>
     {/each}
@@ -137,6 +152,11 @@
   .node.selected circle {
     r: 22;
     fill: var(--color-accent-soft);
+  }
+  .generic rect {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 2;
   }
   text {
     fill: var(--color-text);

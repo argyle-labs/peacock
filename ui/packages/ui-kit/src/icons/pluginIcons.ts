@@ -16,10 +16,13 @@ const SYSTEM_TYPE_ICONS: Readonly<Record<string, string>> = {
   'proxmox-ve': 'proxmox',
   proxmox: 'proxmox',
   linux: 'penguin',
+  alpine: 'penguin',
+  macos: 'workstation',
 };
 
 export function pluginIconUrl(name: string): string | undefined {
-  return PLUGIN_ICONS[name.toLowerCase()];
+  const key = name.toLowerCase();
+  return PLUGIN_ICONS[key] ?? PLUGIN_ICONS[SYSTEM_TYPE_ICONS[key] ?? ''];
 }
 
 export function systemTypeIcon(type: string): string | undefined {

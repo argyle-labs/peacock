@@ -1,8 +1,8 @@
 import type { Target } from './links';
 
-export type Status = 'Healthy' | 'Warning' | 'Failed' | 'Info' | 'Idle' | 'Planned';
+export type Status = 'Healthy' | 'Warning' | 'Failed' | 'Info' | 'Idle' | 'Planned' | 'Unknown';
 
-export type NodeKind = 'gateway' | 'switch' | 'host' | 'vm' | 'lxc' | 'device';
+export type NodeKind = 'gateway' | 'switch' | 'cluster' | 'host' | 'vm' | 'lxc' | 'device';
 
 export interface Usage {
   cpu: number;

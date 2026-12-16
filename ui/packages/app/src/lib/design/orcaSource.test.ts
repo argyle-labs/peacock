@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fleet } from '../../../e2e/journeys/fixtures';
-import { toCatalog, toNotification, toSystem } from './orcaSource.svelte';
+import type { MeshInstance, TopologyClaim, TopologyFacts } from '$lib/client/types.gen';
+import { toCatalog, toNotification } from './orcaSource.svelte';
+import { toSystem, toTopology } from './topology';
 
 describe('orca design source', () => {
   it('maps mesh members to systems with only the facts orca reports', () => {
@@ -24,7 +26,7 @@ describe('orca design source', () => {
         state: 'available',
       },
     ]);
-    expect(node && toSystem(node, fleet.members).status).toBe('Idle');
+    expect(node && toSystem(node, fleet.members).status).toBe('Unknown');
   });
 
   it('maps a notification to its owner and its in-app target', () => {
@@ -90,5 +92,103 @@ describe('orca design source', () => {
         'sys-1',
       ),
     ).toMatchObject({ id: 'plex', installedOn: ['sys-1'], unsigned: false });
+  });
+
+  describe('topology from system.list', () => {
+    const member = (
+      id: string,
+      label: string,
+      system: TopologyFacts | null,
+      health = 'up',
+    ): MeshInstance => ({
+      addresses: [],
+      available_versions: [],
+      health,
+      id,
+      label,
+      origin: '',
+      peer_id: `peer-${id}`,
+      port: 12000,
+      reachable_addrs: [],
+      role: 'remote',
+      update_available: false,
+      system,
+    });
+    const guest = (id: string, name: string, runsOn: string, extra: Partial<TopologyClaim> = {}) =>
+      ({
+        id,
+        name,
+        kind: 'lxc',
+        provider: 'proxmox',
+        provider_instance: 'pve-a',
+        runs_on: runsOn,
+        state: 'running',
+        uuid: `uuid-${id}`,
+        ...extra,
+      }) as TopologyClaim;
+    const guests = [
+      guest('101', 'ct-dns', 'node-a'),
+      guest('102', 'ct-web', 'node-b', { state: 'stopped' }),
+      guest('200', 'vm-desk', 'node-a', { kind: 'qemu', macs: ['AA:BB:CC:00:00:01'] }),
+    ];
+    const members = [
+      member('a', 'node-a', {
+        system_type: 'proxmox-ve',
+        hostname: 'node-a',
+        parent_peer_id: null,
+        claims: guests,
+      }),
+      member('b', 'node-b', { system_type: 'proxmox-ve', hostname: 'node-b', claims: guests }),
+      member(
+        'c',
+        'node-c',
+        { system_type: 'proxmox-ve', hostname: 'node-c', claims: guests },
+        'down',
+      ),
+      member('d', 'attic', { system_type: 'unraid', hostname: 'attic' }),
+      member('e', 'desk', { system_type: 'macos', hostname: 'desk', macs: ['aa:bb:cc:00:00:01'] }),
+      member('f', 'probe', { system_type: 'alpine' }, 'unknown'),
+      member('g', 'loose', null, 'unknown'),
+    ];
+    const snapshot = {
+      clusters: [
+        { endpoint: 'pve-a', name: 'cluster-1', nodes: [], quorate: true },
+        { endpoint: 'pve-b', name: 'cluster-1', nodes: [], quorate: true },
+      ],
+      cluster_membership: { 'peer-a': 'cluster-1', 'peer-b': 'cluster-1', 'peer-c': 'cluster-1' },
+    };
+    const systems = toTopology(members, snapshot);
+    const named = (name: string) => systems.find(s => s.name === name);
+
+    it('renders each reported cluster once and puts its members under it', () => {
+      const clusters = systems.filter(s => s.kind === 'cluster');
+      expect(clusters.map(c => c.name)).toEqual(['cluster-1']);
+      for (const name of ['node-a', 'node-b', 'node-c'])
+        expect(named(name)?.parent).toBe(clusters[0]?.id);
+      expect(named('attic')?.parent).toBeNull();
+    });
+
+    it('adds each guest once, under the host it runs on', () => {
+      expect(systems.filter(s => s.name === 'ct-dns')).toHaveLength(1);
+      expect(named('ct-dns')).toMatchObject({ kind: 'lxc', parent: 'a', status: 'Healthy' });
+      expect(named('ct-web')).toMatchObject({ parent: 'b', status: 'Idle' });
+    });
+
+    it('merges a guest claim into the member with the same MAC', () => {
+      expect(named('vm-desk')).toBeUndefined();
+      expect(named('desk')).toMatchObject({ kind: 'vm', parent: 'a' });
+    });
+
+    it('shows health exactly as orca reports it', () => {
+      expect(named('node-a')?.status).toBe('Healthy');
+      expect(named('node-c')?.status).toBe('Failed');
+      expect(named('probe')?.status).toBe('Unknown');
+      expect(named('loose')?.status).toBe('Unknown');
+    });
+
+    it('adds nothing orca did not report', () => {
+      const plain = toTopology(members.slice(3, 4), null);
+      expect(plain.map(s => s.name)).toEqual(['attic']);
+    });
   });
 });

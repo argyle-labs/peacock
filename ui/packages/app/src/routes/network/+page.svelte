@@ -11,7 +11,7 @@
   const data = $derived(design());
   const GROUPS: { title: string; kinds: NodeKind[] }[] = [
     { title: 'Network', kinds: ['gateway', 'switch'] },
-    { title: 'Systems', kinds: ['host', 'device'] },
+    { title: 'Systems', kinds: ['cluster', 'host', 'device'] },
     { title: 'Guests', kinds: ['vm', 'lxc'] },
   ];
   const groups = $derived([

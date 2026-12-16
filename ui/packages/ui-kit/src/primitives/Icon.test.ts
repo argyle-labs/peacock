@@ -34,11 +34,24 @@ describe('systemTypeIcon', () => {
     ['unraid', 'unraid'],
     ['proxmox-ve', 'proxmox'],
     ['linux', 'penguin'],
+    ['alpine', 'penguin'],
+    ['macos', 'workstation'],
   ])('maps %s to the %s icon', (type, icon) => {
     expect(systemTypeIcon(type)).toBe(icon);
   });
 
-  it.each(['macos', 'alpine', 'tailscale', 'garage'])('has no icon for %s yet', type => {
+  it.each(['proxmox-ve', 'linux', 'macos', 'alpine', 'unraid'])(
+    'renders an image for the %s system type',
+    type => {
+      const { container } = render(Icon, { props: { name: type } });
+      expect(container.querySelector('img')?.getAttribute('src')).toBe(
+        pluginIconUrl(systemTypeIcon(type) ?? type),
+      );
+      expect(pluginIconUrl(type)).toBeDefined();
+    },
+  );
+
+  it.each(['tailscale', 'garage'])('has no icon for %s yet', type => {
     expect(systemTypeIcon(type)).toBeUndefined();
   });
 });
