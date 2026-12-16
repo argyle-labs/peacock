@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -82,7 +82,7 @@ button{font:inherit}
     <button aria-current="false" aria-haspopup="menu" aria-expanded="false" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 0; background: transparent; font: inherit; font-size: 11px; color: var(--muted); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg><span>More</span></button>
   </nav>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
 renderVals() {

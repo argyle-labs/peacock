@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -152,7 +152,7 @@ button{font:inherit;cursor:pointer}
     </main>
   </div>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
 class Component extends DCLogic {
 renderVals() {
@@ -210,8 +210,8 @@ const right = (a, b, bend, c, dash) => box(830, 50, P[a].cy, P[b].cy, (ya, yb) =
 const parents = [['home','node-1'],['home','node-2'],['home','node-4'],['home','node-6'],['home','node-5'],['home','nas-1'],['home','nas-2'],['home','workstation-1'],['home','laptop-1'],['hass','hactl'],['node-1','ct-1'],['node-1','hass'],['node-2','ct-2'],['ct-1','sonarr'],['ct-1','radarr'],['ct-1','prowlarr'],['ct-1','qbit'],['ct-2','lazy']];
 parents.push(['node-6', 'plex'], ['node-5', 'jelly']);
 const edges = parents.map(([p, c]) => tree(p, c, 15));
-edges.push(box(206, 24, P.nas-1.cy, P.node-1.cy, (a, b) => 'M24 ' + a + 'H4V' + b + 'H24', 'var(--info)', '5 4', 1.5));
-edges.push(box(206, 24, P.nas-2.cy, P.nas-1.cy, (a, b) => 'M24 ' + a + 'H4V' + b, 'var(--info)', '5 4', 1.5));
+edges.push(box(206, 24, P['nas-1'].cy, P['node-1'].cy, (a, b) => 'M24 ' + a + 'H4V' + b + 'H24', 'var(--info)', '5 4', 1.5));
+edges.push(box(206, 24, P['nas-2'].cy, P['nas-1'].cy, (a, b) => 'M24 ' + a + 'H4V' + b, 'var(--info)', '5 4', 1.5));
 edges.push(tree('node-1', 'ct-1', 22, 10, 'var(--info)', '5 4', 1.5));
 edges.push(tree('ct-1', 'sonarr', 22, 10, 'var(--info)', '5 4', 1.5));
 edges.push(right('sonarr', 'prowlarr', 14, 'var(--accent)', '2 4'));

@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -26,7 +26,7 @@ a[aria-disabled="true"]{cursor:not-allowed}
     <button aria-label="Theme: System. Switch to Light" style="width: 40px; height: 40px; flex: none; border-radius: 10px; border: 0; background: transparent; color: var(--text)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
     <button aria-label="Account menu, Alex, Member" aria-haspopup="menu" style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 12px; font-weight: 600">AL</button>
   </header>
-  <main style="flex: 1; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 20px">
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 24px; display: grid; align-content: start; gap: 20px">
     <h1 style="margin: 0; font-size: 20px; font-weight: 600">My apps</h1>
     <section aria-labelledby="apps-h">
       <h2 id="apps-h" style="margin: 0 0 8px; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: .04em">APPS</h2>
@@ -68,7 +68,7 @@ a[aria-disabled="true"]{cursor:not-allowed}
     <a href="#" aria-current="false" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 0; background: transparent; font: inherit; font-size: 11px; color: var(--muted); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"></path><path d="M12 8v4M10 10h4"></path></svg><span>Requests</span></a>
   </nav>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
 renderVals() {

@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -84,7 +84,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <div style="flex: 1"></div>
         <button aria-label="Close details" style="width: 44px; height: 44px; border-radius: 8px; border: 0; background: transparent; color: var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
-      <div style="flex: 1; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <div style="flex: 1; min-height: 0; overflow: auto; padding: 20px; display: grid; align-content: start; gap: 16px">
         <h2 id="nd-t" style="margin: 0; font-size: 18px; font-weight: 600">Shared media storage is unreachable</h2>
         <div style="font-size: 13px; color: var(--muted)">Storage · first seen today 08:41 · seen 6 times</div>
         <div style="font-size: 14px">media-1 can't mount the library share from nas-1, so the media player and the TV downloader can't read or write the library.</div>
@@ -113,7 +113,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       </div>
     </aside>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
 class Component extends DCLogic {
 renderVals() {

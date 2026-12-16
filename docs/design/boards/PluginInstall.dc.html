@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -22,7 +22,7 @@ a{color:var(--accent)}
     <button aria-label="Close" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: transparent; color: var(--text)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     <div style="flex: 1; font-weight: 600; font-size: 16px">Install plugin</div>
   </header>
-  <div style="flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; overflow: auto">
+  <div style="flex: 1; min-height: 0; padding: 16px 20px; display: grid; align-content: start; gap: 14px; overflow: auto">
     <div style="display: flex; align-items: center; gap: 12px">
       <div aria-hidden="true" style="width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2)"></div>
       <div style="flex: 1"><div style="font-weight: 600">Home Assistant</div><div style="font-size: 13px; color: var(--muted)">Home control · v0.9.2 · stable</div></div>
@@ -41,7 +41,7 @@ a{color:var(--accent)}
     <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em">INSTALL ON</div>
     <div style="border: 1px solid var(--border); border-radius: 12px; background: var(--surface)">
       <sc-for list="{{hosts}}" as="h" hint-placeholder-count="3">
-        <label style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-bottom: 1px solid var(--border); cursor: pointer">
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; box-sizing: border-box; border-bottom: 1px solid var(--border); cursor: pointer">
           <span style="flex: 1"><span style="display: block">{{h.n}}</span><span style="display: block; font-size: 13px; color: var(--muted)">{{h.s}}</span></span>
           <sc-if value="{{h.on}}" hint-placeholder-val="{{ true }}"><input type="checkbox" role="switch" checked="checked" aria-label="{{h.n}}" style="width: 44px; height: 28px; accent-color: var(--accent)"></sc-if>
           <sc-if value="{{h.off}}" hint-placeholder-val="{{ false }}"><input type="checkbox" role="switch" aria-label="{{h.n}}" style="width: 44px; height: 28px; accent-color: var(--accent)"></sc-if>
@@ -53,7 +53,7 @@ a{color:var(--accent)}
   <div style="padding: 12px 20px 24px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px">
     <button style="height: 50px; border-radius: 10px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600">Install on 1 machine</button>  </div>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
 renderVals() {

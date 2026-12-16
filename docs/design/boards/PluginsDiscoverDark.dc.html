@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <style>
 body{margin:0}
@@ -14,7 +14,7 @@ html:root{--bg:#0F1115;--surface:#171A21;--surface-2:#1E222B;--border:#262A33;--
 </style>
 </helmet>
 <dc-import name="PluginsDiscover" theme="dark" hint-size="1280px,860px"></dc-import>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
 class Component extends DCLogic {
 renderVals() {

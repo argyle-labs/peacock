@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -26,7 +26,7 @@ a{color:var(--accent)}
     <button aria-label="Theme: System. Switch to Light" style="width: 40px; height: 40px; flex: none; border-radius: 10px; border: 0; background: transparent; color: var(--text)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
     <button aria-label="Account menu, Alex, Admin" aria-haspopup="menu" style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 12px; font-weight: 600">AL</button>
   </header>
-  <section aria-labelledby="np-t" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
+  <section aria-labelledby="np-t" style="flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start">
     <div style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px 0 16px; flex: none">
       <h1 id="np-t" style="margin: 0; flex: 1; font-size: 20px; font-weight: 600">Notifications</h1>
       <button style="min-height: 40px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 13px">Mark all read</button>
@@ -72,7 +72,7 @@ a{color:var(--accent)}
     <button aria-current="false" aria-haspopup="menu" aria-expanded="false" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 0; background: transparent; font: inherit; font-size: 11px; color: var(--muted); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg><span>More</span></button>
   </nav>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
 renderVals() {

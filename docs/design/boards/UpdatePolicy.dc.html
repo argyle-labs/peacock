@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
 </head>
 <body>
-<x-dc>
+<template data-dc><x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
 <style>
@@ -74,9 +74,8 @@ a{color:var(--accent)}
                 <div style="padding: 8px 14px; display: flex; flex-direction: column; justify-content: center"><span style="font-weight: {{r.fw}}">{{r.name}}</span><span style="font-size: 12px; color: var(--muted)">{{r.sub}}</span></div>
                 <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5">
                   <div style="padding: 4px">
-                    <button aria-label="{{c.label}}" aria-pressed="{{c.sel}}" style="width: 100%; min-height: 48px; border-radius: 8px; border: 1px solid {{c.bd}}; background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left; padding: 4px 10px; display: flex; align-items: center; gap: 6px">
-                      <span style="flex: 1; min-width: 0"><span style="display: block; color: {{c.fg}}">{{c.pol}}</span><span style="display: block; font-size: 12px; color: var(--muted)">{{c.ch}}</span></span>
-                      <sc-if value="{{c.ov}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: var(--accent); flex: none"></span></sc-if>
+                    <button aria-label="{{c.label}}" aria-pressed="{{c.sel}}" style="width: 100%; min-height: 48px; border-radius: 8px; border: 1px solid {{c.bd}}; background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left; padding: 4px 8px; display: flex; align-items: center; gap: 6px">
+                      <span style="flex: 1; min-width: 0"><span style="display: block; white-space: nowrap; color: {{c.fg}}"><sc-if value="{{c.ov}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 4px; background: var(--accent); vertical-align: middle"></span></sc-if>{{c.pol}}</span><span style="display: block; font-size: 12px; color: var(--muted)">{{c.ch}}</span></span>
                     </button>
                   </div>
                 </sc-for>
@@ -127,12 +126,12 @@ a{color:var(--accent)}
     </main>
   </div>
 </div>
-</x-dc>
+</x-dc></template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
 class Component extends DCLogic {
 renderVals() {
 const sys = ['node-2', 'node-1', 'node-4', 'node-6', 'nas-1'];
-const P = {m: 'Manual', n: 'Notify and approve', a: 'Automatic', x: 'Not installed'};
+const P = {m: 'Manual', n: 'Notify', a: 'Automatic', x: 'Not installed'};
 const row = (name, sub, spec, isDefault) => ({name, sub, fw: isDefault ? '600' : '500', bg: isDefault ? 'var(--surface-2)' : 'transparent', cells: spec.map((s, k) => {
   const ov = s.endsWith('*'); const code = s[0]; const beta = s[1] === 'b'; const na = code === 'x'; const sel = name === 'Plex' && k === 3;
   return {pol: P[code], ch: na ? '' : (beta ? 'Beta' : 'Stable'), ov, sel: sel ? 'true' : 'false', bd: sel ? 'var(--accent)' : 'transparent', fg: na ? 'var(--muted)' : 'var(--text)', label: name + ' on ' + sys[k] + ': ' + P[code]};
