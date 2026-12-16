@@ -17,6 +17,7 @@
     "src/**/*.ts",
     "src/**/*.svelte",
     "e2e/**/*.ts",
+    "e2e-mocks/**/*.ts",
     "scripts/**/*.ts",
     "*.config.ts",
     "*.config.js",

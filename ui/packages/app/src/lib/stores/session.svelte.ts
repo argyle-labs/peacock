@@ -25,7 +25,7 @@ export function sessionSnapshot(): State {
 
 export async function refreshSession(): Promise<State> {
   try {
-    const res = await authMe();
+    const res = await authMe({ throwOnError: false });
     if (res.response?.ok && res.data) {
       state = { kind: 'signed-in', user: res.data };
     } else {

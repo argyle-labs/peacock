@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 import { journeys } from './src/dev/journeys';
 
 export default defineConfig({
+  define: { __PEACOCK_MOCKS__: JSON.stringify(process.env['PUBLIC_PEACOCK_MOCKS'] === '1') },
   plugins: [journeys(path.resolve(import.meta.dirname, '../../../site-dist')), sveltekit()],
   server: {
     port: 12004,

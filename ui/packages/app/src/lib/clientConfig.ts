@@ -33,3 +33,8 @@ client.interceptors.request.use(request => {
 
 client.interceptors.request.use(guardRequest);
 client.interceptors.response.use(maskResponse);
+
+if (__PEACOCK_MOCKS__) {
+  const { installMocks } = await import('./mocks/install');
+  installMocks();
+}
