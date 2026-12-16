@@ -17,7 +17,7 @@
   import { relTime } from '$lib/utils/format';
   import { errorMessage } from '$lib/utils/error';
   import { createPoller } from '$lib/utils/polling';
-  import { displayText, mutationsLocked, READ_ONLY_MESSAGE } from '$lib/privacy/privacy.svelte';
+  import { mutationsLocked, READ_ONLY_MESSAGE } from '$lib/privacy/privacy.svelte';
   import NotificationDetail from '$lib/components/NotificationDetail.svelte';
   import {
     approvalId,
@@ -84,9 +84,8 @@
       admin ? unwrap(actionList({ body: { state: 'pending' } })) : Promise.resolve({ items: [] }),
     ]);
     if (ticket !== latestLoad) return;
-    loadError = notes.status === 'rejected' ? displayText(errorMessage(notes.reason)) : '';
-    approvalsError =
-      approvals.status === 'rejected' ? displayText(errorMessage(approvals.reason)) : '';
+    loadError = notes.status === 'rejected' ? errorMessage(notes.reason) : '';
+    approvalsError = approvals.status === 'rejected' ? errorMessage(approvals.reason) : '';
     items = newestFirst([
       ...(notes.status === 'fulfilled' ? fromNotifications(notes.value.notifications) : []),
       ...(approvals.status === 'fulfilled' ? fromApprovals(approvals.value.items, seen) : []),
@@ -120,7 +119,7 @@
       if (detail?.id === item.id) closeDetail();
       return null;
     } catch (e) {
-      return displayText(errorMessage(e));
+      return errorMessage(e);
     }
   }
 

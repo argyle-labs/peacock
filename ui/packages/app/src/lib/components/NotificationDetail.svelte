@@ -7,7 +7,7 @@
   import type { Pathname } from '$app/types';
   import { Icon, Tooltip } from '@peacock/ui-kit';
   import { relTime } from '$lib/utils/format';
-  import { displayText } from '$lib/privacy/privacy.svelte';
+  import { errorMessage } from '$lib/utils/error';
   import {
     actionsFor,
     isInternalLink,
@@ -75,7 +75,7 @@
       result = await onaction(item, action);
       failed = false;
     } catch (e) {
-      result = displayText(e instanceof Error ? e.message : String(e));
+      result = errorMessage(e);
       failed = true;
     } finally {
       busy = false;
