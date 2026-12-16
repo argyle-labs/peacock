@@ -1,6 +1,8 @@
 <script lang="ts">
   import { EyeOffIcon } from '@peacock/ui-kit';
   import { isPrivacyOn, setPrivacy } from '$lib/privacy/privacy.svelte';
+
+  let { canTurnOff }: { canTurnOff: boolean } = $props();
 </script>
 
 {#if isPrivacyOn()}
@@ -13,13 +15,15 @@
           changes disabled
         </span>
       </p>
-      <button
-        type="button"
-        class="off"
-        onclick={() => {
-          setPrivacy(false);
-        }}>Turn off</button
-      >
+      {#if canTurnOff}
+        <button
+          type="button"
+          class="off"
+          onclick={() => {
+            setPrivacy(false);
+          }}>Turn off</button
+        >
+      {/if}
     </div>
   </div>
 {/if}

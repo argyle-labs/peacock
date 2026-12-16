@@ -15,6 +15,7 @@
   import AppNav from '$lib/components/AppNav.svelte';
   import TopBar from '$lib/components/TopBar.svelte';
   import PrivacyBanner from '$lib/components/PrivacyBanner.svelte';
+  import { canTogglePrivacy } from '$lib/privacy/privacy.svelte';
   import ServerHealthBanner from '$lib/components/ServerHealthBanner.svelte';
   import CommandPaletteHost from '$lib/components/CommandPaletteHost.svelte';
 
@@ -78,7 +79,7 @@
   <div class="frame">
     {#if user}<AppNav {user} pathname={page.url.pathname} />{/if}
     <div class="column">
-      <PrivacyBanner />
+      <PrivacyBanner canTurnOff={canTogglePrivacy(user)} />
       <ServerHealthBanner />
       <main class="content">
         {#if session.kind !== 'loading' && !blocked}
