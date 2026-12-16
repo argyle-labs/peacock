@@ -73,26 +73,15 @@ so configure the server to fall back to `index.html` for unmatched paths.
 cargo build --release        # produces target/release/peacock
 ```
 
-orca's crates resolve from the `gitea` cargo registry. Its host is never
-committed: `.cargo/config.toml` and `Cargo.lock` name a `gitea.invalid`
-placeholder, and the gitignored `.cargo/config.local.toml`, included when
-present, replaces it with the real registry:
-
-```toml
-[source.gitea]
-replace-with = "gitea-host"
-
-[source.gitea-host]
-registry = "sparse+<gitea-url>/api/packages/argyle-labs/cargo/"
-```
-
-To build against a local orca checkout instead, add a
-`[patch.gitea]` section to `.cargo/config.local.toml` pointing at its crates,
-and don't commit the lock it produces.
+The orca crates resolve from orca `main` on GitHub at the commit pinned in the
+committed `Cargo.lock`. To build against a local orca checkout instead, add an
+uncommitted `[patch."https://github.com/argyle-labs/orca"]` section to
+`.cargo/config.toml` pointing at its crates, and don't commit the lock it
+produces. Drop the resulting `peacock` binary into orca's plugin install dir;
+orca spawns it on next startup.
 
 `npm install` in `ui/` fetches the shared ESLint config from `GITEA_URL`;
-without it the install still succeeds and only `npm run lint` refuses to run. Drop the resulting `peacock` binary into orca's plugin install dir;
-orca spawns it on next startup.
+without it the install still succeeds and only `npm run lint` refuses to run.
 
 ## Layout
 

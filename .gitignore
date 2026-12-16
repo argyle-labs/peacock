@@ -25,5 +25,3 @@ tools/parity/out/
 site-dist/
 /.worktrees/
 
-# Local cargo registry index (see README).
-/.cargo/config.local.toml
