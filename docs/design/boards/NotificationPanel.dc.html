@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#EEF0F4;--border:#D9DDE4;--text:#16181D;--muted:#5B6270;--accent:#4453D6;--on-accent:#FFFFFF;--ok:#1F8A64;--warn:#A86B0C;--err:#C2383F;--info:#2F6FCC}
+body{margin:0}
+a{color:var(--accent)}
+.chips{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,var(--bg) 92%,transparent);mask-image:linear-gradient(90deg,var(--bg) 92%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</helmet>
+<div style="width: 1280px; height: 860px; display: flex; flex-direction: column; position: relative; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; overflow: hidden">
+  <header style="height: 56px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); box-sizing: border-box">
+    <label for="q" style="flex: 1; display: flex; align-items: center; gap: 8px; height: 40px; max-width: 560px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; box-sizing: border-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="q" placeholder="Search or run a command" aria-label="Search or run a command" style="flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; outline: none">
+      <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px">Ctrl K</span>
+    </label>
+    <div style="flex: 1"></div>
+    <button aria-label="Notifications, 3 unread" aria-expanded="true" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); position: relative">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 004 0"></path></svg>
+      <span style="position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; border-radius: 9px; background: var(--err); color: var(--on-accent); font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 4px; box-sizing: border-box">3</span>
+    </button>
+    <button aria-label="Privacy mode" aria-pressed="false" title="Privacy mode" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+    <button aria-label="Theme: System. Switch to Light" title="Theme: System" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
+    <button aria-label="Account menu, Alex, Admin" aria-haspopup="menu" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 4px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit">
+      <span style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">AL</span>
+      <span style="font-size: 13px">Alex</span>
+      <span style="font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 1px 6px">Admin</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+  </header>
+  <div style="flex: 1; display: flex; min-height: 0">
+    <nav aria-label="Main" style="width: 232px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 2px; box-sizing: border-box">
+      <a href="#" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--accent); background: var(--surface-2); font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg><span>Home</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M10 9l5 3-5 3z"></path></svg><span>Media</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"></path><path d="M12 8v4M10 10h4"></path></svg><span>Requests</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg><span>Dashboard</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle><path d="M12 7v5M12 12l-6 5M12 12l6 5"></path></svg><span>Topology</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"></path></svg><span>Network</span></a>
+      <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); background: transparent; font-weight: 400; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1"></rect><rect x="3" y="13" width="18" height="7" rx="1"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg><span>Systems</span></a>
+      <div style="flex: 1"></div>
+      <button aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg></button>
+    </nav>
+    <main style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+      <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 10px; padding: 10px 24px; background: var(--surface-2); border-bottom: 1px solid var(--warn); color: var(--text)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" aria-hidden="true"><path d="M2 8.8a15 15 0 0120 0"></path><path d="M5 12.5a10 10 0 0114 0"></path><path d="M8.5 16a5 5 0 017 0"></path><path d="M3 3l18 18"></path></svg>
+          <span style="flex: 1"><span style="font-weight: 600; color: var(--warn)">Offline</span> · Can't reach orca · showing results from 14:02. Controls are off until the connection returns.</span>
+          <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit">Retry now</button>
+        </div>
+      </sc-if>
+      <section style="padding: 24px 40px; display: flex; flex-direction: column; gap: 20px; overflow: hidden; flex: 1">
+        <div class="chips" role="toolbar" aria-label="Filter results" style="display: flex; gap: 8px; overflow-x: auto; flex-wrap: nowrap">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+            <button aria-pressed="{{f.on}}" style="flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-size: 13px">{{f.n}}</button>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px">
+            <div style="display: flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-size: 12px; color: var(--muted); letter-spacing: .04em">NEEDS ATTENTION</div>
+            <sc-for list="{{attention}}" as="a" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border)">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: {{a.color}}; font-size: 12px; font-weight: 500; flex: none">
+                  <sc-if value="{{a.isErr}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg></sc-if>
+                  <sc-if value="{{a.isWarn}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17v.5"></path></svg></sc-if>
+                  <sc-if value="{{a.isInfo}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></sc-if>
+                  {{a.status}}
+                </span>
+                <div style="flex: 1; min-width: 0"><div>{{a.title}}</div><div style="font-size: 12px; color: var(--muted)">{{a.sub}}</div></div>
+                <sc-if value="{{online}}" hint-placeholder-val="{{ true }}">
+                  <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px">{{a.action}}</button>
+                </sc-if>
+                <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+                  <button disabled="disabled" aria-disabled="true" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px">{{a.action}}</button>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px">
+            <div style="display: flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-size: 12px; color: var(--muted); letter-spacing: .04em">RECENT<sc-if value="{{offline}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; color: var(--warn); letter-spacing: 0">· stale, from 14:02</span></sc-if></div>
+            <sc-for list="{{recent}}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--border)">
+                <a href="#" style="flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; color: var(--text); text-decoration: none"><span>{{r.name}}</span><span style="color: var(--muted); font-size: 12px">{{r.kind}}</span></a>
+                <sc-if value="{{online}}" hint-placeholder-val="{{ true }}">
+                  <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{r.action}}</button>
+                </sc-if>
+                <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+                  <button disabled="disabled" aria-disabled="true" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">{{r.action}}</button>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <section role="dialog" aria-label="Notifications" style="position: absolute; top: 60px; right: 196px; width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.18); overflow: hidden; z-index: 3">
+    <div style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px 0 16px">
+      <h2 style="margin: 0; flex: 1; font-size: 15px; font-weight: 600">Notifications</h2>
+      <span style="font-size: 12px; color: var(--muted)">3 unread</span>
+      <button style="min-height: 36px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 13px">Mark all read</button>
+    </div>
+    <div>
+        <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; border-top: 1px solid var(--border); background: var(--surface-2)">
+          <span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; flex: none; background: var(--err)"></span>
+          <a href="#" style="flex: 1; min-width: 0; min-height: 44px; color: var(--text); text-decoration: none"><span style="display: block; font-weight: 600">Shared media storage is unreachable</span><span style="display: block; font-size: 12px; color: var(--muted)">Storage · fix available · 08:41</span></a>
+          <button aria-label="Dismiss Shared media storage is unreachable" title="Dismiss" style="width: 36px; height: 36px; flex: none; border-radius: 8px; border: 0; background: transparent; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; border-top: 1px solid var(--border); background: var(--surface-2)">
+          <span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; flex: none; background: var(--warn)"></span>
+          <a href="#" style="flex: 1; min-width: 0; min-height: 44px; color: var(--text); text-decoration: none"><span style="display: block; font-weight: 600">Mesh certificate expires in 6 days</span><span style="display: block; font-size: 12px; color: var(--muted)">Security · renew available · 07:00</span></a>
+          <button aria-label="Dismiss Mesh certificate expires in 6 days" title="Dismiss" style="width: 36px; height: 36px; flex: none; border-radius: 8px; border: 0; background: transparent; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; border-top: 1px solid var(--border); background: var(--surface-2)">
+          <span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; flex: none; background: var(--info)"></span>
+          <a href="#" style="flex: 1; min-width: 0; min-height: 44px; color: var(--text); text-decoration: none"><span style="display: block; font-weight: 600">Riley Chen is waiting for approval</span><span style="display: block; font-size: 12px; color: var(--muted)">People · approve or deny · yesterday</span></a>
+          <button aria-label="Dismiss Riley Chen is waiting for approval" title="Dismiss" style="width: 36px; height: 36px; flex: none; border-radius: 8px; border: 0; background: transparent; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; border-top: 1px solid var(--border); background: transparent">
+          <span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; flex: none; background: transparent"></span>
+          <a href="#" style="flex: 1; min-width: 0; min-height: 44px; color: var(--text); text-decoration: none"><span style="display: block; font-weight: 400">Nightly backups finished</span><span style="display: block; font-size: 12px; color: var(--muted)">Backups · nas-1 · 03:12</span></a>
+          <button aria-label="Dismiss Nightly backups finished" title="Dismiss" style="width: 36px; height: 36px; flex: none; border-radius: 8px; border: 0; background: transparent; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; border-top: 1px solid var(--border); background: transparent">
+          <span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; flex: none; background: transparent"></span>
+          <a href="#" style="flex: 1; min-width: 0; min-height: 44px; color: var(--text); text-decoration: none"><span style="display: block; font-weight: 400">2 updates ready for node-1</span><span style="display: block; font-size: 12px; color: var(--muted)">Updates · apply updates · Mon</span></a>
+          <button aria-label="Dismiss 2 updates ready for node-1" title="Dismiss" style="width: 36px; height: 36px; flex: none; border-radius: 8px; border: 0; background: transparent; color: var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+    </div>
+    <a href="#" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-top: 1px solid var(--border); color: var(--accent); text-decoration: none; font-size: 13px">See all notifications</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"offline":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+const offline = !!this.props.offline;
+const chip = (n, on) => ({n, on: on ? 'true' : 'false', bg: on ? 'var(--accent)' : 'var(--surface)', fg: on ? 'var(--on-accent)' : 'var(--text)', bd: on ? 'var(--accent)' : 'var(--border)'});
+const st = (k) => ({isErr: k === 'err', isWarn: k === 'warn', isInfo: k === 'info', color: 'var(--' + k + ')', status: {err: 'Failed', warn: 'Warning', info: 'Info'}[k]});
+return {
+offline,
+online: !offline,
+filters: [chip('All', true), chip('Systems'), chip('Media'), chip('Home control'), chip('Backups')],
+attention: [
+Object.assign(st('err'), {title: 'Shared data storage is unreachable', sub: 'Storage · a fix is available', action: 'Review fix'}),
+Object.assign(st('warn'), {title: 'Mesh certificate expires in 6 days', sub: 'Security', action: 'Review'}),
+Object.assign(st('info'), {title: '2 plugin updates available', sub: 'Plugins · stable channel', action: 'View'})
+],
+recent: [
+{name: 'Media player · Plex', kind: 'Service · running', action: 'Open'},
+{name: 'Living room', kind: 'Home control · 6 devices', action: 'Lights off'},
+{name: 'TV downloader · Sonarr', kind: 'Service · running', action: 'Restart'},
+{name: 'Nightly backups', kind: 'Backup job · last ran 03:00', action: 'Run now'}
+]
+};
+}
+}
+</script>
+</body>
+</html>
