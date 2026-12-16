@@ -4,6 +4,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 // App-side unit tests only. Storybook's browser-mode story tests live with the
 // components, in packages/ui-kit — see that package's vitest.config.ts.
 export default defineConfig({
+  define: { __PEACOCK_MOCKS__: 'false' },
   plugins: [svelte()],
   resolve: {
     conditions: ['browser'],
