@@ -31,6 +31,16 @@ test.describe('No horizontal overflow', () => {
             client: document.documentElement.clientWidth,
           }));
           expect(scroll, path).toBeLessThanOrEqual(client);
+          const header = await page.getByRole('banner').boundingBox();
+          expect(header?.width, path).toBe(client);
+          if (width >= 768) {
+            const sidebar = await page
+              .getByRole('navigation', { name: 'Main', exact: true })
+              .boundingBox();
+            expect(sidebar?.y, path).toBeGreaterThanOrEqual(
+              (header?.y ?? 0) + (header?.height ?? 0),
+            );
+          }
         }
       });
 });

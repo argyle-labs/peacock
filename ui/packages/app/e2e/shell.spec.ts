@@ -146,4 +146,28 @@ test.describe('App shell', () => {
     await expect(page.getByRole('tooltip', { name: 'Topology' })).toBeVisible();
     await expect(page.getByRole('button', { name: /sidebar/ })).toHaveCount(0);
   });
+
+  for (const width of [1000, 1440])
+    test(`at ${width}px the header spans the window and the sidebar starts below it`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await mockOrca(page, { user: operator });
+      await page.addInitScript(() => {
+        localStorage.setItem('orca-privacy', 'on');
+      });
+      await page.goto('/systems');
+      const header = await page.getByRole('banner').boundingBox();
+      const sidebar = await page
+        .getByRole('navigation', { name: 'Main', exact: true })
+        .boundingBox();
+      const privacy = await page.getByRole('button', { name: 'Turn off' }).boundingBox();
+      expect(header?.x).toBe(0);
+      expect(header?.width).toBe(width);
+      expect(sidebar?.y).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+      expect(privacy?.y).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+      await page.mouse.wheel(0, 600);
+      const scrolled = await page.getByRole('banner').boundingBox();
+      expect(scrolled?.y).toBe(0);
+    });
 });

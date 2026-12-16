@@ -121,13 +121,13 @@
 <style>
   .sidebar {
     position: sticky;
-    top: 0;
+    top: var(--nav-height);
     z-index: calc(var(--z-nav) - 1);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
     width: 216px;
-    height: 100vh;
+    height: calc(100vh - var(--nav-height));
     padding: var(--space-4) var(--space-3);
     transition: width 200ms ease;
   }

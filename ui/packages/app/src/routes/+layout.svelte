@@ -74,11 +74,11 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <div class="app">
-  <PrivacyBanner />
+  <TopBar {user} />
   <div class="frame">
     {#if user}<AppNav {user} pathname={page.url.pathname} />{/if}
     <div class="column">
-      <TopBar {user} />
+      <PrivacyBanner />
       <ServerHealthBanner />
       <main class="content">
         {#if session.kind !== 'loading' && !blocked}

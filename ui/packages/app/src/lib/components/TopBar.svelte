@@ -39,7 +39,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-height: var(--nav-height);
+    height: var(--nav-height);
     padding: 0 var(--gutter);
     background: var(--nav-bg);
     backdrop-filter: blur(8px);
@@ -83,7 +83,7 @@
 
   @media (max-width: 767px) {
     .topbar {
-      min-height: 52px;
+      height: 52px;
       padding: 0 var(--space-3);
     }
     .search {
