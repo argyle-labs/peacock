@@ -93,3 +93,16 @@
     </div>
   {/snippet}
 </Story>
+
+<Story name="Kinds">
+  {#snippet template()}
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <Badge kind="proxmox">proxmox</Badge>
+      <Badge kind="storage">storage</Badge>
+      <Badge kind="workstation">workstation</Badge>
+      <Badge kind="lxc">lxc</Badge>
+      <Badge kind="vm">vm</Badge>
+      <Badge kind="switch">switch</Badge>
+    </div>
+  {/snippet}
+</Story>

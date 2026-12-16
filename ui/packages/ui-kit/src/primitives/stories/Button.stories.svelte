@@ -54,3 +54,22 @@
     <Button {...args}>Unavailable</Button>
   {/snippet}
 </Story>
+
+<Story name="Light, dark and media">
+  {#snippet template()}
+    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+      {#each [{ mode: 'light' }, { mode: 'dark' }, { mode: 'dark', look: 'media' }] as scope (`${scope.mode}${scope.look ?? ''}`)}
+        <div
+          data-mode={scope.mode}
+          data-look={scope.look}
+          style="display:flex; gap:0.5rem; padding:1rem; background:var(--gradient-page);"
+        >
+          <Button variant="primary">＋ Add system</Button>
+          <Button variant="secondary">Expand all</Button>
+          <Button variant="danger">Reboot</Button>
+          <Button variant="ghost">Dismiss</Button>
+        </div>
+      {/each}
+    </div>
+  {/snippet}
+</Story>

@@ -1,7 +1,7 @@
 <script lang="ts">
   /** Renders one named CSS color token as a swatch, resolving the actual
       computed value from the element it's attached to (so it reflects
-      whatever [data-theme][data-mode] ancestor it's nested under). */
+      whatever [data-mode] / [data-look] ancestor it's nested under). */
   let { token }: { token: string } = $props();
 
   let resolved = $state('');

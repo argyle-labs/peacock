@@ -1,17 +1,16 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import type { RouteId } from '$app/types';
   import { tick } from 'svelte';
   import { pushOverlay } from '@peacock/ui-kit';
-  import { NAV_SECTIONS } from '$lib/nav';
+  import { ADMIN_NAV, HOME_NAV, isAdmin, type NavHref } from '$lib/nav';
+  import { sessionSnapshot } from '$lib/stores/session.svelte';
   import { isCommandPaletteOpen, closeCommandPalette } from '$lib/stores/commandPalette.svelte';
 
   interface Entry {
     label: string;
-    href: RouteId;
+    href: NavHref;
     section: string;
-    enabled: boolean;
   }
 
   const open = $derived(isCommandPaletteOpen());
@@ -27,16 +26,13 @@
   let activeIdx = $state(0);
   let inputEl: HTMLInputElement | null = $state(null);
 
-  const navEntries = $derived<Entry[]>(
-    NAV_SECTIONS.flatMap(s =>
-      s.items.map(i => ({
-        label: i.label,
-        href: i.href,
-        section: s.label,
-        enabled: i.enabled !== false,
-      })),
-    ),
-  );
+  const session = $derived(sessionSnapshot());
+  const navEntries = $derived<Entry[]>([
+    ...HOME_NAV.map(i => ({ label: i.label, href: i.href, section: 'Home' })),
+    ...(session.kind === 'signed-in' && isAdmin(session.user.role)
+      ? ADMIN_NAV.map(i => ({ label: i.label, href: i.href, section: 'Admin' }))
+      : []),
+  ]);
 
   const filtered = $derived(filterAndRank(navEntries, query));
 
@@ -82,7 +78,6 @@
 
   async function execute(entry: Entry) {
     closeCommandPalette();
-    if (!entry.enabled) return;
     await goto(resolve(entry.href));
   }
 
@@ -141,7 +136,6 @@
         {#each filtered as entry, i (entry.href)}
           <button
             class="cmd-result {i === activeIdx ? 'active' : ''}"
-            class:disabled={!entry.enabled}
             onmouseenter={() => (activeIdx = i)}
             onclick={() => execute(entry)}
             type="button"
@@ -226,10 +220,6 @@
   .cmd-result.active {
     background: var(--color-surface-2);
     color: var(--color-text);
-  }
-  .cmd-result.disabled {
-    opacity: var(--opacity-disabled);
-    cursor: not-allowed;
   }
 
   .cmd-kind {

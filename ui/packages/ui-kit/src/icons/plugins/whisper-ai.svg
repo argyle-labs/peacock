@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="108"/></clipPath>
+    <pattern id="argyle" width="120" height="160" patternUnits="userSpaceOnUse">
+      <rect width="120" height="160" fill="#01100C"/>
+      <polygon points="60,0 120,80 60,160 0,80" fill="#05372B"/>
+      <polygon points="0,0 60,80 0,160" fill="#03221A"/>
+      <polygon points="120,0 60,80 120,160" fill="#03221A"/>
+      <g stroke="#10A37F" stroke-width="2" opacity="0.30" stroke-dasharray="6 7">
+        <path d="M60 -80 L200 80 M60 -80 L-80 80 M60 80 L200 240 M60 80 L-80 240 M60 240 L200 400 M60 240 L-80 400"/>
+      </g>
+    </pattern>
+  </defs>
+  <g clip-path="url(#tile)"><rect x="16" y="16" width="480" height="480" fill="url(#argyle)"/></g>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#10A37F" stroke-width="6"/>
+
+  <!-- microphone: speech capture / transcription -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M182 256 a74 74 0 0 0 148 0" stroke="#02160F" stroke-width="30"/>
+    <path d="M256 330 V372" stroke="#02160F" stroke-width="30"/>
+    <path d="M210 374 H302" stroke="#02160F" stroke-width="30"/>
+    <path d="M182 256 a74 74 0 0 0 148 0" stroke="#10A37F" stroke-width="18"/>
+    <path d="M256 330 V372" stroke="#10A37F" stroke-width="18"/>
+    <path d="M210 374 H302" stroke="#10A37F" stroke-width="18"/>
+  </g>
+  <rect x="212" y="136" width="88" height="160" rx="44" fill="#10A37F" stroke="#02160F" stroke-width="7"/>
+  <g stroke="#02160F" stroke-width="6" stroke-linecap="round">
+    <line x1="228" y1="182" x2="284" y2="182"/>
+    <line x1="228" y1="212" x2="284" y2="212"/>
+    <line x1="228" y1="242" x2="284" y2="242"/>
+  </g>
+</svg>

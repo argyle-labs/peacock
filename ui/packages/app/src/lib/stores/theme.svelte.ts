@@ -1,15 +1,11 @@
-export type Palette = 'violet' | 'ocean' | 'ice-age' | 'forest' | 'sunset' | 'rose' | 'mono';
 export type Mode = 'dark' | 'light';
+export type ModePreference = Mode | 'system';
 export type FontSize = 'sm' | 'md' | 'lg';
 
-export const PALETTES: { id: Palette; label: string; symbol: string }[] = [
-  { id: 'violet', label: 'Violet', symbol: '◆' },
-  { id: 'ocean', label: 'Ocean', symbol: '~' },
-  { id: 'ice-age', label: 'Ice Age', symbol: '❄' },
-  { id: 'forest', label: 'Forest', symbol: '♣' },
-  { id: 'sunset', label: 'Sunset', symbol: '☀' },
-  { id: 'rose', label: 'Rose', symbol: '✿' },
-  { id: 'mono', label: 'Mono', symbol: '●' },
+export const MODE_PREFERENCES: { id: ModePreference; label: string }[] = [
+  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
 ];
 
 export const FONT_SIZES: { id: FontSize; label: string; symbol: string; px: number }[] = [
@@ -18,36 +14,23 @@ export const FONT_SIZES: { id: FontSize; label: string; symbol: string; px: numb
   { id: 'lg', label: 'Large', symbol: 'A+', px: 17 },
 ];
 
-const PALETTE_KEY = 'orca-palette';
 const MODE_KEY = 'orca-mode';
 const FONT_SIZE_KEY = 'orca-font-size';
+const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
-const PALETTE_IDS: Palette[] = ['violet', 'ocean', 'ice-age', 'forest', 'sunset', 'rose', 'mono'];
-
-function readPalette(): Palette {
-  try {
-    const v = localStorage.getItem(PALETTE_KEY);
-    if (v && (PALETTE_IDS as string[]).includes(v)) return v as Palette;
-  } catch {
-    /* SSR */
-  }
-  return 'violet';
-}
-
-function readMode(): Mode {
+function readPreference(): ModePreference {
   try {
     const v = localStorage.getItem(MODE_KEY);
     if (v === 'dark' || v === 'light') return v;
   } catch {
     /* SSR */
   }
-  return systemMode();
+  return 'system';
 }
 
-// With no saved choice the mode follows the operating system.
 export function systemMode(): Mode {
   try {
-    return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return matchMedia(LIGHT_QUERY).matches ? 'light' : 'dark';
   } catch {
     return 'dark';
   }
@@ -63,40 +46,38 @@ function readFontSize(): FontSize {
   return 'md';
 }
 
-let _palette = $state<Palette>(readPalette());
-let _mode = $state<Mode>(readMode());
+let _preference = $state<ModePreference>(readPreference());
+let _system = $state<Mode>(systemMode());
 let _fontSize = $state<FontSize>(readFontSize());
 
-export function getPalette(): Palette {
-  return _palette;
+export function getModePreference(): ModePreference {
+  return _preference;
 }
 export function getMode(): Mode {
-  return _mode;
+  return _preference === 'system' ? _system : _preference;
 }
 export function getFontSize(): FontSize {
   return _fontSize;
 }
 
-export function setPalette(p: Palette) {
-  _palette = p;
+export function setModePreference(p: ModePreference) {
+  _preference = p;
   try {
-    localStorage.setItem(PALETTE_KEY, p);
+    if (p === 'system') localStorage.removeItem(MODE_KEY);
+    else localStorage.setItem(MODE_KEY, p);
   } catch {
     /* SSR */
   }
 }
 
-export function setMode(m: Mode) {
-  _mode = m;
-  try {
-    localStorage.setItem(MODE_KEY, m);
-  } catch {
-    /* SSR */
-  }
-}
-
-export function toggleMode() {
-  setMode(_mode === 'dark' ? 'light' : 'dark');
+export function followSystemMode(): () => void {
+  const query = matchMedia(LIGHT_QUERY);
+  const update = () => (_system = query.matches ? 'light' : 'dark');
+  update();
+  query.addEventListener('change', update);
+  return () => {
+    query.removeEventListener('change', update);
+  };
 }
 
 export function setFontSize(s: FontSize) {

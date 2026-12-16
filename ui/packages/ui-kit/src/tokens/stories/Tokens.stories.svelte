@@ -7,18 +7,24 @@
     tags: ['autodocs'],
   });
 
-  const PALETTES = ['violet', 'ocean', 'ice-age', 'forest', 'sunset', 'rose', 'mono'] as const;
-  const MODES = ['dark', 'light'] as const;
+  const SCOPES = [
+    { label: 'light', mode: 'light', look: undefined },
+    { label: 'dark', mode: 'dark', look: undefined },
+    { label: 'media', mode: 'dark', look: 'media' },
+  ] as const;
 
   const RAMP = [
     '--color-red',
     '--color-orange',
+    '--color-amber',
     '--color-yellow',
     '--color-green',
+    '--color-emerald',
     '--color-teal',
     '--color-cyan',
     '--color-blue',
     '--color-indigo',
+    '--color-violet',
     '--color-purple',
     '--color-pink',
     '--color-gray',
@@ -31,57 +37,51 @@
     '--color-info',
     '--color-accent',
     '--color-accent-dim',
+    '--color-accent-soft',
+    '--color-heading',
+    '--color-surface',
+    '--color-border',
+  ];
+
+  const KINDS = [
+    '--kind-proxmox',
+    '--kind-storage',
+    '--kind-workstation',
+    '--kind-lxc',
+    '--kind-vm',
+    '--kind-switch',
   ];
 </script>
 
-<!-- ── Layer 1: the full named ramp, every palette × mode (14 blocks × 11 hues) ── -->
-<Story name="Named ramp (all 14 palette/mode blocks)">
-  {#snippet template()}
-    <div style="display:flex; flex-direction:column; gap:1.5rem;">
-      {#each PALETTES as palette (palette)}
-        {#each MODES as mode (mode)}
-          <div data-theme={palette} data-mode={mode}>
-            <div
-              style="padding:1rem; background:var(--color-bg); border:1px solid var(--color-border); border-radius:8px;"
-            >
-              <h4 style="margin:0 0 0.75rem; color:var(--color-text); font-size:0.85rem;">
-                {palette} / {mode}
-              </h4>
-              <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                {#each RAMP as token (token)}
-                  <ColorSwatch {token} />
-                {/each}
-              </div>
-            </div>
+{#snippet swatches(tokens: string[])}
+  <div style="display:flex; flex-direction:column; gap:1.5rem;">
+    {#each SCOPES as scope (scope.label)}
+      <div data-mode={scope.mode} data-look={scope.look}>
+        <div
+          style="padding:1rem; background:var(--gradient-page); border:1px solid var(--color-border); border-radius:var(--radius-lg);"
+        >
+          <h4 style="margin:0 0 0.75rem; color:var(--color-text); font-size:0.85rem;">
+            {scope.label}
+          </h4>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            {#each tokens as token (token)}
+              <ColorSwatch {token} />
+            {/each}
           </div>
-        {/each}
-      {/each}
-    </div>
-  {/snippet}
+        </div>
+      </div>
+    {/each}
+  </div>
+{/snippet}
+
+<Story name="Named ramp">
+  {#snippet template()}{@render swatches(RAMP)}{/snippet}
 </Story>
 
-<!-- ── Layer 2: the semantic tokens that alias into the ramp ── -->
-<Story name="Semantic tokens (all 14 palette/mode blocks)">
-  {#snippet template()}
-    <div style="display:flex; flex-direction:column; gap:1.5rem;">
-      {#each PALETTES as palette (palette)}
-        {#each MODES as mode (mode)}
-          <div data-theme={palette} data-mode={mode}>
-            <div
-              style="padding:1rem; background:var(--color-bg); border:1px solid var(--color-border); border-radius:8px;"
-            >
-              <h4 style="margin:0 0 0.75rem; color:var(--color-text); font-size:0.85rem;">
-                {palette} / {mode}
-              </h4>
-              <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                {#each SEMANTIC as token (token)}
-                  <ColorSwatch {token} />
-                {/each}
-              </div>
-            </div>
-          </div>
-        {/each}
-      {/each}
-    </div>
-  {/snippet}
+<Story name="Semantic tokens">
+  {#snippet template()}{@render swatches(SEMANTIC)}{/snippet}
+</Story>
+
+<Story name="Kinds">
+  {#snippet template()}{@render swatches(KINDS)}{/snippet}
 </Story>

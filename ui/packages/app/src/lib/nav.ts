@@ -1,36 +1,54 @@
-/**
- * Sidebar navigation sections.
- *
- * Reset to empty by the UI rebuild: an entry lands here only when its route
- * exists and is wired to the generated client. Items default to rendering as
- * `<button disabled>` rather than `<a>` until `enabled: true`, so a section can
- * be stubbed in nav without implying a working page.
- */
-
-import type { RouteId } from '$app/types';
+export type NavHref =
+  '/' | '/browse' | '/requests' | '/dashboard' | '/topology' | '/network' | '/media';
 
 export interface NavItem {
   label: string;
-  href: RouteId;
-  icon: string;
-  enabled?: boolean;
+  short: string;
+  href: NavHref;
+  glyph: string;
 }
 
-export interface NavSection {
-  label: string;
-  items: NavItem[];
-}
+export type NavArea = 'admin' | 'home';
 
-export const NAV_SECTIONS: NavSection[] = [
-  {
-    label: 'Fleet',
-    items: [
-      { label: 'Systems', href: '/systems', icon: '🖧', enabled: true },
-      { label: 'Actions', href: '/actions', icon: '✋', enabled: true },
-    ],
-  },
-  {
-    label: 'Delivery',
-    items: [{ label: 'Releases', href: '/releases', icon: '🚀', enabled: true }],
-  },
+export const ADMIN_NAV: NavItem[] = [
+  { label: 'Dashboard', short: 'Dashboard', href: '/dashboard', glyph: '◉' },
+  { label: 'Topology', short: 'Topology', href: '/topology', glyph: '⌘' },
+  { label: 'Network', short: 'Network', href: '/network', glyph: '☰' },
+  { label: 'Media', short: 'Media', href: '/media', glyph: '▶' },
 ];
+
+export const HOME_NAV: NavItem[] = [
+  { label: 'Home', short: 'Home', href: '/', glyph: '⌂' },
+  { label: 'Browse', short: 'Browse', href: '/browse', glyph: '▦' },
+  { label: 'My services & requests', short: 'Requests', href: '/requests', glyph: '☆' },
+];
+
+const ADMIN_PREFIXES = [
+  '/dashboard',
+  '/topology',
+  '/network',
+  '/media',
+  '/systems',
+  '/actions',
+  '/releases',
+];
+
+export function isAdmin(role: string): boolean {
+  return role === 'admin';
+}
+
+export function navArea(pathname: string): NavArea {
+  return ADMIN_PREFIXES.some(p => pathname === p || pathname.startsWith(`${p}/`))
+    ? 'admin'
+    : 'home';
+}
+
+export function navFor(area: NavArea): NavItem[] {
+  return area === 'admin' ? ADMIN_NAV : HOME_NAV;
+}
+
+export function isCurrent(item: NavItem, pathname: string): boolean {
+  return item.href === '/'
+    ? pathname === '/'
+    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+}

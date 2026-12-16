@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="108"/></clipPath>
+    <pattern id="argyle" width="120" height="160" patternUnits="userSpaceOnUse">
+      <rect width="120" height="160" fill="#0E0820"/>
+      <polygon points="60,0 120,80 60,160 0,80" fill="#2E1F52"/>
+      <polygon points="0,0 60,80 0,160" fill="#1F1640"/>
+      <polygon points="120,0 60,80 120,160" fill="#1F1640"/>
+      <g stroke="#8B5CF6" stroke-width="2" opacity="0.30" stroke-dasharray="6 7">
+        <path d="M60 -80 L200 80 M60 -80 L-80 80 M60 80 L200 240 M60 80 L-80 240 M60 240 L200 400 M60 240 L-80 400"/>
+      </g>
+    </pattern>
+  </defs>
+  <g clip-path="url(#tile)"><rect x="16" y="16" width="480" height="480" fill="url(#argyle)"/></g>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#8B5CF6" stroke-width="6"/>
+
+  <!-- MCP connector: a two-prong plug with a cord -->
+  <path d="M256 292 C256 344 314 348 314 398 C314 424 292 438 266 440" fill="none"
+        stroke="#211048" stroke-width="27" stroke-linecap="round"/>
+  <path d="M256 292 C256 344 314 348 314 398 C314 424 292 438 266 440" fill="none"
+        stroke="#8B5CF6" stroke-width="14" stroke-linecap="round"/>
+  <g stroke="#211048" stroke-width="7" stroke-linejoin="round">
+    <rect x="216" y="150" width="22" height="60" rx="11" fill="#8B5CF6"/>
+    <rect x="274" y="150" width="22" height="60" rx="11" fill="#8B5CF6"/>
+    <rect x="186" y="200" width="140" height="100" rx="30" fill="#8B5CF6"/>
+    <line x1="196" y1="252" x2="316" y2="252" stroke="#211048" stroke-width="7"/>
+  </g>
+</svg>

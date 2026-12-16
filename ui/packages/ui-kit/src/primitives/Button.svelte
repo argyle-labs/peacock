@@ -42,69 +42,75 @@
   .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border: 0;
+    border-radius: 11px;
     cursor: pointer;
     font-family: inherit;
     font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
     transition:
-      background 0.1s,
-      border-color 0.1s;
+      background var(--transition-fast),
+      filter var(--transition-fast),
+      box-shadow var(--transition-fast);
     white-space: nowrap;
   }
   .btn:disabled {
-    opacity: 0.5;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   .btn--md {
-    padding: var(--space-2) var(--space-3);
+    padding: 9px 16px;
+    font-size: 0.875rem;
   }
   .btn--sm {
-    padding: var(--space-1) var(--space-2);
-    font-size: var(--text-xs);
+    padding: 6px 12px;
+    font-size: var(--text-sm);
+    border-radius: var(--radius-md);
   }
   .btn--xs {
-    padding: 2px 8px;
-    font-size: 11px;
-    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: var(--text-xs);
+    border-radius: 8px;
   }
 
   .btn--primary {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: white;
+    background: var(--gradient-primary);
+    color: var(--color-on-accent);
+    box-shadow: var(--shadow-primary);
   }
   .btn--primary:hover:not(:disabled) {
-    background: var(--color-accent-dim);
+    filter: brightness(1.08);
   }
 
   .btn--secondary {
-    background: var(--color-surface);
-    color: var(--color-text);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-dim);
   }
   .btn--secondary:hover:not(:disabled) {
-    background: var(--color-surface-2);
+    background: color-mix(in srgb, var(--color-accent-soft) 80%, var(--color-accent) 20%);
   }
 
   .btn--ghost {
     background: transparent;
-    border-color: transparent;
     color: var(--color-text-dim);
   }
   .btn--ghost:hover:not(:disabled) {
-    background: var(--color-surface);
+    background: var(--color-accent-soft);
     color: var(--color-text);
   }
 
   .btn--danger {
-    background: transparent;
-    border-color: var(--color-error);
-    color: var(--color-error);
+    background: var(--color-danger-soft);
+    color: var(--color-danger-text);
   }
   .btn--danger:hover:not(:disabled) {
-    background: var(--color-error);
-    color: white;
+    background: color-mix(in srgb, var(--color-danger-soft) 70%, var(--color-error) 30%);
   }
 </style>

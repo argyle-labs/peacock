@@ -16,6 +16,8 @@
     | 'gray'
     | 'accent';
 
+  type Kind = 'proxmox' | 'storage' | 'workstation' | 'lxc' | 'vm' | 'switch';
+
   interface Props {
     /** Semantic intent — the DEFAULT, preferred prop. Maps to --color-{success,warning,error,info}
         or --color-accent. Use this unless the meaning genuinely is "this specific colour". */
@@ -26,9 +28,10 @@
         Precedence: if both `tone` and `color` are passed, `color` wins — an explicit escape
         hatch should beat a default. */
     color?: NamedColor;
+    kind?: Kind;
     children: Snippet;
   }
-  let { tone = 'neutral', color, children }: Props = $props();
+  let { tone = 'neutral', color, kind, children }: Props = $props();
 
   const tones: Record<Tone, string> = {
     neutral: 'var(--color-text-dim)',
@@ -53,8 +56,14 @@
     accent: 'var(--color-accent)',
   };
 
-  // `color` (escape hatch) wins over `tone` (default) when both are given.
-  const resolved = $derived(color !== undefined ? namedColors[color] : tones[tone]);
+  // `kind` wins over `color`, which wins over `tone`.
+  const resolved = $derived(
+    kind !== undefined
+      ? `var(--kind-${kind})`
+      : color !== undefined
+        ? namedColors[color]
+        : tones[tone],
+  );
 </script>
 
 <span class="badge" style="--badge-color: {resolved}">
@@ -65,12 +74,13 @@
   .badge {
     display: inline-flex;
     align-items: center;
-    padding: 1px var(--space-2);
-    border-radius: 100px;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    border: 1px solid color-mix(in srgb, var(--badge-color) 40%, transparent);
-    background: color-mix(in srgb, var(--badge-color) 15%, transparent);
-    color: var(--badge-color);
+    gap: var(--space-1);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--badge-color) 16%, transparent);
+    color: color-mix(in srgb, var(--badge-color) 75%, var(--color-text));
   }
 </style>

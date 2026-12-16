@@ -1,21 +1,19 @@
 <script lang="ts">
-  import { CheckIcon, ChevronDownIcon, MoonIcon, Popover, SunIcon } from '@peacock/ui-kit';
+  import { MoonIcon, Popover, SunIcon } from '@peacock/ui-kit';
   import {
-    PALETTES,
+    MODE_PREFERENCES,
     FONT_SIZES,
-    getPalette,
-    setPalette,
     getMode,
-    setMode,
+    getModePreference,
+    setModePreference,
     getFontSize,
     setFontSize,
-    type Mode,
   } from '$lib/stores/theme.svelte';
 
   let open = $state(false);
 
-  const palette = $derived(getPalette());
   const mode = $derived(getMode());
+  const preference = $derived(getModePreference());
   const fontSize = $derived(getFontSize());
 </script>
 
@@ -24,53 +22,26 @@
     <button
       class="trigger"
       onclick={() => (open = !open)}
-      aria-label="Theme settings"
-      title="Theme"
+      aria-label="Appearance"
+      title="Appearance"
     >
-      <span class="swatch" style="background: var(--color-accent)"></span>
-      <ChevronDownIcon />
+      {#if mode === 'dark'}<MoonIcon />{:else}<SunIcon />{/if}
     </button>
   {/snippet}
 
   <div class="menu">
     <div class="section">
-      <div class="label">Palette</div>
-      <div class="palette-list">
-        {#each PALETTES as p (p.id)}
-          <button
-            class="palette-item {palette === p.id ? 'active' : ''}"
-            data-theme={p.id}
-            data-mode={mode}
-            onclick={() => {
-              setPalette(p.id);
-            }}
-            aria-pressed={palette === p.id}
-          >
-            <span class="swatch-lg"></span>
-            <span class="palette-label">{p.label}</span>
-            {#if palette === p.id}
-              <span class="check"><CheckIcon /></span>
-            {/if}
-          </button>
-        {/each}
-      </div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="section">
       <div class="label">Mode</div>
       <div class="seg">
-        {#each ['dark', 'light'] as m (m)}
+        {#each MODE_PREFERENCES as m (m.id)}
           <button
-            class="seg-btn {mode === m ? 'active' : ''}"
+            class="seg-btn {preference === m.id ? 'active' : ''}"
             onclick={() => {
-              setMode(m as Mode);
+              setModePreference(m.id);
             }}
-            aria-pressed={mode === m}
+            aria-pressed={preference === m.id}
           >
-            {#if m === 'dark'}<MoonIcon />{:else}<SunIcon />{/if}
-            {m}
+            {m.label}
           </button>
         {/each}
       </div>
@@ -88,7 +59,7 @@
               setFontSize(f.id);
             }}
             aria-pressed={fontSize === f.id}
-            style="font-size: {f.px}px"
+            title={f.label}
           >
             {f.symbol}
           </button>
@@ -102,23 +73,17 @@
   .trigger {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 26px;
-    padding: 0 8px;
-    background: var(--color-surface);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent-dim);
+    border: 0;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
   .trigger:hover {
-    background: var(--color-surface-2);
-  }
-  .swatch {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+    filter: brightness(0.97);
   }
 
   .menu {
@@ -135,9 +100,10 @@
   }
   .label {
     font-size: 10px;
+    font-weight: var(--weight-heavy);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--color-heading);
   }
   .divider {
     height: 1px;
@@ -145,81 +111,33 @@
     margin: 2px 0;
   }
 
-  /* Palette list — each row previews its own accent */
-  .palette-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .palette-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 30px;
-    padding: 0 8px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    cursor: pointer;
-    color: var(--color-text-muted);
-    text-align: left;
-    font-size: var(--text-xs);
-  }
-  .palette-item:hover {
-    background: var(--color-surface-2);
-    color: var(--color-text);
-  }
-  .palette-item.active {
-    background: var(--color-surface-2);
-    border-color: var(--color-accent);
-    color: var(--color-text);
-  }
-  .swatch-lg {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
-    flex-shrink: 0;
-  }
-  .palette-label {
-    flex: 1;
-  }
-  .check {
-    color: var(--color-accent);
-    flex-shrink: 0;
-  }
-
-  /* Segmented control */
   .seg {
     display: flex;
     gap: 4px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    padding: 2px;
+    background: var(--color-surface-2);
+    border-radius: var(--radius-md);
+    padding: 3px;
   }
   .seg-btn {
     flex: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    height: 24px;
+    height: 28px;
     padding: 0 8px;
     background: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text-dim);
     border: none;
-    border-radius: 3px;
+    border-radius: 8px;
     cursor: pointer;
-    text-transform: capitalize;
     font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
   }
   .seg-btn:hover {
-    background: var(--color-surface-2);
+    color: var(--color-text);
   }
   .seg-btn.active {
-    background: var(--color-accent);
-    color: white;
+    background: var(--gradient-primary);
+    color: var(--color-on-accent);
   }
 </style>

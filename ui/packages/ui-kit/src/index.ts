@@ -44,6 +44,8 @@ export { default as SegmentedControl } from './primitives/SegmentedControl.svelt
 
 // ── Status & display ─────────────────────────────────────────────────────────
 export { default as Badge } from './primitives/Badge.svelte';
+export { default as Chip } from './primitives/Chip.svelte';
+export { default as CountBadge } from './primitives/CountBadge.svelte';
 export { default as StatusDot } from './primitives/StatusDot.svelte';
 export { default as MetricRow } from './primitives/MetricRow.svelte';
 export { default as ProgressBar } from './primitives/ProgressBar.svelte';
@@ -62,11 +64,14 @@ export { pushOverlay } from './utils/overlayFocus';
 
 // ── Structure & overlays ─────────────────────────────────────────────────────
 export { default as SectionHead } from './primitives/SectionHead.svelte';
+export { default as Card } from './primitives/Card.svelte';
 export { default as Modal } from './primitives/Modal.svelte';
 export { default as Drawer } from './primitives/Drawer.svelte';
 export { default as Popover } from './primitives/Popover.svelte';
 
 // ── Icons ────────────────────────────────────────────────────────────────────
+export { default as Icon } from './primitives/Icon.svelte';
+export { PLUGIN_ICONS, pluginIconUrl, systemTypeIcon } from './icons/pluginIcons';
 export { default as CheckIcon } from './primitives/icons/CheckIcon.svelte';
 export { default as ChevronDownIcon } from './primitives/icons/ChevronDownIcon.svelte';
 export { default as MoonIcon } from './primitives/icons/MoonIcon.svelte';
