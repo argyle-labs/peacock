@@ -17,7 +17,17 @@ client.interceptors.request.use(request => {
 
 client.interceptors.request.use(guardRequest);
 
-if (__PEACOCK_MOCKS__) {
+function mocksOptedOut(): boolean {
+  try {
+    return localStorage.getItem('peacock-mocks') === 'off';
+  } catch {
+    return false;
+  }
+}
+
+export const mocksActive = __PEACOCK_MOCKS__ && !mocksOptedOut();
+
+if (mocksActive) {
   const { installMocks } = await import('./mocks/install');
   installMocks();
 }

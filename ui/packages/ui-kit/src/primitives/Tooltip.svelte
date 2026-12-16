@@ -102,14 +102,13 @@
     font-size: var(--text-xs);
     font-weight: var(--weight-bold);
     white-space: nowrap;
+    display: none;
     pointer-events: none;
     opacity: 0;
-    visibility: hidden;
     transform: translate(calc(-50% + var(--shift)), -2px);
     transition:
       opacity 120ms ease,
-      transform 120ms ease,
-      visibility 120ms;
+      transform 120ms ease;
   }
   .tooltip::before {
     position: absolute;
@@ -117,10 +116,15 @@
     content: '';
   }
   .tooltip.visible {
+    display: block;
     opacity: 1;
-    visibility: visible;
     pointer-events: auto;
     transform: translate(calc(-50% + var(--shift)), 0);
+  }
+  @starting-style {
+    .tooltip.visible {
+      opacity: 0;
+    }
   }
   .tooltip.right {
     top: 50%;

@@ -32,6 +32,11 @@ export const MEMBER_USER = 'member-1';
 
 const uuid = (n: number) => `0193a6f0-0000-7000-8000-${n.toString().padStart(12, '0')}`;
 
+export const ADMIN_ID = uuid(301);
+export const MEMBER_ID = uuid(302);
+const MEMBER_2_ID = uuid(303);
+const MEMBER_3_ID = uuid(304);
+
 export const IDS = {
   gateway: uuid(101),
   switch: uuid(102),
@@ -597,10 +602,10 @@ const catalog: CatalogPlugin[] = [
 ];
 
 const people: Person[] = [
-  { id: uuid(301), name: ADMIN_USER, email: 'admin-1@example.internal', role: 'super-admin', status: 'active', groups: [IDS.groupAdmins], lastSeen: 'Now' },
-  { id: uuid(302), name: MEMBER_USER, email: 'member-1@example.internal', role: 'member', status: 'active', groups: [IDS.groupFamily], lastSeen: '1 hour ago' },
-  { id: uuid(303), name: 'member-2', email: 'member-2@example.internal', role: 'member', status: 'active', groups: [IDS.groupFamily], lastSeen: 'Yesterday' },
-  { id: uuid(304), name: 'member-3', email: 'member-3@example.internal', role: 'member', status: 'pending', groups: [IDS.groupFriends], lastSeen: 'Never' },
+  { id: ADMIN_ID, name: ADMIN_USER, email: 'admin-1@example.internal', role: 'super-admin', status: 'active', groups: [IDS.groupAdmins], lastSeen: 'Now' },
+  { id: MEMBER_ID, name: MEMBER_USER, email: 'member-1@example.internal', role: 'member', status: 'active', groups: [IDS.groupFamily], lastSeen: '1 hour ago' },
+  { id: MEMBER_2_ID, name: 'member-2', email: 'member-2@example.internal', role: 'member', status: 'active', groups: [IDS.groupFamily], lastSeen: 'Yesterday' },
+  { id: MEMBER_3_ID, name: 'member-3', email: 'member-3@example.internal', role: 'member', status: 'pending', groups: [IDS.groupFriends], lastSeen: 'Never' },
   { id: uuid(305), name: 'guest-1', email: 'guest-1@example.internal', role: 'member', status: 'invited', groups: [IDS.groupFriends], lastSeen: 'Never' },
   { id: uuid(306), name: 'guest-2', email: 'guest-2@example.internal', role: 'member', status: 'disabled', groups: [], lastSeen: 'Oct 2' },
 ];
@@ -676,11 +681,11 @@ export function seed(): DesignData {
     media: structuredClone(media),
     mediaTypes: ['Audiobooks', 'Comics', 'Podcasts', 'Live TV'],
     myServices: {
-      [ADMIN_USER]: [
+      [ADMIN_ID]: [
         { serviceId: IDS.media1, access: 'granted', howTo: ['Open media-1.example.internal or the Plex app.', 'Sign in with your orca account.'] },
         { serviceId: IDS.home1, access: 'granted', howTo: ['Open home-1.example.internal or the Home Assistant app.'] },
       ],
-      [MEMBER_USER]: [
+      [MEMBER_ID]: [
         {
           serviceId: IDS.media1,
           access: 'granted',
@@ -696,20 +701,20 @@ export function seed(): DesignData {
       ],
     },
     requests: [
-      { id: 'r1', user: MEMBER_USER, kind: 'access', target: IDS.photos1, note: 'For the family album', at: '10 min ago', status: 'pending' },
-      { id: 'r2', user: 'member-2', kind: 'media-type', target: 'Audiobooks', note: 'Long drives', at: '2 hours ago', status: 'pending' },
-      { id: 'r3', user: 'member-3', kind: 'access', target: IDS.media1, note: '', at: 'Yesterday', status: 'pending' },
+      { id: 'r1', user: MEMBER_ID, kind: 'access', target: IDS.photos1, note: 'For the family album', at: '10 min ago', status: 'pending' },
+      { id: 'r2', user: MEMBER_2_ID, kind: 'media-type', target: 'Audiobooks', note: 'Long drives', at: '2 hours ago', status: 'pending' },
+      { id: 'r3', user: MEMBER_3_ID, kind: 'access', target: IDS.media1, note: '', at: 'Yesterday', status: 'pending' },
     ],
     notifications: [
-      note('n1', MEMBER_USER, 'Your request is ready', 'Access to music-1 was approved. Open Requests for how to listen.', 'info', 45, { kind: 'page', path: '/requests' }),
-      note('n2', MEMBER_USER, 'New in Movies', 'Spring was added to Movies.', 'info', 60, { kind: 'page', path: '/media' }),
-      note('n3', MEMBER_USER, 'Downloading Sintel', '62% · about 8 minutes left.', 'info', 5, { kind: 'page', path: '/media' }),
-      note('n4', MEMBER_USER, 'Maintenance Sunday', 'media-1 restarts Sunday 03:00 for updates.', 'info', 1440, null, true),
-      note('n5', ADMIN_USER, 'Backup failed', 'Offsite copy on node-1 failed: destination unreachable.', 'error', 20, { kind: 'system', id: IDS.node1 }),
-      note('n6', ADMIN_USER, 'Approval needed', '3 requests are waiting: access and a new media type.', 'warn', 10, { kind: 'page', path: '/requests' }, false, true),
-      note('n7', ADMIN_USER, 'Updates available', 'node-1 has 3 updates, nas-1 has 1, media-1 has 1.', 'info', 90, { kind: 'page', path: '/dashboard' }),
-      note('n8', ADMIN_USER, 'Service provisioned', 'books-1 (Audiobookshelf) is running on ct-arr.', 'info', 180, { kind: 'service', id: IDS.books1 }),
-      note('n9', ADMIN_USER, 'Download progress', 'downloads-1 is stopped with 4 items queued.', 'warn', 30, { kind: 'service', id: IDS.downloads1 }),
+      note('n1', MEMBER_ID, 'Your request is ready', 'Access to music-1 was approved. Open Requests for how to listen.', 'info', 45, { kind: 'page', path: '/requests' }),
+      note('n2', MEMBER_ID, 'New in Movies', 'Spring was added to Movies.', 'info', 60, { kind: 'page', path: '/media' }),
+      note('n3', MEMBER_ID, 'Downloading Sintel', '62% · about 8 minutes left.', 'info', 5, { kind: 'page', path: '/media' }),
+      note('n4', MEMBER_ID, 'Maintenance Sunday', 'media-1 restarts Sunday 03:00 for updates.', 'info', 1440, null, true),
+      note('n5', ADMIN_ID, 'Backup failed', 'Offsite copy on node-1 failed: destination unreachable.', 'error', 20, { kind: 'system', id: IDS.node1 }),
+      note('n6', ADMIN_ID, 'Approval needed', '3 requests are waiting: access and a new media type.', 'warn', 10, { kind: 'page', path: '/requests' }, false, true),
+      note('n7', ADMIN_ID, 'Updates available', 'node-1 has 3 updates, nas-1 has 1, media-1 has 1.', 'info', 90, { kind: 'page', path: '/dashboard' }),
+      note('n8', ADMIN_ID, 'Service provisioned', 'books-1 (Audiobookshelf) is running on ct-arr.', 'info', 180, { kind: 'service', id: IDS.books1 }),
+      note('n9', ADMIN_ID, 'Download progress', 'downloads-1 is stopped with 4 items queued.', 'warn', 30, { kind: 'service', id: IDS.downloads1 }),
     ],
     catalog: structuredClone(catalog),
     sources: [
@@ -732,7 +737,6 @@ export function seed(): DesignData {
       playing: { device: 'Living room TV', title: 'Big Buck Bunny', position: '4:12 of 9:56', paused: false },
     },
     serviceTypes: structuredClone(serviceTypes),
-    totpRequired: true,
     setupKey: 'JBSW Y3DP EHPK 3PXP',
     issues: [
       { id: 'i1', status: 'Failed', title: 'node-2 is down', sub: 'Unreachable for 3 hours', target: { kind: 'system', id: IDS.node2 } },

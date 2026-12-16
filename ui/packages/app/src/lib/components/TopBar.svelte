@@ -16,11 +16,11 @@
 
 <header class="topbar">
   {#if user}
-    <Tooltip text="Search (/ or ⌘K)">
+    <Tooltip text="Search (/ or Ctrl K)">
       <button type="button" class="search" aria-label="Search" onclick={() => paletteLoader.open()}>
         <SearchIcon size={16} />
         <span class="search-text">Search</span>
-        <kbd>/</kbd>
+        <kbd>/ or Ctrl K</kbd>
       </button>
     </Tooltip>
   {/if}

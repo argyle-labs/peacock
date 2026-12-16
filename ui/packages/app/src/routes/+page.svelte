@@ -12,9 +12,9 @@
 
   const data = $derived(design());
   const me = $derived(currentUser());
-  const mine = $derived(data.notifications.filter(n => n.user === me?.name));
+  const mine = $derived(data.notifications.filter(n => n.user === me?.id));
   const unread = $derived(mine.filter(n => !n.read).length);
-  const myServices = $derived((me ? data.myServices[me.name] : undefined) ?? []);
+  const myServices = $derived((me ? data.myServices[me.id] : undefined) ?? []);
   const granted = $derived(myServices.filter(s => s.access === 'granted'));
   const streams = $derived(data.services.reduce((n, s) => n + s.streams.length, 0));
   let query = $state('');
@@ -28,10 +28,10 @@
     if (!me?.admin) return media;
     return [
       ...data.systems
-        .filter(s => s.name.includes(q))
+        .filter(s => s.name.toLowerCase().includes(q))
         .map(s => ({ id: s.id, label: s.name, sub: s.os, href: systemHref(s.id) })),
       ...data.services
-        .filter(s => s.name.includes(q) || s.app.toLowerCase().includes(q))
+        .filter(s => s.name.toLowerCase().includes(q) || s.app.toLowerCase().includes(q))
         .map(s => ({ id: s.id, label: s.name, sub: s.app, href: serviceHref(s.id) })),
       ...media,
     ];

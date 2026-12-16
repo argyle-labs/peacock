@@ -317,7 +317,6 @@ export interface DesignData {
   jobs: Job[];
   home: HomeControl;
   serviceTypes: ServiceType[];
-  totpRequired: boolean;
   setupKey: string;
 }
 

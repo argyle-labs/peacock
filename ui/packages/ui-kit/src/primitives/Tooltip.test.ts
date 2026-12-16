@@ -9,10 +9,10 @@ const button = (attrs: string) =>
 describe('Tooltip', () => {
   it('describes a control whose name differs from the tip', async () => {
     render(Tooltip, {
-      props: { text: 'Search (/ or ⌘K)', children: button('aria-label="Search"') },
+      props: { text: 'Search (/ or Ctrl K)', children: button('aria-label="Search"') },
     });
     await tick();
-    expect(screen.getByRole('button')).toHaveAccessibleDescription('Search (/ or ⌘K)');
+    expect(screen.getByRole('button')).toHaveAccessibleDescription('Search (/ or Ctrl K)');
   });
 
   it('adds no duplicate description when the label already says it', async () => {

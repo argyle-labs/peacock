@@ -28,6 +28,8 @@
   let failed = $state(false);
   const actions = $derived(actionsFor(item));
   const external = $derived(item.link !== null && /^https?:\/\//.test(item.link));
+  const status = $derived(statusOf(item.severity));
+  const NOT_YET = 'orca does not provide this yet';
 
   $effect(() => {
     void tick().then(() => panel?.focus());
@@ -37,13 +39,13 @@
     return panel ? [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')] : [];
   }
 
+  function closeOnEscape(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    e.preventDefault();
+    onclose();
+  }
+
   function onKey(e: KeyboardEvent) {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      onclose();
-      return;
-    }
     if (e.key !== 'Tab') return;
     const all = focusables();
     if (all.length === 0) {
@@ -76,6 +78,14 @@
     }
   }
 
+  const DETAIL_ROWS = ['System', 'Share', 'Error', 'Affects'];
+
+  function statusOf(severity: string): string {
+    if (severity === 'error' || severity === 'critical') return 'Failed';
+    if (severity === 'warn') return 'Warning';
+    return 'Info';
+  }
+
   async function dismiss() {
     busy = true;
     const error = await ondismiss(item);
@@ -86,6 +96,8 @@
     }
   }
 </script>
+
+<svelte:window onkeydown={closeOnEscape} />
 
 <div class="scrim" role="presentation" onclick={onclose}></div>
 <div
@@ -100,6 +112,7 @@
   <div class="head">
     <Icon name={item.source} size={28} />
     <div class="head-text">
+      <span class="status {status.toLowerCase()}">{status}</span>
       <h2 id="notification-detail-title">{item.title}</h2>
       <span class="meta">
         {item.source} · {relTime(item.at).text} · {new Date(item.at).toLocaleString()}
@@ -112,6 +125,17 @@
 
   <div class="body">
     {#if item.text}<p class="text">{item.text}</p>{/if}
+    <dl class="rows">
+      {#each DETAIL_ROWS as row (row)}
+        <dt>{row}</dt>
+        <dd class="empty" title={NOT_YET}>—</dd>
+      {/each}
+      {#if item.kind === 'notification'}
+        <dt>Fix available</dt>
+        {#if item.fixAction}<dd>{item.fixAction}</dd>{:else}<dd class="empty">—</dd>{/if}
+      {/if}
+    </dl>
+    <h3 class="section">Related</h3>
     {#if item.link}
       {#if isInternalLink(item.link)}
         <a class="related" href={resolve(item.link as Pathname)} onclick={onclose}
@@ -124,9 +148,8 @@
       {:else}
         <p class="meta">Reference: {item.link}</p>
       {/if}
-    {/if}
-    {#if item.fixUrl}
-      <a class="related" href={item.fixUrl} target="_blank" rel="external noreferrer">Open fix</a>
+    {:else}
+      <p class="meta">Nothing related.</p>
     {/if}
 
     {#if confirming}
@@ -164,6 +187,22 @@
         </button>
       </Tooltip>
     {/each}
+    {#if item.kind === 'notification'}
+      <Tooltip text={NOT_YET}>
+        <button type="button" class="plain" disabled>Snooze 1 day</button>
+      </Tooltip>
+      {#if item.fixUrl}
+        <a class="plain" href={item.fixUrl} target="_blank" rel="external noreferrer">Review plan</a
+        >
+      {:else}
+        <Tooltip text={NOT_YET}>
+          <button type="button" class="plain" disabled>Review plan</button>
+        </Tooltip>
+      {/if}
+      <Tooltip text={NOT_YET}>
+        <button type="button" class="primary" disabled>Apply fix</button>
+      </Tooltip>
+    {/if}
     {#if item.dismissable}
       <Tooltip text={locked ? lockedReason : 'Dismiss'}>
         <button type="button" class="plain" disabled={locked || busy} onclick={dismiss}>
@@ -237,6 +276,46 @@
     overflow-y: auto;
     overflow-wrap: anywhere;
   }
+  .status {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    background: var(--color-accent-soft);
+    color: var(--color-info);
+  }
+  .status.failed {
+    background: var(--color-danger-soft);
+    color: var(--color-danger-text);
+  }
+  .status.warning {
+    color: var(--color-warning);
+  }
+  .rows {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  dt {
+    color: var(--color-text-dim);
+  }
+  dd {
+    margin: 0;
+    color: var(--color-text);
+  }
+  dd.empty {
+    color: var(--color-text-faint);
+  }
+  .section {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
   .text {
     margin: 0;
     color: var(--color-text-muted);
@@ -276,6 +355,9 @@
   .primary,
   .danger,
   .plain {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
     padding: var(--space-2) var(--space-4);
     border: 0;
     border-radius: var(--radius-md);

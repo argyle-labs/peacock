@@ -9,7 +9,7 @@
   import TileGrid from '$lib/design/TileGrid.svelte';
   import { resolve } from '$app/paths';
   import { serviceHref, systemHref, targetHref, type Target } from '$lib/design/links';
-  import { actions, design } from '$lib/design/source.svelte';
+  import { actions, design, personName } from '$lib/design/source.svelte';
 
   const data = $derived(design());
   const hosts = $derived(data.systems.filter(s => s.kind === 'host' || s.kind === 'device'));
@@ -169,7 +169,7 @@
           <Rows>
             {#each pending.slice(0, 3) as r (r.id)}
               <li>
-                <span class="grow">{r.user} <span class="dim">wants {r.kind === 'access' ? (data.services.find(s => s.id === r.target)?.name ?? r.target) : r.target}</span></span>
+                <span class="grow">{personName(r.user)} <span class="dim">wants {r.kind === 'access' ? (data.services.find(s => s.id === r.target)?.name ?? r.target) : r.target}</span></span>
               </li>
             {/each}
           </Rows>

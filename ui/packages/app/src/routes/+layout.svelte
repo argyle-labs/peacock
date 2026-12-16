@@ -1,6 +1,7 @@
 <script lang="ts">
   import '@peacock/ui-kit/tokens.css';
-  import '$lib/clientConfig';
+  import { mocksActive } from '$lib/clientConfig';
+  import { startOrcaDesign } from '$lib/design/orcaSource.svelte';
   import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
@@ -29,6 +30,13 @@
 
   $effect(() => {
     applyAuthRedirect(page.url.pathname);
+  });
+
+  const signedInId = $derived(user?.user_id ?? null);
+
+  $effect(() => {
+    if (mocksActive || signedInId === null) return;
+    return startOrcaDesign(signedInId);
   });
 
   $effect(() => {

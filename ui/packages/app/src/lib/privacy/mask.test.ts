@@ -116,6 +116,7 @@ describe('PrivacyMasker', () => {
 
   it('masks learned names anywhere in text, including suffixed forms', () => {
     const m = masker();
+    m.learn([]);
     m.mask({ hostname: 'epsilon', system_type: 'pve' });
     const out = m.mask({
       notifications: [{ title: 'EPSILON-2 is down', body: 'restarted epsilon.service on Epsilon' }],
@@ -199,6 +200,7 @@ describe('PrivacyMasker', () => {
 
   it('masks camelCase spec shapes', () => {
     const m = masker();
+    m.learn([]);
     const info = m.mask({
       hostname: 'node-alpha',
       systemType: 'proxmox-ve',
@@ -222,7 +224,9 @@ describe('PrivacyMasker', () => {
   });
 
   it('aliases mesh members by label', () => {
-    const out = masker().mask({
+    const m = masker();
+    m.learn([]);
+    const out = m.mask({
       members: [
         {
           id: 'm1',
@@ -238,5 +242,56 @@ describe('PrivacyMasker', () => {
       peer_id: 'peer-system-1',
       origin: 'http://192.•.•.•:12000',
     });
+  });
+});
+
+describe('inventory learning', () => {
+  it('fails closed on host-like tokens until the inventory is loaded', () => {
+    const m = masker();
+    expect(m.maskText('Backup on node-7 failed')).toBe('Backup on host-• failed');
+    m.learn([{ name: 'node-7', prefix: 'node-' }]);
+    expect(m.maskText('Backup on node-7 failed')).toBe('Backup on node-1 failed');
+  });
+
+  it('masks learned names in free text that has no structure to go on', () => {
+    const m = masker();
+    m.learn([
+      { name: 'ct-media', prefix: 'lxc-' },
+      { name: 'Alice', prefix: 'user ' },
+    ]);
+    expect(m.mask({ title: 'Alice restarted ct-media' })).toEqual({
+      title: 'user 1 restarted lxc-1',
+    });
+  });
+
+  it('keeps aliases it handed out when failing closed', () => {
+    const m = masker();
+    m.mask({ hostname: 'nas-9', system_type: 'unraid' });
+    expect(m.maskText('storage-1 is full')).toBe('storage-1 is full');
+  });
+});
+
+describe('over-masking', () => {
+  it('rewrites a key only when the whole key is a learned name', () => {
+    const m = masker();
+    m.learn([{ name: 'media', prefix: 'service-' }]);
+    expect(m.mask({ mediaTypes: ['Audiobooks'], media: 1 })).toEqual({
+      mediaTypes: ['Audiobooks'],
+      'service-1': 1,
+    });
+  });
+
+  it('masks names in text only at word boundaries', () => {
+    const m = masker();
+    m.learn([{ name: 'media', prefix: 'service-' }]);
+    expect(m.maskText('mediaTypes and multimedia stay; media and media-2 go')).toBe(
+      'mediaTypes and multimedia stay; service-1 and service-1-2 go',
+    );
+  });
+
+  it('still masks an address used as a key', () => {
+    const m = masker();
+    m.learn([]);
+    expect(Object.keys(m.mask({ '192.0.2.4': true }))).toEqual(['192.•.•.•']);
   });
 });

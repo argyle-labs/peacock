@@ -8,6 +8,9 @@ export { fleet, fleetHealth, now, operator, operatorPassword, type Session } fro
 // loudly.
 export async function mockOrca(page: Page, session: Session, routes: OrcaMock = {}) {
   await page.clock.setFixedTime(now);
+  await page.addInitScript(() => {
+    localStorage.setItem('peacock-mocks', 'off');
+  });
   const all = { ...orcaHandlers(session), ...routes };
   await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname;

@@ -87,7 +87,7 @@ test.describe('App shell', () => {
     await mockOrca(page, { user: operator });
     await page.goto('/');
     for (const [name, tip] of [
-      ['Search', 'Search (/ or ⌘K)'],
+      ['Search', 'Search (/ or Ctrl K)'],
       ['Notifications', 'Notifications'],
       ['Privacy', 'Privacy off'],
       ['Theme: System', 'Theme: System'],

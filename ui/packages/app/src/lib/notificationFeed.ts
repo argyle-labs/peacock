@@ -13,6 +13,7 @@ export interface FeedItem {
   actionable: boolean;
   link: string | null;
   fixUrl: string | null;
+  fixAction: string | null;
 }
 
 export interface FeedAction {
@@ -37,6 +38,7 @@ export function fromNotifications(views: NotificationView[]): FeedItem[] {
       actionable: v.actionable,
       link: v.sourceRef ?? null,
       fixUrl: v.fix?.url ?? null,
+      fixAction: v.fix?.action ?? null,
     }));
 }
 
@@ -59,6 +61,7 @@ export function fromApprovals(
       actionable: true,
       link: null,
       fixUrl: null,
+      fixAction: null,
     }));
 }
 

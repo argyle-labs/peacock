@@ -87,7 +87,7 @@ test.describe('Theme mode', () => {
       });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Theme: System' })).toBeVisible();
-    expect(await duration()).toMatch(/^0\.3s/);
+    await expect.poll(duration).toMatch(/^0\.3s/);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await duration()).toMatch(/^0s/);
   });

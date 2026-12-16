@@ -207,6 +207,8 @@ test.describe('Notifications', () => {
     await panel.getByRole('button', { name: 'Yes, deny' }).click();
     await expect(panel.getByRole('status')).toHaveText('Denied.');
     expect(calls).toEqual([{ path: 'action.dismiss', body: { id: pending.id } }]);
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
   });
 
   test('a retry that does not finish reports its state', async ({ page }) => {

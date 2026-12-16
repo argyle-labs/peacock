@@ -32,6 +32,7 @@
 
   let items = $state<FeedItem[]>([]);
   let loadError = $state('');
+  let approvalsError = $state('');
   let listError = $state('');
   let open = $state(false);
   let detail = $state<FeedItem | null>(null);
@@ -73,6 +74,7 @@
     ]);
     if (ticket !== latestLoad) return;
     loadError = notes.status === 'rejected' ? errorMessage(notes.reason) : '';
+    approvalsError = approvals.status === 'rejected' ? errorMessage(approvals.reason) : '';
     items = newestFirst([
       ...(notes.status === 'fulfilled' ? fromNotifications(notes.value.notifications) : []),
       ...(approvals.status === 'fulfilled' ? fromApprovals(approvals.value.items, seen) : []),
@@ -236,6 +238,9 @@
         {/if}
       </div>
       {#if listError}<p class="error" role="alert">{listError}</p>{/if}
+      {#if approvalsError}
+        <p class="error" role="alert">Couldn't load approvals: {approvalsError}</p>
+      {/if}
       {#if loadError}
         <p class="error" role="alert">Couldn't load notifications: {loadError}</p>
       {:else if items.length === 0}

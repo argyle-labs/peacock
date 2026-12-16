@@ -6,7 +6,7 @@ import type {
   Update,
   UserNotification,
 } from '$lib/design/types';
-import { ADMIN_USER, seed, service } from './data';
+import { ADMIN_ID, seed, service } from './data';
 
 const SETTLE_MS = 1200;
 
@@ -45,10 +45,11 @@ export function createMockDesign(): { data: DesignData; actions: DesignActions; 
   };
 
   const notifyAdmins = (title: string, body: string) => {
-    notify(ADMIN_USER, title, body, { kind: 'page', path: '/requests' }, 'warn', true);
+    notify(ADMIN_ID, title, body, { kind: 'page', path: '/requests' }, 'warn', true);
   };
 
   const serviceName = (id: string) => data.services.find(s => s.id === id)?.name ?? id;
+  const personName = (id: string) => data.people.find(p => p.id === id)?.name ?? id;
 
   const actions: DesignActions = {
     applyUpdate(ownerId, updateId) {
@@ -134,7 +135,10 @@ export function createMockDesign(): { data: DesignData; actions: DesignActions; 
         at: 'Just now',
         status: 'pending',
       });
-      notifyAdmins('Approval needed', `${user} asked for access to ${serviceName(serviceId)}.`);
+      notifyAdmins(
+        'Approval needed',
+        `${personName(user)} asked for access to ${serviceName(serviceId)}.`,
+      );
     },
     requestMediaType(user, mediaType, note) {
       data.requests.unshift({
@@ -146,7 +150,7 @@ export function createMockDesign(): { data: DesignData; actions: DesignActions; 
         at: 'Just now',
         status: 'pending',
       });
-      notifyAdmins('Approval needed', `${user} asked for ${mediaType}.`);
+      notifyAdmins('Approval needed', `${personName(user)} asked for ${mediaType}.`);
     },
     decide(requestId, approve) {
       const req = data.requests.find(r => r.id === requestId);
@@ -294,7 +298,7 @@ export function createMockDesign(): { data: DesignData; actions: DesignActions; 
           usage: { cpu: 1, mem: 3, disk: 10 },
         }),
       );
-      notify(ADMIN_USER, 'Service provisioned', `${name} is running.`, { kind: 'service', id });
+      notify(ADMIN_ID, 'Service provisioned', `${name} is running.`, { kind: 'service', id });
       return id;
     },
     saveServiceSetting(serviceId, key, value) {
@@ -313,7 +317,10 @@ export function createMockDesign(): { data: DesignData; actions: DesignActions; 
     }
     for (const sys of data.systems) {
       if (sys.usage.cpu === 0) continue;
-      sys.usage.cpu = Math.max(1, Math.min(95, sys.usage.cpu + ((step * 7 + sys.name.length) % 9) - 4));
+      sys.usage.cpu = Math.max(
+        1,
+        Math.min(95, sys.usage.cpu + ((step * 7 + sys.name.length) % 9) - 4),
+      );
     }
     for (const job of data.jobs) {
       if (job.status !== 'running' || step % 3 !== 0) continue;
@@ -330,7 +337,12 @@ export function createMockDesign(): { data: DesignData; actions: DesignActions; 
     for (const svc of data.services) {
       if (!svc.running) continue;
       const last = svc.logs.at(-1);
-      svc.logs.push({ id: (last?.id ?? 0) + 1, at: `12:${String(30 + (step % 30)).padStart(2, '0')}:00`, level: 'info', text: `${svc.name}: Health check passed` });
+      svc.logs.push({
+        id: (last?.id ?? 0) + 1,
+        at: `12:${String(30 + (step % 30)).padStart(2, '0')}:00`,
+        level: 'info',
+        text: `${svc.name}: Health check passed`,
+      });
       if (svc.logs.length > 40) svc.logs.shift();
       svc.metrics.cpu = [...svc.metrics.cpu.slice(1), svc.usage.cpu];
     }

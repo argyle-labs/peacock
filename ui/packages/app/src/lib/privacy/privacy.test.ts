@@ -103,7 +103,8 @@ describe('privacy mode', () => {
   });
 
   it('joins multi-line event data and masks id and event lines', async () => {
-    const { maskResponse } = await privacyOn();
+    const { maskResponse, masker } = await privacyOn();
+    masker.learn([]);
     const res = await maskResponse(
       streamOf(
         [

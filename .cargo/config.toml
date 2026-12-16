@@ -5,8 +5,6 @@ include = [{ path = "config.local.toml", optional = true }]
 [net]
 git-fetch-with-cli = true
 
-# The placeholder keeps the Gitea host out of Cargo.lock; the gitignored
-# config.local.toml (see README) replaces it with the real registry.
 [registries.gitea]
 index = "sparse+https://gitea.invalid/api/packages/argyle-labs/cargo/"
 

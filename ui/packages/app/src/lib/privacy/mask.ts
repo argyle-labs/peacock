@@ -176,6 +176,8 @@ function isName(value: string): boolean {
   );
 }
 
+const HOST_LIKE = /(?<![\w.-])[a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d+(?![\w-])/gi;
+
 function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -198,6 +200,7 @@ export class PrivacyMasker {
   private readonly holders = new Map<string, string>();
   private readonly prefixes = new Map<string, string>();
   private pattern: RegExp | null = null;
+  private inventoryLoaded = false;
 
   constructor(
     private readonly tab: string = crypto.randomUUID(),
@@ -212,6 +215,14 @@ export class PrivacyMasker {
       if (!this.claimed.has(name)) this.claimFresh(name, prefix);
     }
     return this.rewrite(data as Json) as T;
+  }
+
+  learn(names: { name: string; prefix: string }[]): void {
+    for (const { name, prefix } of names) {
+      const key = name.trim().toLowerCase();
+      if (isName(key) && !this.claimed.has(key)) this.claimFresh(key, prefix);
+    }
+    this.inventoryLoaded = true;
   }
 
   receive(name: string, claim: Claim): void {
@@ -248,8 +259,11 @@ export class PrivacyMasker {
   maskText(text: string): string {
     const masked = maskAddresses(text);
     const pattern = this.namePattern();
-    if (!pattern) return masked;
-    return masked.replace(pattern, match => this.claimed.get(match.toLowerCase())?.alias ?? match);
+    const named = pattern
+      ? masked.replace(pattern, match => this.claimed.get(match.toLowerCase())?.alias ?? match)
+      : masked;
+    if (this.inventoryLoaded) return named;
+    return named.replace(HOST_LIKE, match => (this.holders.has(match) ? match : `host-${MASK}`));
   }
 
   reset(): void {
@@ -257,6 +271,7 @@ export class PrivacyMasker {
     this.holders.clear();
     this.prefixes.clear();
     this.pattern = null;
+    this.inventoryLoaded = false;
   }
 
   private prefixFor(name: string, alias: string): string {
@@ -307,9 +322,13 @@ export class PrivacyMasker {
   private namePattern(): RegExp | null {
     if (!this.pattern && this.claimed.size > 0) {
       const names = [...this.claimed.keys()].sort((a, b) => b.length - a.length).map(escape);
-      this.pattern = new RegExp(names.join('|'), 'gi');
+      this.pattern = new RegExp(`(?<!\\w)(?:${names.join('|')})(?!\\w)`, 'gi');
     }
     return this.pattern;
+  }
+
+  private maskKey(key: string): string {
+    return this.claimed.get(key.trim().toLowerCase())?.alias ?? maskAddresses(key);
   }
 
   private rewrite(value: Json): Json {
@@ -317,7 +336,7 @@ export class PrivacyMasker {
     if (Array.isArray(value)) return value.map(item => this.rewrite(item));
     if (!isRecord(value)) return value;
     return Object.fromEntries(
-      Object.entries(value).map(([key, field]) => [this.maskText(key), this.rewrite(field)]),
+      Object.entries(value).map(([key, field]) => [this.maskKey(key), this.rewrite(field)]),
     );
   }
 }

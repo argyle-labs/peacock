@@ -5,13 +5,13 @@
   import Rows from '$lib/design/Rows.svelte';
   import Stack from '$lib/design/Stack.svelte';
   import { currentUser } from '$lib/design/currentUser.svelte';
-  import { actions, design } from '$lib/design/source.svelte';
+  import { actions, design, personName } from '$lib/design/source.svelte';
   import type { AccessRequest } from '$lib/design/types';
 
   const data = $derived(design());
   const me = $derived(currentUser());
-  const mine = $derived((me ? data.myServices[me.name] : undefined) ?? []);
-  const myRequests = $derived(data.requests.filter(r => r.user === me?.name));
+  const mine = $derived((me ? data.myServices[me.id] : undefined) ?? []);
+  const myRequests = $derived(data.requests.filter(r => r.user === me?.id));
   const queue = $derived(data.requests.filter(r => r.status === 'pending'));
   const serviceOf = (id: string) => data.services.find(s => s.id === id);
   const describe = (r: AccessRequest) =>
@@ -25,7 +25,7 @@
   function requestType(e: SubmitEvent) {
     e.preventDefault();
     if (!me || !mediaType) return;
-    actions().requestMediaType(me.name, mediaType, note);
+    actions().requestMediaType(me.id, mediaType, note);
     mediaType = '';
     note = '';
     sent = true;
@@ -46,7 +46,7 @@
           {#each queue as r (r.id)}
             <li>
               <span class="grow">
-                <strong>{r.user}</strong> · {describe(r)}
+                <strong>{personName(r.user)}</strong> · {describe(r)}
                 <span class="dim block">{r.note ? `“${r.note}” · ` : ''}{r.at}</span>
               </span>
               <Button size="sm" variant="primary" onclick={() => { actions().decide(r.id, true); }}>Approve</Button>
@@ -75,7 +75,7 @@
               {:else if m.access === 'pending'}
                 <Badge tone="warning">Waiting for approval</Badge>
               {:else}
-                <Button size="sm" onclick={() => { if (me) actions().requestAccess(me.name, m.serviceId, ''); }}>Request access</Button>
+                <Button size="sm" onclick={() => { if (me) actions().requestAccess(me.id, m.serviceId, ''); }}>Request access</Button>
               {/if}
               {#if howTo === m.serviceId}
                 <ol class="howto">
