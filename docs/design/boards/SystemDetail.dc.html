@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>frigg page</title>
+<title>node-1 page</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -53,15 +53,15 @@ body{margin:0}
 .ico{width:20px;height:20px;border-radius:5px;object-fit:contain;flex-shrink:0;vertical-align:middle}
 </style>
 </helmet>
-<a id="change-system-state"></a><a id="clean-up-disk"></a><a id="open-a-system"></a><a id="watch-a-workstation"></a><a id="wake-a-system"></a><a id="restart-the-orca-daemon"></a><a id="reboot-to-apply"></a><a id="check-sleep-and-resume"></a><a id="manage-ups-power"></a>
+<a id="change-system-state"></a><a id="clean-up-disk"></a><a id="open-a-system"></a><a id="watch-a-workstation"></a><a id="wake-a-system"></a><a id="restart-the-orca-daemon"></a><a id="reboot-to-apply"></a><a id="check-sleep-and-resume"></a><a id="manage-ups-power"></a><a id="see-plugins"></a><a id="install-a-plugin"></a><a id="triage-an-unreachable-system"></a>
 <div style="width: 1440px; min-height: 1400px; box-sizing: border-box; background: #f8faff; font-family: Inter, system-ui, sans-serif; color: #1e1b4b">
 <div style="padding: 22px 40px 26px; background: linear-gradient(135deg,#0891b2,#4f46e5); color: #fff; display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 13px; font-weight: 700; opacity: .85">Home › MikroTik › yggdrasil › <span style="opacity: 1; font-weight: 800">frigg</span></div>
+<div style="font-size: 13px; font-weight: 700; opacity: .85">Home › MikroTik › cluster-1 › <span style="opacity: 1; font-weight: 800">node-1</span></div>
 <div style="display: flex; align-items: center; gap: 12px">
 <span style="width: 14px; height: 14px; border-radius: 7px; background: #34d399; box-shadow: 0 0 0 5px rgba(52,211,153,.35)"></span>
-<img class="ico" style="width: 40px; height: 40px; border-radius: 10px; background: #fff; padding: 4px" src="icon-proxmox.svg" alt=""><h1 style="margin: 0; font-size: 34px; font-weight: 800">frigg</h1>
+<img class="ico" style="width: 40px; height: 40px; border-radius: 10px; background: #fff; padding: 4px" src="icon-proxmox.svg" alt=""><h1 style="margin: 0; font-size: 34px; font-weight: 800">node-1</h1>
 <span class="tag" style="--t:rgba(255,255,255,.2);--tc:#fff">Proxmox node</span>
-<span class="tag" style="--t:rgba(255,255,255,.2);--tc:#fff">yggdrasil</span>
+<span class="tag" style="--t:rgba(255,255,255,.2);--tc:#fff">cluster-1</span>
 <span class="tag" style="--t:rgba(255,255,255,.2);--tc:#fff">via MikroTik</span>
 <span style="flex-grow: 1"></span>
 <span class="btn" style="background: rgba(255,255,255,.18); color: #fff">Back up now</span>
@@ -89,13 +89,13 @@ body{margin:0}
 <div class="tile" style="--b:#f3e8ff;--f:#6b21a8"><div class="k">ORCA</div><div class="v">0.2.8 · beta</div></div>
 </div>
 <div class="card">
-<div class="sh">RUNNING ON FRIGG<span style="flex-grow: 1"></span><span class="tag" style="--t:#eef2ff;--tc:#4338ca">Expand all</span></div>
+<div class="sh">RUNNING ON NODE-1<span style="flex-grow: 1"></span><span class="tag" style="--t:#eef2ff;--tc:#4338ca">Expand all</span></div>
 <div class="tree root" style="padding: 8px 0 4px">
 <div class="item">
-<div class="node pve"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">frigg</div>
+<div class="node pve"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-1</div>
 <div class="kids">
 <div class="item">
-<div class="node lxc"><span class="dot"></span><img class="ico" src="icon-docker.svg" alt="">baldur<span class="tag" style="--t:#d1fae5;--tc:#047857">docker</span><span class="more">▾</span></div>
+<div class="node lxc"><span class="dot"></span><img class="ico" src="icon-docker.svg" alt="">docker-1<span class="tag" style="--t:#d1fae5;--tc:#047857">docker</span><span class="more">▾</span></div>
 <div class="kids">
 <div class="item"><div class="stack"><div class="node stk"><span class="dot"></span><img class="ico" src="icon-arr.svg" alt="">media<span class="more">▾</span></div><div class="node ctr"><span class="dot"></span><img class="ico" src="icon-sonarr.svg" alt="">sonarr</div><div class="node ctr"><span class="dot"></span><img class="ico" src="icon-radarr.svg" alt="">radarr</div><div class="node ctr"><span class="dot"></span><img class="ico" src="icon-prowlarr.svg" alt="">prowlarr</div></div></div>
 <div class="item"><div class="node stk"><span class="dot"></span><img class="ico" src="icon-audiobookshelf.svg" alt="">books<span class="more">5</span></div></div>
@@ -104,7 +104,7 @@ body{margin:0}
 <div class="item"><div class="node stk" style="--c:#a5b4fc">+ 18 stacks</div></div>
 </div>
 </div>
-<div class="item"><div class="node lxc"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">njord<span class="tag" style="--t:#fef9c3;--tc:#a16207">Plex</span></div></div>
+<div class="item"><div class="node lxc"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">media-1<span class="tag" style="--t:#fef9c3;--tc:#a16207">Plex</span></div></div>
 <div class="item"><div class="node lxc"><span class="dot"></span><img class="ico" src="icon-jellyfin.svg" alt="">jellyfin</div></div>
 <div class="item"><div class="node lxc"><span class="dot"></span><img class="ico" src="icon-gitea.svg" alt="">gitea</div></div>
 <div class="item"><div class="node vm"><span class="dot"></span><img class="ico" src="icon-homeassistant.svg" alt="">haos<span class="tag" style="--t:#fce7f3;--tc:#be185d">VM</span></div></div>
@@ -123,15 +123,15 @@ body{margin:0}
 </div>
 <div class="card">
 <div class="sh">NETWORK SHARES <span class="cnt">3</span><span style="flex-grow: 1"></span><span class="link">＋ Mount NFS · SMB · S3</span></div>
-<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-nfs.svg" alt=""><span class="dk" style="--d:#7c3aed">NFS</span><span class="name">media<div class="meta">willow · 54% of 40 TB</div><div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap"><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">frigg</span><span class="tag" style="--t:#d1fae5;--tc:#047857">njord</span><span class="tag" style="--t:#d1fae5;--tc:#047857">jellyfin</span><span class="tag" style="--t:#d1fae5;--tc:#047857">baldur</span></div></span></div>
-<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-smb.svg" alt=""><span class="dk" style="--d:#db2777">SMB</span><span class="name">backups<div class="meta">maple · 31% of 16 TB</div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">frigg</span></div></span></div>
-<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">photos-archive<div class="meta">garage on willow · 2.1 TB</div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="tag" style="--t:#d1fae5;--tc:#047857">baldur</span><span class="tag" style="--t:#fce7f3;--tc:#be185d">haos</span></div></span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-nfs.svg" alt=""><span class="dk" style="--d:#7c3aed">NFS</span><span class="name">media<div class="meta">nas-1 · 54% of 40 TB</div><div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap"><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">node-1</span><span class="tag" style="--t:#d1fae5;--tc:#047857">media-1</span><span class="tag" style="--t:#d1fae5;--tc:#047857">jellyfin</span><span class="tag" style="--t:#d1fae5;--tc:#047857">docker-1</span></div></span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-smb.svg" alt=""><span class="dk" style="--d:#db2777">SMB</span><span class="name">backups<div class="meta">nas-2 · 31% of 16 TB</div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">node-1</span></div></span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">photos-archive<div class="meta">garage on nas-1 · 2.1 TB</div><div style="display: flex; gap: 6px; margin-top: 6px"><span class="tag" style="--t:#d1fae5;--tc:#047857">docker-1</span><span class="tag" style="--t:#fce7f3;--tc:#be185d">haos</span></div></span></div>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 20px">
 <div class="card">
 <div class="sh">REACHABLE AT <span class="cnt">4</span><span style="flex-grow: 1"></span><span class="link">＋ Add route</span></div>
-<div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">1</span><span class="dk" style="--d:#0891b2; width: auto; padding: 3px 8px">LAN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://10.0.0.13:8006<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v4 · Proxmox UI</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>1 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">2</span><span class="dk" style="--d:#7c3aed; width: auto; padding: 3px 8px">FQDN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://frigg.home<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-caddy.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> caddy + <img class="ico" src="icon-adguard.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> adguard</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>3 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">3</span><span class="dk" style="--d:#2563eb; width: auto; padding: 3px 8px">TAILSCALE</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">frigg.tail-net.ts.net<div class="meta" style="font-family: Inter, system-ui, sans-serif">Tailscale</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>28 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">4</span><span class="dk" style="--d:#4f46e5; width: auto; padding: 3px 8px">MESH</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">orca mesh · port 12000<div class="meta" style="font-family: Inter, system-ui, sans-serif">how other orca systems reach frigg</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>1 ms</span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">1</span><span class="dk" style="--d:#0891b2; width: auto; padding: 3px 8px">LAN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://192.0.2.13:8006<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v4 · Proxmox UI</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>1 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">2</span><span class="dk" style="--d:#7c3aed; width: auto; padding: 3px 8px">FQDN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://node-1.example.internal<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-caddy.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> caddy + <img class="ico" src="icon-adguard.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> adguard</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>3 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">3</span><span class="dk" style="--d:#2563eb; width: auto; padding: 3px 8px">TAILSCALE</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">node-1.tailnet.example.net<div class="meta" style="font-family: Inter, system-ui, sans-serif">Tailscale</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>28 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">4</span><span class="dk" style="--d:#4f46e5; width: auto; padding: 3px 8px">MESH</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">orca mesh · port 12000<div class="meta" style="font-family: Inter, system-ui, sans-serif">how other orca systems reach node-1</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>1 ms</span><span class="pen">✎</span></div>
 <div class="meta" style="font-size: 12px">Every system, guest, service and share has its own routes. Each row says how it was learned or what created it.</div>
 </div>
 <div class="card">
@@ -147,15 +147,15 @@ body{margin:0}
 </div>
 <div class="card">
 <div class="sh">BACKUP TARGETS <span class="cnt">3</span><span style="flex-grow: 1"></span><span class="link">＋ Add target</span></div>
-<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-pbs.svg" alt=""><span class="dk" style="--d:#d97706">PBS</span><span class="name">willow PBS<div class="meta">daily 03:00 · keep 7 daily, 4 weekly · last ✓ today 03:00</div></span><span class="pen">✎</span></div>
-<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-smb.svg" alt=""><span class="dk" style="--d:#db2777">SMB</span><span class="name">maple backups share<div class="meta">weekly Sun 05:00 · keep 8 · last ✓ Sunday</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-pbs.svg" alt=""><span class="dk" style="--d:#d97706">PBS</span><span class="name">nas-1 PBS<div class="meta">daily 03:00 · keep 7 daily, 4 weekly · last ✓ today 03:00</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-smb.svg" alt=""><span class="dk" style="--d:#db2777">SMB</span><span class="name">nas-2 backups share<div class="meta">weekly Sun 05:00 · keep 8 · last ✓ Sunday</div></span><span class="pen">✎</span></div>
 <div class="row" style="padding: 8px 10px"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">offsite bucket<div class="meta" style="color: #b45309">monthly 1st 02:00 · keep 12 · last ✗ failed, retry in 2h</div></span><span class="btn" style="padding: 5px 12px; font-size: 12.5px; background: #fef3c7; color: #92400e">Run now</span><span class="pen">✎</span></div>
 <div class="meta" style="font-size: 12px">Each target has its own schedule and retention. Guests inherit these targets unless they set their own.</div>
 </div>
 <div class="card">
 <div class="sh">RECENT</div>
-<div class="row"><span class="name">Backup to willow</span><span class="meta">today 03:00 · ✓ verified</span></div>
-<div class="row"><span class="name">sonarr stopped on freyr</span><span class="meta">2h ago</span></div>
+<div class="row"><span class="name">Backup to nas-1</span><span class="meta">today 03:00 · ✓ verified</span></div>
+<div class="row"><span class="name">sonarr stopped on arr-1</span><span class="meta">2h ago</span></div>
 </div>
 </div>
 </div>

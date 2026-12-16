@@ -105,8 +105,8 @@ it('fails fast when a board requests a script the render refuses', async () => {
 });
 
 it('renders a real design board at its anchor to a PNG', async () => {
-  const target = path.join(mkdtempSync(path.join(tmpdir(), 'boards-')), 'SignIn-sign-in.png');
-  await renderBoards(path.join(repoRoot, 'docs/design/boards'), [{ board: 'SignIn.dc.html', anchor: 'sign-in', target }]);
+  const target = path.join(mkdtempSync(path.join(tmpdir(), 'boards-')), 'SignIn-sign-up.png');
+  await renderBoards(path.join(repoRoot, 'docs/design/boards'), [{ board: 'SignIn.dc.html', anchor: 'sign-up', target }]);
   const png = readFileSync(target);
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [390, 844]);

@@ -1,6 +1,6 @@
 # mesh: Topology, systems & mesh
 
-Low-fidelity wireframes for every flow in the `mesh` area of [INDEX.md](INDEX.md). Phone frame first (about 40 columns), desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them. Every control is grant-gated: "grant holder" means whoever holds the grant for that action, and the super grant holds all grants.
+Flow spec for every flow in the `mesh` area of [INDEX.md](INDEX.md). Phone frame first (about 40 columns), desktop (about 90 columns) where the layout differs. Every screen is an orca JSON dashboard; widget kinds named under each frame are what orca declares, and each UI decides how to render them. Every control is grant-gated: "grant holder" means whoever holds the grant for that action, and the super grant holds all grants.
 
 Shared chrome on every frame: `[=]` opens the drawer menu, the search bar is the command palette. Shared states from INDEX.md (loading, empty, error, 401, 403, offline, lock, step-up) are drawn where a flow needs them and use the same pattern everywhere.
 

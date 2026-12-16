@@ -1,6 +1,6 @@
 # ops — Notifications, remediation, approvals & jobs
 
-Low-fidelity wireframes for every flow in the `ops` area of [INDEX.md](INDEX.md). Phone frames (about 40 cols) come first; desktop frames (about 90 cols) appear where the layout differs. Every screen is an orca JSON dashboard built from generic widget kinds; each UI decides how to render them. Every control is grant-gated: "grant holder" means whoever holds the grant for that action, and the super grant holds all grants.
+Flow spec for every flow in the `ops` area of [INDEX.md](INDEX.md). Phone frames (about 40 cols) come first; desktop frames (about 90 cols) appear where the layout differs. Every screen is an orca JSON dashboard built from generic widget kinds; each UI decides how to render them. Every control is grant-gated: "grant holder" means whoever holds the grant for that action, and the super grant holds all grants.
 
 Shared chrome on every frame: `≡` opens the slide-out drawer (collapsible rail on desktop), and the search bar doubles as the command palette. Shared states (loading, empty, error, offline, permission-limited, lock, step-up) are drawn once in ops-01 and only redrawn where a flow changes them.
 

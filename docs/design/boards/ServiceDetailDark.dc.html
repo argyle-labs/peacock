@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>njord page</title>
+<title>media-1 page</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -58,16 +58,17 @@ body{margin:0}
 .ico{width:20px;height:20px;border-radius:5px;object-fit:contain;flex-shrink:0;vertical-align:middle}
 </style>
 </helmet>
-<a id="control-a-service"></a><a id="run-a-tool-action"></a>
+<a id="back-up-and-restore"></a>
+<a id="control-a-service"></a><a id="run-a-tool-action"></a><a id="adopt-a-service"></a><a id="place-workloads"></a>
 <div style="width: 1440px; min-height: 1400px; box-sizing: border-box; background: #0b1026; font-family: Inter, system-ui, sans-serif; color: #e0e7ff">
 <div style="padding: 22px 40px 26px; background: linear-gradient(135deg,#059669,#0891b2); color: #fff; display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 13px; font-weight: 700; opacity: .85">Home › MikroTik › yggdrasil › frigg › <span style="font-weight: 800">njord</span></div>
+<div style="font-size: 13px; font-weight: 700; opacity: .85">Home › MikroTik › cluster-1 › node-1 › <span style="font-weight: 800">media-1</span></div>
 <div style="display: flex; align-items: center; gap: 12px">
 <span style="width: 14px; height: 14px; border-radius: 7px; background: #6ee7b7; box-shadow: 0 0 0 5px rgba(110,231,183,.35)"></span>
-<img class="ico" style="width: 40px; height: 40px; border-radius: 10px; background: #141a3a; padding: 4px" src="icon-plex.svg" alt=""><h1 style="margin: 0; font-size: 34px; font-weight: 800">njord</h1>
+<img class="ico" style="width: 40px; height: 40px; border-radius: 10px; background: #141a3a; padding: 4px" src="icon-plex.svg" alt=""><h1 style="margin: 0; font-size: 34px; font-weight: 800">media-1</h1>
 <span class="tag" style="--t:rgba(255,255,255,.22);--tc:#fff">LXC 104</span>
 <span class="tag" style="--t:#fde047;--tc:#713f12">Plex</span>
-<span class="tag" style="--t:rgba(255,255,255,.22);--tc:#fff">on frigg</span>
+<span class="tag" style="--t:rgba(255,255,255,.22);--tc:#fff">on node-1</span>
 <span style="flex-grow: 1"></span>
 <span class="btn" style="background: #141a3a; color: #a16207">Open Plex ↗</span>
 <span class="btn" style="background: rgba(255,255,255,.18); color: #fff">Back up now</span>
@@ -100,12 +101,12 @@ body{margin:0}
 <div class="ses" style="--m:#6366f1"><div class="st">Blue Train — John Coltrane<span class="mode">DIRECT STREAM</span><span style="flex-grow: 1"></span><small>jo · Kitchen speaker</small></div><div class="st"><small>FLAC → remux · 3m of 10m</small></div><div class="prog"><i style="width: 30%"></i></div></div>
 </div>
 <div class="card">
-<div class="sh">WHAT NJORD CONNECTS TO</div>
+<div class="sh">WHAT MEDIA-1 CONNECTS TO</div>
 <div class="tree root" style="padding: 6px 0">
 <div class="item">
-<div class="node" style="--c:#0891b2"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">frigg</div>
+<div class="node" style="--c:#0891b2"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-1</div>
 <div class="kids"><div class="item">
-<div class="node" style="--c:#059669"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">njord</div>
+<div class="node" style="--c:#059669"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">media-1</div>
 <div class="kids">
 <div class="item"><div class="node" style="--c:#eab308"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">Plex</div></div>
 <div class="item"><div class="node" style="--c:#7c3aed"><img class="ico" src="icon-nfs.svg" alt="">media share</div></div>
@@ -127,24 +128,24 @@ body{margin:0}
 </div>
 <div class="card">
 <div class="sh">STORAGE <span class="cnt">4</span><span style="flex-grow: 1"></span><span class="link">＋ Mount a share</span><span class="link" style="background: #232b5c; color: #4338ca">＋ Add disk</span></div>
-<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-proxmox.svg" alt=""><span class="dk" style="--d:#059669">ROOT</span><span class="name">rootfs<div class="meta">rpool on frigg · 18 of 64 GB</div></span><span class="use"><i style="width: 28%"></i></span><span class="pen">✎</span></div>
-<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-proxmox.svg" alt=""><span class="dk" style="--d:#059669">MP0</span><span class="name">Plex metadata<div class="meta">rpool on frigg · 140 of 250 GB · grow</div></span><span class="use"><i style="width: 56%"></i></span><span class="pen">✎</span></div>
-<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-nfs.svg" alt=""><span class="dk" style="--d:#7c3aed">NFS</span><span class="name">media → /mnt/media<div class="meta">share from willow · mounted inside njord by the proxmox plugin · read-only · healthy</div><div class="meta" style="font-size: 11.5px">routes: willow LAN → willow 10GbE (failover)</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-proxmox.svg" alt=""><span class="dk" style="--d:#059669">ROOT</span><span class="name">rootfs<div class="meta">rpool on node-1 · 18 of 64 GB</div></span><span class="use"><i style="width: 28%"></i></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-proxmox.svg" alt=""><span class="dk" style="--d:#059669">MP0</span><span class="name">Plex metadata<div class="meta">rpool on node-1 · 140 of 250 GB · grow</div></span><span class="use"><i style="width: 56%"></i></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-nfs.svg" alt=""><span class="dk" style="--d:#7c3aed">NFS</span><span class="name">media → /mnt/media<div class="meta">share from nas-1 · mounted inside media-1 by the proxmox plugin · read-only · healthy</div><div class="meta" style="font-size: 11.5px">routes: nas-1 LAN → nas-1 10GbE (failover)</div></span><span class="pen">✎</span></div>
 <div class="row" style="padding: 8px 10px; align-items: flex-start"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">plex-metadata bucket<div class="meta">backup target only, not mounted</div></span><span class="pen">✎</span></div>
 <div style="margin-top: 6px; border-radius: 16px; padding: 16px; background: #221a4a; box-shadow: inset 0 0 0 1.5px #c4b5fd; display: flex; flex-direction: column; gap: 12px">
 <div style="font-size: 15px; font-weight: 800; color: #5b21b6">Mount a share</div>
 <div style="font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #6d28d9">1 · SHARE</div>
 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px">
-<div class="row" style="background: #141a3a; box-shadow: 0 0 0 2px #7c3aed"><img class="ico" src="icon-smb.svg" alt=""><span class="name">backups<div class="meta">SMB · maple</div></span>✓</div>
-<div class="row" style="background: #141a3a"><img class="ico" src="icon-nfs.svg" alt=""><span class="name">media<div class="meta">NFS · willow · already here</div></span></div>
-<div class="row" style="background: #141a3a"><img class="ico" src="icon-s3.svg" alt=""><span class="name">photos-archive<div class="meta">S3 · willow</div></span></div>
+<div class="row" style="background: #141a3a; box-shadow: 0 0 0 2px #7c3aed"><img class="ico" src="icon-smb.svg" alt=""><span class="name">backups<div class="meta">SMB · nas-2</div></span>✓</div>
+<div class="row" style="background: #141a3a"><img class="ico" src="icon-nfs.svg" alt=""><span class="name">media<div class="meta">NFS · nas-1 · already here</div></span></div>
+<div class="row" style="background: #141a3a"><img class="ico" src="icon-s3.svg" alt=""><span class="name">photos-archive<div class="meta">S3 · nas-1</div></span></div>
 <div class="row" style="background: #141a3a; color: #6d28d9">＋ New share<div class="meta" style="margin-left: 6px">NFS · SMB · S3</div></div>
 </div>
 <div style="font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #6d28d9">2 · WHERE TO MOUNT IT</div>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<div class="row" style="background: #141a3a; box-shadow: 0 0 0 2px #7c3aed"><img class="ico" src="icon-plex.svg" alt=""><span class="name">Inside njord<div class="meta">proxmox plugin adds it to the LXC; follows the guest's lifecycle</div></span>●</div>
-<div class="row" style="background: #141a3a"><img class="ico" src="icon-proxmox.svg" alt=""><span class="name">On frigg (host)<div class="meta">host mount; guests can then be given a bind mount</div></span>○</div>
-<div class="row" style="background: #141a3a"><img class="ico" src="icon-docker.svg" alt=""><span class="name">Into a container<div class="meta">as a docker volume on a guest like baldur</div></span>○</div>
+<div class="row" style="background: #141a3a; box-shadow: 0 0 0 2px #7c3aed"><img class="ico" src="icon-plex.svg" alt=""><span class="name">Inside media-1<div class="meta">proxmox plugin adds it to the LXC; follows the guest's lifecycle</div></span>●</div>
+<div class="row" style="background: #141a3a"><img class="ico" src="icon-proxmox.svg" alt=""><span class="name">On node-1 (host)<div class="meta">host mount; guests can then be given a bind mount</div></span>○</div>
+<div class="row" style="background: #141a3a"><img class="ico" src="icon-docker.svg" alt=""><span class="name">Into a container<div class="meta">as a docker volume on a guest like docker-1</div></span>○</div>
 </div>
 <div style="font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #6d28d9">3 · OPTIONS</div>
 <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px">
@@ -152,7 +153,7 @@ body{margin:0}
 <div class="row" style="background: #141a3a">Read-only <span style="margin-left: auto; width: 34px; height: 20px; border-radius: 10px; background: #cbd5e1"></span></div>
 <div class="row" style="background: #141a3a">Remount <b style="margin-left: auto">auto ▾</b></div>
 </div>
-<div style="font-size: 12.5px; font-weight: 600; color: #6d28d9; background: #ede9fe; border-radius: 10px; padding: 8px 12px">orca will: add a mount for share <b>backups</b> on frigg, applied inside guest 104 at /mnt/backups. Same flow on any system and any level.</div>
+<div style="font-size: 12.5px; font-weight: 600; color: #6d28d9; background: #ede9fe; border-radius: 10px; padding: 8px 12px">orca will: add a mount for share <b>backups</b> on node-1, applied inside guest 104 at /mnt/backups. Same flow on any system and any level.</div>
 <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 8px"><span class="btn" style="background: #141a3a; color: #5b21b6">Preview changes</span><span class="btn" style="background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; box-shadow: 0 4px 12px rgba(124,58,237,.35)">Mount</span></div>
 </div>
 </div>
@@ -160,7 +161,7 @@ body{margin:0}
 <div style="display: flex; flex-direction: column; gap: 20px">
 <div class="card">
 <div class="sh">REACHABLE AT <span class="cnt">5</span><span style="flex-grow: 1"></span><span class="link">＋ Add route</span></div>
-<div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">1</span><span class="dk" style="--d:#0891b2; width: auto; padding: 3px 8px">LAN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://10.0.0.104:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v4 · learned from <img class="ico" src="icon-proxmox.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> proxmox</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>2 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">2</span><span class="dk" style="--d:#7c3aed; width: auto; padding: 3px 8px">FQDN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://plex.home<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-caddy.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> caddy route + <img class="ico" src="icon-adguard.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> adguard DNS</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>4 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">3</span><span class="dk" style="--d:#2563eb; width: auto; padding: 3px 8px">TAILSCALE</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://100.64.0.14:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">Tailscale v4 · for away from home</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>31 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">4</span><span class="dk" style="--d:#0e7490; width: auto; padding: 3px 8px">LAN v6</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://[fd00::104]:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v6 · learned from mdns</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>3 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">5</span><span class="dk" style="--d:#ea580c; width: auto; padding: 3px 8px">PUBLIC</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://plex.example.net:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-opnsense.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> opnsense port forward · Plex remote access</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #f59e0b"><span style="width: 8px; height: 8px; border-radius: 4px; background: #f59e0b"></span>reachable</span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">1</span><span class="dk" style="--d:#0891b2; width: auto; padding: 3px 8px">LAN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://192.0.2.104:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v4 · learned from <img class="ico" src="icon-proxmox.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> proxmox</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>2 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">2</span><span class="dk" style="--d:#7c3aed; width: auto; padding: 3px 8px">FQDN</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://plex.example.internal<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-caddy.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> caddy route + <img class="ico" src="icon-adguard.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> adguard DNS</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>4 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">3</span><span class="dk" style="--d:#2563eb; width: auto; padding: 3px 8px">TAILSCALE</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://198.51.100.14:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">Tailscale v4 · for away from home</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>31 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">4</span><span class="dk" style="--d:#0e7490; width: auto; padding: 3px 8px">LAN v6</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">http://[2001:db8::104]:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">LAN v6 · learned from mdns</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #10b981"><span style="width: 8px; height: 8px; border-radius: 4px; background: #10b981"></span>3 ms</span><span class="pen">✎</span></div><div class="row" style="padding: 8px 10px; align-items: flex-start"><span class="meta" style="width: 14px; font-weight: 800">5</span><span class="dk" style="--d:#ea580c; width: auto; padding: 3px 8px">PUBLIC</span><span class="name" style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px">https://plex.example.net:32400<div class="meta" style="font-family: Inter, system-ui, sans-serif">registered: <img class="ico" src="icon-opnsense.svg" alt="" style="width: 16px; height: 16px; vertical-align: -3px"> opnsense port forward · Plex remote access</div></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #f59e0b"><span style="width: 8px; height: 8px; border-radius: 4px; background: #f59e0b"></span>reachable</span><span class="pen">✎</span></div>
 <div class="meta" style="font-size: 12px">Tried in order; drag to reorder. A route set to <b>register</b> is created for real: an FQDN becomes a caddy route + adguard record, a public route an opnsense port forward. Turn one off to skip it without deleting.</div>
 </div>
 <div class="card">
@@ -177,12 +178,12 @@ body{margin:0}
 </div>
 <div class="card">
 <div class="sh">BACKUP TARGETS <span class="cnt">2</span><span style="flex-grow: 1"></span><span class="link">＋ Add target</span></div>
-<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-pbs.svg" alt=""><span class="dk" style="--d:#d97706">PBS</span><span class="name">willow PBS<div class="meta">inherited from frigg · daily 03:00 · keep 7</div></span><span class="pen">✎</span></div>
-<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">plex-metadata bucket<div class="meta">njord only · every 6h · keep 20</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-pbs.svg" alt=""><span class="dk" style="--d:#d97706">PBS</span><span class="name">nas-1 PBS<div class="meta">inherited from node-1 · daily 03:00 · keep 7</div></span><span class="pen">✎</span></div>
+<div class="row" style="padding: 8px 10px"><img class="ico" src="icon-s3.svg" alt=""><span class="dk" style="--d:#ea580c">S3</span><span class="name">plex-metadata bucket<div class="meta">media-1 only · every 6h · keep 20</div></span><span class="pen">✎</span></div>
 <div class="sh" style="margin-top: 6px">RECENT BACKUPS</div>
 <div class="row"><span class="name">today 12:00 · S3</span><span class="meta">✓ verified · 1.1 GB</span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #d1fae5; color: #065f46">Restore…</span></div>
-<div class="row"><span class="name">today 03:00 · willow PBS</span><span class="meta">✓ verified · 3.2 GB</span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #d1fae5; color: #065f46">Restore…</span></div>
-<div class="row"><span class="name">yesterday 03:00 · willow PBS</span><span class="meta">✓ verified · 3.2 GB</span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #d1fae5; color: #065f46">Restore…</span></div>
+<div class="row"><span class="name">today 03:00 · nas-1 PBS</span><span class="meta">✓ verified · 3.2 GB</span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #d1fae5; color: #065f46">Restore…</span></div>
+<div class="row"><span class="name">yesterday 03:00 · nas-1 PBS</span><span class="meta">✓ verified · 3.2 GB</span><span class="btn" style="padding: 6px 12px; font-size: 13px; background: #d1fae5; color: #065f46">Restore…</span></div>
 </div>
 </div>
 </div>

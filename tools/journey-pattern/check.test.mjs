@@ -19,7 +19,6 @@ import {
   storyGaps,
   storySurfaceProblems,
 } from './check.mjs';
-import { renderWireframe } from './wireframe.mjs';
 
 const cleanup = [];
 after(() => {
@@ -53,8 +52,6 @@ Scope: ${tier} · decided · Every client starts here.
 const allFiles = (story, steps, { themes = manifest.themes, viewports = manifest.viewports } = {}) =>
   new Set(
     steps.flatMap(step => [
-      `docs/wireframes/${story}/${step}.txt`,
-      `docs/wireframes/${story}/${step}.svg`,
       `docs/journeys/${story}/implementation/${step}.light.phone.json`,
       ...themes.flatMap(theme => [
         `docs/journeys/${story}/design/_story.${theme}.phone.png`,
@@ -71,7 +68,6 @@ const gapsOf = (files, overrides = {}) =>
     manifest,
     exists: file => files.has(file),
     readJson: () => [{ role: 'button', text: 'Sign in' }],
-    gates: { wireframes: 'fail' },
     content: { must: { empty: ['Sign in'] } },
     ...overrides,
   });
@@ -210,16 +206,6 @@ it('uses a step design before the _story fallback, per theme', () => {
   assert.deepEqual(gapsOf(files).errors, []);
 });
 
-it('warns on a missing wireframe until the wireframes gate fails it for mvp', () => {
-  const files = allFiles('accounts/sign-in', ['empty']);
-  files.delete('docs/wireframes/accounts/sign-in/empty.txt');
-  assert.deepEqual(gapsOf(files, { gates: {} }), {
-    errors: [],
-    warnings: ['accounts/sign-in: empty: no wireframe'],
-  });
-  assert.deepEqual(gapsOf(files).errors, ['accounts/sign-in: empty: no wireframe']);
-});
-
 it('fails missing required content in the content variant, read from contentTheme', () => {
   const files = allFiles('accounts/sign-in', ['empty']);
   const read = [];
@@ -348,15 +334,6 @@ it('ignores prerelease tags when finding the previous release', () => {
   assert.equal(previousReleaseTag(tagged(['v0.0.1', 'v0.0.2-rc.1', 'v0.0.3-rc.2'])), 'v0.0.1');
 });
 
-it('applies the wireframe gate to mvp only', () => {
-  const files = allFiles('accounts/sign-in', ['empty']);
-  files.delete('docs/wireframes/accounts/sign-in/empty.txt');
-  assert.deepEqual(gapsOf(files, { tier: 'post-mvp' }), {
-    errors: [],
-    warnings: ['accounts/sign-in: empty: no wireframe'],
-  });
-});
-
 it('fails a done story missing its content structure at every tier', () => {
   const files = allFiles('accounts/sign-in', ['empty']);
   files.delete('docs/journeys/accounts/sign-in/implementation/empty.light.phone.json');
@@ -380,26 +357,12 @@ function inputsAndRepo({ tier = 'mvp', platforms, steps = { 'accounts/sign-in': 
   const repo = dir();
   inputs.put('docs/stories/accounts/sign-in.md', storyText(tier, platforms));
   inputs.put('journeys/steps.json', JSON.stringify(steps));
-  inputs.put('journeys/gates.json', JSON.stringify({ wireframes: 'fail' }));
   repo.put('docs/journeys/platform.json', JSON.stringify(manifest));
-  for (const file of allFiles('accounts/sign-in', ['empty']))
-    if (file.startsWith('docs/wireframes/'))
-      inputs.put(file, file.endsWith('.svg') ? renderWireframe('+--+\n') : '+--+\n');
-    else repo.put(file, file.endsWith('.json') ? '[]' : '');
+  for (const file of allFiles('accounts/sign-in', ['empty'])) repo.put(file, file.endsWith('.json') ? '[]' : '');
   return { inputs, repo };
 }
 
 const errorsOf = ({ inputs, repo }) => check({ inputs: inputs.root, repo: repo.root }).errors;
-
-it('reads wireframes from the inputs, not the platform repo', () => {
-  assert.deepEqual(errorsOf(inputsAndRepo()), []);
-  const moved = inputsAndRepo();
-  for (const file of ['empty.txt', 'empty.svg']) {
-    rmSync(path.join(moved.inputs.root, 'docs/wireframes/accounts/sign-in', file));
-    moved.repo.put(`docs/wireframes/accounts/sign-in/${file}`, '');
-  }
-  assert.deepEqual(errorsOf(moved), ['accounts/sign-in: empty: no wireframe']);
-});
 
 it('skips stories that do not name the platform', () => {
   const fixture = inputsAndRepo({ platforms: 'iOS, Android' });
@@ -470,26 +433,4 @@ it('fails a registered step with no story-surface mapping, and a mapping with no
     'accounts/sign-in: signed-in has no mapping in tools/parity/surfaces.json',
     'accounts/sign-in: gone is mapped in tools/parity/surfaces.json but not in journeys/steps.json',
   ]);
-});
-
-it('fails a stale generated SVG at every tier, whatever the wireframes gate says', () => {
-  const files = allFiles('accounts/sign-in', ['empty']);
-  for (const tier of ['mvp', 'later'])
-    assert.deepEqual(gapsOf(files, { tier, gates: {}, wireframe: () => 'stale' }).errors, [
-      'accounts/sign-in: empty: stale generated SVG',
-    ]);
-});
-
-it('reads a stale or missing SVG beside a wireframe source as stale generated SVG', () => {
-  const fixture = inputsAndRepo({ tier: 'later' });
-  const dir = path.join(fixture.inputs.root, 'docs/wireframes/accounts/sign-in');
-  writeFileSync(path.join(dir, 'empty.txt'), '+----+\n');
-  assert.deepEqual(errorsOf(fixture), ['accounts/sign-in: empty: stale generated SVG']);
-  rmSync(path.join(dir, 'empty.svg'));
-  assert.deepEqual(errorsOf(fixture), ['accounts/sign-in: empty: stale generated SVG']);
-  rmSync(path.join(dir, 'empty.txt'));
-  assert.deepEqual(check({ inputs: fixture.inputs.root, repo: fixture.repo.root }), {
-    errors: [],
-    warnings: ['accounts/sign-in: empty: no wireframe'],
-  });
 });

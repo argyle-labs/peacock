@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, systems are joine
 
 Scope: mvp · decided · Installed plugins per system with version, state and updates; installing is post-mvp.
 
-Design: [Plugins](../../design/boards/Plugins.dc.html#see-plugins)
+Design: [SystemDetail](../../design/boards/SystemDetail.dc.html#see-plugins)
 
 ## Acceptance criteria
 
