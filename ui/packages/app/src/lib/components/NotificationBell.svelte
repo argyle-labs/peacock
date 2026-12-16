@@ -1,5 +1,9 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { fade, fly } from 'svelte/transition';
+  import { afterNavigate } from '$app/navigation';
+  import { closeOverlays, overlayGeneration } from '$lib/stores/overlays.svelte';
+  import { motionMs } from '$lib/utils/motion';
   import { Icon, Tooltip } from '@peacock/ui-kit';
   import {
     actionComplete,
@@ -134,7 +138,27 @@
     else void show();
   }
 
+  let seenGeneration = overlayGeneration();
+  $effect(() => {
+    const now = overlayGeneration();
+    if (now === seenGeneration) return;
+    seenGeneration = now;
+    open = false;
+    detail = null;
+  });
+
+  afterNavigate(() => {
+    open = false;
+    detail = null;
+  });
+
+  function phone(): boolean {
+    return matchMedia('(max-width: 767px)').matches;
+  }
+
   async function show() {
+    closeOverlays();
+    seenGeneration = overlayGeneration();
     detail = null;
     open = true;
     void load();
@@ -217,8 +241,14 @@
   </Tooltip>
 
   {#if open}
-    <div class="scrim" role="presentation" onclick={hide}></div>
     <div
+      class="scrim"
+      role="presentation"
+      transition:fade={{ duration: motionMs(150) }}
+      onclick={hide}
+    ></div>
+    <div
+      transition:fly={{ y: phone() ? 32 : -8, duration: motionMs(200) }}
       bind:this={panel}
       class="panel"
       role="dialog"
@@ -473,5 +503,18 @@
   .dismiss:hover {
     background: var(--color-surface-2);
     color: var(--color-text);
+  }
+  @media (max-width: 767px) {
+    .scrim {
+      bottom: var(--tabbar-height);
+    }
+    .panel {
+      top: auto;
+      right: var(--space-3);
+      bottom: calc(var(--tabbar-height) + var(--space-2));
+      left: var(--space-3);
+      width: auto;
+      max-height: calc(100vh - var(--nav-height) - var(--tabbar-height) - var(--space-4));
+    }
   }
 </style>

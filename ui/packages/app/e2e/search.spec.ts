@@ -37,11 +37,13 @@ test.describe('Search', () => {
     await expect(searchInput(page)).toHaveValue('a/b');
   });
 
-  test('on a phone search is an icon in the top bar', async ({ page }) => {
+  test('on a phone search is a bar at the bottom', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const button = page.getByRole('banner').getByRole('button', { name: 'Search', exact: true });
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Search', exact: true })).toBeHidden();
+    const button = page.getByRole('button', { name: 'Search', exact: true });
     await expect(button).toBeVisible();
-    await expect(button.getByText('Search')).toBeHidden();
+    const box = await button.boundingBox();
+    expect(box?.y).toBeGreaterThan(844 - 140);
     await button.click();
     await expect(searchInput(page)).toBeFocused();
   });

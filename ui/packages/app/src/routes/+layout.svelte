@@ -4,6 +4,8 @@
   import { startOrcaDesign } from '$lib/design/orcaSource.svelte';
   import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
+  import { fly } from 'svelte/transition';
+  import { motionMs } from '$lib/utils/motion';
   import { resolve } from '$app/paths';
   import { serverHealth } from '$lib/stores/serverHealth';
   import { sessionSnapshot, refreshSession } from '$lib/stores/session.svelte';
@@ -90,7 +92,11 @@
       <ServerHealthBanner />
       <main class="content">
         {#if session.kind !== 'loading' && !blocked}
-          {@render children()}
+          {#key page.url.pathname}
+            <div class="page-in" in:fly={{ y: 8, duration: motionMs(180) }}>
+              {@render children()}
+            </div>
+          {/key}
         {:else if blocked && user}
           <section class="unavailable">
             <h1>Not available</h1>

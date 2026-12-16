@@ -1,5 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { fade, fly } from 'svelte/transition';
+  import { motionMs } from '$lib/utils/motion';
   import { resolve } from '$app/paths';
   import type { Pathname } from '$app/types';
   import { Icon, Tooltip } from '@peacock/ui-kit';
@@ -27,6 +29,7 @@
   let result = $state('');
   let failed = $state(false);
   const actions = $derived(actionsFor(item));
+  const phone = matchMedia('(max-width: 767px)').matches;
   const external = $derived(item.link !== null && /^https?:\/\//.test(item.link));
   const status = $derived(statusOf(item.severity));
   const NOT_YET = 'orca does not provide this yet';
@@ -99,8 +102,14 @@
 
 <svelte:window onkeydown={closeOnEscape} />
 
-<div class="scrim" role="presentation" onclick={onclose}></div>
 <div
+  class="scrim"
+  role="presentation"
+  transition:fade={{ duration: motionMs(150) }}
+  onclick={onclose}
+></div>
+<div
+  transition:fly={phone ? { y: 48, duration: motionMs(220) } : { x: 48, duration: motionMs(220) }}
   bind:this={panel}
   class="detail"
   role="dialog"
@@ -380,9 +389,15 @@
     opacity: var(--opacity-disabled);
   }
   @media (max-width: 767px) {
-    .detail {
+    .scrim {
       bottom: var(--tabbar-height);
+    }
+    .detail {
+      top: auto;
+      bottom: var(--tabbar-height);
+      max-height: calc(100vh - var(--nav-height) - var(--tabbar-height));
       border-left: 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
   }
 </style>

@@ -16,6 +16,7 @@
 
 <header class="topbar">
   {#if user}
+    <div class="top-search">
     <Tooltip text="Search (/ or Ctrl K)">
       <button type="button" class="search" aria-label="Search" onclick={() => paletteLoader.open()}>
         <SearchIcon size={16} />
@@ -23,6 +24,7 @@
         <kbd>/ or Ctrl K</kbd>
       </button>
     </Tooltip>
+    </div>
   {/if}
   <div class="actions">
     {#if user}<NotificationBell {admin} />{/if}
@@ -85,15 +87,7 @@
     .topbar {
       padding: 0 var(--space-3);
     }
-    .search {
-      justify-content: center;
-      width: 36px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-    }
-    .search-text,
-    kbd {
+    .top-search {
       display: none;
     }
   }

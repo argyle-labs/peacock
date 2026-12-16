@@ -50,13 +50,16 @@ test.describe('App shell', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-look', /.*/);
   });
 
-  test('a phone member gets three tabs and no More', async ({ page }) => {
+  test('a phone member gets Home and Media, with Requests in the menu', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await mockOrca(page, { user: member });
     await page.goto('/');
     const tabs = page.getByRole('navigation', { name: 'Tabs' });
-    await expect(tabs.getByRole('link')).toHaveText(EVERYONE);
-    await expect(tabs.getByRole('button', { name: 'More' })).toHaveCount(0);
+    await expect(tabs.getByRole('link')).toHaveText(['Home', 'Media']);
+    await tabs.getByRole('button', { name: 'More' }).click();
+    await expect(page.getByRole('navigation', { name: 'More' }).getByRole('link')).toHaveText([
+      'Requests',
+    ]);
     await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeHidden();
   });
 
@@ -65,10 +68,10 @@ test.describe('App shell', () => {
     await mockOrca(page, { user: { ...operator, role: 'super-admin' } });
     await page.goto('/');
     const tabs = page.getByRole('navigation', { name: 'Tabs' });
-    await expect(tabs.getByRole('link')).toHaveText(['Home', 'Media', 'Requests', 'Dashboard']);
+    await expect(tabs.getByRole('link')).toHaveText(['Home', 'Media', 'Dashboard']);
     await tabs.getByRole('button', { name: 'More' }).click();
     const more = page.getByRole('navigation', { name: 'More' });
-    await expect(more.getByRole('link')).toHaveText(['Topology', 'Network', 'Systems']);
+    await expect(more.getByRole('link')).toHaveText(['Requests', 'Topology', 'Network', 'Systems']);
     await more.getByRole('link', { name: 'Topology' }).click();
     await expect(page).toHaveURL(/\/topology$/);
     await expect(more).toHaveCount(0);
@@ -87,7 +90,6 @@ test.describe('App shell', () => {
     await mockOrca(page, { user: operator });
     await page.goto('/');
     for (const [name, tip] of [
-      ['Search', 'Search (/ or Ctrl K)'],
       ['Notifications', 'Notifications'],
       ['Privacy', 'Privacy off'],
       ['Theme: System', 'Theme: System'],
@@ -227,7 +229,12 @@ test.describe('App shell', () => {
     await mockOrca(page, { user: operator });
     await page.goto('/');
     await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('banner').getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+    await expect(page.getByRole('banner')).toBeVisible();
+    const box = await page.getByRole('banner').boundingBox();
+    const hit = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x ?? 0, y ?? 0)?.closest('header') !== null,
+      [(box?.width ?? 0) / 2, (box?.height ?? 0) / 2],
+    );
+    expect(hit).toBe(true);
   });
 });

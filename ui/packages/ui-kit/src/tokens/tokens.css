@@ -180,6 +180,12 @@
   --gradient-primary: linear-gradient(135deg, #4f46e5, #0891b2);
 }
 
+@media (max-width: 767px) {
+  :root {
+    --tabbar-height: 124px;
+  }
+}
+
 /* ── Suppress transitions during the very first paint ──────────────────── */
 /* `.no-transitions` is added to <html> by the inline script in app.html
    and removed by the root layout after mount. This prevents the

@@ -37,13 +37,15 @@ describe('nav', () => {
     expect(home && isCurrent(home, '/media')).toBe(false);
   });
 
-  it('keeps five or fewer items as tabs', () => {
-    expect(splitTabs(navItems('member'))).toEqual({ tabs: navItems('member'), more: [] });
+  it('gives a member Home and Media as tabs with Requests in the menu', () => {
+    const { tabs, more } = splitTabs(navItems('member'));
+    expect(tabs.map(i => i.label)).toEqual(['Home', 'Media']);
+    expect(more.map(i => i.label)).toEqual(['Requests']);
   });
 
-  it('folds the overflow behind More when there are more than five', () => {
+  it('adds Dashboard to an admin tab bar and moves the rest to the menu', () => {
     const { tabs, more } = splitTabs(navItems('admin'));
-    expect(tabs.map(i => i.label)).toEqual(['Home', 'Media', 'Requests', 'Dashboard']);
-    expect(more.map(i => i.label)).toEqual(['Topology', 'Network', 'Systems']);
+    expect(tabs.map(i => i.label)).toEqual(['Home', 'Media', 'Dashboard']);
+    expect(more.map(i => i.label)).toEqual(['Requests', 'Topology', 'Network', 'Systems']);
   });
 });

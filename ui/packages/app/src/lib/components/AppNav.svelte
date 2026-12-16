@@ -1,10 +1,14 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { tick } from 'svelte';
-  import { Tooltip } from '@peacock/ui-kit';
+  import { fade, fly } from 'svelte/transition';
+  import { SearchIcon, Tooltip } from '@peacock/ui-kit';
   import type { MeOk } from '$lib/client/types.gen';
   import { isCurrent, navItems, splitTabs, type NavItem } from '$lib/nav';
   import { isSidebarCollapsed, setSidebarCollapsed } from '$lib/stores/sidebar.svelte';
+  import { closeOverlays, overlayGeneration } from '$lib/stores/overlays.svelte';
+  import { paletteLoader } from '$lib/stores/paletteLoader.svelte';
+  import { motionMs } from '$lib/utils/motion';
   import NavIcon from '$lib/components/NavIcon.svelte';
 
   interface Props {
@@ -38,6 +42,24 @@
     if (moreOpen && pathname !== openedAt) moreOpen = false;
   });
 
+  let seenGeneration = overlayGeneration();
+  $effect(() => {
+    const now = overlayGeneration();
+    if (now !== seenGeneration) {
+      seenGeneration = now;
+      moreOpen = false;
+    }
+  });
+
+  function switchTab() {
+    closeOverlays();
+  }
+
+  function openSearch() {
+    closeOverlays();
+    void paletteLoader.open();
+  }
+
   function moreLinks(): HTMLElement[] {
     return moreSheet ? [...moreSheet.querySelectorAll<HTMLElement>('a')] : [];
   }
@@ -51,7 +73,11 @@
 
   function toggleMore() {
     if (moreOpen) closeMore();
-    else void openMore();
+    else {
+      closeOverlays();
+      seenGeneration = overlayGeneration();
+      void openMore();
+    }
   }
 
   function closeMore() {
@@ -115,8 +141,14 @@
 </aside>
 
 {#if moreOpen}
-  <div class="more-scrim" role="presentation" onclick={() => (moreOpen = false)}></div>
   <div
+    class="more-scrim"
+    role="presentation"
+    transition:fade={{ duration: motionMs(150) }}
+    onclick={() => (moreOpen = false)}
+  ></div>
+  <div
+    transition:fly={{ y: 24, duration: motionMs(200) }}
     bind:this={moreSheet}
     id="more-sheet"
     class="more-sheet"
@@ -139,12 +171,18 @@
     </nav>
   </div>
 {/if}
+<div class="dock">
+<button type="button" class="dock-search" aria-label="Search" onclick={openSearch}>
+  <SearchIcon size={16} />
+  <span>Search</span>
+</button>
 <nav class="tabbar" aria-label="Tabs">
   {#each tabbar.tabs as item (item.href)}
     <a
       class="tab"
       href={resolve(item.href)}
       aria-current={isCurrent(item, pathname) ? 'page' : undefined}
+      onclick={switchTab}
     >
       <NavIcon d={item.icon} size={22} />
       {item.label}
@@ -165,6 +203,7 @@
     </button>
   {/if}
 </nav>
+</div>
 
 <style>
   .sidebar {
@@ -245,7 +284,7 @@
     background: var(--color-accent-soft);
     color: var(--color-text);
   }
-  .tabbar,
+  .dock,
   .more-sheet,
   .more-scrim {
     display: none;
@@ -261,17 +300,35 @@
     .sidebar {
       display: none;
     }
-    .tabbar {
+    .dock {
       position: fixed;
       inset: auto 0 0 0;
       z-index: var(--z-nav);
       display: flex;
-      justify-content: space-around;
+      flex-direction: column;
       height: var(--tabbar-height);
-      padding: var(--space-2) var(--space-2) 0;
-      background: var(--nav-bg);
-      backdrop-filter: blur(8px);
+      padding: var(--space-2) var(--space-3) 0;
+      background: var(--color-bg);
       box-shadow: 0 -1px 0 var(--color-border);
+    }
+    .dock-search {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      height: 40px;
+      padding: 0 var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      background: var(--color-surface);
+      color: var(--color-text-dim);
+      font: inherit;
+      font-size: var(--text-sm);
+    }
+    .tabbar {
+      display: flex;
+      flex: 1;
+      justify-content: space-around;
+      padding-top: var(--space-2);
     }
     .tab {
       display: flex;

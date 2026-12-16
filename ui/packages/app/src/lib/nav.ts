@@ -43,7 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-export const TABBAR_SLOTS = 5;
+const PRIMARY_TABS = new Set<NavHref>(['/', '/media', '/dashboard']);
 
 const ADMIN_ROLES = new Set(['admin', 'super-admin']);
 
@@ -66,6 +66,8 @@ export function isAdminPath(pathname: string): boolean {
 }
 
 export function splitTabs(items: NavItem[]): { tabs: NavItem[]; more: NavItem[] } {
-  if (items.length <= TABBAR_SLOTS) return { tabs: items, more: [] };
-  return { tabs: items.slice(0, TABBAR_SLOTS - 1), more: items.slice(TABBAR_SLOTS - 1) };
+  return {
+    tabs: items.filter(i => PRIMARY_TABS.has(i.href)),
+    more: items.filter(i => !PRIMARY_TABS.has(i.href)),
+  };
 }
