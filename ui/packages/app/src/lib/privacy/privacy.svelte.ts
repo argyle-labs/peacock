@@ -82,6 +82,7 @@ export function setPrivacy(
   if (!on) {
     masker.reset();
     primed = null;
+    primedLists.clear();
   }
   reload();
 }
@@ -123,29 +124,82 @@ export async function guardRequest(request: Request): Promise<Request> {
   return withDryRun(request);
 }
 
+const PRIME_TIMEOUT_MS = 10_000;
+const PRIME_BODIES = [{ instances: true }, { snapshot: true }];
+
 let primed: Promise<void> | null = null;
+const primedLists = new Map<string, string>();
+
+function bodyKey(text: string): string {
+  try {
+    return JSON.stringify(JSON.parse(text));
+  } catch {
+    return text;
+  }
+}
+
+async function fetchPrimed(inner: typeof fetch, origin: string, body: object): Promise<void> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => {
+    abort.abort();
+  }, PRIME_TIMEOUT_MS);
+  const response = await Promise.race([
+    inner(new URL(SYSTEM_LIST, new URL(origin, location.href)).href, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'same-origin',
+      signal: abort.signal,
+    }),
+    new Promise<never>((_, reject) => {
+      abort.signal.addEventListener('abort', () => {
+        reject(new PrivacyModeError('unmaskable'));
+      });
+    }),
+  ]).finally(() => {
+    clearTimeout(timer);
+  });
+  if (!response.ok) throw new PrivacyModeError('unmaskable');
+  const text = await response.text();
+  maskJson(JSON.parse(text) as unknown, SYSTEM_LIST);
+  primedLists.set(bodyKey(JSON.stringify(body)), text);
+}
 
 function primeInventory(inner: typeof fetch, origin: string): Promise<void> {
-  primed ??= Promise.allSettled(
-    [{ instances: true }, { snapshot: true }].map(async body => {
-      const response = await inner(new URL(SYSTEM_LIST, new URL(origin, location.href)).href, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-        credentials: 'same-origin',
-      });
-      if (response.ok) maskJson(await response.json(), SYSTEM_LIST);
-    }),
-  ).then(() => undefined);
+  primed ??= Promise.all(PRIME_BODIES.map(body => fetchPrimed(inner, origin, body))).then(
+    () => undefined,
+    () => {
+      primed = null;
+      primedLists.clear();
+      throw new PrivacyModeError('unmaskable');
+    },
+  );
   return primed;
+}
+
+async function requestBody(input: RequestInfo | URL, init?: RequestInit): Promise<string> {
+  if (typeof init?.body === 'string') return init.body;
+  return input instanceof Request ? input.clone().text() : '';
 }
 
 export function privacyFetch(inner: typeof fetch): typeof fetch {
   return async (input, init) => {
     const url = input instanceof Request ? input.url : String(input);
     const path = pathOf(url);
-    if (enabled && path.startsWith('/api/v1/') && path !== SYSTEM_LIST)
-      await primeInventory(inner, url);
+    if (!enabled || !path.startsWith('/api/v1/'))
+      return maskResponse(await inner(input, init), url);
+    await primeInventory(inner, url);
+    if (path === SYSTEM_LIST) {
+      const key = bodyKey(await requestBody(input, init));
+      const cached = primedLists.get(key);
+      if (cached !== undefined) {
+        primedLists.delete(key);
+        return maskResponse(
+          new Response(cached, { headers: { 'content-type': 'application/json' } }),
+          url,
+        );
+      }
+    }
     return maskResponse(await inner(input, init), url);
   };
 }

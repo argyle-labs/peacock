@@ -303,6 +303,82 @@ describe('privacy mode', () => {
     expect(displayText('could not reach guest-web')).not.toContain('guest-web');
   });
 
+  describe('priming the inventory', () => {
+    const list = () => json({ members: [{ id: 'a', label: 'alphahost', peer_id: 'p' }] });
+    const note = () => json({ notifications: [{ title: 'alphahost is down' }] });
+    const pathOfCall = (input: RequestInfo | URL) =>
+      new URL(input instanceof Request ? input.url : String(input), 'http://localhost').pathname;
+
+    it.each([
+      ['rejected', () => Promise.reject(new TypeError('Failed to fetch'))],
+      ['not ok', () => Promise.resolve(new Response('nope', { status: 503 }))],
+    ])('refuses to show anything when priming is %s, then retries', async (_, failing) => {
+      const { privacyFetch, PrivacyModeError } = await privacyOn();
+      let fail = true;
+      const inner = vi.fn((input: RequestInfo | URL) => {
+        if (pathOfCall(input) === '/api/v1/system.list')
+          return fail ? failing() : Promise.resolve(list());
+        return Promise.resolve(note());
+      });
+      const fetcher = privacyFetch(inner);
+      await expect(fetcher('/api/v1/notify.list', { method: 'POST' })).rejects.toBeInstanceOf(
+        PrivacyModeError,
+      );
+      fail = false;
+      const text = await (await fetcher('/api/v1/notify.list', { method: 'POST' })).text();
+      expect(text).not.toContain('alphahost');
+    });
+
+    it('gives up on a hung system.list and fails closed', async () => {
+      vi.useFakeTimers();
+      try {
+        const { privacyFetch } = await privacyOn();
+        const inner = vi.fn((input: RequestInfo | URL) =>
+          pathOfCall(input) === '/api/v1/system.list'
+            ? new Promise<Response>(() => undefined)
+            : Promise.resolve(note()),
+        );
+        const pending = privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
+        const outcome = expect(pending).rejects.toMatchObject({ reason: 'unmaskable' });
+        await vi.advanceTimersByTimeAsync(10_000);
+        await outcome;
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('shares the primed system.list with the first caller', async () => {
+      const { privacyFetch } = await privacyOn();
+      const inner = vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(pathOfCall(input) === '/api/v1/system.list' ? list() : note()),
+      );
+      const fetcher = privacyFetch(inner);
+      await fetcher('/api/v1/system.list', { method: 'POST', body: '{"instances":true}' });
+      await fetcher('/api/v1/system.list', { method: 'POST', body: '{"snapshot":true}' });
+      await fetcher('/api/v1/notify.list', { method: 'POST' });
+      expect(inner.mock.calls.map(([input]) => pathOfCall(input))).toEqual([
+        '/api/v1/system.list',
+        '/api/v1/system.list',
+        '/api/v1/notify.list',
+      ]);
+    });
+
+    it('primes again after privacy is turned off and back on', async () => {
+      const { privacyFetch, setPrivacy } = await privacyOn();
+      const inner = vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(pathOfCall(input) === '/api/v1/system.list' ? list() : note()),
+      );
+      const fetcher = privacyFetch(inner);
+      await fetcher('/api/v1/notify.list', { method: 'POST' });
+      setPrivacy(false, vi.fn());
+      setPrivacy(true, vi.fn());
+      await fetcher('/api/v1/notify.list', { method: 'POST' });
+      expect(
+        inner.mock.calls.filter(([input]) => pathOfCall(input) === '/api/v1/system.list'),
+      ).toHaveLength(4);
+    });
+  });
+
   it('keeps tool names and dotted identifiers readable', async () => {
     const { maskResponse, masker } = await privacyOn();
     masker.learn([]);
@@ -428,7 +504,7 @@ describe('privacy mode is read-only', () => {
       url: '/api/v1/system.list',
       body: { execute: true, dryRun: false, nested: { dry_run: false, execute: 'yes' } },
     });
-    expect(await sent[0]?.json()).toEqual({
+    expect(await sent.find(r => r instanceof Request)?.json()).toEqual({
       dryRun: true,
       nested: { dry_run: true },
     });
@@ -443,7 +519,7 @@ describe('privacy mode is read-only', () => {
       bodySerializer: null,
       headers: { 'content-type': 'text/plain' },
     });
-    expect(await sent[0]?.json()).toEqual({ dryRun: true });
+    expect(await sent.find(r => r instanceof Request)?.json()).toEqual({ dryRun: true });
   });
 
   it('allows the health probe', async () => {
@@ -460,9 +536,14 @@ describe('privacy mode is read-only', () => {
     const { privacyFetch } = await import('./privacy.svelte');
     client.setConfig({
       baseUrl: 'http://orca.example.internal',
-      fetch: privacyFetch(() =>
+      fetch: privacyFetch(input =>
         Promise.resolve(
-          streamOf(['data: {"hostname":"node-alpha","ip":"192.0.2.7"}\n\n'], 'text/event-stream'),
+          input instanceof Request
+            ? streamOf(
+                ['data: {"hostname":"node-alpha","ip":"192.0.2.7"}\n\n'],
+                'text/event-stream',
+              )
+            : json({ members: [] }),
         ),
       ),
     });
