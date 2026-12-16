@@ -46,14 +46,25 @@ async function headerOnTop(page: Page): Promise<boolean> {
 }
 
 test.describe('Phone navigation', () => {
-  test('search is a bar above the tabs and opens the palette', async ({ page }) => {
+  test('search is a bar above the tabs and its results rise from it', async ({ page }) => {
     await phone(page);
-    const search = dock(page).getByRole('button', { name: 'Search', exact: true });
+    const field = dock(page).getByRole('combobox', { name: 'Search' });
     const tabs = await page.getByRole('navigation', { name: 'Tabs' }).boundingBox();
-    const box = await search.boundingBox();
+    const box = await field.boundingBox();
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(tabs?.y ?? 0);
-    await search.click();
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+    await field.click();
+    const list = dock(page).locator('.results');
+    await expect(list).toBeVisible();
+    const r = await list.boundingBox();
+    const header = await page.getByRole('banner').boundingBox();
+    expect(r?.y).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+    expect((r?.y ?? 0) + (r?.height ?? 0)).toBeLessThanOrEqual((box?.y ?? 0) + 1);
+    expect(await headerOnTop(page)).toBe(true);
+    await page
+      .getByRole('navigation', { name: 'Tabs' })
+      .getByRole('link', { name: 'Media' })
+      .click();
+    await expect(page).toHaveURL(/\/media$/);
   });
 
   test('notifications and their detail float up above the dock', async ({ page }) => {

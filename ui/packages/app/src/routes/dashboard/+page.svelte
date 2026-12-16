@@ -58,6 +58,27 @@
   {#if data.systems.length === 0}
     <Empty text="orca hasn't reported any systems yet." />
   {:else}
+    <div class="fleet-wide">
+      <Card title="Fleet">
+        <div class="fleet">
+          {#each hosts as h (h.id)}
+            <div class="host">
+              <a href={systemHref(h.id)}><Icon name={h.icon} size={18} label="" /> {h.name}</a>
+              {#if h.status === 'Failed'}
+                <StatusBadge status={h.status} />
+              {:else if h.usage}
+                <MetricRow label="CPU" valueText={`${String(h.usage.cpu)}%`} pct={h.usage.cpu} />
+                <MetricRow label="Mem" valueText={`${String(h.usage.mem)}%`} pct={h.usage.mem} />
+                <MetricRow label="Disk" valueText={`${String(h.usage.disk)}%`} pct={h.usage.disk} />
+              {:else}
+                <span class="dim">No usage reported</span>
+              {/if}
+            </div>
+          {/each}
+        </div>
+      </Card>
+    </div>
+
     <div class="cols">
       <Card title="Manage">
         <ul class="manage">
@@ -94,25 +115,6 @@
             {/each}
           </Rows>
         {/if}
-      </Card>
-
-      <Card title="Fleet">
-        <div class="fleet">
-          {#each hosts as h (h.id)}
-            <div class="host">
-              <a href={systemHref(h.id)}><Icon name={h.icon} size={18} label="" /> {h.name}</a>
-              {#if h.status === 'Failed'}
-                <StatusBadge status={h.status} />
-              {:else if h.usage}
-                <MetricRow label="CPU" valueText={`${String(h.usage.cpu)}%`} pct={h.usage.cpu} />
-                <MetricRow label="Mem" valueText={`${String(h.usage.mem)}%`} pct={h.usage.mem} />
-                <MetricRow label="Disk" valueText={`${String(h.usage.disk)}%`} pct={h.usage.disk} />
-              {:else}
-                <span class="dim">No usage reported</span>
-              {/if}
-            </div>
-          {/each}
-        </div>
       </Card>
 
       <Card title="Playing now" count={streams.length}>
@@ -201,9 +203,12 @@
     color: var(--color-accent);
     font-weight: var(--weight-medium);
   }
+  .fleet-wide {
+    margin-bottom: var(--space-4);
+  }
   .fleet {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
     gap: var(--space-3);
   }
   .host {

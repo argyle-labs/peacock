@@ -2,12 +2,12 @@
   import { resolve } from '$app/paths';
   import { tick } from 'svelte';
   import { fade, fly } from 'svelte/transition';
-  import { SearchIcon, Tooltip } from '@peacock/ui-kit';
+  import { Tooltip } from '@peacock/ui-kit';
   import type { MeOk } from '$lib/client/types.gen';
   import { isCurrent, navItems, splitTabs, type NavItem } from '$lib/nav';
   import { isSidebarCollapsed, setSidebarCollapsed } from '$lib/stores/sidebar.svelte';
   import { closeOverlays, overlayGeneration } from '$lib/stores/overlays.svelte';
-  import { paletteLoader } from '$lib/stores/paletteLoader.svelte';
+  import GlobalSearch from '$lib/components/GlobalSearch.svelte';
   import { motionMs } from '$lib/utils/motion';
   import NavIcon from '$lib/components/NavIcon.svelte';
 
@@ -53,11 +53,6 @@
 
   function switchTab() {
     closeOverlays();
-  }
-
-  function openSearch() {
-    closeOverlays();
-    void paletteLoader.open();
   }
 
   function moreLinks(): HTMLElement[] {
@@ -172,37 +167,34 @@
   </div>
 {/if}
 <div class="dock">
-<button type="button" class="dock-search" aria-label="Search" onclick={openSearch}>
-  <SearchIcon size={16} />
-  <span>Search</span>
-</button>
-<nav class="tabbar" aria-label="Tabs">
-  {#each tabbar.tabs as item (item.href)}
-    <a
-      class="tab"
-      href={resolve(item.href)}
-      aria-current={isCurrent(item, pathname) ? 'page' : undefined}
-      onclick={switchTab}
-    >
-      <NavIcon d={item.icon} size={22} />
-      {item.label}
-    </a>
-  {/each}
-  {#if tabbar.more.length > 0}
-    <button
-      bind:this={moreButton}
-      type="button"
-      class="tab"
-      class:current={moreCurrent}
-      aria-expanded={moreOpen}
-      aria-controls="more-sheet"
-      onclick={toggleMore}
-    >
-      <NavIcon d="M5 12h.01M12 12h.01M19 12h.01" size={22} />
-      More
-    </button>
-  {/if}
-</nav>
+  <div class="dock-search"><GlobalSearch placement="bottom" onopen={closeOverlays} /></div>
+  <nav class="tabbar" aria-label="Tabs">
+    {#each tabbar.tabs as item (item.href)}
+      <a
+        class="tab"
+        href={resolve(item.href)}
+        aria-current={isCurrent(item, pathname) ? 'page' : undefined}
+        onclick={switchTab}
+      >
+        <NavIcon d={item.icon} size={22} />
+        {item.label}
+      </a>
+    {/each}
+    {#if tabbar.more.length > 0}
+      <button
+        bind:this={moreButton}
+        type="button"
+        class="tab"
+        class:current={moreCurrent}
+        aria-expanded={moreOpen}
+        aria-controls="more-sheet"
+        onclick={toggleMore}
+      >
+        <NavIcon d="M5 12h.01M12 12h.01M19 12h.01" size={22} />
+        More
+      </button>
+    {/if}
+  </nav>
 </div>
 
 <style>
@@ -313,16 +305,6 @@
     }
     .dock-search {
       display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      height: 40px;
-      padding: 0 var(--space-4);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-pill);
-      background: var(--color-surface);
-      color: var(--color-text-dim);
-      font: inherit;
-      font-size: var(--text-sm);
     }
     .tabbar {
       display: flex;

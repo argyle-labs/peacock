@@ -23,3 +23,20 @@ test.describe('Smoke', () => {
     }
   });
 });
+
+for (const width of [1000, 1440])
+  test(`at ${String(width)}px the Fleet card spans the content width`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockOrca(page, { user: operator });
+    await page.goto('/dashboard');
+    const fleet = page.getByRole('region', { name: 'Fleet' });
+    await expect(fleet).toBeVisible();
+    const content = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      if (!main) return 0;
+      const s = getComputedStyle(main);
+      return main.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    });
+    const box = await fleet.boundingBox();
+    expect(Math.abs((box?.width ?? 0) - content)).toBeLessThanOrEqual(1);
+  });

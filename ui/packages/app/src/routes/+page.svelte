@@ -7,7 +7,7 @@
   import TileGrid from '$lib/design/TileGrid.svelte';
   import { currentUser } from '$lib/design/currentUser.svelte';
   import { resolve } from '$app/paths';
-  import { serviceHref, systemHref, targetHref } from '$lib/design/links';
+  import { targetHref } from '$lib/design/links';
   import { actions, design } from '$lib/design/source.svelte';
 
   const data = $derived(design());
@@ -17,48 +17,11 @@
   const myServices = $derived((me ? data.myServices[me.id] : undefined) ?? []);
   const granted = $derived(myServices.filter(s => s.access === 'granted'));
   const streams = $derived(data.services.reduce((n, s) => n + s.streams.length, 0));
-  let query = $state('');
-
-  const results = $derived.by(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const media = data.media
-      .filter(m => m.title.toLowerCase().includes(q))
-      .map(m => ({ id: m.id, label: m.title, sub: m.library, href: resolve('/media') }));
-    if (!me?.admin) return media;
-    return [
-      ...data.systems
-        .filter(s => s.name.toLowerCase().includes(q))
-        .map(s => ({ id: s.id, label: s.name, sub: s.os, href: systemHref(s.id) })),
-      ...data.services
-        .filter(s => s.name.toLowerCase().includes(q) || s.app.toLowerCase().includes(q))
-        .map(s => ({ id: s.id, label: s.name, sub: s.app, href: serviceHref(s.id) })),
-      ...media,
-    ];
-  });
 </script>
 
 <svelte:head><title>Home · orca</title></svelte:head>
 
 <PageHeader title={me ? `Hi, ${me.name}` : 'Home'} />
-
-<label class="search">
-  <span class="sr">Search</span>
-  <input type="search" placeholder="Search media, services and systems" bind:value={query} />
-</label>
-{#if query.trim()}
-  <Card title="Results" count={results.length}>
-    {#if results.length === 0}
-      <Empty text="Nothing matches." />
-    {:else}
-      <Rows>
-        {#each results as r (r.id)}
-          <li><span class="grow"><a href={r.href}>{r.label}</a> <span class="dim">{r.sub}</span></span></li>
-        {/each}
-      </Rows>
-    {/if}
-  </Card>
-{/if}
 
 <TileGrid>
   <Tile label="Your services" value={granted.length} sub="ready to use" href={resolve('/requests')} />
@@ -111,27 +74,6 @@
 </div>
 
 <style>
-  .search {
-    display: block;
-    margin-bottom: var(--space-4);
-  }
-  .search input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .cols {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));

@@ -12,7 +12,7 @@
   import { applyAuthRedirect } from '$lib/stores/authRedirect.svelte';
   import { applyThemeToDocument } from '$lib/stores/themeApply.svelte';
   import { followSystemMode } from '$lib/stores/theme.svelte';
-  import { paletteLoader } from '$lib/stores/paletteLoader.svelte';
+  import { requestSearch, toggleSearch } from '$lib/stores/search.svelte';
   import { isAdmin, isAdminPath } from '$lib/nav';
   import Notification from '$lib/components/Notification.svelte';
   import AppNav from '$lib/components/AppNav.svelte';
@@ -20,7 +20,6 @@
   import PrivacyBanner from '$lib/components/PrivacyBanner.svelte';
   import { canTogglePrivacy } from '$lib/privacy/privacy.svelte';
   import ServerHealthBanner from '$lib/components/ServerHealthBanner.svelte';
-  import CommandPaletteHost from '$lib/components/CommandPaletteHost.svelte';
 
   let { children }: { children: Snippet } = $props();
 
@@ -66,10 +65,10 @@
     const meta = e.metaKey || e.ctrlKey;
     if (meta && e.key === 'k') {
       e.preventDefault();
-      void paletteLoader.toggle();
+      toggleSearch();
     } else if (e.key === '/' && !meta && !e.altKey && !isTyping(e.target)) {
       e.preventDefault();
-      void paletteLoader.open();
+      requestSearch();
     }
   }
 
@@ -109,7 +108,6 @@
   </div>
 </div>
 
-<CommandPaletteHost />
 <Notification />
 
 <style>

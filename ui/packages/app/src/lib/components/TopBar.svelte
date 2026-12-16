@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { SearchIcon, Tooltip } from '@peacock/ui-kit';
   import type { MeOk } from '$lib/client/types.gen';
   import { isAdmin } from '$lib/nav';
-  import { paletteLoader } from '$lib/stores/paletteLoader.svelte';
+  import GlobalSearch from '$lib/components/GlobalSearch.svelte';
   import NotificationBell from '$lib/components/NotificationBell.svelte';
   import PrivacyToggle from '$lib/components/PrivacyToggle.svelte';
   import ThemeToggle from '$lib/components/ThemeToggle.svelte';
@@ -16,15 +15,7 @@
 
 <header class="topbar">
   {#if user}
-    <div class="top-search">
-    <Tooltip text="Search (/ or Ctrl K)">
-      <button type="button" class="search" aria-label="Search" onclick={() => paletteLoader.open()}>
-        <SearchIcon size={16} />
-        <span class="search-text">Search</span>
-        <kbd>/ or Ctrl K</kbd>
-      </button>
-    </Tooltip>
-    </div>
+    <div class="top-search"><GlobalSearch placement="top" /></div>
   {/if}
   <div class="actions">
     {#if user}<NotificationBell {admin} />{/if}
@@ -53,36 +44,6 @@
     gap: var(--space-1);
     margin-left: auto;
   }
-  .search {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    width: min(320px, 40vw);
-    height: 36px;
-    padding: 0 var(--space-2) 0 var(--space-3);
-    background: var(--color-surface);
-    color: var(--color-text-dim);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    font: inherit;
-    font-size: var(--text-sm);
-  }
-  .search:hover {
-    border-color: var(--color-border-strong);
-    color: var(--color-text);
-  }
-  .search-text {
-    flex: 1;
-    text-align: left;
-  }
-  kbd {
-    padding: 0 6px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-xs);
-    color: var(--color-text-dim);
-  }
-
   @media (max-width: 767px) {
     .topbar {
       padding: 0 var(--space-3);
