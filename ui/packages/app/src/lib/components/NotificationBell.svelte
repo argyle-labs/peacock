@@ -33,6 +33,7 @@
   let { admin }: { admin: boolean } = $props();
 
   const SEEN_KEY = 'orca-seen-approvals';
+  const RETIRED_HIDDEN_KEY = 'orca-hidden-approvals';
   const POLL_MS = 30_000;
 
   let items = $state<FeedItem[]>([]);
@@ -92,7 +93,16 @@
     ]);
   }
 
+  function forgetRetiredHiddenApprovals() {
+    try {
+      localStorage.removeItem(RETIRED_HIDDEN_KEY);
+    } catch {
+      return;
+    }
+  }
+
   onMount(() => {
+    forgetRetiredHiddenApprovals();
     const poller = createPoller({ fn: load, intervalMs: POLL_MS });
     poller.start();
     return poller.stop;
@@ -103,6 +113,7 @@
   }
 
   async function dismiss(item: FeedItem): Promise<string | null> {
+    if (!item.dismissable) return null;
     try {
       await unwrap(notifyUpdate({ body: { action: 'dismiss', key: item.id } }));
       remove(item);

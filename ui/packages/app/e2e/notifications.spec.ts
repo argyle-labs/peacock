@@ -222,6 +222,19 @@ test.describe('Notifications', () => {
     await expect(detail(page).getByRole('status')).toHaveText('Approved. Now pending.');
   });
 
+  test('forgets approvals hidden by an older version', async ({ page }) => {
+    await withFeed(page, { role: 'admin', notifications: [] });
+    await page.addInitScript(() => {
+      localStorage.setItem('orca-hidden-approvals', '["a1"]');
+    });
+    await page.goto('/');
+    await bell(page).click();
+    await expect(list(page).getByRole('button', { name: /^Approval needed/ })).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('orca-hidden-approvals')))
+      .toBeNull();
+  });
+
   test('an approval has no Dismiss; Deny is how it goes away', async ({ page }) => {
     await withFeed(page, { role: 'admin', notifications: [] });
     await page.goto('/');
