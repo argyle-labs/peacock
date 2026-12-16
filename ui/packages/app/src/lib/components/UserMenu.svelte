@@ -3,10 +3,12 @@
   import { resolve } from '$app/paths';
   import type { MeOk } from '$lib/client/types.gen';
   import { signOut } from '$lib/stores/session.svelte';
+  import { FONT_SIZES, getFontSize, setFontSize } from '$lib/stores/theme.svelte';
 
   let { user }: { user: MeOk } = $props();
 
   let open = $state(false);
+  const fontSize = $derived(getFontSize());
   let root: HTMLDivElement | undefined = $state();
 
   function handleDocClick(e: MouseEvent) {
@@ -50,6 +52,21 @@
       <div class="meta">
         <div class="username">{user.username}</div>
         <div class="role-line">{user.role}</div>
+      </div>
+      <div class="font-size" role="group" aria-label="Font size">
+        {#each FONT_SIZES as f (f.id)}
+          <button
+            class="size {fontSize === f.id ? 'active' : ''}"
+            onclick={() => {
+              setFontSize(f.id);
+            }}
+            aria-pressed={fontSize === f.id}
+            aria-label="Font size: {f.label}"
+            title={f.label}
+          >
+            {f.symbol}
+          </button>
+        {/each}
       </div>
       <button class="item" role="menuitem" onclick={onChangePassword}> Change password </button>
       <button class="item" role="menuitem" onclick={onSignOut}>Sign out</button>
@@ -115,6 +132,29 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--color-text-dim);
+  }
+  .font-size {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    margin-bottom: 4px;
+    background: var(--color-surface-2);
+    border-radius: 4px;
+  }
+  .size {
+    flex: 1;
+    height: 24px;
+    background: transparent;
+    color: var(--color-text-dim);
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+  }
+  .size.active {
+    background: var(--gradient-primary);
+    color: var(--color-on-accent);
   }
   .item {
     display: block;

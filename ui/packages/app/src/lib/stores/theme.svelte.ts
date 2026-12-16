@@ -70,6 +70,11 @@ export function setModePreference(p: ModePreference) {
   }
 }
 
+export function nextModePreference(p: ModePreference): ModePreference {
+  const i = MODE_PREFERENCES.findIndex(m => m.id === p);
+  return MODE_PREFERENCES[(i + 1) % MODE_PREFERENCES.length]?.id ?? 'system';
+}
+
 export function followSystemMode(): () => void {
   const query = matchMedia(LIGHT_QUERY);
   const update = () => (_system = query.matches ? 'light' : 'dark');

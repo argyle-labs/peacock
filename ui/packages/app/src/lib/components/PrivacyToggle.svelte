@@ -1,22 +1,25 @@
 <script lang="ts">
+  import { Tooltip } from '@peacock/ui-kit';
   import { isPrivacyOn, setPrivacy } from '$lib/privacy/privacy.svelte';
 
   const on = $derived(isPrivacyOn());
 </script>
 
-<button
-  type="button"
-  class="toggle"
-  class:on
-  role="switch"
-  aria-checked={on}
-  aria-label="Privacy"
-  onclick={() => {
-    setPrivacy(!on);
-  }}
->
-  <span aria-hidden="true">🕶</span> <span class="text">Privacy {on ? 'on' : 'off'}</span>
-</button>
+<Tooltip text="Privacy {on ? 'on' : 'off'}">
+  <button
+    type="button"
+    class="toggle"
+    class:on
+    role="switch"
+    aria-checked={on}
+    aria-label="Privacy"
+    onclick={() => {
+      setPrivacy(!on);
+    }}
+  >
+    <span aria-hidden="true">🕶</span> <span class="text">Privacy {on ? 'on' : 'off'}</span>
+  </button>
+</Tooltip>
 
 <style>
   .toggle {

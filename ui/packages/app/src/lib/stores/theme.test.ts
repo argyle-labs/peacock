@@ -58,4 +58,12 @@ describe('theme mode', () => {
     expect(theme.getMode()).toBe('dark');
     expect(localStorage.getItem('orca-mode')).toBeNull();
   });
+
+  it('cycles system, light, dark, then back to system', async () => {
+    stubSystem(false);
+    const { nextModePreference } = await import('./theme.svelte');
+    expect(nextModePreference('system')).toBe('light');
+    expect(nextModePreference('light')).toBe('dark');
+    expect(nextModePreference('dark')).toBe('system');
+  });
 });

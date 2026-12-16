@@ -68,6 +68,7 @@ export { default as Card } from './primitives/Card.svelte';
 export { default as Modal } from './primitives/Modal.svelte';
 export { default as Drawer } from './primitives/Drawer.svelte';
 export { default as Popover } from './primitives/Popover.svelte';
+export { default as Tooltip } from './primitives/Tooltip.svelte';
 
 // ── Icons ────────────────────────────────────────────────────────────────────
 export { default as Icon } from './primitives/Icon.svelte';

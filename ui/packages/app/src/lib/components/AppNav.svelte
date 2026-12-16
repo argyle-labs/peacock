@@ -4,7 +4,7 @@
   import type { MeOk } from '$lib/client/types.gen';
   import { isAdmin, isCurrent, navFor, type NavArea } from '$lib/nav';
   import PrivacyToggle from '$lib/components/PrivacyToggle.svelte';
-  import ThemeMenu from '$lib/components/ThemeMenu.svelte';
+  import ThemeToggle from '$lib/components/ThemeToggle.svelte';
   import UserMenu from '$lib/components/UserMenu.svelte';
 
   interface Props {
@@ -45,7 +45,7 @@
     {:else if admin}
       <a class="admin" href={resolve('/dashboard')}>Admin <span aria-hidden="true">›</span></a>
     {/if}
-    <ThemeMenu />
+    <ThemeToggle />
     {#if user}<UserMenu {user} />{/if}
   </div>
 </header>

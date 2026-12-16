@@ -48,10 +48,52 @@ test.describe('Theme mode', () => {
         getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim(),
       );
     const dark = await bg();
-    await page.getByRole('button', { name: /^Appearance/ }).click();
-    await page.getByRole('button', { name: 'Light', exact: true }).click();
+    await page.getByRole('button', { name: 'Theme: System' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
     expect(await bg()).not.toBe(dark);
-    await expect(page.getByRole('button', { name: 'Appearance: Light' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Theme: Light' })).toBeVisible();
+  });
+
+  test('one icon button cycles system, light, dark and announces each', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: /^Theme: / });
+    await expect(toggle).toHaveAccessibleName('Theme: System');
+    await expect(toggle).not.toHaveAttribute('title');
+    await toggle.hover();
+    await expect(page.getByRole('tooltip', { name: 'Theme: System' })).toBeVisible();
+    await expect(toggle).toHaveAccessibleDescription('Theme: System');
+    await expect(toggle).toHaveText('');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAccessibleName('Theme: Light');
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
+    await expect(page.getByRole('status').filter({ hasText: 'Theme: Light' })).toBeAttached();
+    await expect(page.getByRole('tooltip', { name: 'Theme: Light' })).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAccessibleName('Theme: Dark');
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAccessibleName('Theme: System');
+    expect(await page.evaluate(() => localStorage.getItem('orca-mode'))).toBeNull();
+  });
+
+  test('the icon animates, and swaps instantly under reduced motion', async ({ page }) => {
+    const duration = () =>
+      page.evaluate(() => {
+        const rays = document.querySelector('button[aria-label^="Theme"] .rays');
+        return rays ? getComputedStyle(rays).transitionDuration : '';
+      });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Theme: System' })).toBeVisible();
+    expect(await duration()).toMatch(/^0\.3s/);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await duration()).toMatch(/^0s/);
+  });
+
+  test('the same toggle is on phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Theme: System' })).toBeVisible();
   });
 });
