@@ -58,18 +58,18 @@ describe('PrivacyMasker', () => {
   it('replaces system and guest names with kind aliases everywhere', () => {
     const out = masker().mask(fleet);
     expect(out.systems.map(s => ('hostname' in s ? s.hostname : s.name))).toEqual([
-      'node-1',
-      'storage-1',
-      'lxc-1',
+      '◆node-1',
+      '◆storage-1',
+      '◆lxc-1',
     ]);
-    expect(out.systems[2]).toMatchObject({ node: 'node-1', vmid: 104, guest_type: 'lxc' });
-    expect(out.note).toBe('share from storage-1 mounted inside lxc-1 on ••••.internal');
+    expect(out.systems[2]).toMatchObject({ node: '◆node-1', vmid: 104, guest_type: 'lxc' });
+    expect(out.note).toBe('share from ◆storage-1 mounted inside ◆lxc-1 on ••••.internal');
   });
 
   it('masks addresses and people', () => {
     const out = masker().mask(fleet);
     expect(out.systems[0]).toMatchObject({ ip: '192.•.•.•' });
-    expect(out.sessions[0]).toEqual({ username: 'user 1', device: 'Living room TV' });
+    expect(out.sessions[0]).toEqual({ username: '◆user 1', device: 'Living room TV' });
   });
 
   it('keeps enum-like ids, roles and states', () => {
@@ -81,7 +81,7 @@ describe('PrivacyMasker', () => {
       system_type: 'proxmox-ve',
     });
     expect(out).toEqual({
-      username: 'user 1',
+      username: '◆user 1',
       role: 'admin',
       user_id: 'admin',
       status: 'running',
@@ -96,9 +96,9 @@ describe('PrivacyMasker', () => {
       node_id: 'gamma-box',
     });
     expect(out).toEqual({
-      status: { host: 'system-1', addr: '198.•.•.•' },
+      status: { host: '◆system-1', addr: '198.•.•.•' },
       state: 'unreachable via 203.•.•.•',
-      node_id: 'system-1',
+      node_id: '◆system-1',
     });
   });
 
@@ -106,12 +106,12 @@ describe('PrivacyMasker', () => {
     const m = masker();
     m.mask({ hostname: 'node-alpha', system_type: 'proxmox-ve' });
     const out = m.mask({ by_host: { 'node-alpha': 1, '192.0.2.1': 2 } });
-    expect(Object.keys(out.by_host)).toEqual(['node-1', '192.•.•.•']);
+    expect(Object.keys(out.by_host)).toEqual(['◆node-1', '192.•.•.•']);
   });
 
   it('matches name keys by pattern', () => {
     const out = masker().mask({ hostName: 'delta-box', backupServerName: 'zeta-box' });
-    expect(out).toEqual({ hostName: 'system-1', backupServerName: 'system-2' });
+    expect(out).toEqual({ hostName: '◆system-1', backupServerName: '◆system-2' });
   });
 
   it('masks learned names anywhere in text, including suffixed forms', () => {
@@ -122,8 +122,8 @@ describe('PrivacyMasker', () => {
       notifications: [{ title: 'EPSILON-2 is down', body: 'restarted epsilon.service on Epsilon' }],
     });
     expect(out.notifications[0]).toEqual({
-      title: 'node-1-2 is down',
-      body: 'restarted node-1.service on node-1',
+      title: '◆node-1-2 is down',
+      body: 'restarted ◆node-1.service on ◆node-1',
     });
   });
 
@@ -153,11 +153,11 @@ describe('PrivacyMasker', () => {
     );
     m.mask({ hostname: 'node-alpha', system_type: 'pve' });
     m.mask({ hostname: 'node-beta', system_type: 'pve' });
-    expect(m.mask({ hostname: 'node-beta', system_type: 'pve' }).hostname).toBe('node-2');
-    expect(m.maskText('node-beta')).toBe('node-2');
+    expect(m.mask({ hostname: 'node-beta', system_type: 'pve' }).hostname).toBe('◆node-2');
+    expect(m.maskText('node-beta')).toBe('◆node-2');
     expect(seen).toEqual([
-      ['node-alpha', 'node-1'],
-      ['node-beta', 'node-2'],
+      ['node-alpha', '◆node-1'],
+      ['node-beta', '◆node-2'],
     ]);
   });
 
@@ -184,7 +184,7 @@ describe('PrivacyMasker', () => {
     }
     const mapping = (m: PrivacyMasker) => Object.fromEntries(m.aliases());
     expect(mapping(a)).toEqual(mapping(b));
-    expect(mapping(a)['node-alpha']).toBe('node-1');
+    expect(mapping(a)['node-alpha']).toBe('◆node-1');
     expect(new Set(Object.values(mapping(a))).size).toBe(2);
   });
 
@@ -195,7 +195,7 @@ describe('PrivacyMasker', () => {
       { user: 'joan' },
       { user: 'alex' },
     ]);
-    expect(out.map(r => r.user)).toEqual(['user 1', 'user 2', 'user 3', 'user 1']);
+    expect(out.map(r => r.user)).toEqual(['◆user 1', '◆user 2', '◆user 3', '◆user 1']);
   });
 
   it('masks camelCase spec shapes', () => {
@@ -211,16 +211,16 @@ describe('PrivacyMasker', () => {
       primaryIpv4: '192.0.2.10',
     });
     expect(info).toEqual({
-      hostname: 'node-1',
+      hostname: '◆node-1',
       systemType: 'proxmox-ve',
       systemTypeLabel: 'Proxmox VE',
-      cluster: 'cluster-1',
-      parentPeerId: 'peer-node-1',
+      cluster: '◆cluster-1',
+      parentPeerId: 'peer-◆node-1',
       parentKind: 'proxmox',
       primaryIpv4: '192.•.•.•',
     });
     const health = m.mask({ displayName: 'nas-alpha', machineId: 'm-1', healthy: true });
-    expect(health).toEqual({ displayName: 'system-1', machineId: 'm-1', healthy: true });
+    expect(health).toEqual({ displayName: '◆system-1', machineId: 'm-1', healthy: true });
   });
 
   it('aliases mesh members by label', () => {
@@ -238,8 +238,8 @@ describe('PrivacyMasker', () => {
     });
     expect(out.members[0]).toEqual({
       id: 'm1',
-      label: 'system-1',
-      peer_id: 'peer-system-1',
+      label: '◆system-1',
+      peer_id: 'peer-◆system-1',
       origin: 'http://192.•.•.•:12000',
     });
   });
@@ -250,7 +250,7 @@ describe('inventory learning', () => {
     const m = masker();
     expect(m.maskText('Backup on node-7 failed')).toBe('Backup on host-• failed');
     m.learn([{ name: 'node-7', prefix: 'node-' }]);
-    expect(m.maskText('Backup on node-7 failed')).toBe('Backup on node-1 failed');
+    expect(m.maskText('Backup on node-7 failed')).toBe('Backup on ◆node-1 failed');
   });
 
   it('masks learned names in free text that has no structure to go on', () => {
@@ -260,14 +260,14 @@ describe('inventory learning', () => {
       { name: 'Alice', prefix: 'user ' },
     ]);
     expect(m.mask({ title: 'Alice restarted ct-media' })).toEqual({
-      title: 'user 1 restarted lxc-1',
+      title: '◆user 1 restarted ◆lxc-1',
     });
   });
 
   it('keeps aliases it handed out when failing closed', () => {
     const m = masker();
     m.mask({ hostname: 'nas-9', system_type: 'unraid' });
-    expect(m.maskText('storage-1 is full')).toBe('storage-1 is full');
+    expect(m.maskText('◆storage-1 is full')).toBe('◆storage-1 is full');
   });
 });
 
@@ -277,7 +277,7 @@ describe('over-masking', () => {
     m.learn([{ name: 'media', prefix: 'service-' }]);
     expect(m.mask({ mediaTypes: ['Audiobooks'], media: 1 })).toEqual({
       mediaTypes: ['Audiobooks'],
-      'service-1': 1,
+      '◆service-1': 1,
     });
   });
 
@@ -285,7 +285,7 @@ describe('over-masking', () => {
     const m = masker();
     m.learn([{ name: 'media', prefix: 'service-' }]);
     expect(m.maskText('mediaTypes and multimedia stay; media and media-2 go')).toBe(
-      'mediaTypes and multimedia stay; service-1 and service-1-2 go',
+      'mediaTypes and multimedia stay; ◆service-1 and ◆service-1-2 go',
     );
   });
 

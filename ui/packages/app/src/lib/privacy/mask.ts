@@ -1,4 +1,5 @@
 export const MASK = '•';
+export const ALIAS_MARK = '◆';
 
 const LOCAL_SUFFIXES = new Set(['home', 'lan', 'local', 'internal', 'arpa', 'localdomain']);
 const FILE_SUFFIXES = new Set([
@@ -42,6 +43,83 @@ const FILE_SUFFIXES = new Set([
   'timer',
 ]);
 
+const GENERIC_TLDS = new Set([
+  'com',
+  'net',
+  'org',
+  'edu',
+  'gov',
+  'mil',
+  'int',
+  'arpa',
+  'io',
+  'dev',
+  'app',
+  'ai',
+  'me',
+  'info',
+  'biz',
+  'xyz',
+  'cloud',
+  'online',
+  'site',
+  'tech',
+  'store',
+  'shop',
+  'blog',
+  'page',
+  'link',
+  'live',
+  'network',
+  'systems',
+  'host',
+  'website',
+  'space',
+  'zone',
+  'one',
+  'top',
+  'pro',
+  'name',
+  'mobi',
+  'family',
+  'house',
+  'casa',
+  'digital',
+  'email',
+  'media',
+  'services',
+  'solutions',
+  'tools',
+  'works',
+  'world',
+  'club',
+  'cc',
+  'tv',
+  'fm',
+  'gg',
+  'sh',
+  'ly',
+  'run',
+  'build',
+  'codes',
+  'software',
+  'technology',
+  'lol',
+  'fun',
+  'design',
+  'studio',
+  'garden',
+  'internal',
+  'home',
+  'lan',
+  'local',
+  'localdomain',
+]);
+
+function isTld(label: string): boolean {
+  return label.length === 2 || GENERIC_TLDS.has(label);
+}
+
 const IPV4 = /(?<![\d.])(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}(?!\d|\.\d)/g;
 const IPV6 =
   /(?<![\w:])((?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?|[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){7})(?![\w:])/gi;
@@ -67,6 +145,7 @@ function maskFqdn(
   const isHost = /(\/\/|@)[^\s/]*$/.test(text.slice(0, offset));
   const isPathPrefix = text[offset + match.length] === '/';
   if (singleLabel && !isHost && !isPathPrefix && FILE_SUFFIXES.has(tail)) return match;
+  if (!isHost && !isPathPrefix && !FILE_SUFFIXES.has(tail) && !isTld(tail)) return match;
   return `${head}${MASK.repeat(4)}`;
 }
 
@@ -88,7 +167,7 @@ export type ClaimListener = (name: string, claim: Claim) => void;
 const PERSON_KEY =
   /^(?:.+_)?(?:user|username|user_name|owner|requester|requested_by|approved_by|author|actor)$/;
 const SYSTEM_KEY =
-  /^(?:.+_)?(?:host|hostname|host_name|system|system_name|display_name|node|node_name|node_id|guest|guest_name|member|member_name|parent|parent_name|cluster|cluster_name|server|server_name|machine|machine_name)$/;
+  /^(?:.+_)?(?:host|hostname|host_name|system|system_name|display_name|node|node_name|node_id|guest|guest_name|member|member_name|parent|parent_name|cluster|cluster_name|server|server_name|machine|machine_name|provider_instance|runs_on)$/;
 const CLUSTER_KEY = /(?:^|_)cluster(?:_name)?$/;
 const KIND_KEYS = ['guest_type', 'system_type', 'kind', 'type', 'os', 'platform'];
 const IDENTITY_MARKERS = ['hostname', 'host_name', 'vmid', 'guest_type', 'system_type', 'peer_id'];
@@ -191,7 +270,7 @@ const FREE_TEXT_KEYS = new Set([
 
 export const REDACTED = MASK.repeat(6);
 
-const HOST_LIKE = /(?<![\w.-])[a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d+(?![\w-])/gi;
+const HOST_LIKE = /(?<![\w.◆-])[a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d+(?![\w-])/gi;
 
 function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -215,10 +294,38 @@ export function systemInventory(json: unknown): InventoryEntry[] | null {
     if (!isRecord(member) || typeof member['id'] !== 'string') return [];
     if (typeof member['label'] !== 'string') return [];
     const system = member['system'];
-    const kind =
-      system !== undefined && isRecord(system) ? kindOf(snakeRecord(system), 'label') : 'system';
-    return [{ id: member['id'], name: member['label'], prefix: `${kind}-` }];
+    const facts = system !== undefined && isRecord(system) ? system : null;
+    const kind = facts ? kindOf(snakeRecord(facts), 'label') : 'system';
+    const claims = facts && Array.isArray(facts['claims']) ? facts['claims'] : [];
+    return [
+      { id: member['id'], name: member['label'], prefix: `${kind}-` },
+      ...claims.flatMap((claim: Json) =>
+        isRecord(claim) && typeof claim['name'] === 'string'
+          ? [
+              {
+                id: `claim:${JSON.stringify([claim['provider_instance'] ?? null, claim['id'] ?? null])}`,
+                name: claim['name'],
+                prefix: claim['kind'] === 'lxc' ? 'lxc-' : 'vm-',
+              },
+            ]
+          : [],
+      ),
+    ];
   });
+}
+
+export function clusterInventory(json: unknown): InventoryEntry[] {
+  if (typeof json !== 'object' || json === null) return [];
+  const names = new Set<string>();
+  if ('clusters' in json && Array.isArray(json.clusters))
+    for (const entry of json.clusters as Json[])
+      if (isRecord(entry) && typeof entry['name'] === 'string') names.add(entry['name']);
+  if ('cluster_membership' in json) {
+    const membership = json.cluster_membership as Json;
+    if (isRecord(membership))
+      for (const name of Object.values(membership)) if (typeof name === 'string') names.add(name);
+  }
+  return [...names].map(name => ({ name, prefix: 'cluster-' }));
 }
 
 interface Sighting {
@@ -332,14 +439,18 @@ export class PrivacyMasker {
   }
 
   private prefixFor(name: string, alias: string): string {
-    return this.prefixes.get(name) ?? alias.replace(/\d+$/, '');
+    return this.prefixes.get(name) ?? alias.replace(/\d+$/, '').replace(ALIAS_MARK, '');
   }
 
   private claimFresh(name: string, prefix: string): void {
     this.prefixes.set(name, prefix);
     let n = 1;
-    while (this.holders.has(`${prefix}${String(n)}`)) n += 1;
-    const claim = { alias: `${prefix}${String(n)}`, stamp: this.now(), tab: this.tab };
+    while (this.holders.has(`${ALIAS_MARK}${prefix}${String(n)}`)) n += 1;
+    const claim = {
+      alias: `${ALIAS_MARK}${prefix}${String(n)}`,
+      stamp: this.now(),
+      tab: this.tab,
+    };
     this.store(name, claim);
     this.onClaim(name, claim);
   }
@@ -389,8 +500,10 @@ export class PrivacyMasker {
   }
 
   private rewrite(value: Json, key = ''): Json {
-    if (typeof value === 'string')
+    if (typeof value === 'string') {
+      if (key === 'tool') return value;
       return FREE_TEXT_KEYS.has(snakeKey(key)) ? this.maskFreeText(value) : this.maskText(value);
+    }
     if (Array.isArray(value)) return value.map(item => this.rewrite(item, key));
     if (!isRecord(value)) return value;
     return Object.fromEntries(

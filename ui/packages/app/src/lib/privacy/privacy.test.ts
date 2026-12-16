@@ -42,7 +42,7 @@ describe('privacy mode', () => {
       json({ hostname: 'node-alpha', system_type: 'proxmox-ve', ip: '192.0.2.4' }),
     );
     expect(await res.json()).toEqual({
-      hostname: 'node-1',
+      hostname: '◆node-1',
       system_type: 'proxmox-ve',
       ip: '192.•.•.•',
     });
@@ -70,7 +70,7 @@ describe('privacy mode', () => {
       ),
     );
     expect(await res.text()).toBe(
-      'event: up\ndata: {"hostname":"node-1","system_type":"pve"}\n\ndata: at 192.•.•.•\n',
+      'event: up\ndata: {"hostname":"◆node-1","system_type":"pve"}\n\ndata: at 192.•.•.•\n',
     );
   });
 
@@ -117,7 +117,7 @@ describe('privacy mode', () => {
       ),
     );
     expect(await res.text()).toBe(
-      'id: node-1-1\nevent: system\ndata: {"hostname":"node-1","system_type":"pve"}\n\n',
+      'id: ◆node-1-1\nevent: system\ndata: {"hostname":"◆node-1","system_type":"pve"}\n\n',
     );
   });
 
@@ -163,16 +163,16 @@ describe('privacy mode', () => {
       '/api/v1/system.list',
     );
     const [member] = ((await list.json()) as { members: { label: string }[] }).members;
-    expect(member?.label).toBe('storage-1');
+    expect(member?.label).toBe('◆storage-1');
     const note = await maskResponse(json({ body: 'attic is full' }));
-    expect(await note.json()).toEqual({ body: 'storage-1 is full' });
+    expect(await note.json()).toEqual({ body: '◆storage-1 is full' });
   });
 
   it('gives a host the same alias in every view, once', async () => {
     const { maskResponse } = await privacyOn();
     const members = [
       { id: 'a', label: 'attic', peer_id: 'p1' },
-      { id: 'b', label: 'node-1', peer_id: 'p2' },
+      { id: 'b', label: '◆node-1', peer_id: 'p2' },
     ];
     const first = (await (await maskResponse(json({ members }), '/api/v1/system.list')).json()) as {
       members: { label: string }[];
@@ -184,8 +184,82 @@ describe('privacy mode', () => {
     const labels = first.members.map(m => m.label);
     expect(new Set(labels).size).toBe(2);
     expect(labels).not.toContain('attic');
-    const health = await maskResponse(json({ host: 'node-1', hostname: 'attic' }));
+    const health = await maskResponse(json({ host: '◆node-1', hostname: 'attic' }));
     expect(await health.json()).toEqual({ host: labels[1], hostname: labels[0] });
+  });
+
+  it('masks guest and cluster names from system.list everywhere', async () => {
+    const { maskResponse } = await privacyOn();
+    const secrets = ['alphahost', 'guest-web', 'guest-db', 'lab', 'pve-a'];
+    const instances = {
+      candidates: [],
+      inbound_offers: [],
+      stale: [],
+      members: [
+        {
+          id: 'a',
+          label: 'alphahost',
+          peer_id: 'peer-alphahost',
+          system: {
+            hostname: 'alphahost',
+            system_type: 'proxmox-ve',
+            claims: [
+              {
+                id: '101',
+                kind: 'lxc',
+                name: 'guest-web',
+                provider: 'proxmox',
+                provider_instance: 'lab',
+                runs_on: 'pve-a',
+              },
+              {
+                id: '102',
+                kind: 'qemu',
+                name: 'guest-db',
+                provider: 'proxmox',
+                provider_instance: 'lab',
+              },
+            ],
+          },
+        },
+      ],
+    };
+    const snapshot = {
+      candidates: [],
+      inbound_offers: [],
+      stale: [],
+      members: [],
+      clusters: [{ endpoint: 'lab', name: 'lab', nodes: [{ name: 'pve-a' }], quorate: true }],
+      cluster_membership: { 'peer-alphahost': 'lab' },
+    };
+    const outs = [
+      await (await maskResponse(json(instances), '/api/v1/system.list')).text(),
+      await (await maskResponse(json(snapshot), '/api/v1/system.list')).text(),
+      await (await maskResponse(json({ title: 'guest-web on lab stopped' }))).text(),
+    ];
+    for (const out of outs)
+      for (const secret of secrets)
+        expect(out).not.toMatch(new RegExp(`(?<![\\w-])${secret}(?![\\w-])`));
+  });
+
+  it('keeps tool names and dotted identifiers readable', async () => {
+    const { maskResponse, masker } = await privacyOn();
+    masker.learn([]);
+    const out = await maskResponse(
+      json({
+        items: [
+          {
+            tool: 'system.update',
+            detail: 'runs system.update then plugin.install on host.example.com',
+          },
+        ],
+      }),
+    );
+    expect(await out.json()).toEqual({
+      items: [
+        { tool: 'system.update', detail: 'runs system.update then plugin.install on ••••.••••' },
+      ],
+    });
   });
 
   it('keeps aliases in memory only', async () => {
@@ -196,7 +270,7 @@ describe('privacy mode', () => {
       Object.entries(sessionStorage),
     ]);
     expect(persisted).not.toContain('node-alpha');
-    expect(persisted).not.toContain('node-1');
+    expect(persisted).not.toContain('◆node-1');
   });
 
   it('takes the earliest claim another tab announces', async () => {
@@ -211,11 +285,11 @@ describe('privacy mode', () => {
     expect(messages[0]).toEqual({ kind: 'hello' });
     other.postMessage({
       kind: 'claims',
-      claims: [['node-alpha', { alias: 'node-9', stamp: 0, tab: 'tab-0' }]],
+      claims: [['node-alpha', { alias: '◆node-9', stamp: 0, tab: 'tab-0' }]],
     });
     await new Promise(done => setTimeout(done, 10));
     const res = await maskResponse(json({ hostname: 'node-alpha', system_type: 'pve' }));
-    expect(await res.json()).toMatchObject({ hostname: 'node-9' });
+    expect(await res.json()).toMatchObject({ hostname: '◆node-9' });
     other.close();
   });
 
@@ -320,7 +394,7 @@ describe('privacy mode is read-only', () => {
       sseMaxRetryAttempts: 1,
     });
     const first = await stream.next();
-    expect(first.value).toEqual({ hostname: 'system-1', ip: '192.•.•.•' });
+    expect(first.value).toEqual({ hostname: '◆system-1', ip: '192.•.•.•' });
   });
 
   it('still reads', async () => {

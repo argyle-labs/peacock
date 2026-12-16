@@ -1,7 +1,7 @@
 import { READ_OPERATIONS } from './allowlist.gen';
 import type { MeOk } from '$lib/client/types.gen';
 import { isAdmin } from '$lib/nav';
-import { PrivacyMasker, systemInventory, type Claim } from './mask';
+import { PrivacyMasker, clusterInventory, systemInventory, type Claim } from './mask';
 
 const ENABLED_KEY = 'orca-privacy';
 const ALIAS_CHANNEL = 'orca-privacy-aliases';
@@ -134,7 +134,7 @@ function pathOf(url: string): string {
 function maskJson(json: unknown, url: string): unknown {
   if (pathOf(url) === SYSTEM_LIST) {
     const inventory = systemInventory(json);
-    if (inventory) masker.learn(inventory);
+    if (inventory) masker.learn([...inventory, ...clusterInventory(json)]);
   }
   return masker.mask(json);
 }
