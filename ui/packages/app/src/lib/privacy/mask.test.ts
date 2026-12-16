@@ -56,6 +56,7 @@ describe('maskAddresses', () => {
 
   it.each([
     ['nas.lab', '••••.••••'],
+    ['nas.lan.json', '••••.••••'],
     ['system.host', '••••.••••'],
     ['config.app.json', '••••.••••'],
   ])('masks %s', (input, expected) => {

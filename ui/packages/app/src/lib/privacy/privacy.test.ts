@@ -252,6 +252,20 @@ describe('privacy mode', () => {
     expect(out).not.toMatch(/(?<![\w-])lab(?![\w-])/);
   });
 
+  it.each(['nas.lan', 'plex.home', 'nas.lab'])(
+    'masks a bare host name %s in a tool field',
+    async host => {
+      const { maskResponse, masker } = await privacyOn();
+      masker.learn([]);
+      const out = (await (await maskResponse(json({ tool: host, tool_name: host }))).json()) as {
+        tool: string;
+        tool_name: string;
+      };
+      expect(out.tool).not.toBe(host);
+      expect(out.tool_name).not.toBe(host);
+    },
+  );
+
   it('masks a tool value that carries a host', async () => {
     const { maskResponse, masker } = await privacyOn();
     masker.learn([]);

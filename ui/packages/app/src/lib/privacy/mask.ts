@@ -76,7 +76,6 @@ const HOST_TLDS = new Set([
 
 const COUNTRY_FILE_SUFFIXES = new Set(['sh', 'rs', 'md', 'py']);
 const TOOL_KEY = /^(?:.+_)?tool(?:_name)?$/;
-const OPERATION_ID = /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/;
 
 function isHostTld(label: string): boolean {
   return label.length === 2 || HOST_TLDS.has(label);
@@ -111,7 +110,13 @@ function maskFqdn(
     const owner = labels.split('.').at(-2)?.toLowerCase() ?? '';
     const fileLike = FILE_SUFFIXES.has(tail);
     if (fileLike && singleLabel) return match;
-    if (fileLike && !COUNTRY_FILE_SUFFIXES.has(tail) && !isHostTld(owner)) return match;
+    if (
+      fileLike &&
+      !COUNTRY_FILE_SUFFIXES.has(tail) &&
+      !isHostTld(owner) &&
+      !LOCAL_SUFFIXES.has(owner)
+    )
+      return match;
   }
   return `${head}${MASK.repeat(4)}`;
 }
@@ -475,7 +480,7 @@ export class PrivacyMasker {
 
   private rewrite(value: Json, key = ''): Json {
     if (typeof value === 'string') {
-      if (TOOL_KEY.test(snakeKey(key)) && OPERATION_ID.test(value)) return value;
+      if (TOOL_KEY.test(snakeKey(key)) && OPERATION_IDS.has(value)) return value;
       return FREE_TEXT_KEYS.has(snakeKey(key)) ? this.maskFreeText(value) : this.maskText(value);
     }
     if (Array.isArray(value)) return value.map(item => this.rewrite(item, key));
