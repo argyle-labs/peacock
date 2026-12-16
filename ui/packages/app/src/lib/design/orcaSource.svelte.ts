@@ -84,39 +84,50 @@ function isInstances(out: unknown): out is MeshInstancesOutput {
   return typeof out === 'object' && out !== null && 'members' in out;
 }
 
-export function startOrcaDesign(userId: string, admin: boolean): () => void {
+export function startOrcaDesign(userId: string, isAdminUser: boolean): () => void {
   const data = $state<DesignData>(emptyDesign());
   let latest = 0;
 
   async function load() {
     const ticket = ++latest;
+    const notes = await Promise.allSettled([unwrap(notifyList({ body: { limit: 100 } }))]);
+    const adminData = isAdminUser ? await loadAdmin() : null;
+    if (ticket !== latest) return;
+    const now = Date.now();
+    const [notesResult] = notes;
+    if (notesResult.status === 'fulfilled') {
+      data.notifications = notesResult.value.notifications.map(n => toNotification(n, userId, now));
+    }
+    if (adminData) {
+      data.systems = adminData.systems ?? data.systems;
+      data.apps = adminData.apps ?? data.apps;
+      data.catalog = adminData.catalog ?? data.catalog;
+    }
+    provideDesign(data, live);
+  }
+
+  async function loadAdmin() {
     const [systems, snapshot] = await Promise.allSettled([
       unwrap(systemList({ body: { instances: true } })),
       unwrap(systemList({ body: { snapshot: true } })),
     ]);
-    const [notes, plugins, media] = await Promise.allSettled([
-      unwrap(notifyList({ body: { limit: 100 } })),
+    const [plugins, media] = await Promise.allSettled([
       unwrap(pluginList({ body: { limit: 200 } })),
-      admin
-        ? unwrap(mediaList({ body: { role: 'served_by', limit: 200 } }))
-        : Promise.resolve({ providers: [] }),
+      unwrap(mediaList({ body: { role: 'served_by', limit: 200 } })),
     ]);
-    if (ticket !== latest) return;
-    const now = Date.now();
-    if (systems.status === 'fulfilled' && isInstances(systems.value)) {
-      const facts =
-        snapshot.status === 'fulfilled' && isSnapshot(snapshot.value) ? snapshot.value : null;
-      data.systems = toTopology(systems.value.members, facts);
-    }
-    if (notes.status === 'fulfilled') {
-      data.notifications = notes.value.notifications.map(n => toNotification(n, userId, now));
-    }
-    if (media.status === 'fulfilled') data.apps = toLauncherApps(media.value.providers);
-    if (plugins.status === 'fulfilled') {
-      const local = data.systems[0]?.id ?? null;
-      data.catalog = plugins.value.plugins.map(p => toCatalog(p, local));
-    }
-    provideDesign(data, live);
+    const facts =
+      snapshot.status === 'fulfilled' && isSnapshot(snapshot.value) ? snapshot.value : null;
+    const topology =
+      systems.status === 'fulfilled' && isInstances(systems.value)
+        ? toTopology(systems.value.members, facts)
+        : null;
+    const local = topology?.[0]?.id ?? data.systems[0]?.id ?? null;
+    return {
+      systems: topology,
+      apps: media.status === 'fulfilled' ? toLauncherApps(media.value.providers) : null,
+      catalog:
+        plugins.status === 'fulfilled' ? plugins.value.plugins.map(p => toCatalog(p, local)) : null,
+    };
   }
 
   const live: DesignActions = {

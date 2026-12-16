@@ -98,7 +98,9 @@ test('a member sees no app tiles or server addresses until orca lists their apps
   await expect(page.getByRole('main').locator('.apps')).toHaveCount(0);
   await expect(page.getByText("There's nothing to open yet.")).toBeVisible();
   await expect(page.getByText(/^Ask your admin to give you access/)).toBeVisible();
-  expect(asked).not.toContain('/api/v1/media.list');
+  await page.waitForTimeout(300);
+  for (const admin of ['/api/v1/media.list', '/api/v1/plugin.list', '/api/v1/system.list'])
+    expect(asked).not.toContain(admin);
   expect(await page.getByRole('main').innerText()).not.toMatch(/192\.0\.2/);
 });
 
