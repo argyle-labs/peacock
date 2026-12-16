@@ -138,7 +138,8 @@ function pathOf(url: string): string {
 function maskJson(json: unknown, url: string): unknown {
   if (pathOf(url) === SYSTEM_LIST) {
     const inventory = systemInventory(json);
-    if (inventory) masker.learn([...inventory, ...clusterInventory(json)]);
+    const clusters = clusterInventory(json);
+    if (inventory || clusters.length > 0) masker.learn([...(inventory ?? []), ...clusters]);
   }
   return masker.mask(json);
 }

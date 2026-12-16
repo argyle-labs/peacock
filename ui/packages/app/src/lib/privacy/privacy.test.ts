@@ -242,6 +242,16 @@ describe('privacy mode', () => {
         expect(out).not.toMatch(new RegExp(`(?<![\\w-])${secret}(?![\\w-])`));
   });
 
+  it('masks cluster names from a snapshot that carries no members', async () => {
+    const { maskResponse } = await privacyOn();
+    const snapshot = {
+      clusters: [{ name: 'lab', quorate: true }],
+      cluster_membership: { p: 'lab' },
+    };
+    const out = await (await maskResponse(json(snapshot), '/api/v1/system.list')).text();
+    expect(out).not.toMatch(/(?<![\w-])lab(?![\w-])/);
+  });
+
   it('keeps tool names and dotted identifiers readable', async () => {
     const { maskResponse, masker } = await privacyOn();
     masker.learn([]);
