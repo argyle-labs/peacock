@@ -26,12 +26,8 @@ for (const [who, user] of [
       await expect(main.locator('.tile, [class*="tile"]')).toHaveCount(0);
     });
 
-    test('every app is a link named for what it is', async ({ page }) => {
+    test('every link has a name', async ({ page }) => {
       await home(page, user, 1440);
-      const apps = page.getByRole('main').getByRole('list').first().getByRole('link');
-      await expect(apps).toHaveCount(3);
-      await expect(apps.nth(0)).toHaveAccessibleName(/^Plex Watch movies and TV shows/);
-      await expect(apps.nth(0)).toHaveAttribute('href', /^http/);
       for (const link of await page.getByRole('main').getByRole('link').all())
         expect((await link.textContent())?.trim()).not.toBe('');
     });
@@ -83,4 +79,34 @@ test('with nothing to open, Home says what to do', async ({ page }) => {
     'href',
     '/requests',
   );
+});
+
+test('an admin sees each app as a link named for what it is', async ({ page }) => {
+  await home(page, operator, 1440);
+  const apps = page.getByRole('main').locator('.apps').getByRole('link');
+  await expect(apps).toHaveCount(3);
+  await expect(apps.nth(0)).toHaveAccessibleName(/^Plex Watch movies and TV shows/);
+  await expect(apps.nth(0)).toHaveAttribute('href', /^http/);
+});
+
+test('a member sees no app tiles or server addresses until orca lists their apps', async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on('request', r => asked.push(new URL(r.url()).pathname));
+  await home(page, member, 1440);
+  await expect(page.getByRole('main').locator('.apps')).toHaveCount(0);
+  await expect(page.getByText("There's nothing to open yet.")).toBeVisible();
+  await expect(page.getByText(/^Ask your admin to give you access/)).toBeVisible();
+  expect(asked).not.toContain('/api/v1/media.list');
+  expect(await page.getByRole('main').innerText()).not.toMatch(/192\.0\.2/);
+});
+
+test('in privacy mode the app tiles are not links', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('orca-privacy', 'on');
+  });
+  await home(page, operator, 1440);
+  await expect(page.getByRole('main').locator('.apps .app')).toHaveCount(3);
+  await expect(page.getByRole('main').locator('.apps a')).toHaveCount(0);
 });

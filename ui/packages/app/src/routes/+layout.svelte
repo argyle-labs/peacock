@@ -34,10 +34,11 @@
   });
 
   const signedInId = $derived(user?.user_id ?? null);
+  const signedInAdmin = $derived(user !== null && isAdmin(user.role));
 
   $effect(() => {
     if (signedInId === null) return;
-    return startOrcaDesign(signedInId);
+    return startOrcaDesign(signedInId, signedInAdmin);
   });
 
   $effect(() => {

@@ -4,10 +4,21 @@
   import { currentUser } from '$lib/design/currentUser.svelte';
   import { resolve } from '$app/paths';
   import { design } from '$lib/design/source.svelte';
+  import { isPrivacyOn } from '$lib/privacy/privacy.svelte';
+  import type { LauncherApp } from '$lib/design/types';
 
   const data = $derived(design());
   const me = $derived(currentUser());
+  const apps = $derived(me?.admin ? data.apps : []);
 </script>
+
+{#snippet tile(app: LauncherApp)}
+  <Icon name={app.icon} size={44} label="" />
+  <span class="text">
+    <span class="name">{app.name}</span>
+    <span class="purpose">{app.purpose}</span>
+  </span>
+{/snippet}
 
 <svelte:head><title>Home · orca</title></svelte:head>
 
@@ -18,7 +29,7 @@
 
 <section class="block" aria-labelledby="apps-title">
   <h2 id="apps-title">Your apps</h2>
-  {#if data.apps.length === 0}
+  {#if apps.length === 0}
     <div class="empty">
       <p>There's nothing to open yet.</p>
       <p>
@@ -27,16 +38,16 @@
     </div>
   {:else}
     <ul class="apps">
-      {#each data.apps as app (app.id)}
+      {#each apps as app (app.id)}
         <li>
-          <a class="app" href={app.url} target="_blank" rel="external noreferrer">
-            <Icon name={app.icon} size={44} label="" />
-            <span class="text">
-              <span class="name">{app.name}</span>
-              <span class="purpose">{app.purpose}</span>
-            </span>
-            <span class="sr">(opens in a new tab)</span>
-          </a>
+          {#if isPrivacyOn()}
+            <div class="app">{@render tile(app)}</div>
+          {:else}
+            <a class="app" href={app.url} target="_blank" rel="external noreferrer">
+              {@render tile(app)}
+              <span class="sr">(opens in a new tab)</span>
+            </a>
+          {/if}
         </li>
       {/each}
     </ul>

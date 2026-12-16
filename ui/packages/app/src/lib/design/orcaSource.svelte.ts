@@ -84,7 +84,7 @@ function isInstances(out: unknown): out is MeshInstancesOutput {
   return typeof out === 'object' && out !== null && 'members' in out;
 }
 
-export function startOrcaDesign(userId: string): () => void {
+export function startOrcaDesign(userId: string, admin: boolean): () => void {
   const data = $state<DesignData>(emptyDesign());
   let latest = 0;
 
@@ -97,7 +97,9 @@ export function startOrcaDesign(userId: string): () => void {
     const [notes, plugins, media] = await Promise.allSettled([
       unwrap(notifyList({ body: { limit: 100 } })),
       unwrap(pluginList({ body: { limit: 200 } })),
-      unwrap(mediaList({ body: { role: 'served_by', limit: 200 } })),
+      admin
+        ? unwrap(mediaList({ body: { role: 'served_by', limit: 200 } }))
+        : Promise.resolve({ providers: [] }),
     ]);
     if (ticket !== latest) return;
     const now = Date.now();
