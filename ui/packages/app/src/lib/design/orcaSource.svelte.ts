@@ -92,7 +92,7 @@ export function startOrcaDesign(userId: string, isAdminUser: boolean): () => voi
     const ticket = ++latest;
     const [notes, adminData] = await Promise.all([
       unwrap(notifyList({ body: { limit: 100 } })).catch(() => null),
-      isAdminUser ? loadAdmin() : Promise.resolve(null),
+      isAdminUser ? loadAdmin().catch(() => null) : Promise.resolve(null),
     ]);
     if (ticket !== latest) return;
     const now = Date.now();
