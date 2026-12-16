@@ -3,7 +3,7 @@
   "eslint:@typescript-eslint/no-deprecated": 1,
   "eslint:@typescript-eslint/no-empty-function": 3,
   "eslint:@typescript-eslint/no-extraneous-class": 1,
-  "eslint:@typescript-eslint/no-floating-promises": 163,
+  "eslint:@typescript-eslint/no-floating-promises": 156,
   "eslint:@typescript-eslint/no-unnecessary-condition": 1,
   "eslint:@typescript-eslint/no-unsafe-argument": 277,
   "eslint:@typescript-eslint/no-unsafe-assignment": 492,
