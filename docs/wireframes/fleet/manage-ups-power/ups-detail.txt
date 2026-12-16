@@ -3,15 +3,15 @@
 |--------------------------------------|
 | serverups                       [x]  |
 | Connected   USB passed through to    |
-|             vidar (vm) on frigg      |
+|             vidar (vm) on node-1     |
 | Monitored   nut in vidar             |
-| (!) frigg learns of a power cut      |
+| (!) node-1 learns of a power cut     |
 |     only while vidar is up           |
 |--------------------------------------|
 | Shutdown chain                       |
-|   1. baldur (lxc)          ~40 s     |
+|   1. ct-1 (lxc)            ~40 s     |
 |   2. vidar (vm)            ~90 s     |
-|   3. frigg (host)          ~60 s     |
+|   3. node-1 (host)         ~60 s     |
 |--------------------------------------|
 | [Move to host]  [Thresholds]         |
 +--------------------------------------+

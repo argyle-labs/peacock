@@ -1,9 +1,9 @@
 +--------------------------------------+
 | < Systems                            |
-| tyr  host  (!) daemon down           |
+| node-7 host (!) daemon down          |
 |--------------------------------------|
-| No route to restart orca on tyr      |
-| tyr runs on bare metal and no member |
+| No route to restart orca on node-7   |
+| node-7 is bare metal and no member   |
 | can reach its init system.           |
 |--------------------------------------|
 | [Diagnose]                           |

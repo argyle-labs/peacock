@@ -9,7 +9,9 @@ const FILES: Record<string, string> = {
   'index.d.ts': '4f82c32eea1b77cac3df45ff6d5aabf4c1d17a6dea20f6bd9b9ffb2f7e6f5309',
   'tsconfig.json': '959b61be68bfbf17d44f8b84016111a47cc7276da6ef4af568cbcd233d33e658',
 };
-const source = `https://gitea.scottkey.me/argyle-labs/orca/raw/commit/${ORCA_COMMIT}/projects/eslint-config`;
+const gitea = process.env['GITEA_URL']?.replace(/\/+$/, '');
+if (!gitea) throw new Error('set GITEA_URL to the Gitea base URL hosting argyle-labs/orca');
+const source = `${gitea}/argyle-labs/orca/raw/commit/${ORCA_COMMIT}/projects/eslint-config`;
 const target = resolve(import.meta.dirname, '../../ui/node_modules/@argyle-labs/eslint-config');
 
 const verified = new Map<string, string>();

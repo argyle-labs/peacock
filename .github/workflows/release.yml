@@ -24,12 +24,14 @@ env:
   SCCACHE_ENDPOINT: ${{ vars.SCCACHE_ENDPOINT }}
   SCCACHE_S3_ACCESS_KEY: ${{ secrets.SCCACHE_S3_ACCESS_KEY }}
   SCCACHE_S3_SECRET_KEY: ${{ secrets.SCCACHE_S3_SECRET_KEY }}
+  GITEA_URL: ${{ vars.GITEA_URL }}
+  CARGO_REGISTRIES_GITEA_INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
 
 jobs:
   ui-build:
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -40,7 +42,7 @@ jobs:
     needs: ui-build
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -54,7 +56,7 @@ jobs:
     needs: ui-build
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -83,7 +85,7 @@ jobs:
         with:
           signing-key: ${{ secrets.PLUGIN_SIGNING_KEY }}
           release-token: ${{ secrets.ORCA_RELEASE_TOKEN }}
-          registry: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}
+          registry: ${{ vars.CI_REGISTRY }}
           registry-http: ${{ vars.CI_REGISTRY_HTTP || 'false' }}
           registry-user: ${{ secrets.CI_REGISTRY_USER }}
           registry-token: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -95,7 +97,7 @@ jobs:
     permissions:
       contents: write
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}

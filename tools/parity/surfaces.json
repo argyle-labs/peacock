@@ -1,5 +1,5 @@
 {
-  "target": "mint",
+  "target": "laptop-1",
   "stories": {
     "accounts/hand-off-a-cli-sign-in": {
       "screen": "/signin",

@@ -6,6 +6,7 @@ import { it } from 'node:test';
 import { build, escape, inside, write } from './site.mjs';
 import { changedShots, render } from './shots-diff.mjs';
 
+process.env['PEACOCK_REPO_URL'] = 'https://git.example/argyle-labs/peacock';
 const story = `# Sign in
 
 As an operator, I want to sign in so that I can act as myself.
@@ -52,7 +53,7 @@ it('builds a page per story plus milestone and category indexes', () => {
   assert.match(signIn, /<h3 id="empty">empty<\/h3>/);
   assert.match(signIn, /src="\.\.\/\.\.\/shots\/web\/accounts\/sign-in\/empty\.png"/);
   assert.match(signIn, /not built/);
-  assert.match(signIn, /href="https:\/\/gitea\.scottkey\.me\/argyle-labs\/peacock\/src\/commit\/abc123\/docs\/design\/boards\/SignIn\.dc\.html"/);
+  assert.match(signIn, /href="https:\/\/git\.example\/argyle-labs\/peacock\/src\/commit\/abc123\/docs\/design\/boards\/SignIn\.dc\.html"/);
   assert.match(signIn, /<img class="board" src="\.\.\/\.\.\/boards\/SignIn-sign-in\.png"/);
   assert.deepEqual(images, [
     ['docs/journeys/accounts/sign-in/implementation/empty.light.phone.png', 'shots/web/accounts/sign-in/empty.png'],

@@ -74,7 +74,7 @@ button{font:inherit;cursor:pointer}
 
     <sc-if value="{{approved}}" hint-placeholder-val="{{ false }}">
       <section aria-label="Fix progress" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
-        <div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; font-weight: 600">Switch storage to maple</div><span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--surface-2); color: var(--info); font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"></path></svg>Step 2 of 3</span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; font-weight: 600">Switch storage to nas-2</div><span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--surface-2); color: var(--info); font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"></path></svg>Step 2 of 3</span></div>
         <div role="progressbar" aria-label="Switch storage progress" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height: 6px; border-radius: 3px; background: var(--surface-2)"><div style="width: 50%; height: 6px; border-radius: 3px; background: var(--accent)"></div></div>
         <sc-for list="{{progress}}" as="p" hint-placeholder-count="3">
           <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{p.c}}">
@@ -130,16 +130,16 @@ showDeny: this.props.showDeny ?? false,
 locked: this.props.locked ?? true,
 reviewer: 'Alex',
 highRisk: true,
-summary: 'TV and movie downloaders cannot reach their storage because willow is down.',
+summary: 'TV and movie downloaders cannot reach their storage because nas-1 is down.',
 steps: ['Pause the TV and movie downloaders','Switch their storage to the standby server','Resume and check imports'],
 impact: 'Downloads pause for about 2 minutes. Nothing is deleted.',
-safety: 'Reversible. Cancelling returns storage to willow.',
+safety: 'Reversible. Cancelling returns storage to nas-1.',
 progress: [
 {t: 'Pause the TV and movie downloaders', c: 'var(--ok)', d: 'M5 12l5 5L20 7'},
 {t: 'Switch their storage to the standby server', c: 'var(--info)', d: 'M21 12a9 9 0 11-3-6.7'},
 {t: 'Resume and check imports', c: 'var(--muted)', d: 'M8 12h8'}
 ],
-details: ['Source: willow /mnt/data','Target: maple /mnt/data','Affects: Sonarr, Radarr on thor']
+details: ['Source: nas-1 /mnt/data','Target: nas-2 /mnt/data','Affects: Sonarr, Radarr on node-2']
 };
 }
 }

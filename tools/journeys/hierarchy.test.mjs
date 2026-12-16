@@ -38,7 +38,7 @@ it('emits each text of a real iOS row, not the row label that joins them', () =>
   assert.deepEqual(texts.slice(0, 5), [
     'text Sign Out',
     'text Systems',
-    'text frigg',
+    'text node-1',
     'text unknown',
     'text 0.2.6-rc.3',
   ]);
@@ -75,12 +75,12 @@ it('emits a clickable row with several texts as separate items', () => {
   const root = node({}, [
     node({ bounds: '[0,0][390,844]' }, [
       node({ class: 'android.view.View', clickable: 'true', bounds: '[0,100][390,160]' }, [
-        node({ class: 'android.widget.TextView', text: 'thor', bounds: '[16,110][60,130]' }),
+        node({ class: 'android.widget.TextView', text: 'node-2', bounds: '[16,110][60,130]' }),
         node({ class: 'android.widget.TextView', text: 'up', bounds: '[340,110][370,130]' }),
       ]),
     ]),
   ]);
-  assert.deepEqual(read(toStructure(root)), ['text thor', 'text up']);
+  assert.deepEqual(read(toStructure(root)), ['text node-2', 'text up']);
 });
 
 it('maps a ToggleButton to a switch', () => {

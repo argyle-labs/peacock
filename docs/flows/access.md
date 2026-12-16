@@ -503,9 +503,9 @@ Intents: user list / get `(no API beyond auth/web/me)`.
 | Access                         | | Add grant                      |
 |--------------------------------| | Grant  [ Search grants... ]    |
 | plex.use      mesh   [Revoke]  | |   plex.use                     |
-| ha.lights     loki   [Revoke]  | |   plex.admin   (you don't hold)|
+| ha.lights     node-4 [Revoke]  | |   plex.admin   (you don't hold)|
 |               exp. 12/26       | | Scope  (*) Whole mesh          |
-| Media users   group  [Remove]  | |        ( ) Machine [ loki v]   |
+| Media users   group  [Remove]  | |        ( ) Machine [ node-4 v] |
 |--------------------------------| |        ( ) Resource [      v]  |
 | [ + Add grant ] [ + Add group ]| | Expiry ( ) None (*) On [date]  |
 +--------------------------------+ | [ Grant ]                      |
@@ -558,10 +558,10 @@ Intents: group list / create / update / delete `(no API)`.
 15a Pick resource                  15b Breakdown
 +--------------------------------+ +--------------------------------+
 | [=] [ Search...           ] (o)| | < Who has what                 |
-| Who has what                   | | Plex on mimir                  |
+| Who has what                   | | Plex on node-6                 |
 | Resource [ Search...      ]    | |--------------------------------|
-|  Plex on mimir                 | | Ana    plex.use  via Media usrs|
-|  loki (machine)                | | Bo     plex.use  direct, exp.  |
+|  Plex on node-6                | | Ana    plex.use  via Media usrs|
+|  node-4 (machine)              | | Bo     plex.use  direct, exp.  |
 |  whole mesh                    | | Scott  super                   |
 +--------------------------------+ | token ci-bot  plex.use         |
                                    +--------------------------------+

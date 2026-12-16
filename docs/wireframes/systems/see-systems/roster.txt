@@ -3,15 +3,15 @@
 | [All] [Hosts] [Workloads] [Services] |
 | kind: host (x)                       |
 |--------------------------------------|
-| v (●) frigg   host    up             |
+| v (●) node-1  host    up             |
 |       0.2.5 [update 0.2.6-rc.3]      |
 |       disk [######----]  alerts 2    |
-|   > (●) baldur  lxc   up             |
-| v (●) thor    host    up             |
+|   > (●) ct-1    lxc   up             |
+| v (●) node-2  host    up             |
 |       0.2.6-rc.3     disk [###---]   |
-|   > (●) freyr   lxc   up             |
-|   (○) loki    host    unreachable    |
+|   > (●) ct-2    lxc   up             |
+|   (○) node-4  host    unreachable    |
 |       0.2.5   last seen 3h ago       |
-|   (◐) mint    host [workstation]     |
+|   (◐) laptop-1 host [workstation]    |
 |       asleep                         |
 +--------------------------------------+

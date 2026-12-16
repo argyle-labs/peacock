@@ -7,9 +7,9 @@
 <text x="12" y="80" xml:space="preserve">|------------------------------------------------------------------------------|</text>
 <text x="12" y="98" xml:space="preserve">| SEV       NOTIFICATION                              COUNT  RESOLVED          |</text>
 <text x="12" y="116" xml:space="preserve">|------------------------------------------------------------------------------|</text>
-<text x="12" y="134" xml:space="preserve">| (○) crit  Mount /data/media stale on thor            x14    just now        |</text>
+<text x="12" y="134" xml:space="preserve">| (○) crit  Mount /data/media stale on node-2          x14    just now        |</text>
 <text x="12" y="152" xml:space="preserve">| (○) warn  Sonarr import failing                      x37    just now        |</text>
-<text x="12" y="170" xml:space="preserve">| (○) warn  SMB guest session reuse on maple           x3     1d ago          |</text>
+<text x="12" y="170" xml:space="preserve">| (○) warn  SMB guest session reuse on nas-2           x3     1d ago          |</text>
 <text x="12" y="188" xml:space="preserve">+------------------------------------------------------------------------------+</text>
 </g>
 </svg>

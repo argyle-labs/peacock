@@ -3,7 +3,7 @@
 |--------------------------------------|
 | Confirm it is you                    |
 | High-risk action: Sign in orca CLI   |
-| on odin                              |
+| on node-3                            |
 |--------------------------------------|
 | Authenticator code                   |
 | [ _ _ _ _ _ _ ]                      |

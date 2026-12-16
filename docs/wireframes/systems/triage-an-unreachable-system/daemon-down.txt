@@ -1,13 +1,13 @@
 +--------------------------------------+
 | Systems                              |
 |--------------------------------------|
-| freyr: host up, orca daemon down [x] |
+| ct-2: host up, orca daemon down [x]  |
 |--------------------------------------|
 | Last seen        13:51 today         |
-| Host reachable   yes, from frigg     |
+| Host reachable   yes, from node-1    |
 | Daemon           not answering       |
 | Route            container exec on   |
-|                  frigg               |
+|                  node-1              |
 |--------------------------------------|
 | [Restart orca]                       |
 +--------------------------------------+

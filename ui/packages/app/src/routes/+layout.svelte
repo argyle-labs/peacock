@@ -15,6 +15,7 @@
   import PrivacyBanner from '$lib/components/PrivacyBanner.svelte';
   import ServerHealthBanner from '$lib/components/ServerHealthBanner.svelte';
   import CommandPaletteHost from '$lib/components/CommandPaletteHost.svelte';
+  import FloatingSearch from '$lib/components/FloatingSearch.svelte';
 
   let { children }: { children: Snippet } = $props();
 
@@ -60,8 +61,18 @@
     const meta = e.metaKey || e.ctrlKey;
     if (meta && e.key === 'k') {
       e.preventDefault();
+      void paletteLoader.toggle();
+    } else if (e.key === '/' && !meta && !e.altKey && !isTyping(e.target)) {
+      e.preventDefault();
       void paletteLoader.open();
     }
+  }
+
+  function isTyping(target: EventTarget | null): boolean {
+    return (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+    );
   }
 </script>
 
@@ -76,6 +87,7 @@
   </main>
 </div>
 
+{#if user}<FloatingSearch onclick={() => paletteLoader.open()} />{/if}
 <CommandPaletteHost />
 <Notification />
 

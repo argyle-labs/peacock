@@ -7,7 +7,7 @@
 <text x="12" y="80" xml:space="preserve">|------------------------------------------------------------------------------|</text>
 <text x="12" y="98" xml:space="preserve">| [-] SEV       NOTIFICATION                              COUNT  LAST SEEN     |</text>
 <text x="12" y="116" xml:space="preserve">|------------------------------------------------------------------------------|</text>
-<text x="12" y="134" xml:space="preserve">| [x] (●) crit  Mount /data/media stale on thor            x14    2m ago   [&gt;]  |</text>
+<text x="12" y="134" xml:space="preserve">| [x] (●) crit  Mount /data/media stale on node-2          x14    2m ago   [&gt;]  |</text>
 <text x="12" y="152" xml:space="preserve">| [ ] (●) crit  Backup checksum mismatch: gitea            x1     9m ago   [&gt;]  |</text>
 <text x="12" y="170" xml:space="preserve">| [x] (●) warn  Sonarr import failing                      x37    1m ago   [&gt;]  |</text>
 <text x="12" y="188" xml:space="preserve">| [ ] (●) info  Plugin update available: plex              x1     3h ago   [&gt;]  |</text>

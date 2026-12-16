@@ -1,6 +1,6 @@
 +--------------------------------------+
 | orca                           [ana] |
 |--------------------------------------|
-| orca CLI on odin was refused.        |
+| orca CLI on node-3 was refused.      |
 | You can close this tab.              |
 +--------------------------------------+

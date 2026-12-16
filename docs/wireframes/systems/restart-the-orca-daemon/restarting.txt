@@ -1,8 +1,8 @@
 +--------------------------------------+
 | < Systems                            |
-| freyr  lxc  (◐) restarting           |
+| ct-2   lxc  (◐) restarting           |
 |--------------------------------------|
-| Restarting orca on freyr             |
+| Restarting orca on ct-2              |
 | Waiting for the daemon to report up  |
 | [ ......                         ]   |
 +--------------------------------------+

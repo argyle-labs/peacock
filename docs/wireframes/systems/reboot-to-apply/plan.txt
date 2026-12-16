@@ -1,15 +1,15 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| odin  workstation  (●) up            |
+| node-3 workstation (●) up            |
 |--------------------------------------|
-| Reboot odin                          |
+| Reboot node-3                        |
 | Plan                    [RISK: high] |
-| 1. reboot odin                       |
+| 1. reboot node-3                     |
 | 2. verify kernel 6.12.1 running      |
 | 3. verify NVIDIA module 570.86       |
 | Goes down with it: nothing           |
 | Downtime about 2 min                 |
-| (i) Someone is using odin            |
+| (i) Someone is using node-3          |
 | Expires in 14:32                     |
 |--------------------------------------|
 | [Cancel]                   [Confirm] |

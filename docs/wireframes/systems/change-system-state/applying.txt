@@ -1,11 +1,11 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| frigg  host  (●) up                  |
+| node-1 host  (●) up                  |
 |--------------------------------------|
-| Rebooting frigg                      |
+| Rebooting node-1                     |
 | [##########----------] 2 of 3        |
 | (●) stop guests       done           |
-| (◐) reboot frigg      running        |
+| (◐) reboot node-1     running        |
 | ( ) start guests      pending        |
 |--------------------------------------|
 | Locked by this job · expires 14:20   |

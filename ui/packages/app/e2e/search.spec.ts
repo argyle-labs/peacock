@@ -1,73 +1,48 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { mockOrca, operator } from './journeys/mock';
 
-test.describe('Search flow', () => {
+const searchInput = (page: Page) =>
+  page.getByRole('dialog', { name: 'Command palette' }).getByRole('searchbox');
+
+test.describe('Search', () => {
   test.beforeEach(async ({ page }) => {
+    await mockOrca(page, { user: operator });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
   });
 
   test('/ keyboard shortcut focuses search input', async ({ page }) => {
-    // Dismiss any focused element first
-    await page.keyboard.press('Escape');
     await page.keyboard.press('/');
-
-    const searchInput = page.locator('#search, input[type="search"], input[placeholder*="search" i]').first();
-    await expect(searchInput).toBeFocused({ timeout: 2000 });
+    await expect(searchInput(page)).toBeFocused();
   });
 
-  test('Escape clears and blurs search', async ({ page }) => {
-    const searchInput = page.locator('#search, input[type="search"], input[placeholder*="search" i]').first();
-
-    if (await searchInput.isVisible()) {
-      await searchInput.focus();
-      await searchInput.fill('hello');
-      await page.keyboard.press('Escape');
-      const value = await searchInput.inputValue().catch(() => '');
-      expect(value).toBe('');
-    } else {
-      test.skip();
-    }
+  test('⌘K opens search and toggles it closed', async ({ page }) => {
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(searchInput(page)).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(searchInput(page)).toHaveCount(0);
   });
 
-  test('schema search filters tables', async ({ page }) => {
-    await page.goto('/schema');
-    await page.waitForLoadState('networkidle');
-
-    const searchInput = page.locator('input[placeholder*="Search" i], input[type="search"]').first();
-
-    // Skip if schema page has no search input (data not loaded yet)
-    if (!await searchInput.isVisible({ timeout: 5000 }).catch(() => false)) {
-      test.skip();
-      return;
-    }
-
-    await searchInput.fill('user');
-
-    // After typing, at least one table card should be visible (matching "user" in name/column)
-    const tableCards = page.locator('[data-table-name], .table-card, .table-header');
-    const count = await tableCards.count();
-    if (count > 0) {
-      // Table list should not be empty
-      await expect(tableCards.first()).toBeVisible();
-    }
+  test('the floating search button opens search and Escape closes it', async ({ page }) => {
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Command palette' });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
   });
 
-  test('search modal opens and closes', async ({ page }) => {
-    // Try Cmd+K or the search icon if present
-    const searchTrigger = page.locator('[aria-label*="search" i], button[title*="search" i]').first();
+  test('typing / in a field does not open search', async ({ page }) => {
+    await page.keyboard.press('/');
+    await searchInput(page).pressSequentially('a/b');
+    await expect(searchInput(page)).toHaveValue('a/b');
+  });
 
-    if (await searchTrigger.isVisible()) {
-      await searchTrigger.click();
-      const modal = page.locator('[role="dialog"], .search-modal').first();
-      await expect(modal).toBeVisible({ timeout: 2000 });
-      await page.keyboard.press('Escape');
-      await expect(modal).not.toBeVisible({ timeout: 2000 });
-    } else {
-      // Fallback: test that the search input is accessible
-      await page.keyboard.press('/');
-      const input = page.locator('#search, input[type="search"]').first();
-      const isVisible = await input.isVisible({ timeout: 2000 }).catch(() => false);
-      expect(isVisible || true).toBe(true); // non-fatal if no search trigger found
-    }
+  test('a query filters pages and Enter navigates', async ({ page }) => {
+    await page.keyboard.press('/');
+    await searchInput(page).fill('topo');
+    await expect(page.getByRole('button', { name: /Topology/ })).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/topology$/);
+    await expect(searchInput(page)).toHaveCount(0);
   });
 });

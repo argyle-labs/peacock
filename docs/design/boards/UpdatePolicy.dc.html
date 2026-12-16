@@ -102,7 +102,7 @@ a{color:var(--accent)}
       <aside aria-label="Edit policy" style="width: 300px; border-left: 1px solid var(--border); padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; background: var(--surface)">
         <div>
           <div style="font-size: 12px; color: var(--muted)">Editing one cell</div>
-          <h2 style="margin: 2px 0 0; font-size: 15px; font-weight: 600">Media player · Plex on mimir</h2>
+          <h2 style="margin: 2px 0 0; font-size: 15px; font-weight: 600">Media player · Plex on node-6</h2>
         </div>
         <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
           <legend style="font-size: 12px; color: var(--muted); letter-spacing: .04em; margin-bottom: 6px">POLICY</legend>
@@ -133,7 +133,7 @@ a{color:var(--accent)}
 class Component extends DCLogic {
 renderVals() {
 const i = (n, b, c, cur) => ({n, b: b || '', c: c || 'var(--muted)', cur: cur ? 'page' : 'false', bg: cur ? 'var(--surface-2)' : 'transparent'});
-const sys = ['thor', 'frigg', 'loki', 'mimir', 'willow'];
+const sys = ['node-2', 'node-1', 'node-4', 'node-6', 'nas-1'];
 const P = {m: 'Manual', n: 'Notify and approve', a: 'Automatic', x: 'Not installed'};
 const row = (name, sub, spec, isDefault) => ({name, sub, fw: isDefault ? '600' : '500', bg: isDefault ? 'var(--surface-2)' : 'transparent', cells: spec.map((s, k) => {
   const ov = s.endsWith('*'); const code = s[0]; const beta = s[1] === 'b'; const na = code === 'x'; const sel = name === 'Plex' && k === 3;
@@ -155,9 +155,9 @@ row('Unraid', 'Storage', ['xs', 'xs', 'xs', 'xs', 'nb*']),
 row('AdGuard', 'DNS filtering', ['xs', 'xs', 'ms', 'xs', 'xs'])
 ],
 pending: [
-{name: 'orca core 0.14.2', sub: 'thor, frigg, mimir, willow · Notify and approve', ch: 'Stable'},
-{name: 'Unraid plugin 1.6.0-beta.2', sub: 'willow · Notify and approve', ch: 'Beta'},
-{name: 'AdGuard plugin 2.3.1', sub: 'loki · Manual', ch: 'Stable'}
+{name: 'orca core 0.14.2', sub: 'node-2, node-1, node-6, nas-1 · Notify and approve', ch: 'Stable'},
+{name: 'Unraid plugin 1.6.0-beta.2', sub: 'nas-1 · Notify and approve', ch: 'Beta'},
+{name: 'AdGuard plugin 2.3.1', sub: 'node-4 · Manual', ch: 'Stable'}
 ],
 policies: [
 {n: 'Inherit from row', d: 'Manual · Stable', on: false, off: true, bd: 'var(--border)'},

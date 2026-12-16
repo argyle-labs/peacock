@@ -1,8 +1,8 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| odin  workstation  (●) up            |
+| node-3 workstation (●) up            |
 |--------------------------------------|
-| (●) Wake-on-LAN armed on odin        |
+| (●) Wake-on-LAN armed on node-3      |
 |--------------------------------------|
 | Power                                |
 | Wake-on-LAN      armed               |

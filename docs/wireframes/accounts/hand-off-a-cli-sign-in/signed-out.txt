@@ -1,7 +1,7 @@
 +--------------------------------------+
 | orca                                 |
 |--------------------------------------|
-| (i) orca CLI on odin is waiting for  |
+| (i) orca CLI on node-3 is waiting    |
 |     you to sign in                   |
 |--------------------------------------|
 | Username   [                     ]   |

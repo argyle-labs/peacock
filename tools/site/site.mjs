@@ -16,7 +16,12 @@ const platforms = [
 ];
 
 export const boardsDir = 'docs/design/boards';
-const boardSource = ref => `https://gitea.scottkey.me/argyle-labs/peacock/src/commit/${ref}/docs/design/boards`;
+const repoUrl = () => {
+  const url = process.env['PEACOCK_REPO_URL'];
+  if (!url) throw new Error('set PEACOCK_REPO_URL to the peacock repository web URL');
+  return url.replace(/\/+$/, '');
+};
+const boardSource = ref => `${repoUrl()}/src/commit/${ref}/docs/design/boards`;
 
 export const escape = text =>
   String(text).replace(

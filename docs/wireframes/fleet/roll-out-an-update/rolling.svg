@@ -4,10 +4,10 @@
 <text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
 <text x="12" y="44" xml:space="preserve">| Updating 4 systems            1 of 4 |</text>
 <text x="12" y="62" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="80" xml:space="preserve">| (●) freyr    0.2.6 · plugins 2/2     |</text>
-<text x="12" y="98" xml:space="preserve">| (○) thor     deferred until wake     |</text>
-<text x="12" y="116" xml:space="preserve">| (◐) baldur   updating · plugins 0/1  |</text>
-<text x="12" y="134" xml:space="preserve">| ( ) frigg    waiting, gateway last   |</text>
+<text x="12" y="80" xml:space="preserve">| (●) ct-2     0.2.6 · plugins 2/2     |</text>
+<text x="12" y="98" xml:space="preserve">| (○) node-2   deferred until wake     |</text>
+<text x="12" y="116" xml:space="preserve">| (◐) ct-1     updating · plugins 0/1  |</text>
+<text x="12" y="134" xml:space="preserve">| ( ) node-1   waiting, gateway last   |</text>
 <text x="12" y="152" xml:space="preserve">+--------------------------------------+</text>
 </g>
 </svg>

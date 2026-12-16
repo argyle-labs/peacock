@@ -1,16 +1,16 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| frigg  host  (●) up                  |
+| node-1 host  (●) up                  |
 |--------------------------------------|
-| Reboot frigg                         |
+| Reboot node-1                        |
 | Plan                    [RISK: high] |
 | 1. stop 3 guests                     |
-| 2. reboot frigg                      |
+| 2. reboot node-1                     |
 | 3. start guests                      |
 | Goes down with it:                   |
-|   baldur (lxc), sonarr, plex         |
+|   ct-1 (lxc), sonarr, plex           |
 | Downtime about 2 min                 |
-| (!) frigg is the gateway             |
+| (!) node-1 is the gateway            |
 | Expires in 14:32                     |
 |--------------------------------------|
 | [Cancel]                   [Confirm] |

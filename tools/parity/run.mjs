@@ -31,7 +31,7 @@ import { assertSafeBase, runCli, startApi, startMcp, startWeb, visit } from './s
 
 const { values: options } = parseArgs({
   options: {
-    base: { type: 'string', default: 'https://orca.scottkey.me' },
+    base: { type: 'string', default: process.env['PEACOCK_ORCA_URL'] },
     target: { type: 'string' },
     story: { type: 'string' },
     surfaces: { type: 'string', default: 'cli,mcp,api,web' },
@@ -57,6 +57,10 @@ const tierOf = story =>
   parseScope(readFileSync(join(repoRoot, 'docs', 'stories', `${story}.md`), 'utf8')).tier;
 
 const selected = options.surfaces.split(',').map(name => name.trim());
+if (!options.base) {
+  console.error('set --base or PEACOCK_ORCA_URL to the orca instance to check');
+  process.exit(2);
+}
 const needs = surface => selected.includes(surface);
 const needsSession = needs('api') || needs('web');
 if (needsSession) {

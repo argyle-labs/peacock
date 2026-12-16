@@ -1,8 +1,8 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| frigg  host  (●) up                  |
+| node-1 host  (●) up                  |
 |--------------------------------------|
-| (●) Reboot frigg succeeded           |
+| (●) Reboot node-1 succeeded          |
 | 14:03 · 2 min 10 s                   |
 |--------------------------------------|
 | Audit record                         |

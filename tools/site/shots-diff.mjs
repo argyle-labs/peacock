@@ -47,7 +47,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const base = git('merge-base', baseRef, headRef);
   const head = git('rev-parse', headRef);
   const changes = changedShots(git('diff', '--name-status', `${base}..${head}`, '--', 'docs/screenshots', 'docs/journeys'));
-  const raw = process.env.SHOTS_RAW_URL ?? 'https://gitea.scottkey.me/argyle-labs/peacock/raw/commit';
+  const raw = process.env['SHOTS_RAW_URL'];
+  if (!raw) throw new Error('set SHOTS_RAW_URL to the peacock repository raw-commit URL');
   const docs = process.env.SHOTS_DOCS_URL?.replace(/\/+$/, '');
   process.stdout.write(render(changes, { raw, docs, base, head }));
 }

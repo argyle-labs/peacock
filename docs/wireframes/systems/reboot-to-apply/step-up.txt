@@ -1,9 +1,9 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| odin  workstation  (●) up            |
+| node-3 workstation (●) up            |
 |--------------------------------------|
 | Confirm it is you                    |
-| High-risk action: Reboot odin        |
+| High-risk action: Reboot node-3      |
 |--------------------------------------|
 | Authenticator code                   |
 | [ _ _ _ _ _ _ ]                      |

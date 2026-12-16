@@ -1,11 +1,11 @@
 +--------------------------------------+
 | Plugins          [ Installed | Add ] |
 |--------------------------------------|
-| (!) penguin 0.4.1 on odin: loaded,   |
+| (!) penguin 0.4.1 on node-3: loaded, |
 |     2 checks failing                 |
 | Tools      14 of 14 respond          |
 | Checks     7 of 9 pass               |
 |--------------------------------------|
 | (x) tuned is not installed   [Fix]   |
-| (x) USB wakes odin from sleep [Fix]  |
+| (x) USB wakes node-3 from sleep [Fix]|
 +--------------------------------------+

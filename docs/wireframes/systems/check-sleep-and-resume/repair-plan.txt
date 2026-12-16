@@ -1,8 +1,8 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| odin  workstation  (●) up            |
+| node-3 workstation (●) up            |
 |--------------------------------------|
-| Restore display on odin              |
+| Restore display on node-3            |
 | Plan                     [RISK: low] |
 | 1. set DP-1 to 144 Hz                |
 | 2. turn HDR on for DP-1              |

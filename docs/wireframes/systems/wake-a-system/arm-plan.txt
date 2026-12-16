@@ -1,8 +1,8 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| odin  workstation  (●) up            |
+| node-3 workstation (●) up            |
 |--------------------------------------|
-| Arm wake-on-LAN on odin              |
+| Arm wake-on-LAN on node-3            |
 | Plan                    [RISK: high] |
 | 1. grant helper orca-wol             |
 |    one privilege: CAP_NET_ADMIN      |

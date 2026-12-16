@@ -1,9 +1,9 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| frigg  host  (●) up                  |
+| node-1 host  (●) up                  |
 |--------------------------------------|
 | Confirm it is you                    |
-| High-risk action: Reboot frigg       |
+| High-risk action: Reboot node-1      |
 |--------------------------------------|
 | Authenticator code                   |
 | [ _ _ _ _ _ _ ]                      |

@@ -3,10 +3,10 @@
 <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
 <text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
 <text x="12" y="44" xml:space="preserve">| &lt; Systems                [Actions v] |</text>
-<text x="12" y="62" xml:space="preserve">| odin  workstation  (●) up            |</text>
+<text x="12" y="62" xml:space="preserve">| node-3 workstation (●) up            |</text>
 <text x="12" y="80" xml:space="preserve">| [Reboot to apply]                    |</text>
 <text x="12" y="98" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="116" xml:space="preserve">| odin is up, reboot still pending     |</text>
+<text x="12" y="116" xml:space="preserve">| node-3 is up, reboot still pending   |</text>
 <text x="12" y="134" xml:space="preserve">| (●) Kernel 6.12.1 running            |</text>
 <text x="12" y="152" xml:space="preserve">| (x) NVIDIA module 565.57 loaded,     |</text>
 <text x="12" y="170" xml:space="preserve">|     userspace 570.86                 |</text>

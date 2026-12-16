@@ -4,7 +4,7 @@
 |------------------------------------------------------------------------------|
 | SEV       NOTIFICATION                              COUNT  RESOLVED          |
 |------------------------------------------------------------------------------|
-| (○) crit  Mount /data/media stale on thor            x14    just now        |
+| (○) crit  Mount /data/media stale on node-2          x14    just now        |
 | (○) warn  Sonarr import failing                      x37    just now        |
-| (○) warn  SMB guest session reuse on maple           x3     1d ago          |
+| (○) warn  SMB guest session reuse on nas-2           x3     1d ago          |
 +------------------------------------------------------------------------------+

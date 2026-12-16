@@ -1,4 +1,4 @@
-import { toggleCommandPalette } from '$lib/stores/commandPalette.svelte';
+import { openCommandPalette, toggleCommandPalette } from '$lib/stores/commandPalette.svelte';
 
 type CommandPaletteModule = typeof import('$lib/components/CommandPalette.svelte');
 type CommandPaletteComponent = CommandPaletteModule['default'];
@@ -11,6 +11,16 @@ class PaletteLoader {
   private loading = false;
 
   async open() {
+    await this.load();
+    openCommandPalette();
+  }
+
+  async toggle() {
+    await this.load();
+    toggleCommandPalette();
+  }
+
+  private async load() {
     if (!this.component && !this.loading) {
       this.loading = true;
       try {
@@ -20,7 +30,6 @@ class PaletteLoader {
         this.loading = false;
       }
     }
-    toggleCommandPalette();
   }
 }
 

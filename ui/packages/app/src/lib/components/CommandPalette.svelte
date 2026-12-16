@@ -122,9 +122,10 @@
         bind:value={query}
         oninput={() => (activeIdx = 0)}
         onkeydown={handleKey}
-        type="text"
+        type="search"
         class="cmd-input"
-        placeholder="Search pages…"
+        placeholder="Search or run a command"
+        aria-label="Search or run a command"
         autocomplete="off"
         spellcheck="false"
       />

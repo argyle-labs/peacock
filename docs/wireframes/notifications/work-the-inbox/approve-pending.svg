@@ -6,9 +6,9 @@
 <text x="12" y="62" xml:space="preserve">| [*Open 4*] [ Resolved 12 ]                  | (●) crit   x14   last 2m ago   |</text>
 <text x="12" y="80" xml:space="preserve">|---------------------------------------------|--------------------------------|</text>
 <text x="12" y="98" xml:space="preserve">| [ ] (●) crit  Mount /data/media stale  [&gt;]  | Proposed action [RISK: medium] |</text>
-<text x="12" y="116" xml:space="preserve">| [ ] (●) crit  Backup checksum mism...  [&gt;]  |  1. unmount /data/media (thor) |</text>
-<text x="12" y="134" xml:space="preserve">| [ ] (●) warn  Sonarr import failing    [&gt;]  |  2. mount from willow          |</text>
-<text x="12" y="152" xml:space="preserve">| [ ] (●) info  Plugin update availa...  [&gt;]  |  3. verify read on thor        |</text>
+<text x="12" y="116" xml:space="preserve">| [ ] (●) crit  Backup checksum mism...  [&gt;]  |  1. umount /data/media (node-2)|</text>
+<text x="12" y="134" xml:space="preserve">| [ ] (●) warn  Sonarr import failing    [&gt;]  |  2. mount from nas-1           |</text>
+<text x="12" y="152" xml:space="preserve">| [ ] (●) info  Plugin update availa...  [&gt;]  |  3. verify read on node-2      |</text>
 <text x="12" y="170" xml:space="preserve">|                                             |--------------------------------|</text>
 <text x="12" y="188" xml:space="preserve">|                                             | [ Resolve ]   [ (o) Pending  ] |</text>
 <text x="12" y="206" xml:space="preserve">+---------------------------------------------+--------------------------------+</text>

@@ -108,12 +108,12 @@ a{color:var(--accent)}
           <div style="font-size: 13px; color: var(--muted)">Restoring backup from today 03:00 · verified</div>
           <fieldset style="border: 0; margin: 0; padding: 0; display: flex; gap: 8px">
             <legend style="font-size: 12px; color: var(--muted); letter-spacing: .04em; margin-bottom: 6px">WHERE</legend>
-            <label style="flex: 1; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border)"><input type="radio" name="where" aria-label="Same place"><span><span style="display: block">Same place</span><span style="display: block; font-size: 12px; color: var(--muted)">Docker on mimir, replaces current</span></span></label>
+            <label style="flex: 1; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border)"><input type="radio" name="where" aria-label="Same place"><span><span style="display: block">Same place</span><span style="display: block; font-size: 12px; color: var(--muted)">Docker on node-6, replaces current</span></span></label>
             <label style="flex: 1; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--accent)"><input type="radio" name="where" checked="checked" aria-label="Migrate"><span><span style="display: block">Migrate</span><span style="display: block; font-size: 12px; color: var(--muted)">Another system or runtime</span></span></label>
           </fieldset>
           <div style="display: flex; gap: 12px; align-items: center">
             <label for="tsys" style="font-size: 13px; color: var(--muted); width: 64px">System</label>
-            <select id="tsys" style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; padding: 0 10px"><option>njord · media host</option><option>thor · Proxmox host</option><option>frigg · Proxmox host</option><option>mint · Mac</option></select>
+            <select id="tsys" style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; padding: 0 10px"><option>node-5 · media host</option><option>node-2 · Proxmox host</option><option>node-1 · Proxmox host</option><option>laptop-1 · Mac</option></select>
           </div>
           <div style="font-size: 12px; color: var(--muted); letter-spacing: .04em">RUNTIME</div>
           <div role="radiogroup" aria-label="Runtime" style="display: flex; flex-direction: column; gap: 4px">
@@ -156,13 +156,13 @@ groups: [
 footer: [i('Account'), i('Settings')],
 tabs: [tab('Coverage', '7', true), tab('Schedules', '2'), tab('Destinations', '2')],
 coverage: [
-cov('Media player · Plex', 'Config and database · mimir', 'Nightly services', 'Checksums match · 03:41', 'Healthy'),
-cov('TV downloader · Sonarr', 'Config · baldur', 'Nightly services', 'Garage copy mismatch', 'Failed'),
-cov('Home automation · Home Assistant', 'Full snapshot · thor', 'Weekly systems', 'Checksums match · Sun 05:12', 'Healthy'),
-cov('Audiobooks · Audiobookshelf', 'Config · freyr', 'Nightly services', 'Checksums match · 03:41', 'Healthy'),
-cov('DNS filtering · AdGuard', 'Config · loki', 'Nightly services', 'Checksums match · 03:41', 'Healthy'),
-cov('Music player · Navidrome', 'Database · njord', 'Not scheduled', 'Never', 'Warning'),
-cov('Download client · qBittorrent', 'Config · baldur', 'Not scheduled', 'Never', 'Warning')
+cov('Media player · Plex', 'Config and database · node-6', 'Nightly services', 'Checksums match · 03:41', 'Healthy'),
+cov('TV downloader · Sonarr', 'Config · ct-1', 'Nightly services', 'Garage copy mismatch', 'Failed'),
+cov('Home automation · Home Assistant', 'Full snapshot · node-2', 'Weekly systems', 'Checksums match · Sun 05:12', 'Healthy'),
+cov('Audiobooks · Audiobookshelf', 'Config · ct-2', 'Nightly services', 'Checksums match · 03:41', 'Healthy'),
+cov('DNS filtering · AdGuard', 'Config · node-4', 'Nightly services', 'Checksums match · 03:41', 'Healthy'),
+cov('Music player · Navidrome', 'Database · node-5', 'Not scheduled', 'Never', 'Warning'),
+cov('Download client · qBittorrent', 'Config · ct-1', 'Not scheduled', 'Never', 'Warning')
 ],
 steps: [step('Choose backup', 'done'), step('Choose target', 'cur'), step('Review', ''), step('Restore', '')],
 runtimes: [
@@ -170,7 +170,7 @@ rt('Docker', 'Supported · current runtime', 'on'),
 rt('Podman', 'Supported', 'ok'),
 rt('LXC', 'Supported on Proxmox hosts', 'ok'),
 rt('VM', 'Supported · needs 4 GB memory', 'ok'),
-rt('Apple containers', 'Not available on njord · Mac only', 'na')
+rt('Apple containers', 'Not available on node-5 · Mac only', 'na')
 ]
 };
 }

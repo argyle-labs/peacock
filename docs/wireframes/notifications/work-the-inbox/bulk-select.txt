@@ -4,7 +4,7 @@
 |------------------------------------------------------------------------------|
 | [-] SEV       NOTIFICATION                              COUNT  LAST SEEN     |
 |------------------------------------------------------------------------------|
-| [x] (●) crit  Mount /data/media stale on thor            x14    2m ago   [>]  |
+| [x] (●) crit  Mount /data/media stale on node-2          x14    2m ago   [>]  |
 | [ ] (●) crit  Backup checksum mismatch: gitea            x1     9m ago   [>]  |
 | [x] (●) warn  Sonarr import failing                      x37    1m ago   [>]  |
 | [ ] (●) info  Plugin update available: plex              x1     3h ago   [>]  |

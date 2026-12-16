@@ -42,7 +42,7 @@ Answers from the user, recorded as given.
   - A quick way to show what is relevant right now, e.g. the whole mesh topology with parent/child relationships. Topology is a tree/graph.
 - **TODO:** interview about visual design direction.
   - Storage is tied to a system: either orca mounting network storage, or a system presenting its own disks.
-  - Passthrough chains: e.g. frigg (Proxmox) mounts willow or maple, passes it into an LXC (baldur), which passes it into a docker container. The UI must set up and pass storage through to whichever subsystems need it.
+  - Passthrough chains: e.g. node-1 (Proxmox) mounts nas-1 or nas-2, passes it into an LXC (ct-1), which passes it into a docker container. The UI must set up and pass storage through to whichever subsystems need it.
   - At service creation (e.g. Plex, Radarr) the user selects the mounts it needs, and orca builds the whole chain itself when the prerequisites exist (correct SMB permissions and paths). Examples: data/media/tv for Sonarr, data/media/movies for Radarr, downloads for both, tv/movies for Plex and Jellyfin.
   - If a share does not exist, the user can register or create the SMB share on a storage system (e.g. Unraid) from orca and then use it across the mesh.
 - **Deployment target:** the user picks it from what is available, informed by each system's capabilities (NVIDIA GPU, Intel GPU/QuickSync, etc.). Every orca system reports this information.

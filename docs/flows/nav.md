@@ -51,7 +51,7 @@ Every user lands here. Results, filters and per-result actions are limited by th
 │   Recent                             │
 │   · plex  (media player)             │
 │   · living room lights               │
-│   · baldur  (system)                 │
+│   · ct-1    (system)                 │
 │                                      │
 └──────────────────────────────────────┘
 ```
@@ -81,12 +81,12 @@ Widgets: search input, filter chips, list (recent items).
 │                                      │
 │ MEDIA PLAYERS                    2   │
 │ ┌──────────────────────────────────┐ │
-│ │ ● plex · mimir     running    ⋯ │ │
-│ │ ● plex · njord     running    ⋯ │ │
+│ │ ● plex · node-6    running    ⋯ │ │
+│ │ ● plex · node-5    running    ⋯ │ │
 │ └──────────────────────────────────┘ │
 │ CONTAINERS & VMS                 1   │
 │ ┌──────────────────────────────────┐ │
-│ │ ● plex  docker · baldur       ⋯ │ │
+│ │ ● plex  docker · ct-1         ⋯ │ │
 │ └──────────────────────────────────┘ │
 │ MEDIA LIBRARY                   12   │
 │ ┌──────────────────────────────────┐ │
@@ -100,7 +100,7 @@ Per-result `⋯` opens the actions that result's plugin exposes and the user's g
 
 ```text
 │ ┌──────────────────────────────────┐ │
-│ │ plex · mimir                     │ │
+│ │ plex · node-6                    │ │
 │ │ [Open]  [Restart]  [Logs]        │ │
 │ │ [Open dashboard]                 │ │
 │ └──────────────────────────────────┘ │
@@ -114,11 +114,11 @@ Desktop: results left, preview of the selected result right.
 │              ├───────────────────────────────────────────────────────────────────────────┤
 │ drawer       │ [All▾] [Generic▾] [Machine▾] [Mesh▾] [Status▾]                            │
 │              ├──────────────────────────────────────┬────────────────────────────────────┤
-│              │ MEDIA PLAYERS                     2  │ plex · mimir                       │
-│              │ > ● plex · mimir    running       ⋯  │ media player · running · v1.41     │
-│              │   ● plex · njord    running       ⋯  │ ┌────────┐ ┌────────┐ ┌────────┐   │
+│              │ MEDIA PLAYERS                     2  │ plex · node-6                      │
+│              │ > ● plex · node-6   running       ⋯  │ media player · running · v1.41     │
+│              │   ● plex · node-5   running       ⋯  │ ┌────────┐ ┌────────┐ ┌────────┐   │
 │              │ CONTAINERS & VMS                  1  │ │CPU 12% │ │MEM 2.1G│ │streams2│   │
-│              │   ● plex  docker · baldur         ⋯  │ └────────┘ └────────┘ └────────┘   │
+│              │   ● plex  docker · ct-1           ⋯  │ └────────┘ └────────┘ └────────┘   │
 │              │ MEDIA LIBRARY                    12  │ [Open] [Restart] [Logs]            │
 │              │   The Plex Files (movie) ✓ owned     │ [Open dashboard]                   │
 │              │   …show 11 more                      │                                    │
@@ -166,7 +166,7 @@ Only generics the user holds grants for appear as groups and filters. Nothing in
 ├──────────────────────────────────────┤
 │ ⚠ Offline · last known 14:02         │
 │ MEDIA PLAYERS (last known)           │
-│ │ ● plex · mimir   running   ░⋯     │ │
+│ │ ● plex · node-6  running   ░⋯     │ │
 │ Actions are disabled until the mesh  │
 │ is reachable.                        │
 └──────────────────────────────────────┘
@@ -191,7 +191,7 @@ The search bar is the palette. Keyboard-first on desktop (`⌘K` / `/`); on phon
 │ ▶ Restart service…                   │
 │ ▶ Restart container…                 │
 │ GO TO                                │
-│ → plex · mimir                       │
+│ → plex · node-6                      │
 │ → Media players (dashboard)          │
 └──────────────────────────────────────┘
 ```
@@ -207,7 +207,7 @@ Desktop overlay:
 │              │        │ > ▶ Restart service…                         ↵       │           │
 │              │        │   ▶ Restart container…                               │           │
 │              │        │ GO TO                                                │           │
-│              │        │   → plex · mimir                                     │           │
+│              │        │   → plex · node-6                                    │           │
 │              │        │   → Media players                                    │           │
 │              │        ├──────────────────────────────────────────────────────┤           │
 │              │        │ ↑↓ move   ↵ run   tab args   esc close               │           │
@@ -221,8 +221,8 @@ Desktop overlay:
 ┌──────────────────────────────────────┐
 │ ← Restart service                    │
 ├──────────────────────────────────────┤
-│ Service   [plex · mimir        ▾]    │
-│ Machine   [mimir               ▾]    │
+│ Service   [plex · node-6       ▾]    │
+│ Machine   [node-6              ▾]    │
 │                                      │
 │ [Cancel]                    [Run]    │
 └──────────────────────────────────────┘
@@ -234,7 +234,7 @@ Widgets: action form (fields declared by the action).
 
 ```text
 ├──────────────────────────────────────┤
-│ Restart plex on mimir?               │
+│ Restart plex on node-6?              │
 │ 2 active streams will drop.          │
 │ [Cancel]                [Restart]    │
 └──────────────────────────────────────┘
@@ -245,7 +245,7 @@ Widgets: action form (fields declared by the action).
 ```text
 ├──────────────────────────────────────┤
 │ Confirm it's you                     │
-│ "Delete VM baldur" needs re-entry.   │
+│ "Delete VM ct-1" needs re-entry.     │
 │ Authenticator code ______            │
 │ [Cancel]                [Verify]     │
 └──────────────────────────────────────┘
@@ -255,7 +255,7 @@ Widgets: action form (fields declared by the action).
 
 ```text
 ├──────────────────────────────────────┤
-│ Restart service · plex · mimir       │
+│ Restart service · plex · node-6      │
 │ ✓ stop container                     │
 │ ● start container…                   │
 │ ○ health check                       │
@@ -374,7 +374,7 @@ orca default dashboards cover generic categories. Each widget is hidden or read-
 ├──────────────────────────────────────┤
 │ Media players                        │
 │ ┌────────────────┐┌────────────────┐ │
-│ │ plex · mimir   ││ jellyfin·freyr │ │
+│ │ plex · node-6  ││ jellyfin·ct-2  │ │
 │ │ ● running      ││ ● running      │ │
 │ │ 2 streams      ││ 0 streams      │ │
 │ └────────────────┘└────────────────┘ │
@@ -383,10 +383,10 @@ orca default dashboards cover generic categories. Each widget is hidden or read-
 │ └──────────────────────────────────┘ │
 │ ┌──────────────────────────────────┐ │
 │ │ Instance   Machine  Status    ⋯ │ │
-│ │ plex       mimir    running   ⋯ │ │
-│ │ plex       njord    running   ⋯ │ │
-│ │ jellyfin   freyr    running   ⋯ │ │
-│ │ navidrome  freyr    stopped   ⋯ │ │
+│ │ plex       node-6   running   ⋯ │ │
+│ │ plex       node-5   running   ⋯ │ │
+│ │ jellyfin   ct-2     running   ⋯ │ │
+│ │ navidrome  ct-2     stopped   ⋯ │ │
 │ └──────────────────────────────────┘ │
 └──────────────────────────────────────┘
 ```
@@ -399,12 +399,12 @@ Desktop: same widgets on a grid.
 │ > Media      ├───────────────────────────────────────────────────────────────────────────┤
 │   players    │ Media players                                                             │
 │              │ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐       │
-│              │ │plex · mimir  │ │plex · njord  │ │jellyfin·freyr│ │navidrome     │       │
+│              │ │plex · node-6 │ │plex · node-5 │ │jellyfin·ct-2 │ │navidrome     │       │
 │              │ │● running  2▶ │ │● running  0▶ │ │● running  0▶ │ │○ stopped     │       │
 │              │ └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘       │
 │              │ ┌─────────────────────────────────┐ ┌───────────────────────────────────┐ │
 │              │ │ Streams (24h)  ▁▃▅▇▅▃▁▂▄▆▇▅▃    │ │ Instance  Machine  Status       ⋯ │ │
-│              │ │                                 │ │ plex      mimir    running      ⋯ │ │
+│              │ │                                 │ │ plex      node-6   running      ⋯ │ │
 │              │ └─────────────────────────────────┘ │ …                                 │ │
 │              │                                     └───────────────────────────────────┘ │
 └──────────────┴───────────────────────────────────────────────────────────────────────────┘
@@ -417,7 +417,7 @@ Widgets: status tiles, chart, table with row actions.
 ```text
 │ ┌──────────────────────────────────┐ │
 │ │ Instance   Machine  Status       │ │  view-only per widget rule:
-│ │ plex       mimir    running   ░⋯ │ │  row actions disabled
+│ │ plex       node-6   running   ░⋯ │ │  row actions disabled
 │ └──────────────────────────────────┘ │
 ```
 
@@ -437,14 +437,14 @@ Widgets whose rule hides them from users without the grant are not drawn; the gr
 
 ```text
 │ ┌────────────────┐┌────────────────┐ │
-│ │ plex · mimir   ││ ⚠ jellyfin     │ │
+│ │ plex · node-6  ││ ⚠ jellyfin     │ │
 │ │ ● running      ││ couldn't load  │ │
 │ │                ││ [Retry]        │ │
 │ └────────────────┘└────────────────┘ │
 
 │ ⚠ Offline · last known 14:02         │
 │ ┌────────────────┐                   │
-│ │ plex · mimir   │  controls ░       │
+│ │ plex · node-6  │  controls ░       │
 │ │ ● running ·14:02│                  │
 │ └────────────────┘                   │
 ```
@@ -498,7 +498,7 @@ Empty: `No dashboards yet. [Create dashboard]`.
 │ │ ⠿ Apple TV               ↔ ✕    │ │
 │ └──────────────────────────────────┘ │
 │ ┌──────────────────────────────────┐ │
-│ │ ⠿ plex · mimir           ↔ ✕    │ │
+│ │ ⠿ plex · node-6          ↔ ✕    │ │
 │ └──────────────────────────────────┘ │
 │           [+ Add widget]             │
 └──────────────────────────────────────┘
@@ -518,7 +518,7 @@ Desktop: free grid canvas, drag and resize.
 │              │ :                  ◢  ::                 ◢  ::                     :      │
 │              │ └·····················┘└·····················┘└·····················┘      │
 │              │ ┌···········································┐                            │
-│              │ : ⠿ plex · mimir · streams chart       ✕  :                            │
+│              │ : ⠿ plex · node-6 · streams chart      ✕  :                            │
 │              │ :                                      ◢  :   ◢ resize handle          │
 │              │ └···········································┘                            │
 └──────────────┴───────────────────────────────────────────────────────────────────────────┘
@@ -631,11 +631,11 @@ A plugin-defined dashboard renders exactly like nav-04. Grouped plugin dashboard
 ├──────────────────────────────────────┤
 │ Proxmox › Cluster                    │
 │ ┌────────────────┐┌────────────────┐ │
-│ │ frigg ● online ││ guests 14      │ │
+│ │ node-1 ● up    ││ guests 14      │ │
 │ └────────────────┘└────────────────┘ │
 │ ┌──────────────────────────────────┐ │
 │ │ Guest     Type  Status        ⋯ │ │
-│ │ baldur    lxc   running       ⋯ │ │
+│ │ ct-1      lxc   running       ⋯ │ │
 │ └──────────────────────────────────┘ │
 └──────────────────────────────────────┘
 ```
@@ -717,7 +717,7 @@ One frame per generic widget kind, phone size. Desktop is the same widget at a l
 
 ```text
 ┌────────────────┐  ┌────────────────┐  ┌────────────────┐
-│ Living room    │  │ plex · mimir   │  │ Lights         │
+│ Living room    │  │ plex · node-6  │  │ Lights         │
 │ lights   ● on  │  │ ● running      │  │ ● on   ░toggle │  no control grant
 │ [Toggle]       │  │ CPU 12%        │  │                │
 └────────────────┘  └────────────────┘  └────────────────┘
@@ -727,7 +727,7 @@ One frame per generic widget kind, phone size. Desktop is the same widget at a l
 
 ```text
 ┌──────────────────────────────────────┐
-│ CPU · baldur        [1h|24h|7d|30d]  │
+│ CPU · ct-1          [1h|24h|7d|30d]  │
 │ 100┤          ╭╮                     │
 │  50┤   ╭──╮╭──╯╰─╮    ╭─             │
 │   0┼───╯  ╰╯     ╰────╯              │
@@ -743,8 +743,8 @@ Range limited by the metrics retention setting. Empty: `No data in this range.`
 ┌──────────────────────────────────────┐
 │ Systems: workloads   ⌕ filter   [⇅]  │
 │ Name      Machine   Status        ⋯  │
-│ plex      baldur    ● running     ⋯  │
-│ sonarr    baldur    ● running     ⋯  │
+│ plex      ct-1      ● running     ⋯  │
+│ sonarr    ct-1      ● running     ⋯  │
 │ ─ ⋯ → [Restart] [Stop] [Logs] [Console]
 │ < 1 2 3 >                            │
 └──────────────────────────────────────┘
@@ -781,8 +781,8 @@ Disconnected: ⚠ Stream paused · reconnecting…
 
 ```text
 ┌──────────────────────────────────────┐
-│ Console · baldur        [⤢] [✕]      │
-│ root@baldur:~# _                     │
+│ Console · ct-1          [⤢] [✕]      │
+│ root@ct-1:~# _                       │
 │                                      │
 │ [Esc][Tab][Ctrl][↑][↓]               │  phone key bar
 └──────────────────────────────────────┘
@@ -795,12 +795,12 @@ Offline: ⚠ Console closed: connection lost.
 ```text
 ┌──────────────────────────────────────┐
 │ Topology               [Tree|Graph]  │
-│ frigg (proxmox)                      │
-│ ├─ baldur (lxc)                      │
+│ node-1 (proxmox)                     │
+│ ├─ ct-1 (lxc)                        │
 │ │  ├─ plex (docker)                  │
 │ │  └─ sonarr (docker) ──╳── plex     │  broken link
-│ willow (storage)                     │
-│ └─ share: media ──▶ baldur           │
+│ nas-1 (storage)                      │
+│ └─ share: media ──▶ ct-1             │
 │ tap node → detail sheet with actions │
 └──────────────────────────────────────┘
 ```
@@ -921,7 +921,7 @@ Peacock switches to another mesh machine when its current one goes down.
 │ Actions are disabled. [Retry now]    │
 ├──────────────────────────────────────┤
 │ ┌────────────────┐┌────────────────┐ │
-│ │ plex · mimir   ││ baldur         │ │
+│ │ plex · node-6  ││ ct-1           │ │
 │ │ ● running ░    ││ ● online  ░    │ │
 │ └────────────────┘└────────────────┘ │
 └──────────────────────────────────────┘
@@ -950,7 +950,7 @@ Every user sees their own actions.
 │ My history                           │
 │ [Date▾] [Action▾] [Result▾] [Mach.▾] │
 │ ┌──────────────────────────────────┐ │
-│ │ 14:02 Restart plex · mimir   ✓  │ │
+│ │ 14:02 Restart plex · node-6  ✓  │ │
 │ │ 13:40 Toggle living room     ✓  │ │
 │ │ 11:15 Delete VM test-01      ✕  │ │
 │ │ Yesterday                        │ │
@@ -966,12 +966,12 @@ Desktop: list left, detail right.
 
 ```text
 ├──────────────────────────────────────┤
-│ ← Restart plex · mimir               │
+│ ← Restart plex · node-6              │
 │ When     2026-11-26 14:02            │
 │ From     web · session "MacBook"     │
 │ Via      command palette             │
 │ Result   ✓ succeeded · job #…        │
-│ Args     service=plex machine=mimir  │
+│ Args     service=plex machine=node-6 │
 │ [View job]                           │
 └──────────────────────────────────────┘
 ```

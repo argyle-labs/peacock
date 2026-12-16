@@ -1,8 +1,8 @@
 +--------------------------------------+
 | < Systems                            |
-| odin  workstation  (◐) rebooting     |
+| node-3 workstation (◐) rebooting     |
 |--------------------------------------|
-| Rebooting odin                       |
-| Waiting for odin to report up        |
+| Rebooting node-3                     |
+| Waiting for node-3 to report up      |
 | [ ......                         ]   |
 +--------------------------------------+

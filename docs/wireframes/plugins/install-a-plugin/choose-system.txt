@@ -2,9 +2,9 @@
 | Plugins          [ Installed | Add ] |
 |--------------------------------------|
 | Install penguin on                   |
-| (o) odin    workstation    fits      |
-| ( ) thor    host           fits      |
-| (-) frigg   hypervisor               |
+| (o) node-3  workstation    fits      |
+| ( ) node-2  host           fits      |
+| (-) node-1  hypervisor               |
 |     No graphical seat                |
 |--------------------------------------|
 | [Cancel]                      [Next] |

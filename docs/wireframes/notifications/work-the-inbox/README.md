@@ -132,7 +132,7 @@ criteria are referenced as AC1–AC8 in story order:
 | Notifications                                                                |
 | [*Open 4*] [ Resolved 12 ]                                                   |
 |------------------------------------------------------------------------------|
-| [x] (●) crit  Mount /data/media stale on thor            x14    2m ago   [>]  |
+| [x] (●) crit  Mount /data/media stale on node-2          x14    2m ago   [>]  |
 | [ ] (●) crit  Backup checksum mismatch: gitea            x1     9m ago   [>]  |
 | [x] (●) warn  Sonarr import failing                      x37    1m ago   [>]  |
 | [ ] (●) info  Plugin update available: plex              x1     3h ago   [>]  |
@@ -156,8 +156,8 @@ criteria are referenced as AC1–AC8 in story order:
 | Notifications                                                                |
 | [*Open 5*] [ Resolved 12 ]                                                   |
 |------------------------------------------------------------------------------|
-| [ ] (●) crit  Mount /data/media stale on thor            x15    now      [>]  |
-| [ ] (●) crit  Gateway loki unreachable           [new]   x1     now      [>]  |
+| [ ] (●) crit  Mount /data/media stale on node-2          x15    now      [>]  |
+| [ ] (●) crit  Gateway node-4 unreachable         [new]   x1     now      [>]  |
 | [ ] (●) crit  Backup checksum mismatch: gitea            x1     9m ago   [>]  |
 | [ ] (●) warn  Sonarr import failing                      x37    1m ago   [>]  |
 | [ ] (●) info  Plugin update available: plex              x1     3h ago   [>]  |
@@ -177,7 +177,7 @@ criteria are referenced as AC1–AC8 in story order:
 | [*Open 4*] [ Resolved 12 ]           |
 |--------------------------------------|
 | [ ] (●) crit            x14  2m ago  |
-|     Mount /data/media stale on thor  |
+|    Mount /data/media stale on node-2 |
 |     Proposed action [RISK: medium] > |
 |--------------------------------------|
 | [ ] (●) crit            x1   9m ago  |

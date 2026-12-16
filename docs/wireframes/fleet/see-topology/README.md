@@ -74,10 +74,10 @@ AC references:
 | Topology                                     12 up  0 down  0 stale     [ Graph | List ]         |
 +--------------------------------------------------------------------------------------------------+
 |                                                                                                  |
-|   ● willow ----------+---------- ● plex                                                          |
+|   ● nas-1 -----------+---------- ● plex                                                          |
 |   (host)             |           (service)                                                       |
 |                      +---------- ● sonarr ---------- ● sonarr-import                             |
-|   ● loki ----------- ● caddy                                                                     |
+|   ● node-4 ----------- ● caddy                                                                   |
 |   (host)             (service)                                                                   |
 |                                                                                                  |
 +--------------------------------------------------------------------------------------------------+
@@ -92,25 +92,25 @@ AC references:
 +--------------------------------------------------------------------------------------------------+
 | Topology                                  8 up  1 down  3 expected  1 stale   [ Graph | List ]   |
 +--------------------------------------------------------------------------------------------------+
-| ! 1 unexpected fault: maple-smb.  3 nodes down by dependency on willow.                          |
+| ! 1 unexpected fault: nas-2-smb.  3 nodes down by dependency on nas-1.                           |
 +--------------------------------------------------------------------------------------------------+
 |                                                                                                  |
-|   ○ willow  [ROOT CAUSE]-+------ ◌ plex        [expected · willow]                               |
+|   ○ nas-1   [ROOT CAUSE]-+------ ◌ plex        [expected · nas-1]                                |
 |   (host, down)           |                                                                       |
-|                          +------ ◌ sonarr      [expected · willow] --- ◌ sonarr-import           |
-|                                                                        [expected · willow]       |
-|   ● maple --------------- ○ maple-smb  [UNEXPECTED]                                              |
+|                          +------ ◌ sonarr      [expected · nas-1] --- ◌ sonarr-import            |
+|                                                                        [expected · nas-1]        |
+|   ● nas-2 --------------- ○ nas-2-smb  [UNEXPECTED]                                              |
 |                                                                                                  |
-|   ● loki ---------------- ● caddy          ◐ freyr  [stale · last seen 4m]                       |
+|   ● node-4 ---------------- ● caddy        ◐ ct-2   [stale · last seen 4m]                       |
 |                                                                                                  |
 +--------------------------------------------------------------------------------------------------+
 ```
 
 - Banner (new, tone warning) summary; header Badge (exists) counts.
 - Graph (new) inside TopologyView (new); StatusDot (exists) per node; Badge (exists) per class.
-- willow `○ ROOT CAUSE` = AC1. `◌ … [expected · willow]` = AC1, AC2.
-- maple-smb `[UNEXPECTED]` with up dependency maple = AC3.
-- freyr `◐ stale · last seen` = AC8 (never rendered as `●`).
+- nas-1 `○ ROOT CAUSE` = AC1. `◌ … [expected · nas-1]` = AC1, AC2.
+- nas-2-smb `[UNEXPECTED]` with up dependency nas-2 = AC3.
+- ct-2 `◐ stale · last seen` = AC8 (never rendered as `●`).
 - Counts, banner and node classes update in place from the pushed topology/health event = AC7.
 
 ## F6 Degraded, phone width
@@ -120,17 +120,17 @@ AC references:
 | Topology           [ Graph | List ]  |
 | 8 up 1 down 3 exp 1 stale            |
 +--------------------------------------+
-| ! 1 unexpected: maple-smb            |
+| ! 1 unexpected: nas-2-smb            |
 +--------------------------------------+
 | Root causes                          |
-|  ○ willow       takes down 3      >  |
-|  ○ maple-smb    UNEXPECTED        >  |
+|  ○ nas-1        takes down 3      >  |
+|  ○ nas-2-smb    UNEXPECTED        >  |
 | Expected down                        |
-|  ◌ plex         via willow        >  |
-|  ◌ sonarr       via willow        >  |
-|  ◌ sonarr-import via willow       >  |
+|  ◌ plex         via nas-1         >  |
+|  ◌ sonarr       via nas-1         >  |
+|  ◌ sonarr-import via nas-1        >  |
 | Stale                                |
-|  ◐ freyr        last seen 4m      >  |
+|  ◐ ct-2         last seen 4m      >  |
 | Up (8)                            v  |
 +--------------------------------------+
 ```
@@ -147,13 +147,13 @@ AC references:
 +--------------------------------------------------------------------------------------------------+
 | State          Node            Kind      Cause            Depends on       Dependents            |
 |--------------------------------------------------------------------------------------------------|
-|>○ down         willow          host      root cause       -                plex, sonarr (+1)     |
-| ○ unexpected   maple-smb       service   all deps up      maple            -                     |
-| ◌ expected     plex            service   willow           willow           -                     |
-| ◌ expected     sonarr          service   willow           willow           sonarr-import         |
-| ◌ expected     sonarr-import   service   willow           sonarr           -                     |
-| ◐ stale        freyr           host      last seen 4m     -                -                     |
-| ● up           maple           host      -                -                maple-smb             |
+|>○ down         nas-1           host      root cause       -                plex, sonarr (+1)     |
+| ○ unexpected   nas-2-smb       service   all deps up      nas-2            -                     |
+| ◌ expected     plex            service   nas-1            nas-1            -                     |
+| ◌ expected     sonarr          service   nas-1            nas-1            sonarr-import         |
+| ◌ expected     sonarr-import   service   nas-1            sonarr           -                     |
+| ◐ stale        ct-2            host      last seen 4m     -                -                     |
+| ● up           nas-2           host      -                -                nas-2-smb             |
 +--------------------------------------------------------------------------------------------------+
 ```
 
@@ -168,11 +168,11 @@ AC references:
 | Topology                                                   | sonarr                         [x]  |
 +------------------------------------------------------------+-------------------------------------+
 |                                                            | ◌ down · expected                   |
-|   ○ willow ---------+------ ◌ plex                         | Root cause: willow            [>]   |
+|   ○ nas-1 ----------+------ ◌ plex                         | Root cause: nas-1             [>]   |
 |                     |                                      |                                     |
 |                     +======>◌ sonarr ===> ◌ sonarr-import  | Depends on                          |
-|                             (selected)                     |  ○ willow       down · root cause   |
-|   ● maple --------- ○ maple-smb                            |                                     |
+|                             (selected)                     |  ○ nas-1        down · root cause   |
+|   ● nas-2 --------- ○ nas-2-smb                            |                                     |
 |                                                            | Dependents                          |
 |                                                            |  ◌ sonarr-import  expected          |
 +------------------------------------------------------------+-------------------------------------+
@@ -180,21 +180,21 @@ AC references:
 
 - Drawer (exists) with SectionHead (exists) "Depends on" / "Dependents", StatusDot, Badge.
 - Selected edges emphasised in Graph (new).
-- Dependencies/dependents lists = AC4. "Root cause: willow" = AC2; its link selects willow (F9).
+- Dependencies/dependents lists = AC4. "Root cause: nas-1" = AC2; its link selects nas-1 (F9).
 
 ## F9 Root cause selected — blast radius highlighted
 
 ```text
 +------------------------------------------------------------+-------------------------------------+
-| Topology                                                   | willow                         [x]  |
+| Topology                                                   | nas-1                          [x]  |
 +------------------------------------------------------------+-------------------------------------+
 |                                                            | ○ down · root cause                 |
-|  #○ willow#=========+=====>#◌ plex#                        | Takes down 3 nodes                  |
+|  #○ nas-1#==========+=====>#◌ plex#                        | Takes down 3 nodes                  |
 |                     |                                      |                                     |
 |                     +=====>#◌ sonarr#===>#◌ sonarr-import# | Depends on                          |
 |                                                            |  -                                  |
-|   · maple · · · · · · ○ maple-smb   (dimmed)               | Dependents (affected)               |
-|   · loki  · · · · · · ● caddy       (dimmed)               |  ◌ plex           expected          |
+|   · nas-2 · · · · · · ○ nas-2-smb   (dimmed)               | Dependents (affected)               |
+|   · node-4 · · · · · · ● caddy      (dimmed)               |  ◌ plex           expected          |
 |                                                            |  ◌ sonarr         expected          |
 |                                                            |  ◌ sonarr-import  expected          |
 +------------------------------------------------------------+-------------------------------------+
@@ -208,13 +208,13 @@ AC references:
 
 ```text
 +------------------------------------------------------------+-------------------------------------+
-| Topology                                                   | maple-smb                      [x]  |
+| Topology                                                   | nas-2-smb                      [x]  |
 +------------------------------------------------------------+-------------------------------------+
 |                                                            | ○ down · UNEXPECTED                 |
-|   ● maple ==========> ○ maple-smb (selected)               | All dependencies are up             |
+|   ● nas-2 ==========> ○ nas-2-smb (selected)               | All dependencies are up             |
 |                                                            |                                     |
 |                                                            | Depends on                          |
-|                                                            |  ● maple        up                  |
+|                                                            |  ● nas-2        up                  |
 |                                                            | Dependents                          |
 |                                                            |  -                                  |
 +------------------------------------------------------------+-------------------------------------+
@@ -226,10 +226,10 @@ AC references:
 
 ```text
 +------------------------------------------------------------+-------------------------------------+
-| Topology                                                   | freyr                          [x]  |
+| Topology                                                   | ct-2                           [x]  |
 +------------------------------------------------------------+-------------------------------------+
 |                                                            | ◐ stale · last seen 4m ago          |
-|   ◐ freyr (selected)                                       | Source: system.health               |
+|   ◐ ct-2 (selected)                                        | Source: system.health               |
 |                                                            | State unknown until source reports. |
 |                                                            | Depends on   -                      |
 |                                                            | Dependents   -                      |
@@ -244,9 +244,9 @@ AC references:
 +--------------------------------------------------------------------------------------------------+
 | Topology                                  12 up  0 down  0 expected  0 stale  [ Graph | List ]   |
 +--------------------------------------------------------------------------------------------------+
-|   ● willow ---------+------ ● plex                                                               |
+|   ● nas-1 ----------+------ ● plex                                                               |
 |                     +------ ● sonarr ------ ● sonarr-import                                      |
-|   ● maple --------- ● maple-smb            ● freyr                                               |
+|   ● nas-2 --------- ● nas-2-smb            ● ct-2                                                |
 +--------------------------------------------------------------------------------------------------+
 ```
 

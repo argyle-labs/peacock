@@ -3,7 +3,7 @@
 Runs every user story against the live system on every surface and reports a story × step × surface matrix. The journeys (`tools/journeys`) prove the clients render the stories from fixtures; the story-surface check proves the live orca serves each story through the CLI, MCP, the REST API and the web UI, with the same data on each. It is not the cross-platform `PARITY.md` report of [the journey pattern](../journey-pattern/PATTERN.md).
 
 ```sh
-npm run story-surfaces                                    # from ui/: read-only, against https://orca.scottkey.me
+npm run story-surfaces                                    # from ui/: read-only, against $PEACOCK_ORCA_URL
 npm run story-surfaces -- --base http://127.0.0.1:12000   # this host's daemon
 npm run story-surfaces -- --story systems/see-systems --surfaces cli,api
 npm run story-surfaces -- --execute                       # also runs the steps that change state or use a throttle
@@ -27,7 +27,7 @@ It writes `tools/parity/out/matrix.json`, `index.html` and a screenshot per web 
 | `nonEmpty` | an empty list fails; otherwise it passes with a visible `vacuous` cause |
 | `setup` | a verb and args called on the same surface first, to create the probe data the step acts on |
 | `show` | paths whose values, from the api result, the web screen must show |
-| `must` | overrides the registry's `content.must` for the step; only for registry texts that are fixture values (`frigg`, `operator`), which the live system does not have |
+| `must` | overrides the registry's `content.must` for the step; only for registry texts that are fixture values (`node-1`, `operator`), which the live system does not have |
 | `screen`, `web` | the web route (or the story's `screen`); `web.signedOut`, `web.actions` (`fill` by label, `click` a button) and `web.region` (default `main`) |
 | `mutates` | changes state; runs only with `--execute` |
 | `throttled` | uses a rate limit (a wrong password counts against orca's per-IP sign-in throttle of 8 attempts per 15 minutes); runs only with `--execute` |

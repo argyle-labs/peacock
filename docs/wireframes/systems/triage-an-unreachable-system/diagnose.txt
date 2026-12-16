@@ -1,8 +1,8 @@
 +--------------------------------------+
 | Systems                              |
 |--------------------------------------|
-| Diagnose loki                   [x]  |
-| Run from frigg                       |
+| Diagnose node-4                 [x]  |
+| Run from node-1                      |
 |--------------------------------------|
 | (x) No reply to ping                 |
 | (x) No ARP entry on the LAN          |

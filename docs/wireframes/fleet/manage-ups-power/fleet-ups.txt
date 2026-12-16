@@ -3,9 +3,9 @@
 | [(!) 1 on battery]                   |
 | [(!) 1 behind a VM]                  |
 |--------------------------------------|
-| (!) officeups   thor    on battery   |
+| (!) officeups   node-2  on battery   |
 |     64% · 12 min left · load 18%     |
-| (!) serverups   frigg   online       |
+| (!) serverups   node-1  online       |
 |     100% · 42 min left · load 31%    |
 |     behind vidar (vm)                |
 |                       [Move to host] |

@@ -25,15 +25,15 @@ This is the Systems screen (mesh-06) with the "just workloads" saved view applie
 +--------------------------------------+
 | Filter: [All v] [System v] [State v] |
 +--------------------------------------+
-| o sonarr        container   baldur   |
+| o sonarr        container   ct-1     |
 |   running  2d    cpu 3%  mem 210M  > |
-| o plex          container   mimir    |
+| o plex          container   node-6   |
 |   running  9h    cpu 41% mem 1.2G  > |
-| x jellyfin      container   thor     |
+| x jellyfin      container   node-2   |
 |   exited (137)  4m ago             > |
-| o baldur        LXC         frigg    |
+| o ct-1          LXC         node-1   |
 |   running  14d                     > |
-| - win-test      VM          frigg    |
+| - win-test      VM          node-1   |
 |   stopped                          > |
 +--------------------------------------+
 | (swipe row: Start / Stop / Restart)  |
@@ -51,11 +51,11 @@ Widgets: table with row actions (kind column = container | LXC | VM), filter for
 |  Dashboards| Systems  view: [Workloads v]        [All v] [System v] [State v] [Runtime v]|
 |  Topology  +-----------------------------------------------------------------------------+
 | >Systems   | [ ] Name      Kind       System  Runtime  State          CPU  Mem   Actions |
-|  Jobs      | [ ] sonarr    container  baldur  docker   running 2d     3%   210M  [...]   |
-|  Files     | [ ] plex      container  mimir   docker   running 9h     41%  1.2G  [...]   |
-|            | [ ] jellyfin  container  thor    podman   exited (137)   -    -     [Start] |
-|            | [ ] baldur    LXC        frigg   proxmox  running 14d    12%  4.1G  [...]   |
-|  ...       | [ ] win-test  VM         frigg   proxmox  stopped        -    -     [Start] |
+|  Jobs      | [ ] sonarr    container  ct-1    docker   running 2d     3%   210M  [...]   |
+|  Files     | [ ] plex      container  node-6  docker   running 9h     41%  1.2G  [...]   |
+|            | [ ] jellyfin  container  node-2  podman   exited (137)   -    -     [Start] |
+|            | [ ] ct-1      LXC        node-1  proxmox  running 14d    12%  4.1G  [...]   |
+|  ...       | [ ] win-test  VM         node-1  proxmox  stopped        -    -     [Start] |
 |            +-----------------------------------------------------------------------------+
 |            | Selected: 0      [Start] [Stop] [Restart]                                    |
 +------------+-----------------------------------------------------------------------------+
@@ -79,7 +79,7 @@ ERROR                          OFFLINE / STALE
 +----------------------------+ +----------------------------+
 | [=] Systems: workloads     | | ! Offline. Last known      |
 | Could not load workloads.  | |   state 14:02. Actions     |
-| baldur: request timed out  | |   disabled.                |
+| ct-1: request timed out    | |   disabled.                |
 | [Retry]                    | | o sonarr  running  (14:02) |
 +----------------------------+ | o plex    running  (14:02) |
                                | [Start] [Stop] (disabled)  |
@@ -88,7 +88,7 @@ PERMISSION-LIMITED
 +----------------------------+
 | o sonarr   running       > |
 |   (view only: no lifecycle |
-|    grant on baldur)        |
+|    grant on ct-1)          |
 | Hidden: 3 items you can't  |
 |   see are not listed.      |
 +----------------------------+
@@ -102,7 +102,7 @@ The "Hidden" footer appears only if the widget rule allows disclosing a count. S
 +--------------------------------------+
 | [<] sonarr               container   |
 +--------------------------------------+
-| o running 2d   on baldur (LXC/frigg) |
+| o running 2d   on ct-1 (LXC/node-1)  |
 | image  lscr.io/.../sonarr:4.0        |
 | ports  8989                          |
 | mounts /data/media/tv, /downloads  > |
@@ -138,7 +138,7 @@ Widgets: status tile, action form (lifecycle buttons), chart, live log stream, t
 
 ```text
 +--------------------------------------+
-| [<] baldur                    LXC    |
+| [<] ct-1                      LXC    |
 | (lock) Being changed by alex         |
 |        (job: build storage chain)    |
 | [Start] [Stop] [Restart] (disabled)  |
@@ -150,7 +150,7 @@ Widgets: status tile, action form (lifecycle buttons), chart, live log stream, t
 
 ```text
 +------------+-----------------------------------------------------------------------------+
-| Drawer     | win-test (VM on frigg)        [Start] [Stop] [Restart]   o running          |
+| Drawer     | win-test (VM on node-1)       [Start] [Stop] [Restart]   o running          |
 |            +-----------------------------------------------------------------------------+
 |            | [Logs] [Console*] [Metrics]                                                  |
 |            | +-------------------------------------------------------------------------+ |
@@ -180,15 +180,15 @@ The list is the Systems screen with the "just services" saved view, grouped by g
 | [/ Search or run...               ]  |
 +--------------------------------------+
 | Media players                    (2) |
-|  o Plex         mimir     healthy  > |
-|  o Jellyfin     thor      healthy  > |
+|  o Plex         node-6    healthy  > |
+|  o Jellyfin     node-2    healthy  > |
 | TV downloaders                   (1) |
-|  ! Sonarr       baldur  1 broken   > |
+|  ! Sonarr       ct-1    1 broken   > |
 | Movie downloaders                (2) |
-|  o Radarr       baldur    healthy  > |
-|  o Radarr (4K)  baldur    healthy  > |
+|  o Radarr       ct-1      healthy  > |
+|  o Radarr (4K)  ct-1      healthy  > |
 | Download clients                 (1) |
-|  x qBittorrent  baldur    down     > |
+|  x qBittorrent  ct-1      down     > |
 +--------------------------------------+
 | [+ Create]  [Adopt]                  |
 +--------------------------------------+
@@ -204,12 +204,12 @@ Widgets: table grouped by generic category, with health status tiles per row. Ac
 |            | Services                      [Generic v] [System v] [Health v]  [+ Create] [Adopt]
 |            +-----------------------------------------------------------------------------+
 |            | Media players                                                                |
-|            |   Plex         mimir   o healthy   links 3/3                       [...]     |
-|            |   Jellyfin     thor    o healthy   links 2/2                       [...]     |
+|            |   Plex         node-6  o healthy   links 3/3                       [...]     |
+|            |   Jellyfin     node-2  o healthy   links 2/2                       [...]     |
 |            | TV downloaders                                                               |
-|            |   Sonarr       baldur  ! degraded  links 3/4  (scan -> Plex broken) [Repair] |
+|            |   Sonarr       ct-1    ! degraded  links 3/4  (scan -> Plex broken) [Repair] |
 |            | Download clients                                                             |
-|            |   qBittorrent  baldur  x down      links 0/2                       [...]     |
+|            |   qBittorrent  ct-1    x down      links 0/2                       [...]     |
 +------------+-----------------------------------------------------------------------------+
 ```
 
@@ -220,7 +220,7 @@ Widgets: table grouped by generic category, with health status tiles per row. Ac
 | [<] Sonarr          TV downloader    |
 +--------------------------------------+
 | ! degraded   instance: sonarr        |
-| runs on  baldur (LXC) via docker   > |
+| runs on  ct-1 (LXC) via docker     > |
 +--------------------------------------+
 | Connections                          |
 |  o indexer provider  -> Prowlarr     |
@@ -250,7 +250,7 @@ Widgets: status tile, table (connections by generic role), action form, mini top
 |            |  Disk     o 2.1T free                |       |                              |
 |            |  Queue    o 3 items                  |   [Sonarr]--->[qBittorrent]          |
 |            +--------------------------------------+       |  x                           |
-|            | Workload: sonarr (container, baldur) |       +--x-->[Plex]  [Repair]        |
+|            | Workload: sonarr (container, ct-1)   |       +--x-->[Plex]  [Repair]        |
 |            | Mounts:   /data/media/tv, /downloads |                                      |
 +------------+--------------------------------------+--------------------------------------+
 ```
@@ -270,7 +270,7 @@ PERMISSION-LIMITED                  ERROR
 | Sonarr  ! degraded               | | Could not load services.         |
 | Connections: view only           | | [Retry]                          |
 | [Repair] hidden: no services     | +----------------------------------+
-|   grant on baldur                |
+|   grant on ct-1                  |
 +----------------------------------+
 ```
 
@@ -314,15 +314,15 @@ Widgets: action form (radio list from generics, then plugins that provide the ch
 | [<] Create service        2 of 5     |
 +--------------------------------------+
 | Where should it run?                 |
-|  (o) baldur  LXC on frigg            |
+|  (o) ct-1    LXC on node-1           |
 |      [docker] [QuickSync]            |
-|  ( ) mimir   VM                      |
+|  ( ) node-6  VM                      |
 |      [docker] [NVIDIA GPU]           |
-|  ( ) thor    host                    |
+|  ( ) node-2  host                    |
 |      [podman]                        |
 |  -- ingrid   unreachable (14:02) --  |
 |      (disabled)                      |
-|  -- loki     no runtime this plugin  |
+|  -- node-4   no runtime this plugin  |
 |      supports (disabled)             |
 +--------------------------------------+
 | [Back]               [Next]          |
@@ -340,10 +340,10 @@ Widgets: action form (target list, read-only capability badges reported by each 
 | Mounts this service needs            |
 | (plugin suggests by role)            |
 |  [x] media/tv     -> /data/media/tv  |
-|      from willow:data   o ready      |
+|      from nas-1:data    o ready      |
 |  [x] downloads    -> /downloads      |
-|      from willow:downloads           |
-|      ! chain missing on baldur       |
+|      from nas-1:downloads            |
+|      ! chain missing on ct-1         |
 |        orca will build it            |
 |  [ ] media/movies                    |
 |  [+ Add mount]                       |
@@ -358,7 +358,7 @@ Widgets: action form (target list, read-only capability badges reported by each 
 ```text
 PREREQUISITE NOT MET
 +--------------------------------------+
-| x downloads  willow:downloads        |
+| x downloads  nas-1:downloads         |
 |   SMB permissions deny user 'orca'   |
 |   [Repair permissions] (workloads-10)|
 |   Next is disabled until resolved    |
@@ -383,7 +383,7 @@ Widgets: action form (checklist), status tile per mount (ready | chain to build 
 |      -> Plex, Jellyfin               |
 +--------------------------------------+
 | Storage chain to build:              |
-|  willow -> frigg -> baldur -> sonarr |
+|  nas-1 -> node-1 -> ct-1 -> sonarr   |
 +--------------------------------------+
 | [Back]               [Next]          |
 +--------------------------------------+
@@ -398,8 +398,8 @@ Whether the user can untick individual wiring links is unsettled. See Open quest
 | Drawer     | Create service: review                                            5 of 5    |
 |            +--------------------------------------+--------------------------------------+
 |            | Service   Sonarr (TV downloader)     | Plan                                 |
-|            | Target    baldur (LXC on frigg)      |  1 mount willow:downloads on frigg   |
-|            | Runtime   docker                     |  2 pass mount into baldur            |
+|            | Target    ct-1 (LXC on node-1)       |  1 mount nas-1:downloads on node-1   |
+|            | Runtime   docker                     |  2 pass mount into ct-1              |
 |            | Mounts    media/tv, downloads        |  3 bind into sonarr container        |
 |            | Wiring    3 links                    |  4 deploy sonarr                     |
 |            |                                      |  5 register with Prowlarr            |
@@ -416,8 +416,8 @@ Whether the user can untick individual wiring links is unsettled. See Open quest
 RUNNING                              CANCEL CONFIRM
 +----------------------------------+ +----------------------------------+
 | Creating Sonarr          job #81 | | Cancel and roll back?            |
-| o 1 mount on frigg               | | Done steps 1-3 will be undone.   |
-| o 2 pass into baldur             | | [Keep running] [Cancel+rollback] |
+| o 1 mount on node-1              | | Done steps 1-3 will be undone.   |
+| o 2 pass into ct-1               | | [Keep running] [Cancel+rollback] |
 | > 3 bind into container  ....    | +----------------------------------+
 |   4 deploy                       |
 |   5-7 wiring                     | ROLLING BACK / ROLLED BACK
@@ -470,14 +470,14 @@ The same step-up frame (access-04) applies to every high-risk action in this fil
 +--------------------------------------+
 | Scanning systems for running         |
 | services orca doesn't manage...      |
-| [=======>          ]  baldur, thor   |
+| [=======>          ]  ct-1, node-2   |
 +--------------------------------------+
 | Found                                |
-|  ( ) overseerr   baldur  container   |
+|  ( ) overseerr   ct-1    container   |
 |      matches: Request manager        |
-|  (o) navidrome   thor    container   |
+|  (o) navidrome   node-2  container   |
 |      matches: Music player           |
-|  ( ) unknown:9000  loki  no plugin   |
+|  ( ) unknown:9000  node-4 no plugin  |
 |      [Find plugin]                   |
 +--------------------------------------+
 | [Next]                               |
@@ -494,13 +494,13 @@ EMPTY: "Nothing unmanaged found on systems you can see. [Scan again]".
 +--------------------------------------+
 | orca will:                           |
 |  - record container as instance      |
-|  - track mounts /music (thor:/mnt/m) |
+|  - track mounts /music (node-2:/mnt) |
 |  - store its credentials as secrets  |
 |  - connect: media players scan music |
 | orca will not change:                |
 |  - the running container             |
 | ! 1 conflict: port 4533 also used by |
-|   a managed service on thor          |
+|   a managed service on node-2        |
 +--------------------------------------+
 | [Back]           [Apply (job)]       |
 +--------------------------------------+
@@ -526,9 +526,9 @@ APPLY                                VERIFY
 | Drawer     | Adopt a service                                                              |
 |            +--------------------------------------+--------------------------------------+
 |            | Found (3)                 [Rescan]   | Plan for navidrome                   |
-|            |  overseerr  baldur  Request manager  |  record instance                     |
-|            | >navidrome  thor    Music player     |  track mount /music                  |
-|            |  :9000      loki    no plugin        |  import credentials -> secrets       |
+|            |  overseerr  ct-1    Request manager  |  record instance                     |
+|            | >navidrome  node-2  Music player     |  track mount /music                  |
+|            |  :9000      node-4  no plugin        |  import credentials -> secrets       |
 |            |                                      |  connect media-player scan           |
 |            |                                      |  ! port 4533 conflict                |
 |            |                                      |                    [Apply (job)]     |
@@ -569,9 +569,9 @@ States: offline disables Rescan and Apply. Permission-limited lists only systems
 +------------+-----------------------------------------------------------------------------+
 | Drawer     | Topology                                              [Graph*] [List]        |
 |            |                                                                             |
-|            |   [willow]                                                                  |
+|            |   [nas-1]                                                                   |
 |            |      |                                                                      |
-|            |   [frigg]--[baldur]--[Sonarr]==x==>[Plex @ mimir]                           |
+|            |   [node-1]--[ct-1]--[Sonarr]==x==>[Plex @ node-6]                           |
 |            |                         |                                                   |
 |            |                      [qBittorrent]                                          |
 |            |                                                                             |
@@ -742,7 +742,7 @@ Step-up (3g) follows if the plugin marks delete high-risk.
 | [Cancel] (restores completed steps)  |
 +--------------------------------------+
 | o Sonarr deleted. Config kept at     |
-|   baldur:/opt/orca/sonarr            |
+|   ct-1:/opt/orca/sonarr              |
 +--------------------------------------+
 ```
 
@@ -760,15 +760,15 @@ States: offline disables Delete. Lock shows "being edited by X" with Delete disa
 
 ```text
 +--------------------------------------+
-| [=]  Mounts          [System: frigg v]|
+| [=]  Mounts         [System: node-1 v]|
 | [/ Search or run...               ]  |
 +--------------------------------------+
-| o /mnt/data       willow:data   SMB  |
-|   2.1T free  used by baldur        > |
-| x /mnt/downloads  willow:dl     SMB  |
+| o /mnt/data       nas-1:data    SMB  |
+|   2.1T free  used by ct-1          > |
+| x /mnt/downloads  nas-1:dl      SMB  |
 |   stale handle 12m ago             > |
 |   [Remount] [Edit]                   |
-| o /mnt/backup     maple:backup  NFS  |
+| o /mnt/backup     nas-2:backup  NFS  |
 +--------------------------------------+
 | [+ New mount]                        |
 +--------------------------------------+
@@ -778,12 +778,12 @@ States: offline disables Delete. Lock shows "being edited by X" with Delete disa
 
 ```text
 +------------+-----------------------------------------------------------------------------+
-| Drawer     | Mounts                                           [System: frigg v] [+ New]  |
+| Drawer     | Mounts                                           [System: node-1 v] [+ New] |
 |            +-----------------------------------------------------------------------------+
 |            | Path            Source         Type  Health          Free   Used by   Act.  |
-|            | /mnt/data       willow:data    SMB   o healthy       2.1T   baldur    [...]  |
-|            | /mnt/downloads  willow:dl      SMB   x stale 12m     -      baldur    [...]  |
-|            | /mnt/backup     maple:backup   NFS   o healthy       8.0T   -         [...]  |
+|            | /mnt/data       nas-1:data     SMB   o healthy       2.1T   ct-1      [...]  |
+|            | /mnt/downloads  nas-1:dl       SMB   x stale 12m     -      ct-1      [...]  |
+|            | /mnt/backup     nas-2:backup   NFS   o healthy       8.0T   -         [...]  |
 +------------+-----------------------------------------------------------------------------+
 ```
 
@@ -793,13 +793,13 @@ States: offline disables Delete. Lock shows "being edited by X" with Delete disa
 +--------------------------------------+
 | [<] Edit /mnt/downloads   (lock: you)|
 +--------------------------------------+
-| Source share [willow:downloads v]    |
+| Source share [nas-1:downloads v]     |
 | Mount path   [/mnt/downloads    ]    |
 | Type         (o) SMB ( ) NFS         |
-| Credential   [secret: willow-smb v]  |
+| Credential   [secret: nas-1-smb v]   |
 | Options      [vers=3.0,uid=1000 ]    |
 +--------------------------------------+
-| ! Used by baldur -> sonarr, radarr.  |
+| ! Used by ct-1 -> sonarr, radarr.    |
 |   They will be remounted.            |
 +--------------------------------------+
 | [Delete]  [Cancel]  [Save (job)]     |
@@ -811,13 +811,13 @@ LOCKED BY OTHER                      DELETE IN USE
 +----------------------------------+ +----------------------------------+
 | (lock) Being edited by alex      | | Delete /mnt/downloads?           |
 | Fields read-only.                | | In use by 2 services through     |
-| [View only]                      | | baldur. They lose /downloads.    |
+| [View only]                      | | ct-1. They lose /downloads.      |
 +----------------------------------+ | [Cancel] [Delete (job)]          |
                                      +----------------------------------+
 ```
 
 Widgets: table with row actions, status tile (health), action form (editor), job progress.
-States: an empty list shows "No mounts on frigg. [+ New mount]". Offline shows the last-known mounts with editing disabled. Permission-limited makes the list read-only and hides New, Edit and Delete. Step-up uses 3g for delete if marked.
+States: an empty list shows "No mounts on node-1. [+ New mount]". Offline shows the last-known mounts with editing disabled. Permission-limited makes the list read-only and hides New, Edit and Delete. Step-up uses 3g for delete if marked.
 
 **Frame sequence:** 8a/8b -> 8c -> [3g] -> job (3f pattern).
 **Intents:** `storage.mount.list`, mount health read, `storage.mount.create`, `storage.mount.update`, `storage.mount.delete`, remount, lock acquire/release.
@@ -832,11 +832,11 @@ States: an empty list shows "No mounts on frigg. [+ New mount]". Offline shows t
 +--------------------------------------+
 | [<] Storage chain: downloads         |
 +--------------------------------------+
-| willow  (storage)  share downloads o |
+| nas-1   (storage)  share downloads o |
 |   |  SMB                             |
-| frigg   (Proxmox)  /mnt/downloads  o |
+| node-1  (Proxmox)  /mnt/downloads  o |
 |   |  bind mount                      |
-| baldur  (LXC)      /downloads      x |
+| ct-1    (LXC)      /downloads      x |
 |   |  missing                         |
 | sonarr  (docker)   /downloads      - |
 | radarr  (docker)   /downloads      - |
@@ -852,12 +852,12 @@ States: an empty list shows "No mounts on frigg. [+ New mount]". Offline shows t
 +------------+-----------------------------------------------------------------------------+
 | Drawer     | Storage chain: downloads                                   [Build chain]    |
 |            |                                                                             |
-|            |  [willow share]--SMB-->[frigg /mnt/downloads]--bind-->[baldur /downloads] x |
+|            |  [nas-1 share]--SMB-->[node-1 /mnt/downloads]--bind-->[ct-1 /downloads] x   |
 |            |         o                       o                         |                 |
 |            |                                                   +-------+-------+         |
 |            |                                                [sonarr]        [radarr]    |
 |            |                                                                             |
-|            |  Layer detail: baldur /downloads  missing bind mount mp2 -> /downloads      |
+|            |  Layer detail: ct-1 /downloads    missing bind mount mp2 -> /downloads      |
 +------------+-----------------------------------------------------------------------------+
 ```
 
@@ -868,10 +868,10 @@ Widgets: topology graph (chain, with list view), status tiles per layer, action 
 ```text
 +--------------------------------------+
 | Can't build chain                    |
-| x willow share 'downloads': user     |
+| x nas-1 share 'downloads': user      |
 |   'orca' lacks write                 |
 |   [Repair permissions] (workloads-10)|
-| x frigg: path /mnt/downloads absent  |
+| x node-1: path /mnt/downloads absent |
 |   [Create mount] (workloads-08)      |
 | Build is disabled until resolved.    |
 +--------------------------------------+
@@ -882,14 +882,14 @@ Widgets: topology graph (chain, with list view), status tiles per layer, action 
 ```text
 +--------------------------------------+
 | Building chain           job #86     |
-| o frigg mount present                |
-| > bind into baldur (restart LXC) ... |
+| o node-1 mount present               |
+| > bind into ct-1 (restart LXC) ...   |
 |   bind into sonarr, radarr           |
 | [Cancel] (removes added layers)      |
 +--------------------------------------+
 ```
 
-States: offline shows the last-known layer status with Build disabled. Lock shows "baldur being changed by X". Permission-limited keeps the chain visible and hides Build if any layer is outside the user's grants. Step-up uses 3g if marked (LXC restart).
+States: offline shows the last-known layer status with Build disabled. Lock shows "ct-1 being changed by X". Permission-limited keeps the chain visible and hides Build if any layer is outside the user's grants. Step-up uses 3g if marked (LXC restart).
 
 **Frame sequence:** 9a/9b -> (9c -> 08/10 -> 9a) -> [3g] -> 9d.
 **Intents:** chain read (topology + mounts), chain plan (dry run), chain build, job status subscribe, job cancel.
@@ -902,7 +902,7 @@ States: offline shows the last-known layer status with Build disabled. Lock show
 
 ```text
 +--------------------------------------+
-| [=]  Shares         [System: willow v]|
+| [=]  Shares          [System: nas-1 v]|
 +--------------------------------------+
 | o data        SMB   registered       |
 |   perms o                          > |
@@ -919,9 +919,9 @@ States: offline shows the last-known layer status with Build disabled. Lock show
 ```text
 REGISTER EXISTING                    CREATE NEW
 +----------------------------------+ +----------------------------------+
-| System [willow v]                | | System [willow v]                |
+| System [nas-1 v]                 | | System [nas-1 v]                 |
 | Share  [backup  v] (discovered)  | | Name   [comics        ]          |
-| Cred   [secret: willow-smb v]    | | Path   [/mnt/user/comics]        |
+| Cred   [secret: nas-1-smb v]     | | Path   [/mnt/user/comics]        |
 | [Check permissions]              | | Access users [orca, scott]       |
 | [Register]                       | | [Create (job)]                   |
 +----------------------------------+ +----------------------------------+
@@ -948,7 +948,7 @@ REGISTER EXISTING                    CREATE NEW
 
 Desktop: the list on the left and the form or check panel on the right, as in 4e.
 Widgets: table with row actions, action form, status tiles (check results), job progress.
-States: an empty list shows "No shares on willow. [Register existing] [Create new]". Offline (storage system unreachable) shows the last-known shares with every action disabled. Lock shows "share being changed by X". Permission-limited makes the list read-only. Step-up uses 3g if marked.
+States: an empty list shows "No shares on nas-1. [Register existing] [Create new]". Offline (storage system unreachable) shows the last-known shares with every action disabled. Lock shows "share being changed by X". Permission-limited makes the list read-only. Step-up uses 3g if marked.
 
 **Frame sequence:** 10a -> 10b -> 10c -> (return to 03 or 09).
 **Intents:** shares list, share discover, share register, share create, permission check, `repair-permissions`, job status subscribe.
@@ -965,12 +965,12 @@ States: an empty list shows "No shares on willow. [Register existing] [Create ne
 | Filter: [All v]                      |
 +--------------------------------------+
 | o 11-26 14:00  4.0.10  alex          |
-|   deploy  baldur  ok             >   |
+|   deploy  ct-1    ok             >   |
 | x 11-20 09:12  4.0.9   auto-update   |
-|   deploy  baldur  failed, rolled  >  |
+|   deploy  ct-1    failed, rolled  >  |
 |   back                               |
 | o 11-02 18:30  4.0.8   scott         |
-|   create  baldur  ok             >   |
+|   create  ct-1    ok             >   |
 +--------------------------------------+
 ```
 
@@ -981,7 +981,7 @@ States: an empty list shows "No shares on willow. [Register existing] [Create ne
 | [<] Deploy 11-20 09:12               |
 +--------------------------------------+
 | By       auto-update policy          |
-| Target   baldur (docker)             |
+| Target   ct-1 (docker)               |
 | Change   image 4.0.8 -> 4.0.9        |
 | Result   x failed at health check    |
 |          rolled back to 4.0.8        |
@@ -1024,7 +1024,7 @@ States: empty shows "No deploys recorded". Loading, error and offline behave as 
 10. Repair: is a repair gated by remediation policy (auto, approve, notify) the same way as remediation fixes?
 11. Passthrough chain API: no chain plan or build operation exists. Chain steps that restart an LXC may need their own warning or step-up.
 12. Shares: which storage systems (Unraid and others) support create versus register-only, and where the share credentials live.
-13. Storage-server failover (willow/maple): no API exists, and it is unclear whether chains or mounts expose a switch-source control.
+13. Storage-server failover (nas-1/nas-2): no API exists, and it is unclear whether chains or mounts expose a switch-source control.
 14. Mount health: which conditions count as unhealthy (stale handle, unreachable, read-only), and whether a remount action exists.
 15. Deploy history: no defined source records automatic (policy-driven) deploys versus user deploys, and retention is undefined.
 16. Grant names for workload, services, instance, and storage actions are undefined (INDEX OQ 1).

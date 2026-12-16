@@ -20,11 +20,17 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  GITEA_URL: ${{ vars.GITEA_URL }}
+  CARGO_REGISTRIES_GITEA_INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+  SHOTS_RAW_URL: ${{ vars.GITEA_URL }}/${{ github.repository }}/raw/commit
+  PEACOCK_REPO_URL: ${{ vars.GITEA_URL }}/${{ github.repository }}
+
 jobs:
   build-ui:
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -39,7 +45,7 @@ jobs:
     needs: build-ui
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -56,7 +62,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -72,7 +78,7 @@ jobs:
   test-ui:
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -95,7 +101,7 @@ jobs:
     needs: build-ui
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -112,7 +118,7 @@ jobs:
     needs: build-ui
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -129,7 +135,7 @@ jobs:
     name: lint (ui)
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -168,7 +174,7 @@ jobs:
   check-ui:
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.CI_REGISTRY || 'gitea.scottkey.me' }}/argyle-labs/ci-rust:1.95.0
+      image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
       credentials:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
@@ -245,7 +251,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          release=$(curl -fsSL 'https://gitea.scottkey.me/api/v1/repos/argyle-labs/orca/releases?limit=1')
+          release=$(curl -fsSL "$GITEA_URL/api/v1/repos/argyle-labs/orca/releases?limit=1")
           tag=$(node -e 'console.log(JSON.parse(process.argv[1])[0].tag_name)' "$release")
           echo "Checking peacock against orca $tag"
           echo "::notice::OpenAPI drift is checked against orca $tag; a failure means peacock is behind orca $tag"

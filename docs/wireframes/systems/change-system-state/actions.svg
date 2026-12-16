@@ -3,7 +3,7 @@
 <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
 <text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
 <text x="12" y="44" xml:space="preserve">| &lt; Systems                [Actions v] |</text>
-<text x="12" y="62" xml:space="preserve">| frigg  host  (●) up                  |</text>
+<text x="12" y="62" xml:space="preserve">| node-1 host  (●) up                  |</text>
 <text x="12" y="80" xml:space="preserve">|--------------------------------------|</text>
 <text x="12" y="98" xml:space="preserve">| Actions                              |</text>
 <text x="12" y="116" xml:space="preserve">| [ Update to 0.2.6 ]                  |</text>

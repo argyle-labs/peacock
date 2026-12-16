@@ -116,14 +116,14 @@ it('throws, and leaves no child behind, when the MCP server fails to start', asy
 
 it('sends the session only over https or to this machine', () => {
   for (const base of [
-    'https://orca.scottkey.me',
+    'https://orca.example.com',
     'http://127.0.0.1:12000',
     'http://localhost:12000',
     'http://[::1]:12000',
   ]) {
     assert.doesNotThrow(() => assertSafeBase(base), base);
   }
-  for (const base of ['http://orca.scottkey.me', 'http://10.10.10.40:12000', 'ftp://localhost']) {
+  for (const base of ['http://orca.example.com', 'http://192.0.2.40:12000', 'ftp://localhost']) {
     assert.throws(() => assertSafeBase(base), /refusing to send the session/, base);
   }
 });

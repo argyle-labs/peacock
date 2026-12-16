@@ -3,9 +3,9 @@
 <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1d1d1f">
 <text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
 <text x="12" y="44" xml:space="preserve">| &lt; Systems                [Actions v] |</text>
-<text x="12" y="62" xml:space="preserve">| frigg  host  (●) up                  |</text>
+<text x="12" y="62" xml:space="preserve">| node-1 host  (●) up                  |</text>
 <text x="12" y="80" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="98" xml:space="preserve">| (●) Reboot frigg succeeded           |</text>
+<text x="12" y="98" xml:space="preserve">| (●) Reboot node-1 succeeded          |</text>
 <text x="12" y="116" xml:space="preserve">| 14:03 · 2 min 10 s                   |</text>
 <text x="12" y="134" xml:space="preserve">|--------------------------------------|</text>
 <text x="12" y="152" xml:space="preserve">| Audit record                         |</text>

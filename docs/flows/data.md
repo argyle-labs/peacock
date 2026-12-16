@@ -29,7 +29,7 @@ Widgets: banner (status), the screen's own widgets in read-only mode.
 ```text
 +--------------------------------------+   STEP-UP (plugin marks action high-risk)
 |  Confirm it's you                    |
-|  "Restore baldur" is a high-risk     |
+|  "Restore ct-1" is a high-risk       |
 |  action.                             |
 |                                      |
 |  Password  [****************]        |
@@ -85,10 +85,10 @@ Widgets: job progress (step list), form (cancel action).
 | Filter <All v>  <Any system v>       |
 |--------------------------------------|
 | ! radarr4k   service  no backup  >   |
-| ! loki       machine  no backup  >   |
+| ! node-4     machine  no backup  >   |
 | ~ sonarr     service  last 9d    >   |
 |   plex       service  2h ago  ok >   |
-|   frigg      machine  1d ago  ok >   |
+|   node-1     machine  1d ago  ok >   |
 |   ...                                |
 +--------------------------------------+
 ```
@@ -97,7 +97,7 @@ Widgets: status tiles (covered / not backed up / stale), table with row actions 
 ```text
 +--------------------------------------+   ROW DETAIL
 | < Coverage                           |
-| radarr4k  (service on baldur)        |
+| radarr4k  (service on ct-1)          |
 | Not backed up                        |
 |                                      |
 | Data: config, database               |
@@ -116,7 +116,7 @@ Widgets: status tile, form (actions). Actions hidden when the user lacks the bac
 |--------------------------------------|
 | ░░░░░░░░ ░░░░  (loading skeleton)    |
 |--------------------------------------|
-| ! Could not load coverage from frigg.|
+| ! Could not load coverage: node-1.   |
 |   Other systems shown. ( Retry )     |
 +--------------------------------------+
 ```
@@ -129,15 +129,15 @@ Widgets: status tile, form (actions). Actions hidden when the user lacks the bac
 | Back | [ 41 covered ] [ 6 not backed up ] [ 2 stale ]      <All kinds v> <Any system v>  |
 | ups  |-----------------------------------------------------------------------------------|
 | Data | Resource   Kind     System   Last backup  Verified  Schedule     Actions           |
-| ...  | radarr4k   service  baldur   never        -         -            (Schedule)(Run)   |
-|      | loki       machine  -        never        -         -            (Schedule)(Run)   |
-|      | sonarr     service  baldur   9d ago       ok        nightly      (Run)             |
-|      | plex       service  mimir    2h ago       ok        hourly       (Run)             |
+| ...  | radarr4k   service  ct-1     never        -         -            (Schedule)(Run)   |
+|      | node-4     machine  -        never        -         -            (Schedule)(Run)   |
+|      | sonarr     service  ct-1     9d ago       ok        nightly      (Run)             |
+|      | plex       service  node-6   2h ago       ok        hourly       (Run)             |
 +------+-----------------------------------------------------------------------------------+
 ```
 Widgets: same as phone; table shows more columns.
 
-Permission-limited: a user whose backup grant covers only baldur sees baldur resources only; tiles count only what they can see.
+Permission-limited: a user whose backup grant covers only ct-1 sees ct-1 resources only; tiles count only what they can see.
 
 Frame sequence: Coverage (loading -> populated | empty | error) -> Row detail -> data-02 or data-03.
 Intents: `backup.coverage.list` (filters), `backup.coverage.show` (resource id).
@@ -165,7 +165,7 @@ Widgets: tabs, table with row actions.
 | Name      [ nightly            ]     |
 | Runs      <Daily v>  at [02:00]      |
 | Keep      [ 14 ] snapshots           |
-| Destination <maple-backups v>        |
+| Destination <nas-2-backups v>        |
 | Verify after run  [x]                |
 | Items                                |
 |  [x] plex   [x] sonarr  [ ] radarr4k |
@@ -182,7 +182,7 @@ Widgets: form (schedule). Opening the editor takes the lock; others see the LOCK
 ```text
 +--------------------------------------+   DESTINATIONS
 | Backups > Schedules | Destinations   |
-| maple-backups  SMB    ok   2.1 TB  > |
+| nas-2-backups  SMB    ok   2.1 TB  > |
 | offsite-s3     S3     ok   ...     > |
 | ( + New destination )                |
 |--------------------------------------|
@@ -204,7 +204,7 @@ Widgets: table with row actions, form (destination; fields declared by the desti
 |------+---------------------------+-------------------------------------------------------|
 | ...  | Schedules                 | Edit "nightly"                                        |
 |      | > nightly   02:00  14     | Name [nightly]   Runs <Daily v> at [02:00]  Keep [14] |
-|      |   hourly    1h      3     | Destination <maple-backups v>   Verify after run [x]  |
+|      |   hourly    1h      3     | Destination <nas-2-backups v>   Verify after run [x]  |
 |      | (+ New)                   | Items: plex, sonarr, ... (+ Add)                      |
 |      | Destinations              |                                     (Cancel) (Save)   |
 +------+---------------------------+-------------------------------------------------------+
@@ -222,7 +222,7 @@ Intents: `backup.schedule.list|create|update|delete`, `backup.destination.list|c
 +--------------------------------------+   RUN
 | < Coverage                           |
 | Back up plex now                     |
-| Destination <maple-backups v>        |
+| Destination <nas-2-backups v>        |
 | Verify checksum after [x]            |
 | ( Cancel )             ( Run now )   |
 +--------------------------------------+
@@ -300,7 +300,7 @@ Widgets: file browser (snapshot contents).
 +--------------------------------------+   3 PREVIEW
 | Restore plex from 11-26 14:10        |
 | Will:                                |
-|  - stop plex on mimir                |
+|  - stop plex on node-6               |
 |  - replace config and database       |
 |  - start plex                        |
 | Current data is overwritten.         |
@@ -316,7 +316,7 @@ Widgets: form (wizard steps), list (plan from orca). Restore -> STEP-UP (when th
 | ...  | Restore            1 Scope  >  2 Snapshot  >  [3 Preview]  >  4 Run               |
 |      |-----------------------------------------------------------------------------------|
 |      | Restore plex from 11-26 14:10            | Plan                                   |
-|      | Scope: whole service                     |  - stop plex on mimir                  |
+|      | Scope: whole service                     |  - stop plex on node-6                 |
 |      | [x] Back up current state first          |  - replace config and database         |
 |      |                         (Back) (Restore) |  - start plex                          |
 +------+-----------------------------------------------------------------------------------+
@@ -336,7 +336,7 @@ Intents: `backup.snapshot.list`, `backup.snapshot.browse`, `backup.restore.plan`
 | [=]  [ Search...               ]     |
 | Migrate                              |
 | What are you moving?                 |
-| <sonarr (Docker on baldur) v>        |
+| <sonarr (Docker on ct-1) v>          |
 |                        ( Next )      |
 +--------------------------------------+
 ```
@@ -351,8 +351,8 @@ Intents: `backup.snapshot.list`, `backup.snapshot.browse`, `backup.restore.plan`
 | ~( ) Apple containers~  not supported|
 |      by this plugin's deployment     |
 | ( ) Docker (another system)          |
-| Target system <freyr v>              |
-|  freyr: Intel QuickSync, 64 GB free  |
+| Target system <ct-2 v>               |
+|  ct-2: Intel QuickSync, 64 GB free   |
 |                        ( Next )      |
 +--------------------------------------+
 ```
@@ -360,10 +360,10 @@ Widgets: form; unsupported runtimes disabled with the reason, as reported by the
 
 ```text
 +--------------------------------------+   3 PREVIEW
-| Move sonarr: Docker@baldur ->        |
-|              Podman@freyr            |
+| Move sonarr: Docker@ct-1 ->          |
+|              Podman@ct-2             |
 |  - back up sonarr                    |
-|  - restore onto freyr (Podman)       |
+|  - restore onto ct-2 (Podman)        |
 |  - rebuild mounts: data/media/tv,    |
 |    downloads                         |
 |  - rewire connections                |
@@ -371,7 +371,7 @@ Widgets: form; unsupported runtimes disabled with the reason, as reported by the
 | ( Back )             ( Migrate )     |
 +--------------------------------------+
 ```
-Then STEP-UP if high-risk -> JOB (cancel rolls back to the original running on baldur).
+Then STEP-UP if high-risk -> JOB (cancel rolls back to the original running on ct-1).
 
 Empty: "No target runtime supports this service" with all runtimes disabled.
 
@@ -389,8 +389,8 @@ Intents: `migrate.targets` (source), `migrate.plan`, `migrate.run`, `job.cancel`
 | Filter [            ] <Any scope v>  |
 |--------------------------------------|
 | s3-offsite-key   mesh     rot 30d  > |
-| plex-token       mimir    rot 2d   > |
-| smb-media        willow   rot 90d  > |
+| plex-token       node-6   rot 2d   > |
+| smb-media        nas-1    rot 90d  > |
 +--------------------------------------+
 ```
 Widgets: table with row actions. No value column ever.
@@ -516,7 +516,7 @@ Intents: `config.source.list|create|update|test`, `config.source.diff`, `config.
 ```text
 +--------------------------------------+   CHART VIEW
 | [=]  [ Search...               ]     |
-| Metrics  <baldur v>                  |
+| Metrics  <ct-1 v>                    |
 | Range (1h)(24h)(7d)(30d)(custom)     |
 |--------------------------------------|
 | CPU %                                |
@@ -535,7 +535,7 @@ Widgets: chart (time series), form (range). Target can be any machine, service o
 | No data for this range.              |
 | Retention is 30d; older data is gone.|
 |--------------------------------------|
-| ! freyr not reachable. Showing data  |
+| ! ct-2 not reachable. Showing data   |
 |   up to 13:40.                       |
 +--------------------------------------+
 ```
@@ -554,7 +554,7 @@ Widgets: form. Takes the lock.
 
 ```text
 +------------------------------------------------------------------------------------------+   DESKTOP
-| ...  | Metrics  <baldur v>   (1h)(24h)(7d)(30d)(custom)                     (Settings)   |
+| ...  | Metrics  <ct-1 v>     (1h)(24h)(7d)(30d)(custom)                     (Settings)   |
 |      | +------------------ CPU % ------------------+ +----------- Memory ----------+   |
 |      | |                                           | |                             |   |
 |      | +-------------------------------------------+ +-----------------------------+   |
@@ -589,10 +589,10 @@ Widgets: live log stream, form (filter, level).
 | [ "permission denied"        ]       |
 | Range <24h v>  Systems <All v>       |
 |--------------------------------------|
-| baldur/sonarr  14:02  permission ... |
-| frigg          13:40  permission ... |
+| ct-1/sonarr    14:02  permission ... |
+| node-1         13:40  permission ... |
 | 2 of 37 systems did not answer       |
-|  (freyr, loki)                       |
+|  (ct-2, node-4)                      |
 +--------------------------------------+
 ```
 Widgets: form, table (results; tap opens the source stream at that time).
@@ -636,7 +636,7 @@ Widgets: table with filters. Only elevated actions are listed.
 |   alex's known sessions              |
 | Action  secret.reveal s3-offsite-key |
 | When    11-26 03:12                  |
-| From    new device, 100.64.x.x       |
+| From    new device, 192.0.2.x        |
 | Known sessions: laptop, phone        |
 | ( Kill session ) ( Revoke grant )    |
 | ( Mark as expected )                 |
@@ -665,9 +665,9 @@ Intents: `audit.list` (filters), `audit.show` (id), `audit.anomaly.ack`, `auth.s
 | [=]  [ Search...               ]     |
 | Certificates            ( Issue )    |
 |--------------------------------------|
-| ! mimir.mesh    expires in 4d      > |
+| ! node-6.mesh   expires in 4d      > |
 | ~ caddy-int     expires in 21d     > |
-|   frigg.mesh    expires in 320d    > |
+|   node-1.mesh   expires in 320d    > |
 | x old-host      expired 11-01      > |
 +--------------------------------------+
 ```
@@ -677,22 +677,22 @@ Widgets: table with row actions, sorted by expiry. Expiring certificates raise n
 +--------------------------------------+   ISSUE
 | Issue certificate                    |
 | For   <System v | Service | Custom>  |
-| Names [ mimir.mesh             ]     |
+| Names [ node-6.mesh            ]     |
 |       ( + name )                     |
 | Valid [ 365 ] days                   |
 | ( Cancel )             ( Issue )     |
 |--------------------------------------|
-| Issued. Installed on mimir.          |
+| Issued. Installed on node-6.         |
 +--------------------------------------+
 ```
 Widgets: form. Issue -> STEP-UP if high-risk.
 
 ```text
 +--------------------------------------+   DETAIL
-| mimir.mesh                           |
+| node-6.mesh                          |
 | Issuer   mesh CA                     |
 | Expires  11-30 (4d)                  |
-| Names    mimir.mesh, 10.x.x.x        |
+| Names    node-6.mesh, 10.x.x.x       |
 | ( Reissue )                          |
 +--------------------------------------+
 ```

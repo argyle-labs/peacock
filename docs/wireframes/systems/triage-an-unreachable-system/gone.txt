@@ -1,10 +1,10 @@
 +--------------------------------------+
 | Systems                              |
 |--------------------------------------|
-| loki is not reachable           [x]  |
+| node-4 is not reachable         [x]  |
 |--------------------------------------|
 | Last seen        3 days ago          |
-| Host reachable   no, from frigg      |
+| Host reachable   no, from node-1     |
 | Went to sleep    not announced       |
 |--------------------------------------|
 | [Diagnose]                           |

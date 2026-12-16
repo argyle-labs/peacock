@@ -1,8 +1,8 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| odin  workstation  (●) up            |
+| node-3 workstation (●) up            |
 |--------------------------------------|
-| (●) Reboot applied on odin           |
+| (●) Reboot applied on node-3         |
 | 07:31 · 1 min 50 s                   |
 |--------------------------------------|
 | (●) Kernel 6.12.1 running            |

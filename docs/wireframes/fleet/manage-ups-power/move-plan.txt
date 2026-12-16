@@ -1,15 +1,15 @@
 +--------------------------------------+
 | Power                                |
 |--------------------------------------|
-| Monitor serverups from frigg         |
+| Monitor serverups from node-1        |
 | Plan                    [RISK: high] |
 | Provider    nut                      |
-| 1. install provider nut on frigg     |
+| 1. install provider nut on node-1    |
 | 2. detach USB 051d:0002 from vidar   |
-| 3. monitor serverups on frigg        |
-| 4. vidar and baldur as clients       |
+| 3. monitor serverups on node-1       |
+| 4. vidar and ct-1 as clients         |
 | Shutdown chain after                 |
-|   1. baldur  2. vidar  3. frigg      |
+|   1. ct-1    2. vidar  3. node-1     |
 | Expires in 14:32                     |
 |--------------------------------------|
 | [Cancel]                   [Confirm] |

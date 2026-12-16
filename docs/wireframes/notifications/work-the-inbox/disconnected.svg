@@ -8,7 +8,7 @@
 <text x="12" y="98" xml:space="preserve">| +--------------------------------------------------------------------------+ |</text>
 <text x="12" y="116" xml:space="preserve">| [*Open 4*] [ Resolved 12 ]                                                   |</text>
 <text x="12" y="134" xml:space="preserve">|------------------------------------------------------------------------------|</text>
-<text x="12" y="152" xml:space="preserve">| [ ] (●) crit  Mount /data/media stale on thor   x14  2m ago  [stale]   [&gt;]   |</text>
+<text x="12" y="152" xml:space="preserve">| [ ] (●) crit  Mount /data/media stale on node-2 x14  2m ago  [stale]   [&gt;]   |</text>
 <text x="12" y="170" xml:space="preserve">| [ ] (●) crit  Backup checksum mismatch: gitea   x1   9m ago  [stale]   [&gt;]   |</text>
 <text x="12" y="188" xml:space="preserve">| [ ] (●) warn  Sonarr import failing             x37  1m ago  [stale]   [&gt;]   |</text>
 <text x="12" y="206" xml:space="preserve">| [ ] (●) info  Plugin update available: plex     x1   3h ago  [stale]   [&gt;]   |</text>

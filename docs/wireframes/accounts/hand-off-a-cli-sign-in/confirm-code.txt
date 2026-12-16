@@ -1,7 +1,7 @@
 +--------------------------------------+
 | orca                           [ana] |
 |--------------------------------------|
-| Sign in orca CLI on odin?            |
+| Sign in orca CLI on node-3?          |
 | Does this code match your terminal?  |
 |                                      |
 |             WDJB-MJHT                |

@@ -147,23 +147,23 @@ footer: [i('Account'), i('Settings')],
 total: '12 items · 1 warning',
 filters: [chip('All', '12', true), chip('System', '3'), chip('VM', '1'), chip('LXC', '3'), chip('Container', '1'), chip('Service', '4')],
 sections: [
-{name: 'frigg', sub: '· 5 items', rows: [
-row('frigg', 'System', '—', 'Proxmox VE', 'Healthy', '', '18%', '38 GB'),
-row('baldur', 'LXC', 'frigg', 'Proxmox', 'Healthy', '', '14%', '3.1 GB'),
-row('TV downloader · Sonarr', 'Service', 'baldur', 'Docker', 'Healthy', '', '3%', '412 MB'),
-row('Download client · qBittorrent', 'Service', 'baldur', 'Docker', 'Warning', 'high memory', '38%', '1.2 GB'),
-row('Home Assistant', 'VM', 'frigg', 'Proxmox', 'Healthy', '', '6%', '2.0 GB')
+{name: 'node-1', sub: '· 5 items', rows: [
+row('node-1', 'System', '—', 'Proxmox VE', 'Healthy', '', '18%', '38 GB'),
+row('ct-1', 'LXC', 'node-1', 'Proxmox', 'Healthy', '', '14%', '3.1 GB'),
+row('TV downloader · Sonarr', 'Service', 'ct-1', 'Docker', 'Healthy', '', '3%', '412 MB'),
+row('Download client · qBittorrent', 'Service', 'ct-1', 'Docker', 'Warning', 'high memory', '38%', '1.2 GB'),
+row('Home Assistant', 'VM', 'node-1', 'Proxmox', 'Healthy', '', '6%', '2.0 GB')
 ]},
-{name: 'thor', sub: '· 4 items', rows: [
-row('thor', 'System', '—', 'Proxmox VE', 'Healthy', '', '11%', '22 GB'),
-row('freyr', 'LXC', 'thor', 'Proxmox', 'Healthy', '', '9%', '2.4 GB'),
-row('Audiobook server · Audiobookshelf', 'Service', 'freyr', 'Podman', 'Healthy', '', '1%', '210 MB'),
-row('Music player · Navidrome', 'Service', 'freyr', 'Podman', 'Idle', '', '0%', '0 MB')
+{name: 'node-2', sub: '· 4 items', rows: [
+row('node-2', 'System', '—', 'Proxmox VE', 'Healthy', '', '11%', '22 GB'),
+row('ct-2', 'LXC', 'node-2', 'Proxmox', 'Healthy', '', '9%', '2.4 GB'),
+row('Audiobook server · Audiobookshelf', 'Service', 'ct-2', 'Podman', 'Healthy', '', '1%', '210 MB'),
+row('Music player · Navidrome', 'Service', 'ct-2', 'Podman', 'Idle', '', '0%', '0 MB')
 ]},
-{name: 'loki', sub: '· 3 items', rows: [
-row('loki', 'System', '—', 'Debian', 'Healthy', '', '4%', '1.1 GB'),
-row('DNS filter · AdGuard', 'LXC', 'loki', 'Proxmox', 'Healthy', '', '2%', '160 MB'),
-row('caddy', 'Container', 'loki', 'Docker', 'Healthy', '', '1%', '48 MB')
+{name: 'node-4', sub: '· 3 items', rows: [
+row('node-4', 'System', '—', 'Debian', 'Healthy', '', '4%', '1.1 GB'),
+row('DNS filter · AdGuard', 'LXC', 'node-4', 'Proxmox', 'Healthy', '', '2%', '160 MB'),
+row('caddy', 'Container', 'node-4', 'Docker', 'Healthy', '', '1%', '48 MB')
 ]}
 ]
 };

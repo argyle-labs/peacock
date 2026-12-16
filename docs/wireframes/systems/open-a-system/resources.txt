@@ -1,7 +1,7 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| frigg  host  (●) up                  |
-| orca 0.2.5 · up 12d · on thor        |
+| node-1 host  (●) up                  |
+| orca 0.2.5 · up 12d · on node-2      |
 | [Overview][Resources][Disk][History] |
 |--------------------------------------|
 | Hardware                             |
@@ -9,11 +9,11 @@
 | GPU: none                            |
 |--------------------------------------|
 | Interfaces                           |
-| eth0 10.0.0.5                     up |
+| eth0 192.0.2.5                    up |
 | wg0  10.8.0.5                     up |
 |--------------------------------------|
 | Workloads                            |
-| > baldur  lxc                     up |
+| > ct-1    lxc                     up |
 | > sonarr  service                 up |
 | > plex    container             busy |
 +--------------------------------------+

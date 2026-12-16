@@ -4,7 +4,7 @@
 <text x="12" y="26" xml:space="preserve">+--------------------------------------+</text>
 <text x="12" y="44" xml:space="preserve">| Plugins          [ Installed | Add ] |</text>
 <text x="12" y="62" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="80" xml:space="preserve">| (●) penguin 0.4.1 on odin: working   |</text>
+<text x="12" y="80" xml:space="preserve">| (●) penguin 0.4.1 on node-3: working |</text>
 <text x="12" y="98" xml:space="preserve">| Tools      14 of 14 respond          |</text>
 <text x="12" y="116" xml:space="preserve">| Checks     9 of 9 pass               |</text>
 <text x="12" y="134" xml:space="preserve">| Helper     trusted                   |</text>

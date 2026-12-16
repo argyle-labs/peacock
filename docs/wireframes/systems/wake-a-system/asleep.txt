@@ -1,9 +1,9 @@
 +--------------------------------------+
 | < Systems                            |
-| odin  workstation  (○) asleep        |
+| node-3 workstation (○) asleep        |
 |--------------------------------------|
 | [Wake now]                           |
-| Sent from thor on the same LAN       |
+| Sent from node-2 on the same LAN     |
 |--------------------------------------|
 | Power                                |
 | Went to sleep    02:14               |

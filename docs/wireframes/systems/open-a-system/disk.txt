@@ -1,7 +1,7 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| frigg  host  (●) up                  |
-| orca 0.2.5 · up 12d · on thor        |
+| node-1 host  (●) up                  |
+| orca 0.2.5 · up 12d · on node-2      |
 | [Overview][Resources][Disk][History] |
 |--------------------------------------|
 | Volumes                              |

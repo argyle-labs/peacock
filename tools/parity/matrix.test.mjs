@@ -165,8 +165,8 @@ it('resolves templates, reports names with no value and lists placeholders', () 
 });
 
 it('takes must from the registry unless the mapping overrides it', () => {
-  const entry = { content: { roster: { must: ['frigg', 'Systems'] } } };
-  assert.deepEqual(mustFor(entry, 'roster', {}), ['frigg', 'Systems']);
+  const entry = { content: { roster: { must: ['node-1', 'Systems'] } } };
+  assert.deepEqual(mustFor(entry, 'roster', {}), ['node-1', 'Systems']);
   assert.deepEqual(mustFor(entry, 'roster', { must: ['Systems'] }), ['Systems']);
   assert.deepEqual(mustFor(entry, 'other', {}), []);
 });
@@ -281,15 +281,15 @@ it('compares nothing when a single surface passed', () => {
 
 it('collects the values a screen must show from the api result', () => {
   const data = {
-    members: [{ hostname: 'mint', version: '1.0' }, { hostname: 'thor' }, { hostname: 'mint' }],
+    members: [{ hostname: 'laptop-1', version: '1.0' }, { hostname: 'node-2' }, { hostname: 'laptop-1' }],
   };
   assert.deepEqual(shownValues(data, { items: 'members', show: ['hostname', 'version'] }), [
-    'mint',
+    'laptop-1',
     '1.0',
-    'thor',
+    'node-2',
   ]);
-  assert.deepEqual(shownValues({ host: { hostname: 'mint' } }, { show: ['host.hostname'] }), [
-    'mint',
+  assert.deepEqual(shownValues({ host: { hostname: 'laptop-1' } }, { show: ['host.hostname'] }), [
+    'laptop-1',
   ]);
   assert.deepEqual(shownValues(undefined, roster), []);
 });
@@ -306,8 +306,8 @@ it('matches page text case-insensitively with whitespace collapsed', () => {
 });
 
 it('judges a web step: missing screen, session, interaction, content', () => {
-  const page = { path: '/systems', text: 'Systems mint' };
-  const base = { screen: '/systems', expected: ['Systems', 'mint'] };
+  const page = { path: '/systems', text: 'Systems laptop-1' };
+  const base = { screen: '/systems', expected: ['Systems', 'laptop-1'] };
   assert.equal(evaluateWeb(page, base).status, PASS);
   assert.deepEqual(
     evaluateWeb({ ...page, notFound: true }, base),
@@ -319,8 +319,8 @@ it('judges a web step: missing screen, session, interaction, content', () => {
   );
   assert.equal(evaluateWeb(page, { ...base, interaction: 'select two' }).status, SKIP);
   assert.deepEqual(
-    evaluateWeb(page, { ...base, expected: ['thor'] }),
-    cell(FAIL, 'missing on page: thor'),
+    evaluateWeb(page, { ...base, expected: ['node-2'] }),
+    cell(FAIL, 'missing on page: node-2'),
   );
   assert.deepEqual(evaluateWeb({ error: 'timeout' }, base), cell(FAIL, 'web: timeout'));
 });
@@ -393,7 +393,7 @@ it('renders every story, step, surface, screenshot and warning in the report', (
     },
   ];
   const html = renderReport({
-    meta: { base: 'https://orca', target: 'mint', execute: false, startedAt: 'now' },
+    meta: { base: 'https://orca', target: 'laptop-1', execute: false, startedAt: 'now' },
     rows,
     summary: summarise(rows),
   });

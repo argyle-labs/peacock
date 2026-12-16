@@ -30,9 +30,9 @@ Stepper legend: `(*)` current, `(v)` done, `(x)` failed, `( )` pending.
 |--------------------------------------------------------------------------------------------------|
 | (*) Discover ---- ( ) Plan ---- ( ) Backup ---- ( ) Apply ---- ( ) Verify                         |
 |--------------------------------------------------------------------------------------------------|
-| Host  [ freyr                v ]                                                                  |
+| Host  [ ct-2                 v ]                                                                  |
 |                                                                                                  |
-| (o) Discovering services on freyr...                                                              |
+| (o) Discovering services on ct-2...                                                               |
 | [::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::] |
 | [::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::] |
 | [::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::] |
@@ -55,10 +55,10 @@ Stepper legend: `(*)` current, `(v)` done, `(x)` failed, `( )` pending.
 |--------------------------------------------------------------------------------------------------|
 | (*) Discover ---- ( ) Plan ---- ( ) Backup ---- ( ) Apply ---- ( ) Verify                         |
 |--------------------------------------------------------------------------------------------------|
-| Host  [ freyr                v ]                                                                  |
+| Host  [ ct-2                 v ]                                                                  |
 |                                                                                                  |
 |                        +--------------------------------------------------+                      |
-|                        |        No unmanaged services on freyr            |                      |
+|                        |        No unmanaged services on ct-2             |                      |
 |                        |  Every running service here is managed by orca.  |                      |
 |                        |               [ Discover again ]                 |                      |
 |                        +--------------------------------------------------+                      |
@@ -78,7 +78,7 @@ Stepper legend: `(*)` current, `(v)` done, `(x)` failed, `( )` pending.
 |--------------------------------------------------------------------------------------------------|
 | (*) Discover ---- ( ) Plan ---- ( ) Backup ---- ( ) Apply ---- ( ) Verify                         |
 |--------------------------------------------------------------------------------------------------|
-| Host  [ freyr                v ]                                                                  |
+| Host  [ ct-2                 v ]                                                                  |
 | SectionHead: Candidates (3)                                                                       |
 | +----+----------------+-----------+------------------------+-----------+                          |
 | |    | Service        | Kind      | Image / unit           | Status    |                          |
@@ -155,7 +155,7 @@ Stepper legend: `(*)` current, `(v)` done, `(x)` failed, `( )` pending.
 |     Approval requested from: admins                         Status [awaiting approval]           |
 |--------------------------------------------------------------------------------------------------|
 | SectionHead: Changes (5)                                          Risk [high]                     |
-| | ~ modify  caddy route books.<domain> -> freyr:5299                                             |
+| | ~ modify  caddy route books.<domain> -> ct-2:5299                                              |
 | | + create  orca service record lazylibrarian                                                    |
 | | ...                                                                                            |
 | SectionHead: Will be backed up (3)                                                                |
@@ -196,7 +196,7 @@ Stepper legend: `(*)` current, `(v)` done, `(x)` failed, `( )` pending.
 |--------------------------------------------------------------------------------------------------|
 | (v) Discover ---- (v) Plan ---- (x) Backup ---- ( ) Apply ---- ( ) Verify                         |
 |--------------------------------------------------------------------------------------------------|
-| [x] Banner (error): Backup did not complete. /config: destination full (maple:/backups).          |
+| [x] Banner (error): Backup did not complete. /config: destination full (nas-2:/backups).          |
 | /config          [x] failed                                                                       |
 | container spec   [v] done                                                                         |
 |                                                                                                  |
@@ -215,7 +215,7 @@ Stepper legend: `(*)` current, `(v)` done, `(x)` failed, `( )` pending.
 |--------------------------------------------------------------------------------------------------|
 | (v) Discover ---- (v) Plan ---- (v) Backup ---- (*) Apply ---- ( ) Verify                         |
 |--------------------------------------------------------------------------------------------------|
-| [v] Backup confirmed: 2 items, checksums verified, maple:/backups/adopt/lazylibrarian/...          |
+| [v] Backup confirmed: 2 items, checksums verified, nas-2:/backups/adopt/lazylibrarian/...          |
 | > Plan (4 changes)                                                                                |
 |                                                                                  [ Apply ]       |
 +--------------------------------------------------------------------------------------------------+
@@ -289,8 +289,8 @@ Stepper legend: `(*)` current, `(v)` done, `(x)` failed, `( )` pending.
 |--------------------------------------------------------------------------------------------------|
 | (v) Discover ---- (x) Plan ---- ( ) Backup ---- ( ) Apply ---- ( ) Verify                         |
 |--------------------------------------------------------------------------------------------------|
-| > Discover: lazylibrarian on freyr (container)                                                    |
-| [x] Banner (error): Plan generation failed: container inspect timed out on freyr.                 |
+| > Discover: lazylibrarian on ct-2 (container)                                                     |
+| [x] Banner (error): Plan generation failed: container inspect timed out on ct-2.                  |
 |                                                         [ Back ]   [ Retry plan ]                 |
 +--------------------------------------------------------------------------------------------------+
 ```
@@ -351,7 +351,7 @@ Stepper legend: `(*)` current, `(v)` done, `(x)` failed, `( )` pending.
 | | ~ container labels       orca.managed, orca.id still set                                       |
 | | x /config                not restored (restore write failed)                                   |
 | SectionHead: Backup location                                                                      |
-| | maple:/backups/adopt/lazylibrarian/<id>                                                        |
+| | nas-2:/backups/adopt/lazylibrarian/<id>                                                        |
 |                                                      [ Retry rollback ]   [ Copy details ]       |
 +--------------------------------------------------------------------------------------------------+
 ```

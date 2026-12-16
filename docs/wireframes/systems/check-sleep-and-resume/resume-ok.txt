@@ -1,6 +1,6 @@
 +--------------------------------------+
 | < Systems                [Actions v] |
-| odin  workstation  (●) up            |
+| node-3 workstation (●) up            |
 |--------------------------------------|
 | Power                                |
 | Last resume      ok · 07:42          |

@@ -42,7 +42,7 @@ Inputs: `docs/stories/**`, `docs/wireframes/*`, `ui/packages/app/openapi.json`, 
 
 ### Storage
 - API, no story: mount create/edit/delete, shares + repair-permissions, replication, exports.
-- Unknown: storage-server failover API (willow/maple).
+- Unknown: storage-server failover API (nas-1/nas-2).
 
 ### Backup
 - API, no story: list/status, run now, `backup.check` checksum verify, restore with approval, sync.

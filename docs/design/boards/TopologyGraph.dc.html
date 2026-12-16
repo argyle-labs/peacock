@@ -76,7 +76,7 @@ button{font:inherit;cursor:pointer}
       <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
       <div role="alert" style="margin: 12px 16px 0; padding: 6px 6px 6px 12px; background: var(--surface); border: 1px solid var(--err); border-radius: 10px; display: flex; align-items: center; gap: 10px; flex: none">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--err)" stroke-width="2.5" aria-hidden="true"><path d="M12 3a9 9 0 110 18a9 9 0 010-18zM12 8v5M12 16v.5"></path></svg>
-        <div style="flex: 1; min-width: 0; font-size: 13px"><span style="font-weight: 600">willow is down</span><span style="color: var(--muted)"> · 2 dependents expected down</span></div>
+        <div style="flex: 1; min-width: 0; font-size: 13px"><span style="font-weight: 600">nas-1 is down</span><span style="color: var(--muted)"> · 2 dependents expected down</span></div>
         <button style="height: 44px; padding: 0 12px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font-weight: 600">Review fix</button>
       </div>
       <section aria-label="Topology canvas" style="flex: 1; position: relative; overflow: hidden; background: var(--bg)">
@@ -177,18 +177,18 @@ const COL = [20, 230, 440, 650];
 const Y = (r) => 20 + r * 68;
 const defs = [
 ['home', 'home', 'Mesh · 9 systems', 0, 5, 'mesh', 'ok'],
-['frigg', 'frigg', 'Proxmox host', 1, 2.75, 'system', 'ok'],
-['thor', 'thor', 'Proxmox host', 1, 5, 'system', 'ok'],
-['loki', 'loki', 'Gateway', 1, 6, 'system', 'ok'],
-['mimir', 'mimir', 'Media host', 1, 7, 'system', 'ok'],
-['njord', 'njord', 'Media host', 1, 8, 'system', 'ok'],
-['willow', 'willow', 'Storage · Unraid', 1, 9, 'storage', 'fail'],
-['maple', 'maple', 'Storage · Unraid', 1, 10, 'storage', 'ok'],
-['hemlock', 'hemlock', 'Dev machine', 1, 11, 'system', 'ok'],
-['mint', 'mint', 'Dev machine', 1, 12, 'system', 'ok'],
-['baldur', 'baldur', 'LXC', 2, 1.5, 'guest', 'ok'],
+['node-1', 'node-1', 'Proxmox host', 1, 2.75, 'system', 'ok'],
+['node-2', 'node-2', 'Proxmox host', 1, 5, 'system', 'ok'],
+['node-4', 'node-4', 'Gateway', 1, 6, 'system', 'ok'],
+['node-6', 'node-6', 'Media host', 1, 7, 'system', 'ok'],
+['node-5', 'node-5', 'Media host', 1, 8, 'system', 'ok'],
+['nas-1', 'nas-1', 'Storage · Unraid', 1, 9, 'storage', 'fail'],
+['nas-2', 'nas-2', 'Storage · Unraid', 1, 10, 'storage', 'ok'],
+['workstation-1', 'workstation-1', 'Dev machine', 1, 11, 'system', 'ok'],
+['laptop-1', 'laptop-1', 'Dev machine', 1, 12, 'system', 'ok'],
+['ct-1', 'ct-1', 'LXC', 2, 1.5, 'guest', 'ok'],
 ['hass', 'Home Assistant', 'VM · hass', 2, 4, 'guest', 'ok'],
-['freyr', 'freyr', 'LXC', 2, 5, 'guest', 'ok'],
+['ct-2', 'ct-2', 'LXC', 2, 5, 'guest', 'ok'],
 ['sonarr', 'TV downloader', 'Sonarr', 3, 0, 'container', 'warn'],
 ['radarr', 'Movie downloader', 'Radarr · expected', 3, 1, 'container', 'warn'],
 ['prowlarr', 'Indexer provider', 'Prowlarr', 3, 2, 'container', 'ok'],
@@ -213,17 +213,17 @@ const x1 = P[p].x + 180, x2 = P[ch].x, w = x2 - x1, o = off || 0;
 return box(x1, w, P[p].cy + o, P[ch].cy + o, (a, b) => 'M0 ' + a + 'H' + mid + 'V' + b + 'H' + w, c || 'var(--border)', dash || 'none', sw || 1.5);
 };
 const right = (a, b, bend, c, dash) => box(830, 50, P[a].cy, P[b].cy, (ya, yb) => 'M0 ' + ya + 'H' + bend + 'V' + yb + 'H0', c, dash, 1.5);
-const parents = [['home','frigg'],['home','thor'],['home','loki'],['home','mimir'],['home','njord'],['home','willow'],['home','maple'],['home','hemlock'],['home','mint'],['hass','hactl'],['frigg','baldur'],['frigg','hass'],['thor','freyr'],['baldur','sonarr'],['baldur','radarr'],['baldur','prowlarr'],['baldur','qbit'],['freyr','lazy']];
-parents.push(['mimir', 'plex'], ['njord', 'jelly']);
+const parents = [['home','node-1'],['home','node-2'],['home','node-4'],['home','node-6'],['home','node-5'],['home','nas-1'],['home','nas-2'],['home','workstation-1'],['home','laptop-1'],['hass','hactl'],['node-1','ct-1'],['node-1','hass'],['node-2','ct-2'],['ct-1','sonarr'],['ct-1','radarr'],['ct-1','prowlarr'],['ct-1','qbit'],['ct-2','lazy']];
+parents.push(['node-6', 'plex'], ['node-5', 'jelly']);
 const edges = parents.map(([p, c]) => tree(p, c, 15));
-edges.push(box(206, 24, P.willow.cy, P.frigg.cy, (a, b) => 'M24 ' + a + 'H4V' + b + 'H24', 'var(--info)', '5 4', 1.5));
-edges.push(box(206, 24, P.maple.cy, P.willow.cy, (a, b) => 'M24 ' + a + 'H4V' + b, 'var(--info)', '5 4', 1.5));
-edges.push(tree('frigg', 'baldur', 22, 10, 'var(--info)', '5 4', 1.5));
-edges.push(tree('baldur', 'sonarr', 22, 10, 'var(--info)', '5 4', 1.5));
+edges.push(box(206, 24, P.nas-1.cy, P.node-1.cy, (a, b) => 'M24 ' + a + 'H4V' + b + 'H24', 'var(--info)', '5 4', 1.5));
+edges.push(box(206, 24, P.nas-2.cy, P.nas-1.cy, (a, b) => 'M24 ' + a + 'H4V' + b, 'var(--info)', '5 4', 1.5));
+edges.push(tree('node-1', 'ct-1', 22, 10, 'var(--info)', '5 4', 1.5));
+edges.push(tree('ct-1', 'sonarr', 22, 10, 'var(--info)', '5 4', 1.5));
 edges.push(right('sonarr', 'prowlarr', 14, 'var(--accent)', '2 4'));
 edges.push(right('sonarr', 'qbit', 26, 'var(--accent)', '2 4'));
 edges.push(right('sonarr', 'plex', 40, 'var(--err)', '2 4'));
-const chainNames = ['home', 'frigg', 'baldur', 'sonarr'];
+const chainNames = ['home', 'node-1', 'ct-1', 'sonarr'];
 return {
 groups: [
 {name: 'DASHBOARDS', items: [i('Home control'), i('Media')]},
@@ -245,8 +245,8 @@ conns: [
 {n: 'Download client · qBittorrent', sub: 'Send downloads', st: S.ok, fix: false}
 ],
 mounts: [
-{n: 'TV library', sub: 'willow share › frigg › baldur', st: S.fail},
-{n: 'Downloads', sub: 'maple share › frigg › baldur', st: S.ok}
+{n: 'TV library', sub: 'nas-1 share › node-1 › ct-1', st: S.fail},
+{n: 'Downloads', sub: 'nas-2 share › node-1 › ct-1', st: S.ok}
 ]
 };
 }

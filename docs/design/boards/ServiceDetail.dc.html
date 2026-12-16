@@ -64,7 +64,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
           <h1 style="margin: 0; font-size: 20px; font-weight: 600">TV downloader · Sonarr</h1>
           <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--ok); font-size: 12px; font-weight: 500"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Healthy</span>
         </div>
-        <div style="font-size: 12px; color: var(--muted)">Service on baldur · frigg · Docker · up 6 days</div>
+        <div style="font-size: 12px; color: var(--muted)">Service on ct-1 · node-1 · Docker · up 6 days</div>
       </div>
       <div role="group" aria-label="Service actions" style="display: flex; gap: 8px">
         <sc-for list="{{controls}}" as="c" hint-placeholder-count="4">
@@ -128,7 +128,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </section>
     <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" style="position: absolute; top: 172px; right: 24px; width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25)">
       <h2 id="confirm-title" style="margin: 0; font-size: 15px; font-weight: 600">Restart TV downloader · Sonarr?</h2>
-      <p style="margin: 0; font-size: 13px; color: var(--muted)">Restarts the Sonarr container on baldur. Downloads in progress pause until it is back up.</p>
+      <p style="margin: 0; font-size: 13px; color: var(--muted)">Restarts the Sonarr container on ct-1. Downloads in progress pause until it is back up.</p>
       <div style="display: flex; justify-content: flex-end; gap: 8px">
         <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 13px">Cancel</button>
         <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 600">Restart</button>
@@ -166,7 +166,7 @@ tiles: [
 ],
 caps: [
 {n: 'Role', v: 'TV downloader', sub: 'Sonarr 4.0.10'},
-{n: 'Host', v: 'baldur', sub: 'LXC on frigg'},
+{n: 'Host', v: 'ct-1', sub: 'LXC on node-1'},
 {n: 'Runtime', v: 'Docker', sub: 'up 6 days'},
 {n: 'Indexers', v: 'Prowlarr', sub: '6 indexers'},
 {n: 'Clients', v: 'qBittorrent, SABnzbd', sub: 'category tv'},

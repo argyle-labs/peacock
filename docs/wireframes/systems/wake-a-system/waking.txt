@@ -1,9 +1,9 @@
 +--------------------------------------+
 | < Systems                            |
-| odin  workstation  (◐) waking        |
+| node-3 workstation (◐) waking        |
 |--------------------------------------|
-| Waking odin                          |
-| Magic packet sent from thor 07:30:02 |
-| Waiting for odin to report up        |
+| Waking node-3                        |
+| Magic packet from node-2 07:30:02    |
+| Waiting for node-3 to report up      |
 | [ ......                         ]   |
 +--------------------------------------+
