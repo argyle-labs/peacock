@@ -76,16 +76,7 @@ export function maskAddresses(text: string): string {
     .replace(FQDN, maskFqdn);
 }
 
-export type AliasTable = Record<string, string>;
-
-export interface AliasStore {
-  load(): AliasTable | null;
-  save(table: AliasTable): void;
-}
-
-export type Hasher = (value: string) => Promise<string>;
-
-export const MAX_STORED_ALIASES = 1000;
+export type AliasListener = (name: string, alias: string) => void;
 
 const PERSON_KEYS = new Set([
   'username',
@@ -95,13 +86,13 @@ const PERSON_KEYS = new Set([
   'requested_by',
   'requester',
   'approved_by',
-  'display_name',
 ]);
 const SYSTEM_KEYS = new Set([
   'hostname',
   'host',
   'system',
   'system_name',
+  'display_name',
   'node',
   'node_name',
   'guest',
@@ -179,6 +170,14 @@ function isRecord(value: Json): value is Record<string, Json> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function snakeKey(key: string): string {
+  return key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+}
+
+function snakeRecord(record: Record<string, Json>): Record<string, Json> {
+  return Object.fromEntries(Object.entries(record).map(([key, field]) => [snakeKey(key), field]));
+}
+
 function kindOf(record: Record<string, Json>, key: string): string {
   if (key === 'cluster' || key === 'cluster_name') return 'cluster';
   if ('vmid' in record && !('guest_type' in record)) return 'guest';
@@ -193,7 +192,8 @@ function kindOf(record: Record<string, Json>, key: string): string {
 }
 
 function isVerbatim(key: string): boolean {
-  return VERBATIM_KEYS.has(key) || key.endsWith('_id');
+  const snake = snakeKey(key);
+  return VERBATIM_KEYS.has(snake) || snake.endsWith('_id');
 }
 
 function isName(value: string): boolean {
@@ -221,37 +221,30 @@ function sight(sightings: Map<string, Sighting>, key: string, name: string, pref
 }
 
 export class PrivacyMasker {
-  private stored: AliasTable;
   private readonly known = new Map<string, string>();
   private pattern: RegExp | null = null;
 
-  constructor(
-    private readonly store: AliasStore,
-    private readonly hash: Hasher,
-  ) {
-    this.stored = store.load() ?? {};
-  }
+  constructor(private readonly onAlias: AliasListener = () => undefined) {}
 
-  async mask<T>(data: T): Promise<T> {
+  mask<T>(data: T): T {
     const sightings = new Map<string, Sighting>();
     this.collect(data as Json, sightings);
-    let changed = false;
-    for (const [key, { name, prefix }] of sightings) {
+    for (const { name, prefix } of sightings.values()) {
       if (this.known.has(name)) continue;
-      const digest = await this.hash(key);
-      let alias = this.stored[digest];
-      if (!alias) {
-        alias = this.nextAlias(prefix);
-        if (Object.keys(this.stored).length < MAX_STORED_ALIASES) {
-          this.stored[digest] = alias;
-          changed = true;
-        }
-      }
-      this.known.set(name, alias);
-      this.pattern = null;
+      const alias = this.nextAlias(prefix);
+      this.remember(name, alias);
+      this.onAlias(name, alias);
     }
-    if (changed) this.store.save(this.stored);
     return this.rewrite(data as Json) as T;
+  }
+
+  adopt(name: string, alias: string): void {
+    if (this.known.has(name) || this.taken().has(alias)) return;
+    this.remember(name, alias);
+  }
+
+  aliases(): [string, string][] {
+    return [...this.known];
   }
 
   maskText(text: string): string {
@@ -262,13 +255,21 @@ export class PrivacyMasker {
   }
 
   reset(): void {
-    this.stored = {};
     this.known.clear();
     this.pattern = null;
   }
 
+  private remember(name: string, alias: string): void {
+    this.known.set(name, alias);
+    this.pattern = null;
+  }
+
+  private taken(): Set<string> {
+    return new Set(this.known.values());
+  }
+
   private nextAlias(prefix: string): string {
-    const taken = new Set([...Object.values(this.stored), ...this.known.values()]);
+    const taken = this.taken();
     let n = 1;
     while (taken.has(`${prefix}${String(n)}`)) n += 1;
     return `${prefix}${String(n)}`;
@@ -280,13 +281,14 @@ export class PrivacyMasker {
       return;
     }
     if (!isRecord(value)) return;
-    const identified = IDENTITY_MARKERS.some(k => k in value);
-    for (const [key, field] of Object.entries(value)) {
+    const record = snakeRecord(value);
+    const identified = IDENTITY_MARKERS.some(k => k in record);
+    for (const [key, field] of Object.entries(record)) {
       if (typeof field === 'string' && isName(field)) {
         const name = field.trim().toLowerCase();
         if (PERSON_KEYS.has(key)) sight(sightings, `person:${name}`, name, 'user ');
         else if (SYSTEM_KEYS.has(key) || (IDENTIFIED_NAME_KEYS.has(key) && identified))
-          sight(sightings, `name:${name}`, name, `${kindOf(value, key)}-`);
+          sight(sightings, `name:${name}`, name, `${kindOf(record, key)}-`);
       }
       this.collect(field, sightings);
     }

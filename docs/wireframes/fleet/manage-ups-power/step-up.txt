@@ -2,7 +2,7 @@
 | Power                                |
 |--------------------------------------|
 | Confirm it is you                    |
-| High-risk action: Move serverups     |
+| High-risk action: Move ups-bravo     |
 |--------------------------------------|
 | Authenticator code                   |
 | [ _ _ _ _ _ _ ]                      |

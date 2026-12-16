@@ -6,11 +6,11 @@
 <text x="12" y="62" xml:space="preserve">| [(!) 1 on battery]                   |</text>
 <text x="12" y="80" xml:space="preserve">| [(!) 1 behind a VM]                  |</text>
 <text x="12" y="98" xml:space="preserve">|--------------------------------------|</text>
-<text x="12" y="116" xml:space="preserve">| (!) officeups   node-2  on battery   |</text>
+<text x="12" y="116" xml:space="preserve">| (!) ups-alpha   node-2  on battery   |</text>
 <text x="12" y="134" xml:space="preserve">|     64% · 12 min left · load 18%     |</text>
-<text x="12" y="152" xml:space="preserve">| (!) serverups   node-1  online       |</text>
+<text x="12" y="152" xml:space="preserve">| (!) ups-bravo   node-1  online       |</text>
 <text x="12" y="170" xml:space="preserve">|     100% · 42 min left · load 31%    |</text>
-<text x="12" y="188" xml:space="preserve">|     behind vidar (vm)                |</text>
+<text x="12" y="188" xml:space="preserve">|     behind vm-01 (vm)                |</text>
 <text x="12" y="206" xml:space="preserve">|                       [Move to host] |</text>
 <text x="12" y="224" xml:space="preserve">+--------------------------------------+</text>
 </g>

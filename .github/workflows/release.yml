@@ -25,10 +25,29 @@ env:
   SCCACHE_S3_ACCESS_KEY: ${{ secrets.SCCACHE_S3_ACCESS_KEY }}
   SCCACHE_S3_SECRET_KEY: ${{ secrets.SCCACHE_S3_SECRET_KEY }}
   GITEA_URL: ${{ vars.GITEA_URL }}
-  CARGO_REGISTRIES_GITEA_INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Required repository variables
+        shell: bash
+        env:
+          GITEA_URL: ${{ vars.GITEA_URL }}
+          CI_REGISTRY: ${{ vars.CI_REGISTRY }}
+          CARGO_REGISTRIES_GITEA_INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          missing=0
+          for name in GITEA_URL CI_REGISTRY CARGO_REGISTRIES_GITEA_INDEX; do
+            if [ -z "${!name}" ]; then
+              echo "::error::repository variable $name is not set"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
   ui-build:
+    needs: preflight
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -39,7 +58,7 @@ jobs:
       - uses: argyle-labs/.github/.github/actions/job-plugin-release-ui-build@main
 
   build-x86_64-linux-gnu:
-    needs: ui-build
+    needs: [preflight, ui-build]
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -47,13 +66,21 @@ jobs:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
+      - name: Cargo registry
+        shell: bash
+        env:
+          INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          home="${CARGO_HOME:-$HOME/.cargo}"
+          mkdir -p "$home"
+          printf '[source.gitea]\nreplace-with = "gitea-host"\n\n[source.gitea-host]\nregistry = "%s"\n' "$INDEX" >> "$home/config.toml"
       - uses: argyle-labs/.github/.github/actions/job-plugin-release-build@main
         with:
           target: x86_64-unknown-linux-gnu
           bins: '["peacock"]'
 
   build-x86_64-linux-musl:
-    needs: ui-build
+    needs: [preflight, ui-build]
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -61,22 +88,38 @@ jobs:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
+      - name: Cargo registry
+        shell: bash
+        env:
+          INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          home="${CARGO_HOME:-$HOME/.cargo}"
+          mkdir -p "$home"
+          printf '[source.gitea]\nreplace-with = "gitea-host"\n\n[source.gitea-host]\nregistry = "%s"\n' "$INDEX" >> "$home/config.toml"
       - uses: argyle-labs/.github/.github/actions/job-plugin-release-build@main
         with:
           target: x86_64-unknown-linux-musl
           bins: '["peacock"]'
 
   build-aarch64-darwin:
-    needs: ui-build
+    needs: [preflight, ui-build]
     runs-on: macos
     steps:
+      - name: Cargo registry
+        shell: bash
+        env:
+          INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          home="${CARGO_HOME:-$HOME/.cargo}"
+          mkdir -p "$home"
+          printf '[source.gitea]\nreplace-with = "gitea-host"\n\n[source.gitea-host]\nregistry = "%s"\n' "$INDEX" >> "$home/config.toml"
       - uses: argyle-labs/.github/.github/actions/job-plugin-release-build@main
         with:
           target: aarch64-apple-darwin
           bins: '["peacock"]'
 
   publish:
-    needs: [build-x86_64-linux-gnu, build-x86_64-linux-musl, build-aarch64-darwin]
+    needs: [preflight, build-x86_64-linux-gnu, build-x86_64-linux-musl, build-aarch64-darwin]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -92,7 +135,7 @@ jobs:
           github-token: ${{ secrets.GH_TOKEN }}
 
   journey-bundles:
-    needs: publish
+    needs: [preflight, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -119,7 +162,7 @@ jobs:
           release-token: ${{ secrets.ORCA_RELEASE_TOKEN }}
 
   stable-draft:
-    needs: publish
+    needs: [preflight, publish]
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.repository }}-stable

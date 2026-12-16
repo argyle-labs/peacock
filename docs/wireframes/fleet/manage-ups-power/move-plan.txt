@@ -1,15 +1,15 @@
 +--------------------------------------+
 | Power                                |
 |--------------------------------------|
-| Monitor serverups from node-1        |
+| Monitor ups-bravo from node-1        |
 | Plan                    [RISK: high] |
 | Provider    nut                      |
 | 1. install provider nut on node-1    |
-| 2. detach USB 051d:0002 from vidar   |
-| 3. monitor serverups on node-1       |
-| 4. vidar and ct-1 as clients         |
+| 2. detach USB 051d:0002 from vm-01   |
+| 3. monitor ups-bravo on node-1       |
+| 4. vm-01 and ct-1 as clients         |
 | Shutdown chain after                 |
-|   1. ct-1    2. vidar  3. node-1     |
+|   1. ct-1    2. vm-01  3. node-1     |
 | Expires in 14:32                     |
 |--------------------------------------|
 | [Cancel]                   [Confirm] |

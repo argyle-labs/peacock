@@ -89,25 +89,25 @@
     ],
     "content": {
       "fleet-ups": {
-        "must": ["Power", "1 on battery", "1 behind a VM", "officeups", "on battery", "serverups", "online", "behind vidar (vm)", "Move to host"]
+        "must": ["Power", "1 on battery", "1 behind a VM", "ups-alpha", "on battery", "ups-bravo", "online", "behind vm-01 (vm)", "Move to host"]
       },
       "ups-detail": {
-        "must": ["serverups", "Shutdown chain", "Move to host", "Thresholds"]
+        "must": ["ups-bravo", "Shutdown chain", "Move to host", "Thresholds"]
       },
       "move-plan": {
-        "must": ["Monitor serverups from node-1", "Plan", "Shutdown chain after", "Cancel", "Confirm"]
+        "must": ["Monitor ups-bravo from node-1", "Plan", "Shutdown chain after", "Cancel", "Confirm"]
       },
       "step-up": {
         "must": ["Confirm it is you", "Cancel", "Verify"]
       },
       "moved": {
-        "must": ["serverups is monitored from node-1", "Clients", "Audit record"]
+        "must": ["ups-bravo is monitored from node-1", "Clients", "Audit record"]
       },
       "thresholds": {
         "must": ["Shutdown thresholds", "Battery below", "Runtime below", "Cut UPS power after", "Cancel", "Confirm"]
       },
       "thresholds-saved": {
-        "must": ["Thresholds saved for serverups", "Audit record"]
+        "must": ["Thresholds saved for ups-bravo", "Audit record"]
       }
     }
   },

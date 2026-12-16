@@ -16,10 +16,10 @@ const platforms = [
 ];
 
 export const boardsDir = 'docs/design/boards';
-const repoUrl = () => {
-  const url = process.env['PEACOCK_REPO_URL'];
-  if (!url) throw new Error('set PEACOCK_REPO_URL to the peacock repository web URL');
-  return url.replace(/\/+$/, '');
+export const repoUrl = () => {
+  const gitea = process.env['GITEA_URL'];
+  if (!gitea) throw new Error('set GITEA_URL to the Gitea base URL hosting the peacock repository');
+  return `${gitea.replace(/\/+$/, '')}/${process.env['GITHUB_REPOSITORY'] ?? 'argyle-labs/peacock'}`;
 };
 const boardSource = ref => `${repoUrl()}/src/commit/${ref}/docs/design/boards`;
 

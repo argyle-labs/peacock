@@ -22,12 +22,29 @@ concurrency:
 
 env:
   GITEA_URL: ${{ vars.GITEA_URL }}
-  CARGO_REGISTRIES_GITEA_INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
-  SHOTS_RAW_URL: ${{ vars.GITEA_URL }}/${{ github.repository }}/raw/commit
-  PEACOCK_REPO_URL: ${{ vars.GITEA_URL }}/${{ github.repository }}
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Required repository variables
+        shell: bash
+        env:
+          GITEA_URL: ${{ vars.GITEA_URL }}
+          CI_REGISTRY: ${{ vars.CI_REGISTRY }}
+          CARGO_REGISTRIES_GITEA_INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          missing=0
+          for name in GITEA_URL CI_REGISTRY CARGO_REGISTRIES_GITEA_INDEX; do
+            if [ -z "${!name}" ]; then
+              echo "::error::repository variable $name is not set"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
   build-ui:
+    needs: preflight
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -42,7 +59,7 @@ jobs:
           command: npm run build && npm run build:storybook
 
   build:
-    needs: build-ui
+    needs: [preflight, build-ui]
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -50,6 +67,14 @@ jobs:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
+      - name: Cargo registry
+        shell: bash
+        env:
+          INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          home="${CARGO_HOME:-$HOME/.cargo}"
+          mkdir -p "$home"
+          printf '[source.gitea]\nreplace-with = "gitea-host"\n\n[source.gitea-host]\nregistry = "%s"\n' "$INDEX" >> "$home/config.toml"
       - name: Build
         uses: argyle-labs/.github/.github/actions/job-rust-build@main
         with:
@@ -59,7 +84,7 @@ jobs:
           sccache-secret-key: ${{ secrets.SCCACHE_S3_SECRET_KEY }}
 
   test:
-    needs: build
+    needs: [preflight, build]
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -67,6 +92,14 @@ jobs:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
+      - name: Cargo registry
+        shell: bash
+        env:
+          INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          home="${CARGO_HOME:-$HOME/.cargo}"
+          mkdir -p "$home"
+          printf '[source.gitea]\nreplace-with = "gitea-host"\n\n[source.gitea-host]\nregistry = "%s"\n' "$INDEX" >> "$home/config.toml"
       - name: Test
         uses: argyle-labs/.github/.github/actions/job-rust-test@main
         with:
@@ -76,6 +109,7 @@ jobs:
           sccache-secret-key: ${{ secrets.SCCACHE_S3_SECRET_KEY }}
 
   test-ui:
+    needs: preflight
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -98,7 +132,7 @@ jobs:
           sccache-secret-key: ${{ secrets.SCCACHE_S3_SECRET_KEY }}
 
   lint:
-    needs: build-ui
+    needs: [preflight, build-ui]
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -106,6 +140,14 @@ jobs:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
+      - name: Cargo registry
+        shell: bash
+        env:
+          INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          home="${CARGO_HOME:-$HOME/.cargo}"
+          mkdir -p "$home"
+          printf '[source.gitea]\nreplace-with = "gitea-host"\n\n[source.gitea-host]\nregistry = "%s"\n' "$INDEX" >> "$home/config.toml"
       - name: Lint
         uses: argyle-labs/.github/.github/actions/job-rust-lint@main
         with:
@@ -115,7 +157,7 @@ jobs:
           sccache-secret-key: ${{ secrets.SCCACHE_S3_SECRET_KEY }}
 
   lint-doctest:
-    needs: build-ui
+    needs: [preflight, build-ui]
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0
@@ -123,6 +165,14 @@ jobs:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
+      - name: Cargo registry
+        shell: bash
+        env:
+          INDEX: ${{ vars.CARGO_REGISTRIES_GITEA_INDEX }}
+        run: |
+          home="${CARGO_HOME:-$HOME/.cargo}"
+          mkdir -p "$home"
+          printf '[source.gitea]\nreplace-with = "gitea-host"\n\n[source.gitea-host]\nregistry = "%s"\n' "$INDEX" >> "$home/config.toml"
       - name: Doctests
         uses: argyle-labs/.github/.github/actions/job-rust-doctest@main
         with:
@@ -132,6 +182,7 @@ jobs:
           sccache-secret-key: ${{ secrets.SCCACHE_S3_SECRET_KEY }}
 
   lint-ui:
+    needs: preflight
     name: lint (ui)
     runs-on: ubuntu-latest
     container:
@@ -172,6 +223,7 @@ jobs:
           command: npm run typecheck
 
   check-ui:
+    needs: preflight
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.CI_REGISTRY }}/argyle-labs/ci-rust:1.95.0

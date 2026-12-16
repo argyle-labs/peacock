@@ -24,3 +24,6 @@ tools/parity/out/
 # Static journey docs site (npm run docs:site).
 site-dist/
 /.worktrees/
+
+# Local cargo registry index (see README).
+/.cargo/config.local.toml

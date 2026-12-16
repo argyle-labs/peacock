@@ -1,7 +1,7 @@
 +--------------------------------------+
 | Power                                |
 |--------------------------------------|
-| (●) Thresholds saved for serverups   |
+| (●) Thresholds saved for ups-bravo   |
 | Battery below    20 %                |
 | Runtime below    300 s               |
 | Cut UPS power    on                  |
