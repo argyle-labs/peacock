@@ -13,6 +13,7 @@ import {
   authSignupStatus,
 } from '$lib/client/sdk.gen';
 import type { MeOk, SignupStatus } from '$lib/client/types.gen';
+import { enforcePrivacyFor } from '$lib/privacy/privacy.svelte';
 import { errorMessage } from '$lib/utils/error';
 
 type State =
@@ -27,12 +28,12 @@ export function sessionSnapshot(): State {
   return state;
 }
 
-const SIGNED_OUT_STATUSES = new Set([401, 403]);
 const RETRY_FIRST_MS = 1_000;
 const RETRY_MAX_MS = 30_000;
 
 let retryDelay = RETRY_FIRST_MS;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let latestCheck = 0;
 
 function retryLater() {
   if (retryTimer !== null) return;
@@ -43,28 +44,31 @@ function retryLater() {
   retryDelay = Math.min(retryDelay * 2, RETRY_MAX_MS);
 }
 
-function stopRetrying() {
+export function stopSessionRetry() {
   if (retryTimer !== null) clearTimeout(retryTimer);
   retryTimer = null;
   retryDelay = RETRY_FIRST_MS;
 }
 
-export async function refreshSession(): Promise<State> {
+async function checkSession(): Promise<State> {
   try {
     const res = await authMe({ throwOnError: false });
-    if (res.response?.ok && res.data) {
-      state = { kind: 'signed-in', user: res.data };
-    } else if (res.response && SIGNED_OUT_STATUSES.has(res.response.status)) {
-      state = { kind: 'anonymous' };
-    } else {
-      state = { kind: 'unreachable' };
-    }
+    if (res.response?.ok && res.data) return { kind: 'signed-in', user: res.data };
+    if (res.response?.status === 401) return { kind: 'anonymous' };
+    return { kind: 'unreachable' };
   } catch (e) {
     console.error('[session] authMe threw', e);
-    state = { kind: 'unreachable' };
+    return { kind: 'unreachable' };
   }
+}
+
+export async function refreshSession(): Promise<State> {
+  const check = ++latestCheck;
+  const next = await checkSession();
+  if (check !== latestCheck) return state;
+  state = next;
   if (state.kind === 'unreachable') retryLater();
-  else stopRetrying();
+  else stopSessionRetry();
   return state;
 }
 
@@ -107,6 +111,9 @@ export async function changePassword(
 
 export async function signOut(): Promise<void> {
   await authSignout();
+  latestCheck += 1;
+  stopSessionRetry();
+  enforcePrivacyFor(null);
   state = { kind: 'anonymous' };
   await goto(resolve('/signin'));
 }

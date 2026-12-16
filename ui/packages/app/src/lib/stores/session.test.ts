@@ -1,6 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authChangePassword, authMe, authSignin, authSignup } from '$lib/client/sdk.gen';
-import { changePassword, refreshSession, signIn, signUp } from './session.svelte';
+import { isPrivacyOn, masker, setPrivacy } from '$lib/privacy/privacy.svelte';
+import {
+  changePassword,
+  refreshSession,
+  signIn,
+  signOut,
+  signUp,
+  stopSessionRetry,
+} from './session.svelte';
+
+vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 
 vi.mock('$lib/client/sdk.gen', () => ({
   authChangePassword: vi.fn(),
@@ -18,6 +28,7 @@ const refused = (error: string) => ({
 });
 
 beforeEach(() => {
+  stopSessionRetry();
   vi.mocked(authMe).mockResolvedValue({
     data: undefined,
     error: undefined,
@@ -30,7 +41,7 @@ beforeEach(() => {
 describe('session store', () => {
   it.each([
     [401, 'anonymous'],
-    [403, 'anonymous'],
+    [403, 'unreachable'],
     [500, 'unreachable'],
     [503, 'unreachable'],
   ])('a %i from authMe means %s', async (status, kind) => {
@@ -56,9 +67,6 @@ describe('session store', () => {
         response: new Response(null, { status: 401 }),
       };
       vi.mocked(authMe).mockReset();
-      vi.mocked(authMe).mockResolvedValueOnce(up as never);
-      await refreshSession();
-      vi.mocked(authMe).mockClear();
       vi.mocked(authMe).mockResolvedValueOnce(down as never);
       vi.mocked(authMe).mockResolvedValueOnce(down as never);
       vi.mocked(authMe).mockResolvedValue(up as never);
@@ -76,6 +84,34 @@ describe('session store', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('ignores an older session check that answers last', async () => {
+    let answerOld: (value: unknown) => void = () => undefined;
+    vi.mocked(authMe).mockReturnValueOnce(
+      new Promise(done => {
+        answerOld = done;
+      }) as never,
+    );
+    vi.mocked(authMe).mockResolvedValueOnce({
+      data: { role: 'admin', user_id: 'u1', username: 'alex' },
+      error: undefined,
+      response: new Response(null, { status: 200 }),
+    } as never);
+    const older = refreshSession();
+    expect((await refreshSession()).kind).toBe('signed-in');
+    answerOld({ data: undefined, error: undefined, response: new Response(null, { status: 401 }) });
+    expect((await older).kind).toBe('signed-in');
+  });
+
+  it('signing out forgets privacy mode and its aliases', async () => {
+    localStorage.setItem('orca-privacy', 'on');
+    setPrivacy(true, vi.fn());
+    masker.learn([{ name: 'alphahost', prefix: 'node-' }]);
+    masker.maskText('alphahost');
+    await signOut();
+    expect(isPrivacyOn()).toBe(false);
+    expect(masker.aliases()).toEqual([]);
   });
 
   it('a network failure is unreachable, not signed out', async () => {

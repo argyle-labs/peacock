@@ -8,7 +8,7 @@
   import { motionMs } from '$lib/utils/motion';
   import { resolve } from '$app/paths';
   import { serverHealth } from '$lib/stores/serverHealth';
-  import { sessionSnapshot, refreshSession } from '$lib/stores/session.svelte';
+  import { sessionSnapshot, refreshSession, stopSessionRetry } from '$lib/stores/session.svelte';
   import { applyAuthRedirect } from '$lib/stores/authRedirect.svelte';
   import { applyThemeToDocument } from '$lib/stores/themeApply.svelte';
   import { followSystemMode } from '$lib/stores/theme.svelte';
@@ -63,6 +63,7 @@
     return () => {
       stopHealth();
       stopSystemMode();
+      stopSessionRetry();
     };
   });
 
