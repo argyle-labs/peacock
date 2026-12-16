@@ -138,19 +138,30 @@ function bodyKey(text: string): string {
   }
 }
 
+async function readPrimed(
+  inner: typeof fetch,
+  origin: string,
+  body: object,
+  signal: AbortSignal,
+): Promise<string> {
+  const response = await inner(new URL(SYSTEM_LIST, new URL(origin, location.href)).href, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    credentials: 'same-origin',
+    signal,
+  });
+  if (!response.ok) throw new PrivacyModeError('unmaskable');
+  return response.text();
+}
+
 async function fetchPrimed(inner: typeof fetch, origin: string, body: object): Promise<void> {
   const abort = new AbortController();
   const timer = setTimeout(() => {
     abort.abort();
   }, PRIME_TIMEOUT_MS);
-  const response = await Promise.race([
-    inner(new URL(SYSTEM_LIST, new URL(origin, location.href)).href, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      credentials: 'same-origin',
-      signal: abort.signal,
-    }),
+  const text = await Promise.race([
+    readPrimed(inner, origin, body, abort.signal),
     new Promise<never>((_, reject) => {
       abort.signal.addEventListener('abort', () => {
         reject(new PrivacyModeError('unmaskable'));
@@ -159,8 +170,6 @@ async function fetchPrimed(inner: typeof fetch, origin: string, body: object): P
   ]).finally(() => {
     clearTimeout(timer);
   });
-  if (!response.ok) throw new PrivacyModeError('unmaskable');
-  const text = await response.text();
   maskJson(JSON.parse(text) as unknown, SYSTEM_LIST);
   primedLists[bodyKey(JSON.stringify(body))] = text;
 }

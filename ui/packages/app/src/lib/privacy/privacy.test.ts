@@ -361,6 +361,26 @@ describe('privacy mode', () => {
       }
     });
 
+    it('gives up on a system.list body that stalls after its headers', async () => {
+      vi.useFakeTimers();
+      try {
+        const { privacyFetch } = await privacyOn();
+        const stalled = () =>
+          new Response(new ReadableStream({ start: () => undefined }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        const inner = vi.fn((input: RequestInfo | URL) =>
+          Promise.resolve(pathOfCall(input) === '/api/v1/system.list' ? stalled() : note()),
+        );
+        const pending = privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
+        const outcome = expect(pending).rejects.toMatchObject({ reason: 'unmaskable' });
+        await vi.advanceTimersByTimeAsync(10_000);
+        await outcome;
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('shares the primed system.list with the first caller', async () => {
       const { privacyFetch } = await privacyOn();
       const inner = vi.fn((input: RequestInfo | URL) =>
