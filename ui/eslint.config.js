@@ -42,6 +42,11 @@ export default defineConfig(
           property: 'sendBeacon',
           message: 'Send through the generated client so privacy mode can refuse it.',
         },
+        {
+          object: 'client',
+          property: 'sse',
+          message: 'client.sse bypasses the response interceptors, so privacy mode cannot mask it.',
+        },
       ],
     },
   },

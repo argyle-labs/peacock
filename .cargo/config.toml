@@ -1,7 +1,14 @@
+include = [{ path = "config.local.toml", optional = true }]
+
 # Fetch git dependencies with the git CLI, matching CI's
 # CARGO_NET_GIT_FETCH_WITH_CLI.
 [net]
 git-fetch-with-cli = true
 
-# orca's crates declare sibling deps with `registry = "gitea"`; its index comes
-# from CARGO_REGISTRIES_GITEA_INDEX (`sparse+<gitea>/api/packages/argyle-labs/cargo/`).
+# The placeholder keeps the Gitea host out of Cargo.lock; the gitignored
+# config.local.toml (see README) replaces it with the real registry.
+[registries.gitea]
+index = "sparse+https://gitea.invalid/api/packages/argyle-labs/cargo/"
+
+[source.gitea]
+registry = "sparse+https://gitea.invalid/api/packages/argyle-labs/cargo/"

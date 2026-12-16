@@ -1,10 +1,10 @@
 +--------------------------------------+
 | Power                                |
 |--------------------------------------|
-| (●) serverups is monitored from      |
+| (●) ups-bravo is monitored from      |
 |     node-1                           |
 | Provider    nut                      |
 | Connected   USB to node-1            |
-| Clients     vidar (●)  ct-1 (●)      |
+| Clients     vm-01 (●)  ct-1 (●)      |
 | Audit record                         |
 +--------------------------------------+

@@ -3,10 +3,10 @@
 | [(!) 1 on battery]                   |
 | [(!) 1 behind a VM]                  |
 |--------------------------------------|
-| (!) officeups   node-2  on battery   |
+| (!) ups-alpha   node-2  on battery   |
 |     64% · 12 min left · load 18%     |
-| (!) serverups   node-1  online       |
+| (!) ups-bravo   node-1  online       |
 |     100% · 42 min left · load 31%    |
-|     behind vidar (vm)                |
+|     behind vm-01 (vm)                |
 |                       [Move to host] |
 +--------------------------------------+

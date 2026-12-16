@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { repoUrl } from './site.mjs';
 import { repoRoot } from '../story/story.mjs';
 
 const nativeShot = /^docs\/screenshots\/([^/]+)\/([^/]+\/[^/]+)\/([^/]+)\.png$/;
@@ -47,8 +48,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const base = git('merge-base', baseRef, headRef);
   const head = git('rev-parse', headRef);
   const changes = changedShots(git('diff', '--name-status', `${base}..${head}`, '--', 'docs/screenshots', 'docs/journeys'));
-  const raw = process.env['SHOTS_RAW_URL'];
-  if (!raw) throw new Error('set SHOTS_RAW_URL to the peacock repository raw-commit URL');
+  const raw = `${repoUrl()}/raw/commit`;
   const docs = process.env.SHOTS_DOCS_URL?.replace(/\/+$/, '');
   process.stdout.write(render(changes, { raw, docs, base, head }));
 }

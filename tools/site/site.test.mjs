@@ -6,7 +6,8 @@ import { it } from 'node:test';
 import { build, escape, inside, write } from './site.mjs';
 import { changedShots, render } from './shots-diff.mjs';
 
-process.env['PEACOCK_REPO_URL'] = 'https://git.example/argyle-labs/peacock';
+process.env['GITEA_URL'] = 'https://git.example';
+process.env['GITHUB_REPOSITORY'] = 'argyle-labs/peacock';
 const story = `# Sign in
 
 As an operator, I want to sign in so that I can act as myself.

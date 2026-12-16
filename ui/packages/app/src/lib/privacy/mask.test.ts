@@ -1,20 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { maskAddresses, MAX_STORED_ALIASES, PrivacyMasker, type AliasTable } from './mask';
-
-function memoryStore(initial: AliasTable | null = null) {
-  let saved = initial;
-  return {
-    load: () => (saved ? structuredClone(saved) : null),
-    save: (table: AliasTable) => {
-      saved = structuredClone(table);
-    },
-    get saved() {
-      return saved;
-    },
-  };
-}
-
-const hash = (value: string) => Promise.resolve(`h(${value})`);
+import { maskAddresses, PrivacyMasker } from './mask';
 
 describe('maskAddresses', () => {
   it.each([
@@ -57,8 +42,8 @@ describe('PrivacyMasker', () => {
     note: 'share from nas-alpha mounted inside media-alpha on node-alpha.example.internal',
   };
 
-  it('replaces system and guest names with kind aliases everywhere', async () => {
-    const out = await new PrivacyMasker(memoryStore(), hash).mask(fleet);
+  it('replaces system and guest names with kind aliases everywhere', () => {
+    const out = new PrivacyMasker().mask(fleet);
     expect(out.systems.map(s => ('hostname' in s ? s.hostname : s.name))).toEqual([
       'node-1',
       'storage-1',
@@ -68,14 +53,14 @@ describe('PrivacyMasker', () => {
     expect(out.note).toBe('share from storage-1 mounted inside lxc-1 on ••••.internal');
   });
 
-  it('masks addresses and people', async () => {
-    const out = await new PrivacyMasker(memoryStore(), hash).mask(fleet);
+  it('masks addresses and people', () => {
+    const out = new PrivacyMasker().mask(fleet);
     expect(out.systems[0]).toMatchObject({ ip: '192.•.•.•' });
     expect(out.sessions[0]).toEqual({ username: 'user 1', device: 'Living room TV' });
   });
 
-  it('keeps ids, roles and states verbatim', async () => {
-    const out = await new PrivacyMasker(memoryStore(), hash).mask({
+  it('keeps ids, roles and states verbatim', () => {
+    const out = new PrivacyMasker().mask({
       username: 'operator',
       role: 'admin',
       user_id: 'admin',
@@ -84,15 +69,15 @@ describe('PrivacyMasker', () => {
     expect(out).toEqual({ username: 'user 1', role: 'admin', user_id: 'admin', status: 'running' });
   });
 
-  it('never rewrites object keys', async () => {
-    const masker = new PrivacyMasker(memoryStore(), hash);
-    await masker.mask({ hostname: 'node-alpha', system_type: 'proxmox-ve' });
-    const out = await masker.mask({ by_host: { 'node-alpha': 1, '192.0.2.1': 2 } });
+  it('never rewrites object keys', () => {
+    const masker = new PrivacyMasker();
+    masker.mask({ hostname: 'node-alpha', system_type: 'proxmox-ve' });
+    const out = masker.mask({ by_host: { 'node-alpha': 1, '192.0.2.1': 2 } });
     expect(Object.keys(out.by_host)).toEqual(['node-alpha', '192.0.2.1']);
   });
 
-  it('leaves generic values and os names unaliased', async () => {
-    const out = await new PrivacyMasker(memoryStore(), hash).mask({
+  it('leaves generic values and os names unaliased', () => {
+    const out = new PrivacyMasker().mask({
       name: 'debian',
       os: 'linux',
       host: 'localhost',
@@ -108,43 +93,77 @@ describe('PrivacyMasker', () => {
     });
   });
 
-  it('stores only hashed names, and keeps aliases stable across pages', async () => {
-    const store = memoryStore();
-    await new PrivacyMasker(store, hash).mask({ hostname: 'node-alpha', system_type: 'pve' });
-    await new PrivacyMasker(store, hash).mask({ hostname: 'node-beta', system_type: 'pve' });
-    expect(Object.keys(store.saved ?? {})).toEqual(['h(name:node-alpha)', 'h(name:node-beta)']);
-    expect(Object.values(store.saved ?? {})).toEqual(['node-1', 'node-2']);
-    const later = new PrivacyMasker(store, hash);
-    expect((await later.mask({ hostname: 'node-beta', system_type: 'pve' })).hostname).toBe(
-      'node-2',
-    );
-    expect(later.maskText('node-beta')).toBe('node-2');
-  });
-
-  it('caps the stored table', async () => {
-    const full = Object.fromEntries(
-      Array.from({ length: MAX_STORED_ALIASES }, (_, i) => [`k${String(i)}`, `x-${String(i)}`]),
-    );
-    const store = memoryStore(full);
-    const masker = new PrivacyMasker(store, hash);
-    const out = await masker.mask({ hostname: 'node-alpha', system_type: 'pve' });
-    expect(out.hostname).toBe('node-1');
-    expect(Object.keys(store.saved ?? {})).toHaveLength(MAX_STORED_ALIASES);
-  });
-
-  it('numbers people in order of first sight', async () => {
-    const masker = new PrivacyMasker(memoryStore(), hash);
-    const out = await masker.mask([
-      { user: 'alex' },
-      { user: 'sam' },
-      { user: 'jo' },
-      { user: 'alex' },
+  it('keeps aliases stable across pages and reports each new one', () => {
+    const seen: [string, string][] = [];
+    const masker = new PrivacyMasker((name, alias) => seen.push([name, alias]));
+    masker.mask({ hostname: 'node-alpha', system_type: 'pve' });
+    masker.mask({ hostname: 'node-beta', system_type: 'pve' });
+    expect(masker.mask({ hostname: 'node-beta', system_type: 'pve' }).hostname).toBe('node-2');
+    expect(masker.maskText('node-beta')).toBe('node-2');
+    expect(seen).toEqual([
+      ['node-alpha', 'node-1'],
+      ['node-beta', 'node-2'],
     ]);
+  });
+
+  it('adopts aliases another tab assigned without reusing a taken alias', () => {
+    const masker = new PrivacyMasker();
+    masker.adopt('node-alpha', 'node-7');
+    masker.adopt('node-beta', 'node-7');
+    expect(masker.mask({ hostname: 'node-alpha', system_type: 'pve' }).hostname).toBe('node-7');
+    expect(masker.mask({ hostname: 'node-beta', system_type: 'pve' }).hostname).toBe('node-1');
+    expect(masker.aliases()).toEqual([
+      ['node-alpha', 'node-7'],
+      ['node-beta', 'node-1'],
+    ]);
+  });
+
+  it('masks camelCase spec shapes', () => {
+    const masker = new PrivacyMasker();
+    const info = masker.mask({
+      hostname: 'node-alpha',
+      systemType: 'proxmox-ve',
+      systemTypeLabel: 'Proxmox VE',
+      cluster: 'cluster-alpha',
+      parentPeerId: 'peer-node-alpha',
+      parentKind: 'proxmox',
+      primaryIpv4: '192.0.2.10',
+    });
+    expect(info).toEqual({
+      hostname: 'node-1',
+      systemType: 'proxmox-ve',
+      systemTypeLabel: 'Proxmox VE',
+      cluster: 'cluster-1',
+      parentPeerId: 'peer-node-alpha',
+      parentKind: 'proxmox',
+      primaryIpv4: '192.•.•.•',
+    });
+    const health = masker.mask({
+      displayName: 'nas-alpha',
+      machineId: 'm-1',
+      healthy: true,
+      version: '1.2.3',
+    });
+    expect(health).toEqual({
+      displayName: 'system-1',
+      machineId: 'm-1',
+      healthy: true,
+      version: '1.2.3',
+    });
+    expect(masker.mask({ peerId: 'peer-nas-alpha', rowsRemoved: 2 })).toEqual({
+      peerId: 'peer-nas-alpha',
+      rowsRemoved: 2,
+    });
+  });
+
+  it('numbers people in order of first sight', () => {
+    const masker = new PrivacyMasker();
+    const out = masker.mask([{ user: 'alex' }, { user: 'sam' }, { user: 'jo' }, { user: 'alex' }]);
     expect(out.map(r => r.user)).toEqual(['user 1', 'user 2', 'user 3', 'user 1']);
   });
 
-  it('aliases mesh members by label', async () => {
-    const out = await new PrivacyMasker(memoryStore(), hash).mask({
+  it('aliases mesh members by label', () => {
+    const out = new PrivacyMasker().mask({
       members: [
         {
           id: 'm1',

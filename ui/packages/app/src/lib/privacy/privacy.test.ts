@@ -102,24 +102,55 @@ describe('privacy mode', () => {
     await expect(maskResponse(res)).rejects.toMatchObject({ reason: 'unmaskable' });
   });
 
-  it('keeps aliases across a reload in session storage only', async () => {
-    const first = await privacyOn();
-    await first.maskResponse(json({ hostname: 'node-alpha', system_type: 'proxmox-ve' }));
-    const stored = sessionStorage.getItem('orca-privacy-aliases') ?? '';
-    expect(stored).toContain('node-1');
-    expect(stored).not.toContain('node-alpha');
-    vi.resetModules();
-    const second = await import('./privacy.svelte');
-    const res = await second.maskResponse(json({ hostname: 'node-alpha', system_type: 'pve' }));
-    expect(await res.json()).toMatchObject({ hostname: 'node-1' });
+  it('joins multi-line event data before masking and keeps id and event lines', async () => {
+    const { maskResponse } = await privacyOn();
+    const res = await maskResponse(
+      streamOf(
+        [
+          'id: node-alpha-1\nevent: system\ndata: {"hostname":\ndata: "node-alpha","system_type"',
+          ':"pve"}\n\n',
+        ],
+        'text/event-stream',
+      ),
+    );
+    expect(await res.text()).toBe(
+      'id: node-alpha-1\nevent: system\ndata: {"hostname":"node-1","system_type":"pve"}\n\n',
+    );
   });
 
-  it('clears aliases and salt when turned off', async () => {
-    const { maskResponse, setPrivacy } = await privacyOn();
+  it('keeps aliases in memory only', async () => {
+    const { maskResponse } = await privacyOn();
+    await maskResponse(json({ hostname: 'node-alpha', system_type: 'proxmox-ve' }));
+    const persisted = JSON.stringify([
+      Object.entries(localStorage),
+      Object.entries(sessionStorage),
+    ]);
+    expect(persisted).not.toContain('node-alpha');
+    expect(persisted).not.toContain('node-1');
+  });
+
+  it('shares aliases with other tabs', async () => {
+    const other = new BroadcastChannel('orca-privacy-aliases');
+    const received = new Promise<unknown>(done => {
+      other.onmessage = (event: MessageEvent) => {
+        done(event.data);
+      };
+    });
+    const { maskResponse } = await privacyOn();
+    await maskResponse(json({ hostname: 'node-alpha', system_type: 'proxmox-ve' }));
+    expect(await received).toEqual({ kind: 'hello' });
+    other.postMessage({ kind: 'aliases', entries: [['node-beta', 'node-9']] });
+    await new Promise(done => setTimeout(done, 10));
+    const res = await maskResponse(json({ hostname: 'node-beta', system_type: 'pve' }));
+    expect(await res.json()).toMatchObject({ hostname: 'node-9' });
+    other.close();
+  });
+
+  it('forgets aliases when turned off', async () => {
+    const { maskResponse, setPrivacy, masker } = await privacyOn();
     await maskResponse(json({ hostname: 'node-alpha', system_type: 'proxmox-ve' }));
     setPrivacy(false, vi.fn());
-    expect(sessionStorage.getItem('orca-privacy-aliases')).toBeNull();
-    expect(sessionStorage.getItem('orca-privacy-salt')).toBeNull();
+    expect(masker.aliases()).toEqual([]);
   });
 });
 
@@ -148,6 +179,31 @@ describe('privacy mode is read-only', () => {
       sdk.authChangePassword({ body: { current_password: 'a', new_password: 'b' } }),
     ).rejects.toThrow('Turn off privacy mode to make changes');
     expect(sent).toEqual([]);
+  });
+
+  it.each([
+    ['lazylibrarian.wanted.search', { endpoint: 'e1' }],
+    ['proxmox.guest.audit', { execute: true }],
+    ['files.read', { path: '/etc/hosts' }],
+    ['files.search', { query: 'x' }],
+    ['service.instance.audit', {}],
+  ])('refuses %s', async (tool, body) => {
+    const { sent } = await wiredClient();
+    const { client } = await import('$lib/client/client.gen');
+    await expect(client.post({ url: `/api/v1/${tool}`, body })).rejects.toMatchObject({
+      reason: 'read-only',
+    });
+    expect(sent).toEqual([]);
+  });
+
+  it('strips execute and dry-run flags from reads', async () => {
+    const { sent } = await wiredClient();
+    const { client } = await import('$lib/client/client.gen');
+    await client.post({
+      url: '/api/v1/system.list',
+      body: { execute: true, dryRun: false, filter: 'all' },
+    });
+    expect(await sent[0]?.json()).toEqual({ filter: 'all' });
   });
 
   it('still reads', async () => {
