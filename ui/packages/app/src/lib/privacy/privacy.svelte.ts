@@ -1,7 +1,7 @@
 import { READ_OPERATIONS } from './allowlist.gen';
 import type { MeOk } from '$lib/client/types.gen';
 import { isAdmin } from '$lib/nav';
-import { PrivacyMasker, type Claim } from './mask';
+import { PrivacyMasker, systemInventory, type Claim } from './mask';
 
 const ENABLED_KEY = 'orca-privacy';
 const ALIAS_CHANNEL = 'orca-privacy-aliases';
@@ -117,10 +117,32 @@ export async function guardRequest(request: Request): Promise<Request> {
 }
 
 export function privacyFetch(inner: typeof fetch): typeof fetch {
-  return async (input, init) => maskResponse(await inner(input, init));
+  return async (input, init) =>
+    maskResponse(await inner(input, init), input instanceof Request ? input.url : String(input));
 }
 
-export async function maskResponse(response: Response): Promise<Response> {
+const SYSTEM_LIST = '/api/v1/system.list';
+
+function pathOf(url: string): string {
+  try {
+    return new URL(url, 'http://localhost').pathname;
+  } catch {
+    return '';
+  }
+}
+
+function maskJson(json: unknown, url: string): unknown {
+  if (pathOf(url) === SYSTEM_LIST) {
+    const inventory = systemInventory(json);
+    if (inventory) masker.learn(inventory);
+  }
+  return masker.mask(json);
+}
+
+export async function maskResponse(
+  response: Response,
+  url: string = response.url,
+): Promise<Response> {
   if (!enabled || EMPTY_STATUSES.has(response.status) || response.body === null) return response;
   if (response.headers.get('content-length') === '0') return response;
   const type = (response.headers.get('content-type') ?? '').toLowerCase();
@@ -131,10 +153,10 @@ export async function maskResponse(response: Response): Promise<Response> {
   if (type.includes('json')) {
     const text = await response.text();
     if (!text.trim()) return rebuild(response, text);
-    return rebuild(response, JSON.stringify(masker.mask(JSON.parse(text) as unknown)));
+    return rebuild(response, JSON.stringify(maskJson(JSON.parse(text) as unknown, url)));
   }
   if (type.startsWith('text/')) {
-    return rebuild(response, masker.maskText(await response.text()));
+    return rebuild(response, masker.maskFreeText(await response.text()));
   }
   throw new PrivacyModeError('unmaskable');
 }
@@ -144,7 +166,7 @@ function maskJsonLine(line: string): string {
   try {
     return JSON.stringify(masker.mask(JSON.parse(line) as unknown));
   } catch {
-    return masker.maskText(line);
+    return masker.maskFreeText(line);
   }
 }
 

@@ -176,6 +176,21 @@ function isName(value: string): boolean {
   );
 }
 
+const FREE_TEXT_KEYS = new Set([
+  'body',
+  'text',
+  'detail',
+  'message',
+  'title',
+  'summary',
+  'description',
+  'outcome',
+  'error',
+  'reason',
+]);
+
+export const REDACTED = MASK.repeat(6);
+
 const HOST_LIKE = /(?<![\w.-])[a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d+(?![\w-])/gi;
 
 function escape(text: string): string {
@@ -184,6 +199,26 @@ function escape(text: string): string {
 
 function precedes(a: Claim, b: Claim): boolean {
   return a.stamp < b.stamp || (a.stamp === b.stamp && a.tab < b.tab);
+}
+
+export interface InventoryEntry {
+  id?: string;
+  name: string;
+  prefix: string;
+}
+
+export function systemInventory(json: unknown): InventoryEntry[] | null {
+  if (typeof json !== 'object' || json === null || !('members' in json)) return null;
+  const { members } = json;
+  if (!Array.isArray(members)) return null;
+  return members.flatMap((member: Json) => {
+    if (!isRecord(member) || typeof member['id'] !== 'string') return [];
+    if (typeof member['label'] !== 'string') return [];
+    const system = member['system'];
+    const kind =
+      system !== undefined && isRecord(system) ? kindOf(snakeRecord(system), 'label') : 'system';
+    return [{ id: member['id'], name: member['label'], prefix: `${kind}-` }];
+  });
 }
 
 interface Sighting {
@@ -199,6 +234,7 @@ export class PrivacyMasker {
   private readonly claimed = new Map<string, Claim>();
   private readonly holders = new Map<string, string>();
   private readonly prefixes = new Map<string, string>();
+  private readonly byId = new Map<string, string>();
   private pattern: RegExp | null = null;
   private inventoryLoaded = false;
 
@@ -217,12 +253,32 @@ export class PrivacyMasker {
     return this.rewrite(data as Json) as T;
   }
 
-  learn(names: { name: string; prefix: string }[]): void {
-    for (const { name, prefix } of names) {
+  learn(entries: InventoryEntry[]): void {
+    for (const { id, name, prefix } of entries) {
       const key = name.trim().toLowerCase();
-      if (isName(key) && !this.claimed.has(key)) this.claimFresh(key, prefix);
+      if (!isName(key)) continue;
+      const previous = id === undefined ? undefined : this.byId.get(id);
+      if (id !== undefined) this.byId.set(id, key);
+      if (this.claimed.has(key)) continue;
+      const kept = previous === undefined ? undefined : this.claimed.get(previous);
+      if (previous !== undefined && kept) {
+        this.release(previous);
+        this.prefixes.set(key, prefix);
+        this.store(key, kept);
+        this.onClaim(key, kept);
+      } else {
+        this.claimFresh(key, prefix);
+      }
     }
     this.inventoryLoaded = true;
+  }
+
+  isInventoryLoaded(): boolean {
+    return this.inventoryLoaded;
+  }
+
+  maskFreeText(text: string): string {
+    return this.inventoryLoaded || !/[a-z]/i.test(text) ? this.maskText(text) : REDACTED;
   }
 
   receive(name: string, claim: Claim): void {
@@ -270,6 +326,7 @@ export class PrivacyMasker {
     this.claimed.clear();
     this.holders.clear();
     this.prefixes.clear();
+    this.byId.clear();
     this.pattern = null;
     this.inventoryLoaded = false;
   }
@@ -331,12 +388,13 @@ export class PrivacyMasker {
     return this.claimed.get(key.trim().toLowerCase())?.alias ?? maskAddresses(key);
   }
 
-  private rewrite(value: Json): Json {
-    if (typeof value === 'string') return this.maskText(value);
-    if (Array.isArray(value)) return value.map(item => this.rewrite(item));
+  private rewrite(value: Json, key = ''): Json {
+    if (typeof value === 'string')
+      return FREE_TEXT_KEYS.has(snakeKey(key)) ? this.maskFreeText(value) : this.maskText(value);
+    if (Array.isArray(value)) return value.map(item => this.rewrite(item, key));
     if (!isRecord(value)) return value;
     return Object.fromEntries(
-      Object.entries(value).map(([key, field]) => [this.maskKey(key), this.rewrite(field)]),
+      Object.entries(value).map(([k, field]) => [this.maskKey(k), this.rewrite(field, k)]),
     );
   }
 }

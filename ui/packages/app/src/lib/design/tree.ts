@@ -3,8 +3,13 @@ import type { Service, System } from './types';
 export type TreeItem = { type: 'system'; item: System } | { type: 'service'; item: Service };
 
 export function childrenOf(systems: System[], services: Service[], id: string | null): TreeItem[] {
-  const subSystems = systems.filter(s => s.parent === id).map(item => ({ type: 'system' as const, item }));
-  const subServices = id === null ? [] : services.filter(s => s.host === id).map(item => ({ type: 'service' as const, item }));
+  const subSystems = systems
+    .filter(s => s.parent === id)
+    .map(item => ({ type: 'system' as const, item }));
+  const subServices =
+    id === null
+      ? []
+      : services.filter(s => s.host === id).map(item => ({ type: 'service' as const, item }));
   return [...subSystems, ...subServices];
 }
 

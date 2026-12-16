@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fleet, mockOrca, now, operator } from './journeys/mock';
 
-const NAMES = ['node-1', 'nas-1', 'media-1'];
+const NAMES = ['node-1', 'nas-1', 'attic'];
 const ADDRESS = /192\.0\.2\.\d|198\.51\.100\.\d/;
 const ROUTES = [
   '/',
@@ -21,7 +21,7 @@ const ROUTES = [
 const note = {
   key: 'n1',
   title: 'Backup failed on nas-1',
-  body: 'Offsite copy from media-1 to 198.51.100.7 failed on node-1.',
+  body: 'Offsite copy from attic to 198.51.100.7 failed on node-1.',
   source: 'backup',
   severity: 'error',
   actionable: false,

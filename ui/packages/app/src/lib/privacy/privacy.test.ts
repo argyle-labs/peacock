@@ -49,7 +49,8 @@ describe('privacy mode', () => {
   });
 
   it('masks text responses', async () => {
-    const { maskResponse } = await privacyOn();
+    const { maskResponse, masker } = await privacyOn();
+    masker.learn([]);
     const res = await maskResponse(
       new Response('listening on 192.0.2.5', { headers: { 'content-type': 'text/plain' } }),
     );
@@ -57,7 +58,8 @@ describe('privacy mode', () => {
   });
 
   it('masks server-sent events line by line across chunk boundaries', async () => {
-    const { maskResponse } = await privacyOn();
+    const { maskResponse, masker } = await privacyOn();
+    masker.learn([]);
     const res = await maskResponse(
       streamOf(
         [
@@ -120,11 +122,70 @@ describe('privacy mode', () => {
   });
 
   it('keeps a CRLF split across chunks as one line ending', async () => {
-    const { maskResponse } = await privacyOn();
+    const { maskResponse, masker } = await privacyOn();
+    masker.learn([]);
     const res = await maskResponse(
       streamOf(['data: at 192.0.2.9\r', '\n\r\ndata: 2\r\n\r\n'], 'text/event-stream'),
     );
     expect(await res.text()).toBe('data: at 192.•.•.•\n\ndata: 2\n\n');
+  });
+
+  it('redacts free text until the system list has loaded', async () => {
+    const { maskResponse } = await privacyOn();
+    const early = await maskResponse(
+      json({
+        notifications: [
+          { title: 'Backup failed on attic', body: 'attic is full', severity: 'error' },
+        ],
+      }),
+    );
+    expect(await early.json()).toEqual({
+      notifications: [{ title: '••••••', body: '••••••', severity: 'error' }],
+    });
+    const text = await maskResponse(
+      new Response('attic is up', { headers: { 'content-type': 'text/plain' } }),
+    );
+    expect(await text.text()).toBe('••••••');
+  });
+
+  it('an empty system list still counts as loaded', async () => {
+    const { maskResponse, masker } = await privacyOn();
+    await maskResponse(json({ members: [] }), '/api/v1/system.list');
+    expect(masker.isInventoryLoaded()).toBe(true);
+  });
+
+  it('learns hosts without digits from the system list before masking', async () => {
+    const { maskResponse } = await privacyOn();
+    const list = await maskResponse(
+      json({
+        members: [{ id: 'a', label: 'attic', peer_id: 'p', system: { system_type: 'unraid' } }],
+      }),
+      '/api/v1/system.list',
+    );
+    const [member] = ((await list.json()) as { members: { label: string }[] }).members;
+    expect(member?.label).toBe('storage-1');
+    const note = await maskResponse(json({ body: 'attic is full' }));
+    expect(await note.json()).toEqual({ body: 'storage-1 is full' });
+  });
+
+  it('gives a host the same alias in every view, once', async () => {
+    const { maskResponse } = await privacyOn();
+    const members = [
+      { id: 'a', label: 'attic', peer_id: 'p1' },
+      { id: 'b', label: 'node-1', peer_id: 'p2' },
+    ];
+    const first = (await (await maskResponse(json({ members }), '/api/v1/system.list')).json()) as {
+      members: { label: string }[];
+    };
+    const again = (await (await maskResponse(json({ members }), '/api/v1/system.list')).json()) as {
+      members: { label: string }[];
+    };
+    expect(again).toEqual(first);
+    const labels = first.members.map(m => m.label);
+    expect(new Set(labels).size).toBe(2);
+    expect(labels).not.toContain('attic');
+    const health = await maskResponse(json({ host: 'node-1', hostname: 'attic' }));
+    expect(await health.json()).toEqual({ host: labels[1], hostname: labels[0] });
   });
 
   it('keeps aliases in memory only', async () => {

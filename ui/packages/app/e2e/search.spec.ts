@@ -51,7 +51,10 @@ for (const width of [390, 1000, 1440])
     test('the page stays usable while search is open', async ({ page }) => {
       await field(page).click();
       await expect(results(page)).toBeVisible();
-      await page.getByRole('banner').getByRole('button', { name: /^Notifications/ }).click();
+      await page
+        .getByRole('banner')
+        .getByRole('button', { name: /^Notifications/ })
+        .click();
       await expect(page.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
       await expect(results(page)).toHaveCount(0);
     });

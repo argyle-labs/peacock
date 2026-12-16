@@ -113,7 +113,7 @@ test.describe('App shell', () => {
     await expect(page.getByRole('status').getByText('Privacy mode on')).toBeVisible();
     await expect(page.getByText(/system-\d/).first()).toBeVisible();
     const text = await page.locator('main').innerText();
-    for (const secret of ['nas-1', 'media-1', 'node-1', '192.0.2.'])
+    for (const secret of ['nas-1', 'attic', 'node-1', '192.0.2.'])
       expect(text).not.toContain(secret);
     await expect(page.getByRole('banner').getByRole('button', { name: 'user 1' })).toBeVisible();
     await page.goto('/');

@@ -71,9 +71,9 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
       available_versions: [],
       health: 'up',
       id: MEDIA_ID,
-      label: 'media-1',
+      label: 'attic',
       origin: 'http://192.0.2.12:12000',
-      peer_id: 'peer-media-1',
+      peer_id: 'peer-attic',
       port: 12000,
       reachable_addrs: ['192.0.2.12:12000'],
       role: 'remote',
@@ -114,7 +114,7 @@ export const fleetHealthAt = (at: Date): MeshHealthReport => ({
   systems: [
     healthOf(at, NODE_ID, 'node-1', 41),
     healthOf(at, NAS_ID, 'nas-1', 91),
-    { id: MEDIA_ID, host: 'media-1', error: 'connection refused' },
+    { id: MEDIA_ID, host: 'attic', error: 'connection refused' },
   ],
 });
 

@@ -111,7 +111,9 @@ export function toNotification(v: NotificationView, userId: string, now: number)
     user: v.userId ?? userId,
     title: v.title,
     body: v.body ?? '',
-    at: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(v.createdAt),
+    at: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+      v.createdAt,
+    ),
     read: v.state !== 'active',
     target: targetOf(v.sourceRef),
     severity: severityOf(v.severity),
@@ -142,8 +144,8 @@ export function startOrcaDesign(userId: string): () => void {
 
   async function load() {
     const ticket = ++latest;
-    const [systems, notes, plugins] = await Promise.allSettled([
-      unwrap(systemList({ body: { instances: true } })),
+    const [systems] = await Promise.allSettled([unwrap(systemList({ body: { instances: true } }))]);
+    const [notes, plugins] = await Promise.allSettled([
       unwrap(notifyList({ body: { limit: 100 } })),
       unwrap(pluginList({ body: { limit: 200 } })),
     ]);
