@@ -85,3 +85,26 @@ test.describe('Privacy over live design data', () => {
     await expect(page.getByRole('main')).toContainText(/system-\d|host-\d/);
   });
 });
+
+test('privacy mode left on by an admin turns off for a member', async ({ page }) => {
+  await stubOrca(page, { user: { ...operator, role: 'member' } });
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem('orca-privacy', 'on');
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('orca-privacy'))).toBeNull();
+});
+
+test('signed out, the app logs no console errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', m => {
+    if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
+      errors.push(m.text());
+  });
+  await stubOrca(page, { user: null });
+  await page.goto('/signin');
+  await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible();
+  expect(errors).toEqual([]);
+});

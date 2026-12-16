@@ -18,7 +18,7 @@
   import AppNav from '$lib/components/AppNav.svelte';
   import TopBar from '$lib/components/TopBar.svelte';
   import PrivacyBanner from '$lib/components/PrivacyBanner.svelte';
-  import { canTogglePrivacy } from '$lib/privacy/privacy.svelte';
+  import { canTogglePrivacy, enforcePrivacyFor } from '$lib/privacy/privacy.svelte';
   import ServerHealthBanner from '$lib/components/ServerHealthBanner.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -31,6 +31,10 @@
 
   $effect(() => {
     applyAuthRedirect(page.url.pathname);
+  });
+
+  $effect(() => {
+    if (session.kind !== 'loading') enforcePrivacyFor(user);
   });
 
   const signedInId = $derived(user?.user_id ?? null);
