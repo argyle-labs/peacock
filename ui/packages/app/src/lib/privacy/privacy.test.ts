@@ -265,6 +265,44 @@ describe('privacy mode', () => {
     });
   });
 
+  it('learns the inventory before releasing any other response', async () => {
+    const { privacyFetch, displayText } = await privacyOn();
+    const order: string[] = [];
+    const inner = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const target =
+        input instanceof Request ? input.url : input instanceof URL ? input.href : input;
+      const path = new URL(target, 'http://localhost').pathname;
+      const body = typeof init?.body === 'string' ? init.body : '';
+      order.push(`${path} ${body}`);
+      if (path === '/api/v1/system.list' && body.includes('snapshot')) {
+        await new Promise(r => setTimeout(r, 20));
+        return json({ clusters: [{ name: 'lab' }], cluster_membership: { p: 'lab' } });
+      }
+      if (path === '/api/v1/system.list')
+        return json({
+          members: [
+            {
+              id: 'a',
+              label: 'alphahost',
+              peer_id: 'p',
+              system: {
+                claims: [{ id: '1', kind: 'lxc', name: 'guest-web', provider_instance: 'lab' }],
+              },
+            },
+          ],
+        });
+      return json({
+        notifications: [{ title: 'guest-web on lab is down', body: 'alphahost lost guest-web' }],
+      });
+    });
+    const fetcher = privacyFetch(inner);
+    const text = await (await fetcher('/api/v1/notify.list', { method: 'POST' })).text();
+    expect(order.at(-1)).toContain('/api/v1/notify.list');
+    for (const secret of ['lab', 'guest-web', 'alphahost'])
+      expect(text).not.toMatch(new RegExp(`(?<![\\w-])${secret}(?![\\w-])`));
+    expect(displayText('could not reach guest-web')).not.toContain('guest-web');
+  });
+
   it('keeps tool names and dotted identifiers readable', async () => {
     const { maskResponse, masker } = await privacyOn();
     masker.learn([]);
@@ -439,6 +477,10 @@ describe('privacy mode is read-only', () => {
   it('still reads', async () => {
     const { sdk, sent } = await wiredClient();
     await sdk.actionList({ body: { state: 'all' } });
-    expect(sent.map(r => new URL(r.url).pathname)).toEqual(['/api/v1/action.list']);
+    expect(sent.map(r => new URL(r instanceof Request ? r.url : String(r)).pathname)).toEqual([
+      '/api/v1/system.list',
+      '/api/v1/system.list',
+      '/api/v1/action.list',
+    ]);
   });
 });

@@ -79,7 +79,10 @@ export function setPrivacy(
     reload();
     return;
   }
-  if (!on) masker.reset();
+  if (!on) {
+    masker.reset();
+    primed = null;
+  }
   reload();
 }
 
@@ -120,9 +123,35 @@ export async function guardRequest(request: Request): Promise<Request> {
   return withDryRun(request);
 }
 
+let primed: Promise<void> | null = null;
+
+function primeInventory(inner: typeof fetch, origin: string): Promise<void> {
+  primed ??= Promise.allSettled(
+    [{ instances: true }, { snapshot: true }].map(async body => {
+      const response = await inner(new URL(SYSTEM_LIST, new URL(origin, location.href)).href, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+        credentials: 'same-origin',
+      });
+      if (response.ok) maskJson(await response.json(), SYSTEM_LIST);
+    }),
+  ).then(() => undefined);
+  return primed;
+}
+
 export function privacyFetch(inner: typeof fetch): typeof fetch {
-  return async (input, init) =>
-    maskResponse(await inner(input, init), input instanceof Request ? input.url : String(input));
+  return async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const path = pathOf(url);
+    if (enabled && path.startsWith('/api/v1/') && path !== SYSTEM_LIST)
+      await primeInventory(inner, url);
+    return maskResponse(await inner(input, init), url);
+  };
+}
+
+export function displayText(text: string): string {
+  return enabled ? masker.maskFreeText(text) : text;
 }
 
 const SYSTEM_LIST = '/api/v1/system.list';
