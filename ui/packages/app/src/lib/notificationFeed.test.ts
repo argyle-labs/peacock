@@ -9,6 +9,7 @@ import {
   isInternalLink,
   newestFirst,
   unreadCount,
+  webUrl,
 } from './notificationFeed';
 
 const view = (
@@ -56,9 +57,41 @@ describe('notification feed', () => {
 
   it('carries the link, fix url and actionable flag from orca', () => {
     const [item] = fromNotifications([
-      view('a', 'active', { sourceRef: '/systems/1', actionable: true, fix: { url: 'https://x' } }),
+      view('a', 'active', {
+        sourceRef: '/systems/1',
+        actionable: true,
+        fix: { url: 'https://x.example/plan' },
+      }),
     ]);
-    expect(item).toMatchObject({ link: '/systems/1', fixUrl: 'https://x', actionable: true });
+    expect(item).toMatchObject({
+      link: '/systems/1',
+      fixUrl: 'https://x.example/plan',
+      actionable: true,
+    });
+  });
+
+  it.each([
+    ['javascript:alert(1)', null],
+    ['JavaScript:alert(1)', null],
+    ['data:text/html,x', null],
+    ['/systems/1', null],
+    ['not a url', null],
+    ['https://x.example/plan', 'https://x.example/plan'],
+    ['http://x.example/', 'http://x.example/'],
+  ])('only http(s) fix urls survive: %s', (url, expected) => {
+    expect(webUrl(url)).toBe(expected);
+    const [item] = fromNotifications([view('a', 'active', { fix: { url } })]);
+    expect(item?.fixUrl).toBe(expected);
+  });
+
+  it('approvals are dismissable and hidden ones stay hidden', () => {
+    const items = fromApprovals(
+      [approval('x', 'pending'), approval('y', 'pending')],
+      new Set(),
+      new Set(['x']),
+    );
+    expect(items.map(approvalId)).toEqual(['y']);
+    expect(items[0]?.dismissable).toBe(true);
   });
 
   it('offers approve and a destructive deny only on approvals', () => {

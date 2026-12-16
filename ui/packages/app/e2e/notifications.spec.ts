@@ -222,6 +222,20 @@ test.describe('Notifications', () => {
     await expect(detail(page).getByRole('status')).toHaveText('Approved. Now pending.');
   });
 
+  test('dismissing an approval hides it locally without denying it', async ({ page }) => {
+    const calls = await withFeed(page, { role: 'admin', notifications: [] });
+    await page.goto('/');
+    await bell(page).click();
+    await list(page)
+      .getByRole('button', { name: /^Dismiss Approval needed/ })
+      .click();
+    await expect(list(page).getByRole('button', { name: /^Approval needed/ })).toHaveCount(0);
+    expect(calls).toEqual([]);
+    await page.reload();
+    await bell(page).click();
+    await expect(list(page).getByRole('button', { name: /^Approval needed/ })).toHaveCount(0);
+  });
+
   test('privacy mode disables every change and says why', async ({ page }) => {
     const calls = await withFeed(page, {
       role: 'admin',
@@ -234,7 +248,8 @@ test.describe('Notifications', () => {
     await bell(page).click();
     await expect(list(page).getByRole('button', { name: 'Mark all read' })).toBeDisabled();
     const dismiss = list(page).getByRole('button', { name: /^Dismiss/ });
-    await expect(dismiss).toBeDisabled();
+    await expect(dismiss).toHaveCount(2);
+    for (const button of await dismiss.all()) await expect(button).toBeDisabled();
     await list(page)
       .getByRole('button', { name: /^Approval needed/ })
       .click();

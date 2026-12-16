@@ -37,7 +37,7 @@ export function fromNotifications(views: NotificationView[]): FeedItem[] {
       dismissable: true,
       actionable: v.actionable,
       link: v.sourceRef ?? null,
-      fixUrl: v.fix?.url ?? null,
+      fixUrl: webUrl(v.fix?.url),
       fixAction: v.fix?.action ?? null,
     }));
 }
@@ -45,9 +45,10 @@ export function fromNotifications(views: NotificationView[]): FeedItem[] {
 export function fromApprovals(
   items: ActionItem[],
   seen: ReadonlySet<string> = new Set(),
+  hidden: ReadonlySet<string> = new Set(),
 ): FeedItem[] {
   return items
-    .filter(i => i.state === 'pending')
+    .filter(i => i.state === 'pending' && !hidden.has(i.id))
     .map(i => ({
       id: approvalKey(i.id),
       kind: 'approval',
@@ -57,7 +58,7 @@ export function fromApprovals(
       unread: !seen.has(i.id),
       source: i.tool.split('.')[0] ?? i.tool,
       severity: 'warn',
-      dismissable: false,
+      dismissable: true,
       actionable: true,
       link: null,
       fixUrl: null,
@@ -85,6 +86,16 @@ export function actionsFor(item: FeedItem): FeedAction[] {
 
 export function isInternalLink(link: string): boolean {
   return link.startsWith('/') && !link.startsWith('//');
+}
+
+export function webUrl(link: string | null | undefined): string | null {
+  if (!link) return null;
+  try {
+    const url = new URL(link);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export function newestFirst(items: FeedItem[]): FeedItem[] {

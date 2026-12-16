@@ -4,6 +4,7 @@
   import { afterNavigate } from '$app/navigation';
   import { closeOverlays, overlayGeneration } from '$lib/stores/overlays.svelte';
   import { motionMs } from '$lib/utils/motion';
+  import { isPhone } from '$lib/utils/viewport.svelte';
   import { Icon, Tooltip } from '@peacock/ui-kit';
   import {
     actionComplete,
@@ -32,6 +33,7 @@
   let { admin }: { admin: boolean } = $props();
 
   const SEEN_KEY = 'orca-seen-approvals';
+  const HIDDEN_KEY = 'orca-hidden-approvals';
   const POLL_MS = 30_000;
 
   let items = $state<FeedItem[]>([]);
@@ -43,28 +45,34 @@
   let bell: HTMLButtonElement | undefined = $state();
   let panel: HTMLDivElement | undefined = $state();
   let latestLoad = 0;
-  let seen = new Set<string>(readSeen());
+  let seen = new Set<string>(readIds(SEEN_KEY));
+  let hidden = new Set<string>(readIds(HIDDEN_KEY));
 
   const unread = $derived(unreadCount(items));
   const badge = $derived(badgeLabel(unread));
   const locked = $derived(mutationsLocked());
 
-  function readSeen(): string[] {
+  function readIds(key: string): string[] {
     try {
-      const raw: unknown = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]');
+      const raw: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
       return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : [];
     } catch {
       return [];
     }
   }
 
+  function writeIds(key: string, ids: Set<string>): boolean {
+    try {
+      localStorage.setItem(key, JSON.stringify([...ids]));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function markSeen(ids: string[]) {
     seen = new Set([...seen, ...ids]);
-    try {
-      localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
-    } catch {
-      return;
-    }
+    if (!writeIds(SEEN_KEY, seen)) return;
     items = items.map(i =>
       i.kind === 'approval' && seen.has(approvalId(i)) ? { ...i, unread: false } : i,
     );
@@ -81,7 +89,9 @@
     approvalsError = approvals.status === 'rejected' ? errorMessage(approvals.reason) : '';
     items = newestFirst([
       ...(notes.status === 'fulfilled' ? fromNotifications(notes.value.notifications) : []),
-      ...(approvals.status === 'fulfilled' ? fromApprovals(approvals.value.items, seen) : []),
+      ...(approvals.status === 'fulfilled'
+        ? fromApprovals(approvals.value.items, seen, hidden)
+        : []),
     ]);
   }
 
@@ -97,7 +107,12 @@
 
   async function dismiss(item: FeedItem): Promise<string | null> {
     try {
-      await unwrap(notifyUpdate({ body: { action: 'dismiss', key: item.id } }));
+      if (item.kind === 'approval') {
+        hidden = new Set([...hidden, approvalId(item)]);
+        writeIds(HIDDEN_KEY, hidden);
+      } else {
+        await unwrap(notifyUpdate({ body: { action: 'dismiss', key: item.id } }));
+      }
       remove(item);
       if (detail?.id === item.id) closeDetail();
       return null;
@@ -127,7 +142,9 @@
 
   async function markAllRead() {
     markSeen(items.filter(i => i.kind === 'approval').map(approvalId));
-    const errors = await Promise.all(items.filter(i => i.dismissable).map(dismiss));
+    const errors = await Promise.all(
+      items.filter(i => i.kind === 'notification' && i.dismissable).map(dismiss),
+    );
     listError = errors.find(e => e !== null) ?? '';
     await tick();
     focusables()[0]?.focus();
@@ -151,10 +168,6 @@
     open = false;
     detail = null;
   });
-
-  function phone(): boolean {
-    return matchMedia('(max-width: 767px)').matches;
-  }
 
   async function show() {
     closeOverlays();
@@ -248,7 +261,7 @@
       onclick={hide}
     ></div>
     <div
-      transition:fly={{ y: phone() ? 32 : -8, duration: motionMs(200) }}
+      transition:fly={{ y: isPhone() ? 32 : -8, duration: motionMs(200) }}
       bind:this={panel}
       class="panel"
       role="dialog"

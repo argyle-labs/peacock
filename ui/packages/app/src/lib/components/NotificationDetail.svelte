@@ -2,6 +2,7 @@
   import { tick } from 'svelte';
   import { fade, fly } from 'svelte/transition';
   import { motionMs } from '$lib/utils/motion';
+  import { isPhone } from '$lib/utils/viewport.svelte';
   import { resolve } from '$app/paths';
   import type { Pathname } from '$app/types';
   import { Icon, Tooltip } from '@peacock/ui-kit';
@@ -29,7 +30,6 @@
   let result = $state('');
   let failed = $state(false);
   const actions = $derived(actionsFor(item));
-  const phone = matchMedia('(max-width: 767px)').matches;
   const external = $derived(item.link !== null && /^https?:\/\//.test(item.link));
   const status = $derived(statusOf(item.severity));
   const NOT_YET = 'orca does not provide this yet';
@@ -109,7 +109,9 @@
   onclick={onclose}
 ></div>
 <div
-  transition:fly={phone ? { y: 48, duration: motionMs(220) } : { x: 48, duration: motionMs(220) }}
+  transition:fly={isPhone()
+    ? { y: 48, duration: motionMs(220) }
+    : { x: 48, duration: motionMs(220) }}
   bind:this={panel}
   class="detail"
   role="dialog"
@@ -196,21 +198,8 @@
         </button>
       </Tooltip>
     {/each}
-    {#if item.kind === 'notification'}
-      <Tooltip text={NOT_YET}>
-        <button type="button" class="plain" disabled>Snooze 1 day</button>
-      </Tooltip>
-      {#if item.fixUrl}
-        <a class="plain" href={item.fixUrl} target="_blank" rel="external noreferrer">Review plan</a
-        >
-      {:else}
-        <Tooltip text={NOT_YET}>
-          <button type="button" class="plain" disabled>Review plan</button>
-        </Tooltip>
-      {/if}
-      <Tooltip text={NOT_YET}>
-        <button type="button" class="primary" disabled>Apply fix</button>
-      </Tooltip>
+    {#if item.fixUrl}
+      <a class="plain" href={item.fixUrl} target="_blank" rel="external noreferrer">Review plan</a>
     {/if}
     {#if item.dismissable}
       <Tooltip text={locked ? lockedReason : 'Dismiss'}>
