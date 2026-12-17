@@ -38,6 +38,15 @@ describe('errorMessage in privacy mode', () => {
     expect(message({ error: 'alphahost refused' })).toBe('◆node-1 refused');
   });
 
+  it('hides names in any error before the inventory has loaded', async () => {
+    localStorage.setItem('orca-privacy', 'on');
+    vi.resetModules();
+    await import('$lib/privacy/privacy.svelte');
+    const { errorMessage: message } = await import('./error');
+    expect(message(new Error('could not reach alphahost'))).not.toContain('alphahost');
+    expect(message({ error: 'alphahost refused' })).not.toContain('alphahost');
+  });
+
   it("keeps privacy mode's own message readable", async () => {
     const { message, PrivacyModeError } = await privateErrors();
     expect(message(new PrivacyModeError('unmaskable'))).toBe(
