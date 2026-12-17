@@ -156,21 +156,32 @@ test.describe('Phone navigation', () => {
                 });
               else done(moved);
             };
-            const arrived = () => {
+            const watched = (node: Node) => node instanceof Element && node.matches(watchSel ?? '');
+            const arrived = (records: MutationRecord[]) => {
+              const changed = records.find(
+                record => record.type === 'attributes' && watched(record.target),
+              );
+              if (changed) return changed.target as Element;
               const el = document.querySelector(watchSel ?? '');
               return el && el !== before ? el : null;
             };
-            const observer = new MutationObserver(() => {
-              const el = arrived();
+            const timer = setTimeout(() => {
+              observer.disconnect();
+              done('never opened');
+            }, 10_000);
+            const observer = new MutationObserver(records => {
+              const el = arrived(records);
               if (!el) return;
               observer.disconnect();
+              clearTimeout(timer);
               sample(el);
             });
-            observer.observe(document.body, { childList: true, subtree: true });
-            setTimeout(() => {
-              observer.disconnect();
-              if (frames === 0) done('never opened');
-            }, 10_000);
+            observer.observe(document.body, {
+              childList: true,
+              subtree: true,
+              attributes: true,
+              attributeFilter: ['class', 'open', 'hidden'],
+            });
             document.querySelector<HTMLElement>(clickSel ?? '')?.click();
           }),
         [click, watch],
