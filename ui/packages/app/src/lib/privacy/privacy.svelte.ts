@@ -4,6 +4,7 @@ import { isAdmin } from '$lib/nav';
 import { PrivacyMasker, clusterInventory, systemInventory, type Claim } from './mask';
 
 const ENABLED_KEY = 'orca-privacy';
+const AUTO_RELOADS_KEY = 'orca-privacy-auto-reloads';
 const ALIAS_CHANNEL = 'orca-privacy-aliases-v2';
 const EMPTY_STATUSES = new Set([204, 205, 304]);
 const NDJSON = /ndjson|jsonl|jsonlines|json-seq/;
@@ -27,6 +28,12 @@ function readEnabled(): boolean {
 }
 
 let enabled = $state(readEnabled());
+let offPending = $state(false);
+let offStuck = $state(false);
+
+const reloadPage = () => {
+  location.reload();
+};
 
 type AliasMessage =
   { kind: 'hello'; owner: string } | { kind: 'claims'; owner: string; claims: [string, Claim][] };
@@ -85,17 +92,15 @@ function isClaimEntry(entry: unknown): entry is [string, Claim] {
   );
 }
 
-export function followPrivacyAcrossTabs(
-  reload: () => void = () => {
-    location.reload();
-  },
-): () => void {
+export function followPrivacyAcrossTabs(reload: () => void = reloadPage): () => void {
   const onStorage = (event: StorageEvent) => {
     if (event.key !== ENABLED_KEY && event.key !== null) return;
     const on = readEnabled();
     if (on === enabled) return;
-    if (on) enabled = true;
-    else forgetInventory();
+    if (on) {
+      enabled = true;
+      offPending = false;
+    } else stayMaskedUntilReload();
     reload();
   };
   addEventListener('storage', onStorage);
@@ -112,7 +117,20 @@ export function canTogglePrivacy(user: MeOk | null): boolean {
   return user !== null && isAdmin(user.role);
 }
 
-export function enforcePrivacyFor(user: MeOk | null): void {
+export function privacyOffPending(): boolean {
+  return offPending;
+}
+
+export function privacyOffStuck(): boolean {
+  return offStuck;
+}
+
+function stayMaskedUntilReload() {
+  offPending = true;
+  forgetInventory();
+}
+
+export function enforcePrivacyFor(user: MeOk | null, reload: () => void = reloadPage): void {
   const id = user !== null && canTogglePrivacy(user) ? user.user_id : null;
   if (id !== adminId) {
     adminId = id;
@@ -120,26 +138,26 @@ export function enforcePrivacyFor(user: MeOk | null): void {
     if (enabled && id !== null)
       channel?.postMessage({ kind: 'hello', owner: id } satisfies AliasMessage);
   }
-  if (enabled && id === null) {
-    removeEnabled();
-    forgetInventory();
-    enabled = false;
-  }
   for (const wake of adminWaiters.splice(0)) wake();
+  if (enabled && id === null && !offPending) {
+    const removed = removeEnabled();
+    stayMaskedUntilReload();
+    if (removed && claimAutoReload()) reload();
+    else offStuck = true;
+  }
 }
 
 export function mutationsLocked(): boolean {
   return enabled;
 }
 
-export function setPrivacy(
-  on: boolean,
-  reload: () => void = () => {
-    location.reload();
-  },
-) {
-  if (on) enabled = true;
-  else forgetInventory();
+export function setPrivacy(on: boolean, reload: () => void = reloadPage) {
+  if (on) {
+    enabled = true;
+    offPending = false;
+    offStuck = false;
+    resetAutoReload();
+  } else stayMaskedUntilReload();
   try {
     if (on) localStorage.setItem(ENABLED_KEY, 'on');
     else localStorage.removeItem(ENABLED_KEY);
@@ -150,9 +168,28 @@ export function setPrivacy(
   reload();
 }
 
-function removeEnabled() {
+function removeEnabled(): boolean {
   try {
     localStorage.removeItem(ENABLED_KEY);
+  } catch {
+    return false;
+  }
+  return !readEnabled();
+}
+
+function claimAutoReload(): boolean {
+  try {
+    if (sessionStorage.getItem(AUTO_RELOADS_KEY) !== null) return false;
+    sessionStorage.setItem(AUTO_RELOADS_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resetAutoReload() {
+  try {
+    sessionStorage.removeItem(AUTO_RELOADS_KEY);
   } catch {
     return;
   }
@@ -322,7 +359,6 @@ export function privacyFetch(inner: typeof fetch): typeof fetch {
       return maskResponse(await inner(input, init), url, attempt);
     }
     await signedInAdmin();
-    if (!isPrivacyOn()) return inner(input, init);
     if (adminId === null) throw new PrivacyModeError('unmaskable');
     const attempt = generation;
     await primeInventory(inner, url);

@@ -135,8 +135,14 @@ test.describe('Phone navigation', () => {
       );
       return page.evaluate(
         ([clickSel, watchSel]) =>
-          new Promise<boolean | 'never opened'>(done => {
-            const before = document.querySelector(watchSel ?? '');
+          new Promise<boolean | 'never opened' | 'no click target'>(done => {
+            if (!clickSel || !watchSel) throw new Error('selectors are required');
+            const target = document.querySelector<HTMLElement>(clickSel);
+            if (!target) {
+              done('no click target');
+              return;
+            }
+            const before = document.querySelector(watchSel);
             let moved = false;
             let frames = 0;
             const moving = (el: Element) => {
@@ -156,13 +162,13 @@ test.describe('Phone navigation', () => {
                 });
               else done(moved);
             };
-            const watched = (node: Node) => node instanceof Element && node.matches(watchSel ?? '');
+            const watched = (node: Node) => node instanceof Element && node.matches(watchSel);
             const arrived = (records: MutationRecord[]) => {
               const changed = records.find(
                 record => record.type === 'attributes' && watched(record.target),
               );
               if (changed) return changed.target as Element;
-              const el = document.querySelector(watchSel ?? '');
+              const el = document.querySelector(watchSel);
               return el && el !== before ? el : null;
             };
             const timer = setTimeout(() => {
@@ -182,7 +188,7 @@ test.describe('Phone navigation', () => {
               attributes: true,
               attributeFilter: ['class', 'open', 'hidden'],
             });
-            document.querySelector<HTMLElement>(clickSel ?? '')?.click();
+            target.click();
           }),
         [click, watch],
       );

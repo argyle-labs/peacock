@@ -1,6 +1,11 @@
 <script lang="ts">
   import { EyeOffIcon } from '@peacock/ui-kit';
-  import { isPrivacyOn, setPrivacy } from '$lib/privacy/privacy.svelte';
+  import {
+    isPrivacyOn,
+    privacyOffPending,
+    privacyOffStuck,
+    setPrivacy,
+  } from '$lib/privacy/privacy.svelte';
 
   let { canTurnOff }: { canTurnOff: boolean } = $props();
 </script>
@@ -15,7 +20,17 @@
           changes disabled
         </span>
       </p>
-      {#if canTurnOff}
+      {#if privacyOffStuck()}
+        <p class="stuck">Privacy could not be turned off in this browser</p>
+      {:else if privacyOffPending()}
+        <button
+          type="button"
+          class="off"
+          onclick={() => {
+            location.reload();
+          }}>Reload to finish turning privacy off</button
+        >
+      {:else if canTurnOff}
         <button
           type="button"
           class="off"
@@ -56,6 +71,11 @@
   }
   .detail {
     color: var(--color-on-ink-muted);
+  }
+  .stuck {
+    flex-shrink: 0;
+    margin: 0;
+    font-weight: var(--weight-heavy);
   }
   .off {
     flex-shrink: 0;

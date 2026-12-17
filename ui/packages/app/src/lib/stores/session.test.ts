@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authChangePassword, authMe, authSignin, authSignup } from '$lib/client/sdk.gen';
-import { isPrivacyOn, masker, setPrivacy } from '$lib/privacy/privacy.svelte';
 import {
   changePassword,
   refreshSession,
   signIn,
-  signOut,
   signUp,
   stopSessionRetry,
 } from './session.svelte';
@@ -104,14 +102,29 @@ describe('session store', () => {
     expect((await older).kind).toBe('signed-in');
   });
 
-  it('signing out forgets privacy mode and its aliases', async () => {
+  it('signing out keeps privacy masked, forgets its aliases, and loads sign-in', async () => {
+    vi.resetModules();
     localStorage.setItem('orca-privacy', 'on');
-    setPrivacy(true, vi.fn());
-    masker.learn([{ name: 'alphahost', prefix: 'node-' }]);
-    masker.maskText('alphahost');
-    await signOut();
-    expect(isPrivacyOn()).toBe(false);
-    expect(masker.aliases()).toEqual([]);
+    const privacy = await import('$lib/privacy/privacy.svelte');
+    const session = await import('./session.svelte');
+    privacy.enforcePrivacyFor({ role: 'admin', user_id: 'u1', username: 'alex' }, vi.fn());
+    privacy.masker.learn([{ name: 'alphahost', prefix: 'node-' }]);
+    privacy.masker.maskText('alphahost');
+    const reload = vi.fn();
+    const assign = vi.fn();
+    vi.stubGlobal('location', { reload, assign });
+    const { goto } = await import('$app/navigation');
+    vi.mocked(goto).mockClear();
+    await session.signOut();
+    expect(privacy.isPrivacyOn()).toBe(true);
+    expect(privacy.privacyOffPending()).toBe(true);
+    expect(localStorage.getItem('orca-privacy')).toBeNull();
+    expect(privacy.masker.aliases()).toEqual([]);
+    expect(privacy.displayText('alphahost')).not.toContain('alphahost');
+    expect(reload).not.toHaveBeenCalled();
+    expect(assign).toHaveBeenCalledWith('/signin');
+    expect(goto).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it('a network failure is unreachable, not signed out', async () => {

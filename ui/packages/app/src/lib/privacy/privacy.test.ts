@@ -554,16 +554,16 @@ describe('privacy mode', () => {
       expect(await (await pending).text()).not.toContain('alphahost');
     });
 
-    it('never primes for a member, and reads unmasked once privacy turns off', async () => {
+    it('never primes for a member, and fails the waiting call closed', async () => {
       localStorage.setItem('orca-privacy', 'on');
       const { privacyFetch, enforcePrivacyFor } = await import('./privacy.svelte');
       const inner = vi.fn((input: RequestInfo | URL) =>
         Promise.resolve(pathOfCall(input) === '/api/v1/system.list' ? list() : note()),
       );
       const pending = privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
-      enforcePrivacyFor({ role: 'member', user_id: 'u2', username: 'sam' });
-      await pending;
-      expect(inner.mock.calls.map(([input]) => pathOfCall(input))).toEqual(['/api/v1/notify.list']);
+      enforcePrivacyFor({ role: 'member', user_id: 'u2', username: 'sam' }, vi.fn());
+      await expect(pending).rejects.toMatchObject({ reason: 'unmaskable' });
+      expect(inner).not.toHaveBeenCalled();
     });
 
     it('reaches the session check and health probe while priming fails', async () => {
@@ -892,6 +892,8 @@ describe('privacy mode', () => {
     expect(mutationsLocked()).toBe(true);
     expect(masker.aliases()).toEqual([]);
     expect(displayText('alphahost at 192.0.2.7')).not.toMatch(/alphahost|192\.0\.2\.7/);
+    expect(displayText('alphahost')).not.toContain('alphahost');
+    expect(displayText('rebooting alphahost now')).not.toContain('alphahost');
     stop();
   });
 
@@ -907,13 +909,66 @@ describe('privacy mode', () => {
   });
 
   it.each([
-    ['signed out', null],
-    ['a member', { role: 'member', user_id: 'u2', username: 'sam' }],
-  ] as const)('turns off when %s cannot toggle it', async (_, user) => {
-    const { enforcePrivacyFor, isPrivacyOn } = await privacyOn();
-    enforcePrivacyFor(user);
-    expect(isPrivacyOn()).toBe(false);
+    ['the admin signs out', null],
+    ['the session expires', null],
+    ['the admin becomes a member', { role: 'member', user_id: 'u1', username: 'alex' }],
+  ] as const)('stays masked and reloads to turn off when %s', async (_, user) => {
+    const { enforcePrivacyFor, isPrivacyOn, mutationsLocked, privacyOffPending, masker } =
+      await privacyOn();
+    const { errorMessage } = await import('$lib/utils/error');
+    masker.learn([{ name: 'alphahost', prefix: 'node-' }]);
+    const reload = vi.fn();
+    enforcePrivacyFor(user, reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(isPrivacyOn()).toBe(true);
+    expect(mutationsLocked()).toBe(true);
+    expect(privacyOffPending()).toBe(true);
     expect(localStorage.getItem('orca-privacy')).toBeNull();
+    expect(errorMessage(new Error('could not reach alphahost'))).not.toContain('alphahost');
+    enforcePrivacyFor(user, reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['the admin signs out', null],
+    ['the admin becomes a member', { role: 'member', user_id: 'u1', username: 'alex' }],
+  ] as const)('fails a call waiting for an admin closed when %s', async (_, user) => {
+    localStorage.setItem('orca-privacy', 'on');
+    const { privacyFetch, enforcePrivacyFor } = await import('./privacy.svelte');
+    const inner = vi.fn(() => Promise.resolve(json({ hostname: 'alphahost' })));
+    const pending = privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
+    enforcePrivacyFor(user, vi.fn());
+    await expect(pending).rejects.toMatchObject({ reason: 'unmaskable' });
+    expect(inner).not.toHaveBeenCalled();
+  });
+
+  it('stays masked without reloading when storage cannot forget privacy', async () => {
+    const { enforcePrivacyFor, isPrivacyOn, mutationsLocked, privacyOffStuck, masker } =
+      await privacyOn();
+    masker.learn([{ name: 'alphahost', prefix: 'node-' }]);
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('quota');
+    });
+    const reload = vi.fn();
+    enforcePrivacyFor(null, reload);
+    vi.restoreAllMocks();
+    expect(reload).not.toHaveBeenCalled();
+    expect(isPrivacyOn()).toBe(true);
+    expect(mutationsLocked()).toBe(true);
+    expect(privacyOffStuck()).toBe(true);
+    expect(masker.aliases()).toEqual([]);
+  });
+
+  it('reloads on its own at most once per tab', async () => {
+    const first = await privacyOn();
+    const reload = vi.fn();
+    first.enforcePrivacyFor(null, reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.resetModules();
+    const second = await privacyOn();
+    second.enforcePrivacyFor(null, reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(second.privacyOffStuck()).toBe(true);
   });
 
   it('stays on for an admin', async () => {

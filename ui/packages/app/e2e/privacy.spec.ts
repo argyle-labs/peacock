@@ -46,6 +46,8 @@ async function privacyOn(page: Page) {
     },
   );
   await page.addInitScript(() => {
+    if (sessionStorage.getItem('privacy-seeded')) return;
+    sessionStorage.setItem('privacy-seeded', 'yes');
     localStorage.setItem('orca-privacy', 'on');
   });
 }

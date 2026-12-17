@@ -13,7 +13,7 @@ import {
   authSignupStatus,
 } from '$lib/client/sdk.gen';
 import type { MeOk, SignupStatus } from '$lib/client/types.gen';
-import { enforcePrivacyFor } from '$lib/privacy/privacy.svelte';
+import { enforcePrivacyFor, isPrivacyOn, privacyOffStuck } from '$lib/privacy/privacy.svelte';
 import { errorMessage } from '$lib/utils/error';
 
 type State =
@@ -113,7 +113,11 @@ export async function signOut(): Promise<void> {
   await authSignout();
   latestCheck += 1;
   stopSessionRetry();
-  enforcePrivacyFor(null);
+  const signin = resolve('/signin');
+  const reloadsToSignin = isPrivacyOn();
+  enforcePrivacyFor(null, () => {
+    location.assign(signin);
+  });
   state = { kind: 'anonymous' };
-  await goto(resolve('/signin'));
+  if (!reloadsToSignin || privacyOffStuck()) await goto(signin);
 }
