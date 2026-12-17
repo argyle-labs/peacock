@@ -22,23 +22,32 @@ const streamOf = (chunks: string[], type: string) =>
 
 const admin = { role: 'admin', user_id: 'u1', username: 'alex' };
 
+async function loadPrivacy() {
+  const privacy = await import('./privacy.svelte');
+  return {
+    ...privacy,
+    maskResponse: (response: Response, url: string = response.url) =>
+      privacy.maskResponse(response, url, privacy.privacyGeneration()),
+  };
+}
+
 async function privacyOn() {
   localStorage.setItem('orca-privacy', 'on');
-  const privacy = await import('./privacy.svelte');
+  const privacy = await loadPrivacy();
   privacy.enforcePrivacyFor(admin);
   return privacy;
 }
 
 describe('privacy mode', () => {
   it('passes responses through untouched while off', async () => {
-    const { maskResponse, isPrivacyOn } = await import('./privacy.svelte');
+    const { maskResponse, isPrivacyOn } = await loadPrivacy();
     expect(isPrivacyOn()).toBe(false);
     const res = json({ hostname: 'node-alpha', ip: '192.0.2.4' });
     expect(await maskResponse(res)).toBe(res);
   });
 
   it('masks every JSON response once on, and persists the setting', async () => {
-    const { maskResponse, setPrivacy } = await import('./privacy.svelte');
+    const { maskResponse, setPrivacy } = await loadPrivacy();
     const reload = vi.fn();
     setPrivacy(true, reload);
     expect(reload).toHaveBeenCalledOnce();
@@ -678,6 +687,27 @@ describe('privacy mode', () => {
     ['no owner', { kind: 'hello' }],
     ['a numeric owner', { kind: 'hello', owner: 1 }],
     ['claims that are not a list', { kind: 'claims', owner: 'lone-admin', claims: 'x' }],
+    ['claims with a bare number', { kind: 'claims', owner: 'lone-admin', claims: [1] }],
+    ['claims with a null claim', { kind: 'claims', owner: 'lone-admin', claims: [['x', null]] }],
+    [
+      'claims with wrong-typed fields',
+      {
+        kind: 'claims',
+        owner: 'lone-admin',
+        claims: [['node-alpha', { alias: '◆node-9', stamp: '0', tab: 'tab-0' }]],
+      },
+    ],
+    [
+      'claims with one bad entry among good ones',
+      {
+        kind: 'claims',
+        owner: 'lone-admin',
+        claims: [
+          ['node-alpha', { alias: '◆node-9', stamp: 0, tab: 'tab-0' }],
+          ['node-beta', { alias: 7, stamp: 0, tab: 'tab-0' }],
+        ],
+      },
+    ],
     [
       'an unknown kind',
       {
@@ -714,17 +744,30 @@ describe('privacy mode', () => {
     other.close();
   });
 
-  it('announces no alias while no admin is known', async () => {
+  it('announces aliases only once an admin is known', async () => {
     const other = new BroadcastChannel('orca-privacy-aliases-v2');
     const messages: unknown[] = [];
     other.onmessage = (event: MessageEvent) => {
       messages.push(event.data);
     };
     localStorage.setItem('orca-privacy', 'on');
-    const { maskResponse } = await import('./privacy.svelte');
-    await maskResponse(json({ hostname: 'node-unclaimed', system_type: 'pve' }));
+    const { maskResponse, enforcePrivacyFor } = await loadPrivacy();
+    const listing = () =>
+      json({ members: [{ id: 'node-unclaimed', label: 'node-unclaimed', peer_id: 'p' }] });
+    const before = await maskResponse(listing(), 'http://orca.test/api/v1/system.list');
+    expect(await before.text()).not.toContain('node-unclaimed');
     await new Promise(done => setTimeout(done, 10));
     expect(JSON.stringify(messages)).not.toContain('node-unclaimed');
+    const owner = crypto.randomUUID();
+    enforcePrivacyFor({ role: 'admin', user_id: owner, username: 'a' });
+    await maskResponse(listing(), 'http://orca.test/api/v1/system.list');
+    await new Promise(done => setTimeout(done, 10));
+    expect(
+      messages.some(
+        m =>
+          (m as { owner?: string }).owner === owner && JSON.stringify(m).includes('node-unclaimed'),
+      ),
+    ).toBe(true);
     other.close();
   });
 
@@ -813,34 +856,54 @@ describe('privacy mode', () => {
     });
   });
 
-  it('follows privacy mode turned on or off in another tab', async () => {
-    const { followPrivacyAcrossTabs, isPrivacyOn, masker } = await import('./privacy.svelte');
+  it('turns on at once when another tab turns privacy mode on', async () => {
+    const { followPrivacyAcrossTabs, isPrivacyOn, mutationsLocked } =
+      await import('./privacy.svelte');
     const reload = vi.fn();
     const stop = followPrivacyAcrossTabs(reload);
     localStorage.setItem('orca-privacy', 'on');
     dispatchEvent(new StorageEvent('storage', { key: 'orca-privacy', newValue: 'on' }));
     expect(isPrivacyOn()).toBe(true);
+    expect(mutationsLocked()).toBe(true);
     expect(reload).toHaveBeenCalledTimes(1);
-    masker.learn([{ name: 'alphahost', prefix: 'node-' }]);
-    masker.maskText('alphahost');
+    dispatchEvent(new StorageEvent('storage', { key: 'orca-theme', newValue: 'x' }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    stop();
     localStorage.removeItem('orca-privacy');
     dispatchEvent(new StorageEvent('storage', { key: 'orca-privacy', newValue: null }));
-    expect(isPrivacyOn()).toBe(false);
-    expect(masker.aliases()).toEqual([]);
-    expect(reload).toHaveBeenCalledTimes(2);
-    dispatchEvent(new StorageEvent('storage', { key: 'orca-theme', newValue: 'x' }));
-    expect(reload).toHaveBeenCalledTimes(2);
-    stop();
-    localStorage.setItem('orca-privacy', 'on');
-    dispatchEvent(new StorageEvent('storage', { key: 'orca-privacy', newValue: 'on' }));
-    expect(isPrivacyOn()).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
-  it('forgets aliases when turned off', async () => {
-    const { maskResponse, setPrivacy, masker } = await privacyOn();
-    await maskResponse(json({ hostname: 'node-alpha', system_type: 'proxmox-ve' }));
-    setPrivacy(false, vi.fn());
+  it.each([
+    ['turns privacy mode off', 'orca-privacy'],
+    ['clears storage', null],
+  ])('stays masked until the reload when another tab %s', async (_, key) => {
+    const { followPrivacyAcrossTabs, isPrivacyOn, mutationsLocked, masker, displayText } =
+      await privacyOn();
+    masker.learn([{ name: 'alphahost', prefix: 'node-' }]);
+    expect(displayText('alphahost at 192.0.2.7')).toBe('◆node-1 at 192.•.•.•');
+    const reload = vi.fn();
+    const stop = followPrivacyAcrossTabs(reload);
+    if (key === null) localStorage.clear();
+    else localStorage.removeItem(key);
+    dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(isPrivacyOn()).toBe(true);
+    expect(mutationsLocked()).toBe(true);
     expect(masker.aliases()).toEqual([]);
+    expect(displayText('alphahost at 192.0.2.7')).not.toMatch(/alphahost|192\.0\.2\.7/);
+    stop();
+  });
+
+  it('forgets aliases when turned off, and stays masked until the reload', async () => {
+    const { maskResponse, setPrivacy, masker, isPrivacyOn, mutationsLocked } = await privacyOn();
+    await maskResponse(json({ hostname: 'node-alpha', system_type: 'proxmox-ve' }));
+    const reload = vi.fn();
+    setPrivacy(false, reload);
+    expect(masker.aliases()).toEqual([]);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(isPrivacyOn()).toBe(true);
+    expect(mutationsLocked()).toBe(true);
   });
 
   it.each([

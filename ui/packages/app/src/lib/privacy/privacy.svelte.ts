@@ -65,9 +65,23 @@ function isAliasMessage(data: unknown): data is AliasMessage {
   if (typeof data !== 'object' || data === null) return false;
   const message = data as Partial<Record<string, unknown>>;
   if (typeof message['owner'] !== 'string') return false;
+  if (message['kind'] === 'hello') return true;
   return (
-    message['kind'] === 'hello' ||
-    (message['kind'] === 'claims' && Array.isArray(message['claims']))
+    message['kind'] === 'claims' &&
+    Array.isArray(message['claims']) &&
+    message['claims'].every(isClaimEntry)
+  );
+}
+
+function isClaimEntry(entry: unknown): entry is [string, Claim] {
+  if (!Array.isArray(entry) || entry.length !== 2) return false;
+  const [name, claim] = entry as [unknown, unknown];
+  if (typeof name !== 'string' || typeof claim !== 'object' || claim === null) return false;
+  const fields = claim as Partial<Record<string, unknown>>;
+  return (
+    typeof fields['alias'] === 'string' &&
+    typeof fields['stamp'] === 'number' &&
+    typeof fields['tab'] === 'string'
   );
 }
 
@@ -80,8 +94,8 @@ export function followPrivacyAcrossTabs(
     if (event.key !== ENABLED_KEY && event.key !== null) return;
     const on = readEnabled();
     if (on === enabled) return;
-    enabled = on;
-    if (!on) forgetInventory();
+    if (on) enabled = true;
+    else forgetInventory();
     reload();
   };
   addEventListener('storage', onStorage);
@@ -106,7 +120,11 @@ export function enforcePrivacyFor(user: MeOk | null): void {
     if (enabled && id !== null)
       channel?.postMessage({ kind: 'hello', owner: id } satisfies AliasMessage);
   }
-  if (enabled && id === null) setPrivacy(false, () => undefined);
+  if (enabled && id === null) {
+    removeEnabled();
+    forgetInventory();
+    enabled = false;
+  }
   for (const wake of adminWaiters.splice(0)) wake();
 }
 
@@ -120,7 +138,8 @@ export function setPrivacy(
     location.reload();
   },
 ) {
-  enabled = on;
+  if (on) enabled = true;
+  else forgetInventory();
   try {
     if (on) localStorage.setItem(ENABLED_KEY, 'on');
     else localStorage.removeItem(ENABLED_KEY);
@@ -128,8 +147,19 @@ export function setPrivacy(
     reload();
     return;
   }
-  if (!on) forgetInventory();
   reload();
+}
+
+function removeEnabled() {
+  try {
+    localStorage.removeItem(ENABLED_KEY);
+  } catch {
+    return;
+  }
+}
+
+export function privacyGeneration(): number {
+  return generation;
 }
 
 function isReadRequest(request: Request): boolean {
@@ -287,8 +317,10 @@ export function privacyFetch(inner: typeof fetch): typeof fetch {
   return async (input, init) => {
     const url = input instanceof Request ? input.url : String(input);
     const path = pathOf(url);
-    if (!enabled || !path.startsWith('/api/v1/'))
-      return maskResponse(await inner(input, init), url);
+    if (!enabled || !path.startsWith('/api/v1/')) {
+      const attempt = generation;
+      return maskResponse(await inner(input, init), url, attempt);
+    }
     await signedInAdmin();
     if (!isPrivacyOn()) return inner(input, init);
     if (adminId === null) throw new PrivacyModeError('unmaskable');
@@ -339,8 +371,8 @@ function stillCurrent(attempt: number) {
 
 export async function maskResponse(
   response: Response,
-  url: string = response.url,
-  attempt: number = generation,
+  url: string,
+  attempt: number,
 ): Promise<Response> {
   if (!enabled || EMPTY_STATUSES.has(response.status) || response.body === null) return response;
   if (response.headers.get('content-length') === '0') return response;
