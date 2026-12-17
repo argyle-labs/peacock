@@ -122,3 +122,17 @@ test('a server error while checking the session leaves privacy mode on', async (
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => localStorage.getItem('orca-privacy'))).toBe('on');
 });
+
+test('an admin can sign out with privacy mode on', async ({ page }) => {
+  await privacyOn(page);
+  const signouts: string[] = [];
+  page.on('request', request => {
+    if (request.url().endsWith('/api/auth/web/signout')) signouts.push(request.method());
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: '◆user 1' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/signin$/);
+  expect(signouts).toEqual(['POST']);
+  expect(await page.evaluate(() => localStorage.getItem('orca-privacy'))).toBeNull();
+});
