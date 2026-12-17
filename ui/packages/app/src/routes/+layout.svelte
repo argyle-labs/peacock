@@ -18,7 +18,11 @@
   import AppNav from '$lib/components/AppNav.svelte';
   import TopBar from '$lib/components/TopBar.svelte';
   import PrivacyBanner from '$lib/components/PrivacyBanner.svelte';
-  import { canTogglePrivacy, enforcePrivacyFor } from '$lib/privacy/privacy.svelte';
+  import {
+    canTogglePrivacy,
+    enforcePrivacyFor,
+    followPrivacyAcrossTabs,
+  } from '$lib/privacy/privacy.svelte';
   import ServerHealthBanner from '$lib/components/ServerHealthBanner.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -52,6 +56,7 @@
   onMount(() => {
     const stopHealth = serverHealth.start();
     const stopSystemMode = followSystemMode();
+    const stopPrivacySync = followPrivacyAcrossTabs();
     void refreshSession();
 
     requestAnimationFrame(() => {
@@ -64,6 +69,7 @@
       stopHealth();
       stopSystemMode();
       stopSessionRetry();
+      stopPrivacySync();
     };
   });
 

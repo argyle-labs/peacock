@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import './privacy.svelte';
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
@@ -667,8 +668,172 @@ describe('privacy mode', () => {
     expect(masker.aliases().map(([name]) => name)).not.toContain('node-alpha');
     expect(messages.filter(m => (m as { owner: string }).owner !== 'stranger')).toEqual([]);
     const res = await maskResponse(json({ hostname: 'node-alpha', system_type: 'pve' }));
-    expect(await res.json()).not.toMatchObject({ hostname: '◆node-9' });
+    expect(await res.json()).toMatchObject({ hostname: '◆node-1' });
     other.close();
+  });
+
+  it.each([
+    ['null', null],
+    ['a string', 'claims'],
+    ['no owner', { kind: 'hello' }],
+    ['a numeric owner', { kind: 'hello', owner: 1 }],
+    ['claims that are not a list', { kind: 'claims', owner: 'lone-admin', claims: 'x' }],
+    [
+      'an unknown kind',
+      {
+        kind: 'other',
+        owner: 'lone-admin',
+        claims: [['node-alpha', { alias: '◆node-9', stamp: 0, tab: 'tab-0' }]],
+      },
+    ],
+  ])('drops a channel message that is %s', async (_, message) => {
+    const other = new BroadcastChannel('orca-privacy-aliases-v2');
+    const replies: unknown[] = [];
+    other.onmessage = (event: MessageEvent) => {
+      replies.push(event.data);
+    };
+    const { masker, enforcePrivacyFor } = await privacyOn();
+    const owner = crypto.randomUUID();
+    enforcePrivacyFor({ role: 'admin', user_id: owner, username: 'lee' });
+    await new Promise(done => setTimeout(done, 10));
+    replies.length = 0;
+    const errors = vi.spyOn(console, 'error');
+    other.postMessage(
+      typeof message === 'object' &&
+        message !== null &&
+        'owner' in message &&
+        message.owner === 'lone-admin'
+        ? { ...message, owner }
+        : message,
+    );
+    await new Promise(done => setTimeout(done, 10));
+    expect(replies.filter(m => (m as { owner?: unknown } | null)?.owner === owner)).toEqual([]);
+    expect(masker.aliases()).toEqual([]);
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+    other.close();
+  });
+
+  it('announces no alias while no admin is known', async () => {
+    const other = new BroadcastChannel('orca-privacy-aliases-v2');
+    const messages: unknown[] = [];
+    other.onmessage = (event: MessageEvent) => {
+      messages.push(event.data);
+    };
+    localStorage.setItem('orca-privacy', 'on');
+    const { maskResponse } = await import('./privacy.svelte');
+    await maskResponse(json({ hostname: 'node-unclaimed', system_type: 'pve' }));
+    await new Promise(done => setTimeout(done, 10));
+    expect(JSON.stringify(messages)).not.toContain('node-unclaimed');
+    other.close();
+  });
+
+  describe('an admin switch while a response is still arriving', () => {
+    async function watched() {
+      const other = new BroadcastChannel('orca-privacy-aliases-v2');
+      const messages: unknown[] = [];
+      other.onmessage = (event: MessageEvent) => {
+        messages.push(event.data);
+      };
+      const privacy = await privacyOn();
+      privacy.enforcePrivacyFor({ role: 'admin', user_id: crypto.randomUUID(), username: 'a' });
+      const next = crypto.randomUUID();
+      const switchAdmin = () => {
+        privacy.enforcePrivacyFor({ role: 'admin', user_id: next, username: 'b' });
+      };
+      const leaked = () =>
+        messages.some(
+          m => (m as { owner?: string }).owner === next && JSON.stringify(m).includes('alphahost'),
+        );
+      return { ...privacy, other, leaked, switchAdmin };
+    }
+
+    function trickle(type: string) {
+      let push: (text: string) => void = () => undefined;
+      let end: () => void = () => undefined;
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          push = text => {
+            controller.enqueue(new TextEncoder().encode(text));
+          };
+          end = () => {
+            controller.close();
+          };
+        },
+      });
+      return {
+        response: new Response(body, { headers: { 'content-type': type } }),
+        push: (text: string) => {
+          push(text);
+        },
+        end: () => {
+          end();
+        },
+      };
+    }
+
+    it.each(['application/json', 'text/plain'])(
+      'fails closed when the %s body finishes after the switch',
+      async type => {
+        const { maskResponse, switchAdmin, other, leaked } = await watched();
+        const body = trickle(type);
+        const pending = maskResponse(body.response, 'http://orca.test/api/v1/notify.list');
+        body.push(type === 'text/plain' ? 'rebooting alphahost' : '{"hostname":"alphahost"');
+        switchAdmin();
+        body.push(type === 'text/plain' ? '' : ',"system_type":"pve"}');
+        body.end();
+        await expect(pending).rejects.toMatchObject({ reason: 'unmaskable' });
+        await new Promise(done => setTimeout(done, 10));
+        expect(leaked()).toBe(false);
+        other.close();
+      },
+    );
+
+    it.each([
+      [
+        'text/event-stream',
+        'data: {"hostname":"node-before"}\n\n',
+        'data: rebooting alphahost\n\n',
+      ],
+      ['application/x-ndjson', '{"hostname":"node-before"}\n', '{"hostname":"alphahost"}\n'],
+    ])('fails closed when a %s stream outlives the switch', async (type, first, second) => {
+      const { maskResponse, switchAdmin, other, leaked } = await watched();
+      const body = trickle(type);
+      const masked = await maskResponse(body.response, 'http://orca.test/api/v1/events');
+      const reader = masked.body?.getReader();
+      if (!reader) throw new Error('no body');
+      body.push(first);
+      await reader.read();
+      switchAdmin();
+      body.push(second);
+      await expect(reader.read()).rejects.toMatchObject({ reason: 'unmaskable' });
+      await new Promise(done => setTimeout(done, 10));
+      expect(leaked()).toBe(false);
+      other.close();
+    });
+  });
+
+  it('follows privacy mode turned on or off in another tab', async () => {
+    const { followPrivacyAcrossTabs, isPrivacyOn, masker } = await import('./privacy.svelte');
+    const reload = vi.fn();
+    const stop = followPrivacyAcrossTabs(reload);
+    localStorage.setItem('orca-privacy', 'on');
+    dispatchEvent(new StorageEvent('storage', { key: 'orca-privacy', newValue: 'on' }));
+    expect(isPrivacyOn()).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
+    masker.learn([{ name: 'alphahost', prefix: 'node-' }]);
+    masker.maskText('alphahost');
+    localStorage.removeItem('orca-privacy');
+    dispatchEvent(new StorageEvent('storage', { key: 'orca-privacy', newValue: null }));
+    expect(isPrivacyOn()).toBe(false);
+    expect(masker.aliases()).toEqual([]);
+    expect(reload).toHaveBeenCalledTimes(2);
+    dispatchEvent(new StorageEvent('storage', { key: 'orca-theme', newValue: 'x' }));
+    expect(reload).toHaveBeenCalledTimes(2);
+    stop();
+    localStorage.setItem('orca-privacy', 'on');
+    dispatchEvent(new StorageEvent('storage', { key: 'orca-privacy', newValue: 'on' }));
+    expect(isPrivacyOn()).toBe(false);
   });
 
   it('forgets aliases when turned off', async () => {

@@ -29,8 +29,7 @@ function readEnabled(): boolean {
 let enabled = $state(readEnabled());
 
 type AliasMessage =
-  | { kind: 'hello'; owner: string }
-  | { kind: 'claims'; owner: string; claims: [string, Claim][] };
+  { kind: 'hello'; owner: string } | { kind: 'claims'; owner: string; claims: [string, Claim][] };
 
 const channel =
   typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(ALIAS_CHANNEL);
@@ -45,7 +44,8 @@ export const masker = new PrivacyMasker(crypto.randomUUID(), (name, claim) => {
 });
 
 if (channel) {
-  channel.onmessage = (event: MessageEvent<AliasMessage>) => {
+  channel.onmessage = (event: MessageEvent<unknown>) => {
+    if (!isAliasMessage(event.data)) return;
     const message = event.data;
     if (adminId === null || message.owner !== adminId) return;
     if (message.kind === 'hello') {
@@ -58,6 +58,35 @@ if (channel) {
       return;
     }
     for (const [name, claim] of message.claims) masker.receive(name, claim);
+  };
+}
+
+function isAliasMessage(data: unknown): data is AliasMessage {
+  if (typeof data !== 'object' || data === null) return false;
+  const message = data as Partial<Record<string, unknown>>;
+  if (typeof message['owner'] !== 'string') return false;
+  return (
+    message['kind'] === 'hello' ||
+    (message['kind'] === 'claims' && Array.isArray(message['claims']))
+  );
+}
+
+export function followPrivacyAcrossTabs(
+  reload: () => void = () => {
+    location.reload();
+  },
+): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== ENABLED_KEY && event.key !== null) return;
+    const on = readEnabled();
+    if (on === enabled) return;
+    enabled = on;
+    if (!on) forgetInventory();
+    reload();
+  };
+  addEventListener('storage', onStorage);
+  return () => {
+    removeEventListener('storage', onStorage);
   };
 }
 
@@ -271,12 +300,13 @@ export function privacyFetch(inner: typeof fetch): typeof fetch {
         return maskResponse(
           new Response(cached, { headers: { 'content-type': 'application/json' } }),
           url,
+          attempt,
         );
       }
     }
     const response = await inner(input, init);
-    if (attempt !== generation) throw new PrivacyModeError('unmaskable');
-    return maskResponse(response, url);
+    stillCurrent(attempt);
+    return maskResponse(response, url, attempt);
   };
 }
 
@@ -303,24 +333,32 @@ function maskJson(json: unknown, url: string): unknown {
   return masker.mask(json);
 }
 
+function stillCurrent(attempt: number) {
+  if (attempt !== generation) throw new PrivacyModeError('unmaskable');
+}
+
 export async function maskResponse(
   response: Response,
   url: string = response.url,
+  attempt: number = generation,
 ): Promise<Response> {
   if (!enabled || EMPTY_STATUSES.has(response.status) || response.body === null) return response;
   if (response.headers.get('content-length') === '0') return response;
   const type = (response.headers.get('content-type') ?? '').toLowerCase();
   if (type.startsWith('text/event-stream')) {
-    return rebuild(response, maskEvents(response.body));
+    return rebuild(response, maskEvents(response.body, attempt));
   }
-  if (NDJSON.test(type)) return rebuild(response, maskLines(response.body));
+  if (NDJSON.test(type)) return rebuild(response, maskLines(response.body, attempt));
   if (type.includes('json')) {
     const text = await response.text();
+    stillCurrent(attempt);
     if (!text.trim()) return rebuild(response, text);
     return rebuild(response, JSON.stringify(maskJson(JSON.parse(text) as unknown, url)));
   }
   if (type.startsWith('text/')) {
-    return rebuild(response, masker.maskFreeText(await response.text()));
+    const text = await response.text();
+    stillCurrent(attempt);
+    return rebuild(response, masker.maskFreeText(text));
   }
   throw new PrivacyModeError('unmaskable');
 }
@@ -353,7 +391,10 @@ function maskEvent(block: string): string {
   return out.join('\n');
 }
 
-function maskEvents(body: ReadableStream<BufferSource>): ReadableStream<Uint8Array> {
+function maskEvents(
+  body: ReadableStream<BufferSource>,
+  attempt: number,
+): ReadableStream<Uint8Array> {
   let raw = '';
   let pending = '';
   const take = (text: string) => {
@@ -364,6 +405,7 @@ function maskEvents(body: ReadableStream<BufferSource>): ReadableStream<Uint8Arr
     .pipeThrough(
       new TransformStream<string, string>({
         transform(chunk, controller) {
+          stillCurrent(attempt);
           raw += chunk;
           const cut = raw.endsWith('\r') ? raw.length - 1 : raw.length;
           take(raw.slice(0, cut));
@@ -373,6 +415,7 @@ function maskEvents(body: ReadableStream<BufferSource>): ReadableStream<Uint8Arr
           for (const event of events) controller.enqueue(`${maskEvent(event)}\n\n`);
         },
         flush(controller) {
+          stillCurrent(attempt);
           take(raw);
           if (pending) controller.enqueue(maskEvent(pending));
         },
@@ -381,7 +424,10 @@ function maskEvents(body: ReadableStream<BufferSource>): ReadableStream<Uint8Arr
     .pipeThrough(new TextEncoderStream());
 }
 
-function maskLines(body: ReadableStream<BufferSource>): ReadableStream<Uint8Array> {
+function maskLines(
+  body: ReadableStream<BufferSource>,
+  attempt: number,
+): ReadableStream<Uint8Array> {
   let pending = '';
   const maskWithEnding = (line: string) =>
     line.endsWith('\r') ? `${maskJsonLine(line.slice(0, -1))}\r` : maskJsonLine(line);
@@ -390,12 +436,14 @@ function maskLines(body: ReadableStream<BufferSource>): ReadableStream<Uint8Arra
     .pipeThrough(
       new TransformStream<string, string>({
         transform(chunk, controller) {
+          stillCurrent(attempt);
           pending += chunk;
           const lines = pending.split('\n');
           pending = lines.pop() ?? '';
           for (const line of lines) controller.enqueue(`${maskWithEnding(line)}\n`);
         },
         flush(controller) {
+          stillCurrent(attempt);
           if (pending) controller.enqueue(maskWithEnding(pending));
         },
       }),
