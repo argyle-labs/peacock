@@ -129,27 +129,53 @@ test.describe('Phone navigation', () => {
 
   test('sheets and pages animate, and stop animating under reduced motion', async ({ page }) => {
     await phone(page);
-    const movedWhileOpening = (click: string, watch: string) =>
-      page.evaluate(
+    const movedWhileOpening = async (click: string, watch: string) => {
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('no-transitions'),
+      );
+      return page.evaluate(
         ([clickSel, watchSel]) =>
-          new Promise<boolean>(done => {
-            document.querySelector<HTMLElement>(clickSel ?? '')?.click();
-            let frames = 0;
+          new Promise<boolean | 'never opened'>(done => {
+            const before = document.querySelector(watchSel ?? '');
             let moved = false;
-            const sample = () => {
-              const el = document.querySelector(watchSel ?? '');
-              if (el) {
-                const style = getComputedStyle(el);
-                if (style.transform !== 'none' || Number(style.opacity) < 1) moved = true;
-              }
+            let frames = 0;
+            const moving = (el: Element) => {
+              const style = getComputedStyle(el);
+              return (
+                el.getAnimations().some(a => a.playState === 'running') ||
+                style.transform !== 'none' ||
+                Number(style.opacity) < 1
+              );
+            };
+            const sample = (el: Element) => {
+              if (moving(el)) moved = true;
               frames += 1;
-              if (frames < 12) requestAnimationFrame(sample);
+              if (frames < 12)
+                requestAnimationFrame(() => {
+                  sample(el);
+                });
               else done(moved);
             };
-            requestAnimationFrame(sample);
+            const arrived = () => {
+              const el = document.querySelector(watchSel ?? '');
+              return el && el !== before ? el : null;
+            };
+            const observer = new MutationObserver(() => {
+              const el = arrived();
+              if (!el) return;
+              observer.disconnect();
+              sample(el);
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+            setTimeout(() => {
+              observer.disconnect();
+              if (frames === 0) done('never opened');
+            }, 10_000);
+            document.querySelector<HTMLElement>(clickSel ?? '')?.click();
           }),
         [click, watch],
       );
+    };
     const idle = () =>
       page.waitForFunction(() => document.getAnimations().every(a => a.playState === 'finished'));
     expect(await movedWhileOpening('.tabbar button', '.more-sheet')).toBe(false);
