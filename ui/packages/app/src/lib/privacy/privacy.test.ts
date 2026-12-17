@@ -511,6 +511,26 @@ describe('privacy mode', () => {
       expect(masker.aliases()).toEqual([]);
     });
 
+    it('refuses a response that lands after the admin changes', async () => {
+      const { privacyFetch, enforcePrivacyFor } = await privacyOn();
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>(done => {
+        release = done;
+      });
+      const inner = vi.fn(async (input: RequestInfo | URL) => {
+        if (pathOfCall(input) === '/api/v1/system.list') return list();
+        await gate;
+        return json({ members: [{ label: 'alphahost' }] });
+      });
+      const pending = privacyFetch(inner)('/api/v1/mesh.list', { method: 'POST' });
+      await vi.waitFor(() => {
+        expect(inner.mock.calls.map(([input]) => pathOfCall(input))).toContain('/api/v1/mesh.list');
+      });
+      enforcePrivacyFor({ role: 'admin', user_id: 'u9', username: 'kit' });
+      release();
+      await expect(pending).rejects.toMatchObject({ reason: 'unmaskable' });
+    });
+
     it('waits for a signed-in admin before priming', async () => {
       localStorage.setItem('orca-privacy', 'on');
       const { privacyFetch, enforcePrivacyFor } = await import('./privacy.svelte');
@@ -615,14 +635,39 @@ describe('privacy mode', () => {
     const { maskResponse } = await privacyOn();
     await maskResponse(json({ hostname: 'node-alpha', system_type: 'proxmox-ve' }));
     await new Promise(done => setTimeout(done, 10));
-    expect(messages[0]).toEqual({ kind: 'hello' });
+    expect(messages[0]).toEqual({ kind: 'hello', owner: 'u1' });
     other.postMessage({
       kind: 'claims',
+      owner: 'u1',
       claims: [['node-alpha', { alias: '◆node-9', stamp: 0, tab: 'tab-0' }]],
     });
     await new Promise(done => setTimeout(done, 10));
     const res = await maskResponse(json({ hostname: 'node-alpha', system_type: 'pve' }));
     expect(await res.json()).toMatchObject({ hostname: '◆node-9' });
+    other.close();
+  });
+
+  it('ignores aliases and greetings from a tab signed in as someone else', async () => {
+    const other = new BroadcastChannel('orca-privacy-aliases-v2');
+    const messages: unknown[] = [];
+    other.onmessage = (event: MessageEvent) => {
+      messages.push(event.data);
+    };
+    const { maskResponse, masker, enforcePrivacyFor } = await privacyOn();
+    enforcePrivacyFor({ role: 'admin', user_id: 'lone-admin', username: 'lee' });
+    await new Promise(done => setTimeout(done, 10));
+    messages.length = 0;
+    other.postMessage({
+      kind: 'claims',
+      owner: 'stranger',
+      claims: [['node-alpha', { alias: '◆node-9', stamp: 0, tab: 'tab-0' }]],
+    });
+    other.postMessage({ kind: 'hello', owner: 'stranger' });
+    await new Promise(done => setTimeout(done, 10));
+    expect(masker.aliases().map(([name]) => name)).not.toContain('node-alpha');
+    expect(messages.filter(m => (m as { owner: string }).owner !== 'stranger')).toEqual([]);
+    const res = await maskResponse(json({ hostname: 'node-alpha', system_type: 'pve' }));
+    expect(await res.json()).not.toMatchObject({ hostname: '◆node-9' });
     other.close();
   });
 

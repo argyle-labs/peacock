@@ -28,25 +28,37 @@ function readEnabled(): boolean {
 
 let enabled = $state(readEnabled());
 
-type AliasMessage = { kind: 'hello' } | { kind: 'claims'; claims: [string, Claim][] };
+type AliasMessage =
+  | { kind: 'hello'; owner: string }
+  | { kind: 'claims'; owner: string; claims: [string, Claim][] };
 
 const channel =
   typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(ALIAS_CHANNEL);
 
 export const masker = new PrivacyMasker(crypto.randomUUID(), (name, claim) => {
-  channel?.postMessage({ kind: 'claims', claims: [[name, claim]] } satisfies AliasMessage);
+  if (adminId !== null)
+    channel?.postMessage({
+      kind: 'claims',
+      owner: adminId,
+      claims: [[name, claim]],
+    } satisfies AliasMessage);
 });
 
 if (channel) {
   channel.onmessage = (event: MessageEvent<AliasMessage>) => {
     const message = event.data;
+    if (adminId === null || message.owner !== adminId) return;
     if (message.kind === 'hello') {
-      if (enabled) channel.postMessage({ kind: 'claims', claims: masker.claims() });
+      if (enabled)
+        channel.postMessage({
+          kind: 'claims',
+          owner: adminId,
+          claims: masker.claims(),
+        } satisfies AliasMessage);
       return;
     }
     for (const [name, claim] of message.claims) masker.receive(name, claim);
   };
-  if (isPrivacyOn()) channel.postMessage({ kind: 'hello' } satisfies AliasMessage);
 }
 
 export function isPrivacyOn(): boolean {
@@ -62,6 +74,8 @@ export function enforcePrivacyFor(user: MeOk | null): void {
   if (id !== adminId) {
     adminId = id;
     forgetInventory();
+    if (enabled && id !== null)
+      channel?.postMessage({ kind: 'hello', owner: id } satisfies AliasMessage);
   }
   if (enabled && id === null) setPrivacy(false, () => undefined);
   for (const wake of adminWaiters.splice(0)) wake();
@@ -249,6 +263,7 @@ export function privacyFetch(inner: typeof fetch): typeof fetch {
     await signedInAdmin();
     if (!isPrivacyOn()) return inner(input, init);
     if (adminId === null) throw new PrivacyModeError('unmaskable');
+    const attempt = generation;
     await primeInventory(inner, url);
     if (path === SYSTEM_LIST) {
       const cached = takePrimed(bodyKey(await requestBody(input, init)));
@@ -259,7 +274,9 @@ export function privacyFetch(inner: typeof fetch): typeof fetch {
         );
       }
     }
-    return maskResponse(await inner(input, init), url);
+    const response = await inner(input, init);
+    if (attempt !== generation) throw new PrivacyModeError('unmaskable');
+    return maskResponse(response, url);
   };
 }
 
