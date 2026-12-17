@@ -485,8 +485,9 @@ describe('privacy mode', () => {
         body: '{"instances":true}',
       });
       expect(await res.json()).toMatchObject({ members: [{ id: '◆system-1' }] });
-      expect(inner.mock.calls.filter(([input]) => pathOfCall(input) === '/api/v1/system.list'))
-        .toHaveLength(4);
+      expect(
+        inner.mock.calls.filter(([input]) => pathOfCall(input) === '/api/v1/system.list'),
+      ).toHaveLength(4);
     });
 
     it('drops a priming result that lands after privacy was reset', async () => {
@@ -526,13 +527,13 @@ describe('privacy mode', () => {
     it('never primes for a member, and reads unmasked once privacy turns off', async () => {
       localStorage.setItem('orca-privacy', 'on');
       const { privacyFetch, enforcePrivacyFor } = await import('./privacy.svelte');
-      const inner = vi.fn(() => Promise.resolve(note()));
+      const inner = vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(pathOfCall(input) === '/api/v1/system.list' ? list() : note()),
+      );
       const pending = privacyFetch(inner)('/api/v1/notify.list', { method: 'POST' });
       enforcePrivacyFor({ role: 'member', user_id: 'u2', username: 'sam' });
       await pending;
-      expect(inner.mock.calls.map(([input]) => pathOfCall(input))).toEqual([
-        '/api/v1/notify.list',
-      ]);
+      expect(inner.mock.calls.map(([input]) => pathOfCall(input))).toEqual(['/api/v1/notify.list']);
     });
 
     it('reaches the session check and health probe while priming fails', async () => {

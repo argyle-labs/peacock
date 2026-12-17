@@ -130,7 +130,10 @@ const PRIME_TIMEOUT_MS = 10_000;
 const PRIMED_TTL_MS = 5_000;
 const PRIME_BODIES = [{ instances: true }, { snapshot: true }];
 
-type PrimedList = { text: string; at: number };
+interface PrimedList {
+  text: string;
+  at: number;
+}
 
 let adminId: string | null = null;
 let adminWaiters: (() => void)[] = [];
@@ -244,7 +247,7 @@ export function privacyFetch(inner: typeof fetch): typeof fetch {
     if (!enabled || !path.startsWith('/api/v1/'))
       return maskResponse(await inner(input, init), url);
     await signedInAdmin();
-    if (!enabled) return inner(input, init);
+    if (!isPrivacyOn()) return inner(input, init);
     if (adminId === null) throw new PrivacyModeError('unmaskable');
     await primeInventory(inner, url);
     if (path === SYSTEM_LIST) {

@@ -97,7 +97,7 @@ describe('session store', () => {
       data: { role: 'admin', user_id: 'u1', username: 'alex' },
       error: undefined,
       response: new Response(null, { status: 200 }),
-    } as never);
+    });
     const older = refreshSession();
     expect((await refreshSession()).kind).toBe('signed-in');
     answerOld({ data: undefined, error: undefined, response: new Response(null, { status: 401 }) });
