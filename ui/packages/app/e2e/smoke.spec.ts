@@ -15,12 +15,11 @@ test.describe('Brain App — Smoke Tests', () => {
       .not.toBeVisible({ timeout: 5000 })
       .catch(() => undefined);
     // Should render within 10s
-    await page.waitForLoadState('networkidle', { timeout: 10_000 });
+    await expect(page.locator('nav, header').first()).toBeVisible({ timeout: 10_000 });
   });
 
   test('navigation links are present', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
     // At least one nav link must exist
     const links = page.locator('a[href]');
     await expect(links.first()).toBeVisible();

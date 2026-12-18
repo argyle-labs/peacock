@@ -84,7 +84,7 @@ jobs:
           # against the shared fixtures (no capture; screenshots are approved locally).
           test-command: >-
             npm run test:run &&
-            npx -w @peacock/app playwright install --with-deps chromium &&
+            { pw=$(node -p "require('@playwright/test/package.json').version"); baked=$(cat /usr/local/share/ci-playwright-version 2>/dev/null); [ "$pw" = "$baked" ] || { echo "::error::@playwright/test $pw != ci image Playwright ${baked:-none}; bump PLAYWRIGHT_VERSION in argyle-labs/.github ci-image"; exit 1; }; } &&
             npm run journeys
           check-command: npm run check
           sccache-endpoint: ${{ vars.SCCACHE_ENDPOINT }}
