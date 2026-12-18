@@ -458,6 +458,13 @@
           },
           "restore": {
             "$ref": "#/components/schemas/Capability"
+          },
+          "schemes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -4545,7 +4552,7 @@
             "type": "array"
           },
           "endpoint": {
-            "description": "Non-secret base endpoint for display (`http://10.0.0.6:13378`).",
+            "description": "Non-secret base endpoint for display (`http://192.0.2.6:13378`).",
             "type": "string"
           },
           "mediaType": {
@@ -7918,7 +7925,7 @@
         "type": "object"
       },
       "ReplicationStatus": {
-        "description": "Observed sync health of one replication relationship, measured host-local and on-demand (never a poll-cache). The failover-safety gate consults `healthy`; `last_sync_ms` / `detail` are for surfacing (\"willow↔maple 100%, synced 2m ago\").",
+        "description": "Observed sync health of one replication relationship, measured host-local and on-demand (never a poll-cache). The failover-safety gate consults `healthy`; `last_sync_ms` / `detail` are for surfacing (\"nas-11↔nas-12 100%, synced 2m ago\").",
         "properties": {
           "detail": {
             "description": "Human-readable state for display / diagnostics, when the provider offers one. Never secrets.",
@@ -10954,6 +10961,15 @@
       },
       "SystemStatusReport": {
         "properties": {
+          "age_ms": {
+            "description": "Milliseconds since this report was collected.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "agents": {
             "$ref": "#/components/schemas/ClaudeMdStatus"
           },
@@ -11002,6 +11018,11 @@
             "description": "\"embedded\" when this binary was built with the `ui` feature on, \"disabled\" otherwise.",
             "type": "string"
           },
+          "is_local": {
+            "default": false,
+            "description": "True when the system answering is the one the caller is connected to; false when the report was fetched from another system over the mesh.",
+            "type": "boolean"
+          },
           "machine_id": {
             "description": "Stable machine identifier persisted to `~/.orca/machine_id`.",
             "type": "string"
@@ -11025,6 +11046,10 @@
           },
           "pki": {
             "$ref": "#/components/schemas/PkiStatus"
+          },
+          "stale": {
+            "description": "True when this report was served from cache past its freshness window; a refresh is already running.",
+            "type": "boolean"
           },
           "storage": {
             "allOf": [
@@ -11586,11 +11611,14 @@
         "description": "Lean topology facts surfaced on the roster's `system.detail` and carried through the mesh roster (`MeshPeerDto`/`MeshInstance`) so parent-inference, cluster grouping, and host-card rendering work without fetching the fat `SystemInfoReport`. Every field here is one the roster/topology consumers actually read — the heavy host facts (hardware, processes, interfaces, history, charts) live on `system.info.detail` and are never dialed on a read path. Projected from a collected `SystemInfoReport` via `From`.",
         "properties": {
           "claims": {
-            "description": "Things this host claims to run (VMs/containers/LXCs). Each claim's `macs` is matched against peers' `macs` to build the topology tree.",
+            "description": "Things this host claims to run (VMs/containers/LXCs). Each claim's `macs` is matched against peers' `macs` to build the topology tree. Absent when the answering verb does not report claims (`system.list`); an empty list means the host reported none.",
             "items": {
               "$ref": "#/components/schemas/TopologyClaim"
             },
-            "type": "array"
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "cluster": {
             "description": "Cluster membership (self-reported, mesh-propagated).",
@@ -11998,7 +12026,7 @@
       "name": "LicenseRef-PolyForm-Strict-1.0.0"
     },
     "title": "orca API",
-    "version": "0.2.9-rc.3"
+    "version": "0.2.9-rc.4"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "openapi": "3.1.0",
@@ -18824,7 +18852,7 @@
                   },
                   "system": {
                     "default": null,
-                    "description": "Report the containers belonging to ONE system, by its id (the stable machine id) or its display name. Omit for this system.\n\nThe system is the RESOURCE this names — \"baldur's containers\" — never a host selector. orca resolves the id to a route internally; the caller never says where to run (#647).",
+                    "description": "Report the containers belonging to ONE system, by its id (the stable machine id) or its display name. Omit for this system.\n\nThe system is the RESOURCE this names — \"a system's containers\" — never a host selector. orca resolves the id to a route internally; the caller never says where to run (#647).",
                     "type": [
                       "string",
                       "null"
@@ -24691,7 +24719,7 @@
                   },
                   "args": {
                     "default": null,
-                    "description": "`invoke`: argument object forwarded verbatim to the plugin verb. On the CLI, pass a JSON object string (`--args '{\"node\":\"frigg\"}'`)."
+                    "description": "`invoke`: argument object forwarded verbatim to the plugin verb. On the CLI, pass a JSON object string (`--args '{\"node\":\"node-13\"}'`)."
                   },
                   "execute": {
                     "default": false,
@@ -27283,6 +27311,235 @@
         ]
       }
     },
+    "/api/v1/secrets.allowed_refs.detail": {
+      "post": {
+        "description": "Scope prefixes a secrets backend's refs must match before `secrets inject`, `secrets item` and `secrets run` read them.",
+        "operationId": "secretsAllowedRefsDetail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "backend": {
+                    "description": "Secrets backend name.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "backend"
+                ],
+                "title": "AllowedRefsDetailArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "backend": {
+                      "type": "string"
+                    },
+                    "entries": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "backend",
+                    "entries"
+                  ],
+                  "title": "AllowedRefsReport",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "secrets.allowed_refs.detail",
+        "tags": [
+          "secrets.allowed_refs"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca secrets allowed_refs detail '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"secrets_allowed_refs_detail\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/secrets.allowed_refs.update": {
+      "post": {
+        "description": "Replace the scope prefixes a secrets backend's refs must match. Entries are '/'-separated segments with no whitespace.",
+        "operationId": "secretsAllowedRefsUpdate",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "backend": {
+                    "description": "Secrets backend name.",
+                    "type": "string"
+                  },
+                  "value": {
+                    "description": "Comma-separated entries of '/'-separated segments. An entry allows every ref whose backend-declared scope starts with those segments. Empty allows nothing.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "backend",
+                  "value"
+                ],
+                "title": "AllowedRefsUpdateArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "backend": {
+                      "type": "string"
+                    },
+                    "entries": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "backend",
+                    "entries"
+                  ],
+                  "title": "AllowedRefsReport",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "secrets.allowed_refs.update",
+        "tags": [
+          "secrets.allowed_refs"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca secrets allowed_refs update '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"secrets_allowed_refs_update\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
     "/api/v1/secrets.backends.list": {
       "post": {
         "description": "List secrets backends on this host with their resolve/put/restore capability.",
@@ -27942,6 +28199,231 @@
             "label": "MCP",
             "lang": "json",
             "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"secrets_grant_list\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/secrets.inject": {
+      "post": {
+        "description": "[SENSITIVE] Render a template, replacing `{{ secret \"name\" }}` with the named orca secret and `<scheme>://...` with its value from the secrets backend that declares that scheme. Every external backend ref, including the ref behind a named secret, must fall inside that backend's allowed refs.",
+        "operationId": "secretsInject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "entries": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "default": {},
+                    "description": "Batch form: name-to-template pairs, each rendered like `template` with one shared lookup cache. Results come back in `entries`.",
+                    "type": "object"
+                  },
+                  "template": {
+                    "default": "",
+                    "description": "Text containing `{{ secret \"name\" }}`, `{{ <scheme>://... }}` and `<scheme>://...` references for any registered secrets backend. `{{{{` renders a literal `{{`.",
+                    "type": "string"
+                  }
+                },
+                "title": "SecretInjectArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "entries": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    "rendered": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "rendered"
+                  ],
+                  "title": "SecretInjectReport",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "secrets.inject",
+        "tags": [
+          "secrets"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca secrets inject '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"secrets_inject\",\n    \"arguments\": {}\n  }\n}"
+          }
+        ]
+      }
+    },
+    "/api/v1/secrets.item": {
+      "post": {
+        "description": "[SENSITIVE] Fetch every field of an item reference from the secrets backend that declares its scheme, as a label-to-value object. The item must fall inside that backend's allowed refs.",
+        "operationId": "secretsItem",
+        "parameters": [
+          {
+            "description": "Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "refPath": {
+                    "description": "Item reference, `<scheme>://...`, in the form the owning backend accepts.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refPath"
+                ],
+                "title": "SecretItemArgs",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "fields": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "fields"
+                  ],
+                  "title": "SecretItemReport",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool result"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unknown tool"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tool execution failed"
+          }
+        },
+        "summary": "secrets.item",
+        "tags": [
+          "secrets"
+        ],
+        "x-codeSamples": [
+          {
+            "label": "CLI",
+            "lang": "shell",
+            "source": "orca secrets item '<args-json>'"
+          },
+          {
+            "label": "MCP",
+            "lang": "json",
+            "source": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"secrets_item\",\n    \"arguments\": {}\n  }\n}"
           }
         ]
       }
@@ -41661,6 +42143,9 @@
       "name": "secrets"
     },
     {
+      "name": "secrets.allowed_refs"
+    },
+    {
       "name": "secrets.backends"
     },
     {
@@ -41887,6 +42372,7 @@
       "name": "Secrets",
       "tags": [
         "secrets",
+        "secrets.allowed_refs",
         "secrets.backends",
         "secrets.grant"
       ]

@@ -361,6 +361,12 @@ import type {
   SchemaListData,
   SchemaListErrors,
   SchemaListResponses,
+  SecretsAllowedRefsDetailData,
+  SecretsAllowedRefsDetailErrors,
+  SecretsAllowedRefsDetailResponses,
+  SecretsAllowedRefsUpdateData,
+  SecretsAllowedRefsUpdateErrors,
+  SecretsAllowedRefsUpdateResponses,
   SecretsBackendsListData,
   SecretsBackendsListErrors,
   SecretsBackendsListResponses,
@@ -379,6 +385,12 @@ import type {
   SecretsGrantListData,
   SecretsGrantListErrors,
   SecretsGrantListResponses,
+  SecretsInjectData,
+  SecretsInjectErrors,
+  SecretsInjectResponses,
+  SecretsItemData,
+  SecretsItemErrors,
+  SecretsItemResponses,
   SecretsListData,
   SecretsListErrors,
   SecretsListResponses,
@@ -3625,6 +3637,62 @@ export const schemaList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * secrets.allowed_refs.detail
+ *
+ * Scope prefixes a secrets backend's refs must match before `secrets inject`, `secrets item` and `secrets run` read them.
+ */
+export const secretsAllowedRefsDetail = <ThrowOnError extends boolean = false>(
+  options: Options<SecretsAllowedRefsDetailData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SecretsAllowedRefsDetailResponses,
+    SecretsAllowedRefsDetailErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/secrets.allowed_refs.detail',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * secrets.allowed_refs.update
+ *
+ * Replace the scope prefixes a secrets backend's refs must match. Entries are '/'-separated segments with no whitespace.
+ */
+export const secretsAllowedRefsUpdate = <ThrowOnError extends boolean = false>(
+  options: Options<SecretsAllowedRefsUpdateData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    SecretsAllowedRefsUpdateResponses,
+    SecretsAllowedRefsUpdateErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/secrets.allowed_refs.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * secrets.backends.list
  *
  * List secrets backends on this host with their resolve/put/restore capability.
@@ -3773,6 +3841,54 @@ export const secretsGrantList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/secrets.grant.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * secrets.inject
+ *
+ * [SENSITIVE] Render a template, replacing `{{ secret "name" }}` with the named orca secret and `<scheme>://...` with its value from the secrets backend that declares that scheme. Every external backend ref, including the ref behind a named secret, must fall inside that backend's allowed refs.
+ */
+export const secretsInject = <ThrowOnError extends boolean = false>(
+  options: Options<SecretsInjectData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SecretsInjectResponses, SecretsInjectErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/secrets.inject',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * secrets.item
+ *
+ * [SENSITIVE] Fetch every field of an item reference from the secrets backend that declares its scheme, as a label-to-value object. The item must fall inside that backend's allowed refs.
+ */
+export const secretsItem = <ThrowOnError extends boolean = false>(
+  options: Options<SecretsItemData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SecretsItemResponses, SecretsItemErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/secrets.item',
     ...options,
     headers: {
       'Content-Type': 'application/json',
