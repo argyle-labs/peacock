@@ -166,6 +166,7 @@ export type BackendCapabilities = {
   put: Capability;
   resolve: Capability;
   restore: Capability;
+  schemes?: Array<string>;
 };
 
 /**
@@ -1785,7 +1786,7 @@ export type MediaProvider = {
    */
   capabilities: Array<MediaCapability>;
   /**
-   * Non-secret base endpoint for display (`http://10.0.0.6:13378`).
+   * Non-secret base endpoint for display (`http://192.0.2.6:13378`).
    */
   endpoint: string;
   mediaType: MediaType & unknown;
@@ -3074,7 +3075,7 @@ export type RemountPolicy = {
 };
 
 /**
- * Observed sync health of one replication relationship, measured host-local and on-demand (never a poll-cache). The failover-safety gate consults `healthy`; `last_sync_ms` / `detail` are for surfacing ("willow↔maple 100%, synced 2m ago").
+ * Observed sync health of one replication relationship, measured host-local and on-demand (never a poll-cache). The failover-safety gate consults `healthy`; `last_sync_ms` / `detail` are for surfacing ("nas-11↔nas-12 100%, synced 2m ago").
  */
 export type ReplicationStatus = {
   /**
@@ -4227,6 +4228,10 @@ export type SystemKillOutput = {
 };
 
 export type SystemStatusReport = {
+  /**
+   * Milliseconds since this report was collected.
+   */
+  age_ms?: number | null;
   agents: ClaudeMdStatus;
   binary: BinaryStatus;
   /**
@@ -4252,6 +4257,10 @@ export type SystemStatusReport = {
    */
   frontend: string;
   /**
+   * True when the system answering is the one the caller is connected to; false when the report was fetched from another system over the mesh.
+   */
+  is_local?: boolean;
+  /**
    * Stable machine identifier persisted to `~/.orca/machine_id`.
    */
   machine_id: string;
@@ -4265,6 +4274,10 @@ export type SystemStatusReport = {
    */
   pinned_to?: string | null;
   pki: PkiStatus;
+  /**
+   * True when this report was served from cache past its freshness window; a refresh is already running.
+   */
+  stale?: boolean;
   storage: StorageReport & unknown;
   /**
    * Build target triple of this binary (e.g. `aarch64-apple-darwin`).
@@ -4519,9 +4532,9 @@ export type TopologyClaim = {
  */
 export type TopologyFacts = {
   /**
-   * Things this host claims to run (VMs/containers/LXCs). Each claim's `macs` is matched against peers' `macs` to build the topology tree.
+   * Things this host claims to run (VMs/containers/LXCs). Each claim's `macs` is matched against peers' `macs` to build the topology tree. Absent when the answering verb does not report claims (`system.list`); an empty list means the host reported none.
    */
-  claims?: Array<TopologyClaim>;
+  claims?: Array<TopologyClaim> | null;
   /**
    * Cluster membership (self-reported, mesh-propagated).
    */
@@ -7831,7 +7844,7 @@ export type ContainerListData = {
     /**
      * Report the containers belonging to ONE system, by its id (the stable machine id) or its display name. Omit for this system.
      *
-     * The system is the RESOURCE this names — "baldur's containers" — never a host selector. orca resolves the id to a route internally; the caller never says where to run (#647).
+     * The system is the RESOURCE this names — "a system's containers" — never a host selector. orca resolves the id to a route internally; the caller never says where to run (#647).
      */
     system?: string | null;
   };
@@ -10440,7 +10453,7 @@ export type PluginCreateData = {
      */
     allowUnsigned?: boolean;
     /**
-     * `invoke`: argument object forwarded verbatim to the plugin verb. On the CLI, pass a JSON object string (`--args '{"node":"frigg"}'`).
+     * `invoke`: argument object forwarded verbatim to the plugin verb. On the CLI, pass a JSON object string (`--args '{"node":"node-13"}'`).
      */
     args?: unknown;
     /**
@@ -11617,6 +11630,111 @@ export type SchemaListResponses = {
 
 export type SchemaListResponse = SchemaListResponses[keyof SchemaListResponses];
 
+export type SecretsAllowedRefsDetailData = {
+  /**
+   * AllowedRefsDetailArgs
+   */
+  body: {
+    /**
+     * Secrets backend name.
+     */
+    backend: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/secrets.allowed_refs.detail';
+};
+
+export type SecretsAllowedRefsDetailErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SecretsAllowedRefsDetailError =
+  SecretsAllowedRefsDetailErrors[keyof SecretsAllowedRefsDetailErrors];
+
+export type SecretsAllowedRefsDetailResponses = {
+  /**
+   * AllowedRefsReport
+   *
+   * Tool result
+   */
+  200: {
+    backend: string;
+    entries: Array<string>;
+  };
+};
+
+export type SecretsAllowedRefsDetailResponse =
+  SecretsAllowedRefsDetailResponses[keyof SecretsAllowedRefsDetailResponses];
+
+export type SecretsAllowedRefsUpdateData = {
+  /**
+   * AllowedRefsUpdateArgs
+   */
+  body: {
+    /**
+     * Secrets backend name.
+     */
+    backend: string;
+    /**
+     * Comma-separated entries of '/'-separated segments. An entry allows every ref whose backend-declared scope starts with those segments. Empty allows nothing.
+     */
+    value: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/secrets.allowed_refs.update';
+};
+
+export type SecretsAllowedRefsUpdateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SecretsAllowedRefsUpdateError =
+  SecretsAllowedRefsUpdateErrors[keyof SecretsAllowedRefsUpdateErrors];
+
+export type SecretsAllowedRefsUpdateResponses = {
+  /**
+   * AllowedRefsReport
+   *
+   * Tool result
+   */
+  200: {
+    backend: string;
+    entries: Array<string>;
+  };
+};
+
+export type SecretsAllowedRefsUpdateResponse =
+  SecretsAllowedRefsUpdateResponses[keyof SecretsAllowedRefsUpdateResponses];
+
 export type SecretsBackendsListData = {
   /**
    * SecretBackendListArgs
@@ -11907,6 +12025,112 @@ export type SecretsGrantListResponses = {
 };
 
 export type SecretsGrantListResponse = SecretsGrantListResponses[keyof SecretsGrantListResponses];
+
+export type SecretsInjectData = {
+  /**
+   * SecretInjectArgs
+   */
+  body: {
+    /**
+     * Batch form: name-to-template pairs, each rendered like `template` with one shared lookup cache. Results come back in `entries`.
+     */
+    entries?: {
+      [key: string]: string;
+    };
+    /**
+     * Text containing `{{ secret "name" }}`, `{{ <scheme>://... }}` and `<scheme>://...` references for any registered secrets backend. `{{{{` renders a literal `{{`.
+     */
+    template?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/secrets.inject';
+};
+
+export type SecretsInjectErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SecretsInjectError = SecretsInjectErrors[keyof SecretsInjectErrors];
+
+export type SecretsInjectResponses = {
+  /**
+   * SecretInjectReport
+   *
+   * Tool result
+   */
+  200: {
+    entries?: {
+      [key: string]: string;
+    };
+    rendered: string;
+  };
+};
+
+export type SecretsInjectResponse = SecretsInjectResponses[keyof SecretsInjectResponses];
+
+export type SecretsItemData = {
+  /**
+   * SecretItemArgs
+   */
+  body: {
+    /**
+     * Item reference, `<scheme>://...`, in the form the owning backend accepts.
+     */
+    refPath: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/secrets.item';
+};
+
+export type SecretsItemErrors = {
+  /**
+   * Unknown tool
+   */
+  404: {
+    error: string;
+  };
+  /**
+   * Tool execution failed
+   */
+  500: {
+    error: string;
+  };
+};
+
+export type SecretsItemError = SecretsItemErrors[keyof SecretsItemErrors];
+
+export type SecretsItemResponses = {
+  /**
+   * SecretItemReport
+   *
+   * Tool result
+   */
+  200: {
+    fields: {
+      [key: string]: string;
+    };
+  };
+};
+
+export type SecretsItemResponse = SecretsItemResponses[keyof SecretsItemResponses];
 
 export type SecretsListData = {
   /**
