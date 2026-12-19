@@ -1,18 +1,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkId, pascalOf, planIos, writeIos } from './ios.mjs';
 
 const templates = path.join(import.meta.dirname, 'templates');
 export const repoRoot = path.join(import.meta.dirname, '..', '..');
 const app = 'ui/packages/app';
 const nativeRepos = { ios: 'argyle-labs/orca-ios', android: 'argyle-labs/orca-android' };
-
-/** @param {string} slug */
-const words = slug => slug.split(/[^a-zA-Z0-9]+/).filter(Boolean);
-/** @param {string} word */
-const capital = word => word.charAt(0).toUpperCase() + word.slice(1);
-/** @param {string} slug */
-export const pascalOf = slug => words(slug).map(capital).join('');
+/** @param {string} root */
+export const defaultIosRoot = root => path.join(root, '..', 'orca-ios');
+export { pascalOf };
 
 /** @param {string} markdown */
 export function parseStory(markdown) {
@@ -44,8 +41,8 @@ const fill = (template, values) =>
 /** @param {string} text */
 const quoted = text => text.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
-/** @typedef {{ state?: string, repo?: string, flow?: string, screen?: string, journey?: string }} PlatformPath */
-/** @typedef {{ status?: string, web?: PlatformPath, ios?: PlatformPath, android?: PlatformPath }} CoverageEntry */
+/** @typedef {{ state?: string, repo?: string, flow?: string, screen?: string, journey?: string, exception?: string }} PlatformPath */
+/** @typedef {{ status?: string, web?: PlatformPath, ios?: PlatformPath, android?: PlatformPath, macos?: PlatformPath }} CoverageEntry */
 /** @typedef {{ flow?: string, steps?: string[] }} StepsEntry */
 
 /**
@@ -75,23 +72,56 @@ const sortedKeys = object =>
   Object.fromEntries(Object.keys(object).sort().map(key => [key, object[key]]));
 
 /**
+ * @param {string} root
+ * @param {[string, string][]} files
+ * @param {Record<string, string>} values
+ * @param {string[]} written
+ * @param {string[]} skipped
+ */
+function writeTemplates(root, files, values, written, skipped) {
+  for (const [target, template] of files) {
+    const file = path.join(root, target);
+    if (existsSync(file)) {
+      skipped.push(target);
+      continue;
+    }
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, fill(readFileSync(path.join(templates, `${template}.tmpl`), 'utf8'), values));
+    written.push(target);
+  }
+}
+
+/**
  * @param {string} id
  * @param {string} [root]
  * @param {string} [route]
+ * @param {string} [iosRoot]
  */
-export function generate(id, root = repoRoot, route = id.split('/')[1] ?? '') {
+export function generate(id, root = repoRoot, route = id.split('/')[1] ?? '', iosRoot = defaultIosRoot(root)) {
+  if (!id.includes('/')) throw new Error('usage: npm run story <category>/<slug>');
+  checkId(id);
   const [category = '', slug = ''] = id.split('/');
-  if (!category || !slug) throw new Error('usage: npm run story <category>/<slug>');
   const storyFile = path.join(root, 'docs/stories', category, `${slug}.md`);
   if (!existsSync(storyFile)) throw new Error(`no story at docs/stories/${id}.md`);
   const { title, story, steps } = parseStory(readFileSync(storyFile, 'utf8'));
   const Pascal = pascalOf(slug);
   const screen = `${Pascal}Screen`;
   const journey = `${app}/e2e/journey-${slug}.spec.ts`;
+  const stepsFile = 'journeys/steps.json';
+  /** @type {Record<string, StepsEntry>} */
+  const registry = readJson(root, stepsFile);
+  const coverageFile = 'journeys/coverage.json';
+  /** @type {Record<string, CoverageEntry>} */
+  const coverage = readJson(root, coverageFile);
+  const iosState = coverage[id]?.ios?.state ?? 'pending';
+  const ios =
+    iosState === 'pending'
+      ? planIos({ id, storiesRoot: root, iosRoot, title, steps: registry[id]?.steps ?? ['result'] })
+      : undefined;
+
   const values = {
     id,
     category,
-    Category: pascalOf(category),
     slug,
     route,
     Pascal,
@@ -116,29 +146,17 @@ export function generate(id, root = repoRoot, route = id.split('/')[1] ?? '') {
   const written = [];
   /** @type {string[]} */
   const skipped = [];
-  for (const [target, template] of files) {
-    const file = path.join(root, target);
-    if (existsSync(file)) {
-      skipped.push(target);
-      continue;
-    }
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, fill(readFileSync(path.join(templates, `${template}.tmpl`), 'utf8'), values));
-    written.push(target);
-  }
+  writeTemplates(root, files, values, written, skipped);
 
-  const stepsFile = 'journeys/steps.json';
-  /** @type {Record<string, StepsEntry>} */
-  const registry = readJson(root, stepsFile);
   if (registry[id]) skipped.push(`${stepsFile} (${id})`);
   else {
     writeJson(root, stepsFile, sortedKeys({ ...registry, [id]: { flow: slug, steps: ['result'] } }));
     written.push(`${stepsFile} (${id})`);
   }
 
-  const coverageFile = 'journeys/coverage.json';
-  /** @type {Record<string, CoverageEntry>} */
-  const coverage = readJson(root, coverageFile);
+  if (ios?.files.length) written.push(...writeIos(iosRoot, ios.files));
+  else skipped.push(`orca-ios ${ios?.screenFile ?? `(ios is ${iosState})`}`);
+
   /** @param {'ios' | 'android'} platform */
   const native = platform => ({
     state: 'pending',
@@ -148,9 +166,10 @@ export function generate(id, root = repoRoot, route = id.split('/')[1] ?? '') {
     ...coverage[id]?.[platform],
   });
   const entry = {
+    ...coverage[id],
     status: coverage[id]?.status ?? 'in-progress',
     web: { ...coverage[id]?.web, state: 'spec', journey: coverage[id]?.web?.journey ?? journey, screen },
-    ios: native('ios'),
+    ios: { ...native('ios'), ...(ios?.files.length ? { state: 'scaffolded' } : {}) },
     android: native('android'),
   };
   if (JSON.stringify(entry) === JSON.stringify(coverage[id])) skipped.push(`${coverageFile} (${id})`);
@@ -161,11 +180,24 @@ export function generate(id, root = repoRoot, route = id.split('/')[1] ?? '') {
   return { written, skipped };
 }
 
+/**
+ * @param {string[]} args
+ * @param {string} name
+ */
+export function optionAt(args, name) {
+  const at = args.indexOf(name);
+  if (at === -1) return undefined;
+  const value = args[at + 1];
+  if (value === undefined || value.startsWith('--')) throw new Error(`${name} needs a value`);
+  args.splice(at, 2);
+  return value;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
-  const routeAt = args.indexOf('--route');
-  const route = routeAt === -1 ? undefined : args.splice(routeAt, 2)[1];
-  const { written, skipped } = generate(args[0] ?? '', repoRoot, route);
+  const route = optionAt(args, '--route');
+  const ios = optionAt(args, '--ios') ?? process.env['ORCA_IOS'];
+  const { written, skipped } = generate(args[0] ?? '', repoRoot, route, ios ? path.resolve(ios) : undefined);
   for (const file of written) console.log(`wrote ${file}`);
   for (const file of skipped) console.log(`skipped ${file}`);
 }

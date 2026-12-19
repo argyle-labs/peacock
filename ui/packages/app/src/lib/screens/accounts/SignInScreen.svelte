@@ -37,7 +37,7 @@
       {view.submitting ? 'Signing in…' : 'Sign in'}
     </button>
     <p class="hint">
-      No account? <a href={view.signUpHref}>Create one</a>.
+      No account? <a href={view.signUpHref}>Create one</a>
     </p>
   </form>
 </div>

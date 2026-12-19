@@ -4,7 +4,7 @@ Per-step captures of every story journey. Platforms are compared by content, not
 
 | File | Holds |
 | --- | --- |
-| `registry.mjs` | reads `journeys/steps.json` (the one step registry), `journeys/coverage.json` and `journeys/chrome.json`; which platforms a story requires |
+| `registry.mjs` | reads `journeys/steps.json` (the one step registry), `journeys/coverage.json` and `journeys/chrome.json`; which platforms a story requires: those at `spec` or `done`; compare and approve print a `NOTE` for each native platform they skip |
 | `compare.mjs` | the canvas and masks, text normalisation, the content check across platforms and the pixel check against each platform's baseline |
 | `hierarchy.mjs` | `npm run journeys:hierarchy -- <dump.json> --out <step>.json`: converts a Maestro `hierarchy` dump to the structure contract |
 | `png.mjs` | PNG decode, encode and resize on `node:zlib` |
@@ -13,7 +13,7 @@ Per-step captures of every story journey. Platforms are compared by content, not
 | `approve.mjs` | `npm run journeys:approve <story> [--captures <dir>]...`: runs the content and baseline checks and, when every step passes, copies each required capture to its baseline: web's to `docs/journeys/<story>/implementation/<step>.<theme>.<viewport>.png` (with the content variant's `.json`), a native platform's to `docs/screenshots/<platform>/<story>/<step>.png` |
 | `mock-server.mjs`, `dev-ca.mjs` | `npm run journeys:mock-server`: the journey fixtures over HTTPS for the native apps, with a local dev CA; `npm run journeys:ca -- --out <path>` writes its CA certificate |
 | `report.mjs` | the HTML report |
-| `coverage.mjs` | `npm run journeys:coverage`: fails when a story marked done has a pending path, or stories, coverage and steps disagree |
+| `coverage.mjs` | `npm run journeys:coverage`: fails when a story marked done has a path that is not `spec` or `done`, a web screen (`spec`) has an iOS or Android path that is not built and has no `exception`, an `exception` is not a `https://gitea.scottkey.me/argyle-labs/<repo>/issues/<n>` URL, or stories, coverage and steps disagree. Native states are `pending`, `scaffolded`, `spec` and `done` |
 
 Run every command from `ui/`.
 
@@ -40,6 +40,8 @@ For each step and each required platform:
 1. **Required content.** Every `must` text is the text of some element in the platform's structure JSON.
 2. **Same content across platforms.** Each structure is reduced to the texts of its elements (action labels included) in order. Roles and layout are ignored: Maestro's iOS hierarchy carries no element type, so an iOS button cannot be told from text. Texts that are the platform's chrome (nav bar titles, back buttons), listed per platform in `journeys/chrome.json`, are dropped; an entry is a text (any role) or `{ "role", "text" }` to drop only that role's element, so web's header link `orca` goes while a screen titled `orca` stays. Every pair of platforms must then match: same items, same order.
 3. **No regression.** Each PNG is compared against its own approved baseline (above). Phone captures are fitted to the shared canvas with the platform's masks; a web foldable, tablet or desktop capture is compared as captured, with no masks, and fails at any size but its viewport's, even with no baseline; more than 3% differing fails. A step with no baseline passes (`no baseline`) only while its platform has no approved step in that story and the story is not done; otherwise the baseline was deleted and the step fails until `npm run journeys:approve -- <story> --new` accepts it.
+
+A story may also add `chrome`, per platform, for texts that are that platform's chrome on this story's screens only (`{ "ios": ["Server"] }` for the iOS sign-in's server field, which web does not need); they are added to the platform's entries in `journeys/chrome.json`, which holds only chrome every screen shares.
 
 Text matching is case-insensitive with whitespace collapsed. A story may add `aliases`, mapping a platform's wording to the story's (`{ "Log in": "Sign in" }`), when the platforms' conventions genuinely differ; a label that is simply wrong is fixed on the platform instead.
 

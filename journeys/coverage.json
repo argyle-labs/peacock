@@ -31,7 +31,7 @@
       "screen": "SignInScreen"
     },
     "ios": {
-      "state": "pending",
+      "state": "done",
       "repo": "argyle-labs/orca-ios",
       "flow": "sign-in.yaml",
       "screen": "SignInScreen"
@@ -40,7 +40,8 @@
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "sign-in.yaml",
-      "screen": "SignInScreen"
+      "screen": "SignInScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/orca-android/issues/4"
     },
     "macos": {
       "state": "pending",
@@ -511,16 +512,18 @@
       "screen": "SeeSystemsScreen"
     },
     "ios": {
-      "state": "pending",
+      "state": "scaffolded",
       "repo": "argyle-labs/orca-ios",
       "flow": "see-systems.yaml",
-      "screen": "SeeSystemsScreen"
+      "screen": "SeeSystemsScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/orca/issues/1530"
     },
     "android": {
       "state": "pending",
       "repo": "argyle-labs/orca-android",
       "flow": "see-systems.yaml",
-      "screen": "SeeSystemsScreen"
+      "screen": "SeeSystemsScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/orca-android/issues/4"
     },
     "macos": {
       "state": "pending",

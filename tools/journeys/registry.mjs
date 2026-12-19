@@ -28,13 +28,43 @@ export const imageKeys = (manifest = loadWebManifest()) => [...webVariants(manif
 
 export const coverageKey = key => (key.startsWith('web.') ? 'web' : key);
 
-export function stepContent(entry, step, chrome) {
-  return { must: entry?.content?.[step]?.must ?? [], aliases: entry?.aliases ?? {}, chrome };
+/**
+ * @param {unknown} global
+ * @param {unknown} entry
+ */
+function withOwnChrome(global, entry) {
+  const chrome = /** @type {Record<string, unknown[]>} */ (global);
+  const own = /** @type {{ chrome?: Record<string, unknown[]> } | undefined} */ (entry)?.chrome ?? {};
+  const keys = [...new Set([...Object.keys(chrome), ...Object.keys(own)])];
+  return Object.fromEntries(keys.map(key => [key, [...(chrome[key] ?? []), ...(own[key] ?? [])]]));
 }
 
-const built = (entry, key) => entry?.[coverageKey(key)]?.state === 'spec';
+export function stepContent(entry, step, chrome) {
+  return { must: entry?.content?.[step]?.must ?? [], aliases: entry?.aliases ?? {}, chrome: withOwnChrome(chrome, entry) };
+}
+
+/** @param {unknown} state */
+const isBuilt = state => state === 'spec' || state === 'done';
+const built = (entry, key) => isBuilt(entry?.[coverageKey(key)]?.state);
 
 export const requiredPlatforms = (entry, manifest) => contentPlatforms(manifest).filter(key => built(entry, key));
+/** @param {Record<string, { state?: string, exception?: string } | undefined> | undefined} entry */
+export const notCompared = entry =>
+  nativePlatforms
+    .filter(key => !built(entry, key))
+    .map(key => {
+      const path = entry?.[key];
+      const tracked = path?.exception ? ` (${path.exception})` : '';
+      return `${key} is ${path?.state ?? 'missing'}, not compared${tracked}`;
+    });
+/**
+ * @param {unknown} coverage
+ * @param {unknown} story
+ */
+export function logNotCompared(coverage, story) {
+  const entries = /** @type {Record<string, Parameters<typeof notCompared>[0]>} */ (coverage);
+  for (const note of notCompared(entries[String(story)])) console.log(`NOTE ${String(story)}: ${note}`);
+}
 export const requiredImageKeys = (entry, manifest) => imageKeys(manifest).filter(key => built(entry, key));
 
 // Story ids, steps and image keys become path segments, so each must be a

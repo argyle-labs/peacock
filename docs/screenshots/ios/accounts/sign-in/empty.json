@@ -1,0 +1,66 @@
+[
+  {
+    "role": "text",
+    "text": "Sign in to orca",
+    "x": 16,
+    "y": 115,
+    "width": 216,
+    "height": 40
+  },
+  {
+    "role": "textbox",
+    "text": "Server",
+    "x": 31,
+    "y": 178,
+    "width": 328,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "The https address of your orca.",
+    "x": 16,
+    "y": 213,
+    "width": 359,
+    "height": 28
+  },
+  {
+    "role": "textbox",
+    "text": "Username",
+    "x": 31,
+    "y": 274,
+    "width": 328,
+    "height": 21
+  },
+  {
+    "role": "textbox",
+    "text": "Password",
+    "x": 31,
+    "y": 325,
+    "width": 328,
+    "height": 20
+  },
+  {
+    "role": "text",
+    "text": "Sign In",
+    "x": 16,
+    "y": 394,
+    "width": 359,
+    "height": 50
+  },
+  {
+    "role": "text",
+    "text": "No account?",
+    "x": 31,
+    "y": 452,
+    "width": 74,
+    "height": 16
+  },
+  {
+    "role": "text",
+    "text": "Create one",
+    "x": 113,
+    "y": 452,
+    "width": 64,
+    "height": 16
+  }
+]

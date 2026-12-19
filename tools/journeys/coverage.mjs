@@ -5,6 +5,41 @@ import { loadCoverage, loadSteps, repoRoot } from './registry.mjs';
 
 const nativeRepos = { ios: 'argyle-labs/orca-ios', android: 'argyle-labs/orca-android' };
 const states = new Set(['spec', 'pending']);
+const nativeStates = new Set([...states, 'scaffolded', 'done']);
+const trackedException = /^https:\/\/gitea\.scottkey\.me\/argyle-labs\/[a-z0-9-]+\/issues\/\d+$/;
+const built = new Set(['spec', 'done']);
+
+/**
+ * @param {unknown} path
+ * @param {'state' | 'exception'} key
+ */
+function field(path, key) {
+  if (!path || typeof path !== 'object' || !(key in path)) return undefined;
+  const value = /** @type {Record<string, unknown>} */ (path)[key];
+  return value === undefined || typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+/**
+ * @param {string} id
+ * @param {string} platform
+ * @param {unknown} path
+ * @param {unknown} web
+ * @param {unknown} status
+ */
+function nativeProblems(id, platform, path, web, status) {
+  const state = field(path, 'state') ?? 'missing';
+  const exception = field(path, 'exception');
+  const problems = [];
+  if (status === 'done' && !built.has(state))
+    problems.push(`${id}: marked done but the ${platform} path is ${state}`);
+  if (exception !== undefined && !trackedException.test(exception))
+    problems.push(`${id}: ${platform}.exception must be a ${String(trackedException)} issue URL`);
+  if (platform in nativeRepos && field(web, 'state') === 'spec' && !built.has(state) && exception === undefined)
+    problems.push(
+      `${id}: web screen exists but ${platform} is ${state}; build it or set ${platform}.exception to its tracking issue`,
+    );
+  return problems;
+}
 
 export function storyIds(root) {
   const dir = join(root, 'docs/stories');
@@ -27,12 +62,12 @@ export function check({ coverage, steps, stories, exists }) {
       problems.push(`${id}: status must be done or in-progress`);
     for (const platform of ['web', 'ios', 'android', 'macos']) {
       const path = entry[platform];
-      if (!path || !states.has(path.state)) {
-        problems.push(`${id}: ${platform} state must be spec or pending`);
+      const allowed = platform in nativeRepos ? nativeStates : states;
+      if (!path || !allowed.has(path.state)) {
+        problems.push(`${id}: ${platform} state must be ${[...allowed].join(' or ')}`);
         continue;
       }
-      if (entry.status === 'done' && path.state === 'pending')
-        problems.push(`${id}: marked done but the ${platform} path is pending`);
+      problems.push(...nativeProblems(id, platform, path, entry.web, entry.status));
       if (platform === 'macos' && !path.screen) problems.push(`${id}: macos needs a screen`);
       if (platform === 'macos' && path.state !== 'pending' && !path.repo && !path.flow)
         problems.push(`${id}: macos must be pending until a macOS repo or flow exists`);

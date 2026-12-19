@@ -1,0 +1,28 @@
+import Foundation
+import Observation
+import OrcaAPI
+
+@MainActor
+@Observable
+public final class {{Pascal}} {
+    public enum Phase: Equatable {
+        case loading
+        case loaded
+        case failed(String)
+    }
+
+    public private(set) var phase: Phase = .loading
+    private let client: any APIProtocol
+    @ObservationIgnored private var loading = false
+
+    public init(client: any APIProtocol) {
+        self.client = client
+    }
+
+    public func load() async {
+        guard !loading else { return }
+        loading = true
+        defer { loading = false }
+        phase = .loaded
+    }
+}
