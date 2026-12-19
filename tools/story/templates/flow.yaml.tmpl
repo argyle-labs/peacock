@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+tags:
+  - {{category}}
+  - signed-in
+---
+- launchApp:
+    clearState: true
+    arguments:
+      serverURL: ${MAESTRO_ORCA_URL}
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 60000
+- tapOn:
+    id: screens
+- tapOn: "{{swiftTitle}}"
+- extendedWaitUntil:
+    visible:
+      id: {{slug}}
+    timeout: 30000
+{{shots}}

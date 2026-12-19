@@ -11,6 +11,7 @@ import {
   repoRoot,
   baselineName,
   requiredImageKeys,
+  logNotCompared,
   requiredPlatforms,
 } from './registry.mjs';
 
@@ -72,6 +73,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     );
     process.exit(2);
   }
+  logNotCompared(loadCoverage(), story);
   const { failures, copies } = approvalPlan({
     story,
     steps: steps[story].steps,

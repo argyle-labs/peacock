@@ -14,17 +14,17 @@ Exit criteria:
 2. Every mvp screen is built and journey-captured on web, iOS, Android and macOS.
 3. The content compare (`npm run journeys:compare`) passes for every mvp story.
 
-Captured: 2/7 Web, 0/7 iOS, 0/7 Android, 0/7 macOS.
+Captured: 2/7 Web, 1/7 iOS, 0/7 Android, 0/7 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Sign in](stories/accounts/sign-in.md) | Every client starts here; nothing else works without it. | decided | captured | pending | pending | pending |
+| [Sign in](stories/accounts/sign-in.md) | Every client starts here; nothing else works without it. | decided | captured | captured | pending | pending |
 | [Work the inbox](stories/notifications/work-the-inbox.md) | See and act on alerts and findings. | decided | pending | pending | pending | pending |
 | [See plugins](stories/plugins/see-plugins.md) | Installed plugins per system with version, state and updates; installing is post-mvp. | decided | pending | pending | pending | pending |
 | [Control a service](stories/services/control-a-service.md) | The safe start, stop, restart and update actions on a service or container, with confirmation. | decided | pending | pending | pending | pending |
 | [Change a system state](stories/systems/change-system-state.md) | The basic safe actions (update, reboot, sleep, wake) with plan and confirmation. | decided | pending | pending | pending | pending |
 | [Open a system](stories/systems/open-a-system.md) | Drill into one system's health, workloads and its alerts. | decided | pending | pending | pending | pending |
-| [See every system](stories/systems/see-systems.md) | Fleet, system, service and container health with state in one tree. | decided | captured | pending | pending | pending |
+| [See every system](stories/systems/see-systems.md) | Fleet, system, service and container health with state in one tree. | decided | captured | built | pending | pending |
 
 ## Post-MVP (`post-mvp`)
 

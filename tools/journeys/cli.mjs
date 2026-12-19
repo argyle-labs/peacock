@@ -9,6 +9,7 @@ import {
   loadCoverage,
   loadSteps,
   requiredImageKeys,
+  logNotCompared,
   requiredPlatforms,
 } from './registry.mjs';
 import { renderReport } from './report.mjs';
@@ -34,6 +35,7 @@ const save = (name, image) => {
 
 const results = [];
 for (const story of stories) {
+  logNotCompared(coverage, story);
   const required = requiredPlatforms(coverage[story]);
   const requiredImages = requiredImageKeys(coverage[story]);
   for (const step of steps[story].steps) {

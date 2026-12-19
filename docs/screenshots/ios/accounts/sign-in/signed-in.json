@@ -1,0 +1,66 @@
+[
+  {
+    "role": "text",
+    "text": "Account, operator",
+    "x": 336,
+    "y": 64,
+    "width": 35,
+    "height": 35
+  },
+  {
+    "role": "text",
+    "text": "orca",
+    "x": 16,
+    "y": 115,
+    "width": 68,
+    "height": 40
+  },
+  {
+    "role": "text",
+    "text": "The domain views are being rebuilt. Navigation fills in as each one lands.",
+    "x": 16,
+    "y": 163,
+    "width": 359,
+    "height": 70
+  },
+  {
+    "role": "text",
+    "text": "Tab Bar",
+    "x": 0,
+    "y": 767,
+    "width": 390,
+    "height": 81
+  },
+  {
+    "role": "text",
+    "text": "Home",
+    "x": 108,
+    "y": 771,
+    "width": 91,
+    "height": 52
+  },
+  {
+    "role": "text",
+    "text": "Systems",
+    "x": 191,
+    "y": 771,
+    "width": 91,
+    "height": 52
+  },
+  {
+    "role": "text",
+    "text": "home",
+    "x": 137,
+    "y": 777,
+    "width": 32,
+    "height": 27
+  },
+  {
+    "role": "text",
+    "text": "Computer",
+    "x": 220,
+    "y": 777,
+    "width": 32,
+    "height": 26
+  }
+]

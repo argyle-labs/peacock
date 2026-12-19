@@ -31,6 +31,8 @@
     }
   },
   "accounts/sign-in": {
+    "aliases": { "Account, operator": "operator" },
+    "chrome": { "ios": ["Server", "The https address of your orca.", "Home", "Systems", "Computer"] },
     "flow": "sign-in",
     "steps": [
       "empty",
@@ -398,6 +400,8 @@
     }
   },
   "systems/see-systems": {
+    "aliases": { "Account, operator": "operator" },
+    "chrome": { "ios": ["Home", "Systems", "Computer"] },
     "flow": "see-systems",
     "steps": [
       "roster"

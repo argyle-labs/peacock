@@ -1,0 +1,45 @@
+import OrcaAPI
+import SwiftUI
+
+enum Destination: CaseIterable, Hashable {
+{{cases}}
+    var story: String {
+        switch self {
+{{stories}}
+        }
+    }
+
+    var title: String {
+        switch self {
+{{titles}}
+        }
+    }
+
+    @MainActor
+    @ViewBuilder
+    func screen(client: any APIProtocol) -> some View {
+        switch self {
+{{screens}}
+        }
+    }
+}
+
+extension View {
+    func destinations(client: any APIProtocol) -> some View {
+        toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Menu {
+                    ForEach(Destination.allCases, id: \.self) { destination in
+                        NavigationLink(destination.title, value: destination)
+                    }
+                } label: {
+                    Label("Screens", systemImage: "list.bullet")
+                }
+                .accessibilityIdentifier("screens")
+            }
+        }
+        .navigationDestination(for: Destination.self) { destination in
+            destination.screen(client: client)
+        }
+    }
+}

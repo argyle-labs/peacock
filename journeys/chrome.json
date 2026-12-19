@@ -30,6 +30,6 @@
     { "role": "text", "text": "Delivery" },
     { "role": "link", "text": "🚀 Releases" }
   ],
-  "ios": ["Back"],
+  "ios": ["Back", "Tab Bar"],
   "android": ["Navigate up"]
 }
