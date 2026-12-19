@@ -23,7 +23,7 @@ Design: [SignIn](../../design/boards/SignIn.dc.html#wave-hello)
 1. Not a step.
 `;
 
-it('reads the title, story, platforms and only the numbered criteria', () => {
+void it('reads the title, story, platforms and only the numbered criteria', () => {
   assert.deepEqual(parseStory(story), {
     title: 'Wave hello',
     story: 'As an operator, I want to wave so that the fleet knows I am here.',
@@ -32,7 +32,7 @@ it('reads the title, story, platforms and only the numbered criteria', () => {
   });
 });
 
-it('scaffolds web files and records web, iOS and Android paths', () => {
+void it('scaffolds web files and records web, iOS and Android paths', () => {
   const root = mkdtempSync(join(tmpdir(), 'story-'));
   mkdirSync(join(root, 'docs/stories/demo'), { recursive: true });
   mkdirSync(join(root, 'journeys'));
@@ -43,14 +43,16 @@ it('scaffolds web files and records web, iOS and Android paths', () => {
   assert.equal(written.length, 7);
   const journey = readFileSync(join(root, 'ui/packages/app/e2e/journey-wave-hello.spec.ts'), 'utf8');
   assert.match(journey, /criterion 2: Pressing it waves\./);
-  const coverage = JSON.parse(readFileSync(join(root, 'journeys/coverage.json'), 'utf8'));
-  assert.deepEqual(coverage['demo/wave-hello'].ios, {
+  const parsed = /** @type {unknown} */ (JSON.parse(readFileSync(join(root, 'journeys/coverage.json'), 'utf8')));
+  const wave = /** @type {Record<string, { ios: object, web: { state: string } }>} */ (parsed)['demo/wave-hello'];
+  assert.ok(wave);
+  assert.deepEqual(wave.ios, {
     state: 'pending',
     repo: 'argyle-labs/orca-ios',
     flow: 'wave-hello.yaml',
     screen: 'WaveHelloScreen',
   });
-  assert.equal(coverage['demo/wave-hello'].web.state, 'spec');
+  assert.equal(wave.web.state, 'spec');
   const again = generate('demo/wave-hello', root);
   assert.equal(again.written.length, 0);
 });
