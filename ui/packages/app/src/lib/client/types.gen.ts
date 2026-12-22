@@ -69,6 +69,17 @@ export type ActionItem = {
 
 export type ActionState = 'pending' | 'completed' | 'dismissed' | 'running';
 
+export type ActiveRouteState = {
+  /**
+   * Whether the live options diverge from the share's rendered options ("has this host drifted, still `hard`?").
+   */
+  drift: boolean;
+  /**
+   * Comma-joined live `-o` option tokens the kernel reports (the STORED value the tick observed, so an operator sees hard-vs-soft per host without SSHing in).
+   */
+  options?: string | null;
+};
+
 /**
  * Per-adapter `list()` failure surfaced alongside the rows from the adapters that succeeded. Mirrors [`crate::AdapterListError`] but carries [`RuntimeKind`] typed so the reconciler can reason about it without re-parsing the string.
  */
@@ -1004,6 +1015,23 @@ export type DiskHealth = {
   usedPct: number;
 };
 
+/**
+ * The fullest volume on a system.
+ */
+export type DiskPressure = {
+  /**
+   * Mount point of the fullest volume.
+   */
+  path: string;
+  tone: DiskTone;
+  used_pct: number;
+};
+
+/**
+ * Disk pressure tone: `ok` below warn, `warn` at or above warn, `critical` at or above crit.
+ */
+export type DiskTone = 'ok' | 'warn' | 'critical';
+
 export type DiskUsageEntry = {
   bytes: number;
   isDir: boolean;
@@ -1198,6 +1226,11 @@ export type FixView = {
   url?: string | null;
 };
 
+/**
+ * Modifiers for an update of every system.
+ */
+export type FleetOption = 'prerelease' | 'break_lock' | 'daemons_only';
+
 export type FleetPluginResult = {
   /**
    * Version installed by this run; set only when `status` is `updated`.
@@ -1293,6 +1326,8 @@ export type FollowUpCall = {
   args: JsonAny;
   tool: string;
 };
+
+export type Freshness = 'current' | 'stale';
 
 export type FsEntry = {
   name: string;
@@ -1490,6 +1525,11 @@ export type HookEvent =
   | 'Notification'
   | 'SessionStart'
   | 'UserPromptSubmit';
+
+/**
+ * Maintenance actions that act on THIS system.
+ */
+export type HostAction = 'os_packages' | 'refresh_host' | 'clear_dev_source';
 
 export type HostChannel = {
   kind: string;
@@ -1961,10 +2001,15 @@ export type MeshInboundOffer = {
 export type MeshInstance = {
   addresses: Array<MeshInstanceAddress>;
   /**
+   * Active user-audience notifications on this system. Absent when the caller cannot read notifications or the system has not reported.
+   */
+  alerts?: number | null;
+  /**
    * Full version list from a `system.update {}` probe. Always empty on this endpoint — the page-level probe overlay populates it client-side.
    */
   available_versions: Array<VersionEntry>;
   channel?: string | null;
+  disk?: DiskPressure | null;
   error?: string | null;
   /**
    * `"up"` | `"down"` | `"unknown"`.
@@ -1976,6 +2021,10 @@ export type MeshInstance = {
    * Unix seconds when this row was assembled, the unit every other `system.list` timestamp uses.
    */
   last_checked?: number | null;
+  /**
+   * Unix seconds this system was last seen. Set when `state` is `stale`.
+   */
+  last_seen_at?: number | null;
   mode?: string | null;
   /**
    * For the synthetic local row this is emitted as `""` — the frontend overwrites it with `window.location.origin` after fetch since the daemon doesn't know how the browser reached it. Remote rows carry the `addr:port` of the peer.
@@ -1992,12 +2041,22 @@ export type MeshInstance = {
    * `"local"` for the synthetic self row, `"system"` for every paired peer.
    */
   role: string;
+  /**
+   * Address orca dials this system on: the last route that answered, else the first reachable address, else `origin`.
+   */
+  route?: string;
+  /**
+   * Whether the orca daemon is running, from the system's cached report.
+   */
+  running?: boolean | null;
+  state?: SystemState & unknown;
   status?: string | null;
   system?: TopologyFacts | null;
   target?: string | null;
   update_available: boolean;
   update_checked_secs?: number | null;
   update_latest?: string | null;
+  uptime_secs?: number | null;
   version?: string | null;
 };
 
@@ -2298,9 +2357,8 @@ export type MissingAccess =
 
 export type ModelRow = {
   /**
-   * True when an API key is stored for this model. The key value is never returned; callers see only presence.
+   * Masked form of the stored API key; absent when no key is stored. The key value itself is never returned.
    */
-  apiKeyInDb: boolean;
   apiKeyMasked?: string | null;
   createdAt: string;
   enabled: boolean;
@@ -2335,23 +2393,15 @@ export type MountRef = {
 };
 
 /**
- * One of a share's canonical routes, projected onto a placement with its live state. The addressing fields (`kind`/`value`/`port`/`path`/`enabled`) come from `shares.routes`; `active`/`options`/`drift` are this host's tick-observed reality for the route currently mounted at the target.
+ * One of a share's canonical routes, projected onto a placement with its live state. The addressing fields (`kind`/`value`/`port`/`path`/`enabled`) come from `shares.routes`; `active` is this host's tick-observed reality for the route currently mounted at the target.
  */
 export type MountRoute = {
   /**
-   * Whether THIS route is the source currently mounted at the target — the route self-annotating, replacing the old top-level `activeRoute` scalar.
+   * Present only when THIS route is the source currently mounted at the target, carrying what the tick observed on it.
    */
-  active: boolean;
-  /**
-   * Whether the active route's live options diverge from the share's rendered options ("has this host drifted, still `hard`?"). Always `false` on a non-active route.
-   */
-  drift: boolean;
+  active?: ActiveRouteState | null;
   enabled: boolean;
   kind: string;
-  /**
-   * Comma-joined live `-o` option tokens the kernel reports, present only on the active route (the STORED value the tick observed, so an operator sees hard-vs-soft per host without SSHing in).
-   */
-  options?: string | null;
   path?: string | null;
   port?: number | null;
   value: string;
@@ -2785,6 +2835,8 @@ export type PowerConfig = {
    */
   wakeWaitSecs?: number | null;
 };
+
+export type Prereleases = 'exclude' | 'include';
 
 export type Priority = 'emerg' | 'alert' | 'crit' | 'err' | 'warning' | 'notice' | 'info' | 'debug';
 
@@ -4004,6 +4056,8 @@ export type StorageSharesOutput = {
   shares: Array<ShareRow>;
 };
 
+export type SudoersRepairOutcome = 'planned' | 'executed';
+
 /**
  * What `backup.sync` did for one instance.
  */
@@ -4227,12 +4281,21 @@ export type SystemKillOutput = {
   killedPatterns: Array<string>;
 };
 
+/**
+ * Liveness of a roster row as orca sees it. `up`: answering. `asleep`: announced it is suspending, so nothing dials it. `busy`: a wake is in flight. `unreachable`: the last probe failed. `stale`: no fresh observation; `last_seen_at` says when it was last seen.
+ */
+export type SystemState = 'up' | 'asleep' | 'busy' | 'unreachable' | 'stale';
+
 export type SystemStatusReport = {
   /**
    * Milliseconds since this report was collected.
    */
   age_ms?: number | null;
   agents: ClaudeMdStatus;
+  /**
+   * Active user-audience notifications on this system.
+   */
+  alerts?: number;
   binary: BinaryStatus;
   /**
    * Release channel marker (`stable` | `beta`). `None` when no channel marker has been written. (Legacy `rc`/`prerelease` markers read as `beta`; a legacy `dev` marker reads as `stable`.)
@@ -4248,6 +4311,10 @@ export type SystemStatusReport = {
    * Doctor entries (ok/warn/error) covering vault, agents, logs dir, memory root, and auth config. Was a standalone `system.diagnostic` tool; folded in here per the flat-namespace consolidation.
    */
   diagnostic: Array<DoctorEntry>;
+  /**
+   * Fullest local volume with its tone under this system's own `disk.alert.warn_pct`/`disk.alert.crit_pct` thresholds.
+   */
+  disk?: DiskPressure | null;
   /**
    * Operator-visible host name (from the `display_name` addressing channel, falling back to OS `hostname`).
    */
@@ -4336,7 +4403,7 @@ export type SystemUpdateOutput = {
   pending_restart?: PendingRestart | null;
   pinned_to?: string | null;
   /**
-   * True when `latest` is strictly newer than `current_version` under semver, ignoring dev-build suffixes (`-dev+g<sha>`, and the trailing `.dirty` older peers still report). Computed server-side so REST/MCP/CLI callers and the web UI all agree without re-implementing the comparator. `None` when either side is missing or unparseable.
+   * True when `latest` is strictly newer than `current_version` under semver, ignoring dev-build suffixes (`-dev+g<sha>`, `-dev+local`, and the trailing `.dirty` older peers still report). Computed server-side so REST/MCP/CLI callers and the web UI all agree without re-implementing the comparator. `None` when either side is missing or unparseable.
    */
   update_available?: boolean | null;
   /**
@@ -4619,11 +4686,23 @@ export type UnitIdentityEntry = {
   uuid: string;
 };
 
+export type UnraidPersistence = {
+  flashCopy: Freshness;
+  goBlock: Freshness;
+};
+
+export type Unsigned = 'refuse' | 'allow';
+
 /**
  * Outcome of one fleet-update row, daemon or plugin.
  */
 export type UpdateRowStatus =
   'up_to_date' | 'failed' | 'update_available' | 'updated' | 'blocked' | 'asleep' | 'unknown';
+
+/**
+ * Only the selectable channels plus the current channel/version.
+ */
+export type UpdateView = 'channels';
 
 /**
  * One concrete manifestation of a unit: a quality/format variant plus its tracks and where it lives. A 4K copy and a 1080p copy are two variants of one unit.
@@ -8936,14 +9015,12 @@ export type IdentityPrivilegeRepairResponses = {
   200: {
     current?: string | null;
     diff: Array<string>;
-    executed: boolean;
-    flashCopyCurrent: boolean;
-    goBlockCurrent: boolean;
+    dropIn: Freshness;
+    outcome: SudoersRepairOutcome;
     path: string;
-    privilegedCopyCurrent: boolean;
+    privilegedCopy: Freshness;
     rendered: string;
-    unraid: boolean;
-    upToDate: boolean;
+    unraid?: UnraidPersistence | null;
     user: string;
   };
 };
@@ -9515,9 +9592,8 @@ export type ModelDetailResponses = {
    */
   200: {
     /**
-     * True when an API key is stored for this model. The key value is never returned; callers see only presence.
+     * Masked form of the stored API key; absent when no key is stored. The key value itself is never returned.
      */
-    apiKeyInDb: boolean;
     apiKeyMasked?: string | null;
     createdAt: string;
     enabled: boolean;
@@ -9651,9 +9727,8 @@ export type ModelUpdateResponses = {
    */
   200: {
     /**
-     * True when an API key is stored for this model. The key value is never returned; callers see only presence.
+     * Masked form of the stored API key; absent when no key is stored. The key value itself is never returned.
      */
-    apiKeyInDb: boolean;
     apiKeyMasked?: string | null;
     createdAt: string;
     enabled: boolean;
@@ -10449,10 +10524,6 @@ export type PluginCreateData = {
   body: {
     action: PluginCreateAction & unknown;
     /**
-     * `install` with `--name`: accept a release published without a `.minisig` signature. Development builds only.
-     */
-    allowUnsigned?: boolean;
-    /**
      * `invoke`: argument object forwarded verbatim to the plugin verb. On the CLI, pass a JSON object string (`--args '{"node":"node-13"}'`).
      */
     args?: unknown;
@@ -10468,10 +10539,7 @@ export type PluginCreateData = {
      * `install`: the plugin's name — the catalog entry to fetch (alone), or the name a `file` sideload must declare in its handshake.
      */
     name?: string | null;
-    /**
-     * `install` with `--name` and no `--version`: include pre-release tags.
-     */
-    prerelease?: boolean;
+    prereleases?: Prereleases & unknown;
     /**
      * `install` with `--file`: allow overwriting an already-installed plugin with the same name.
      */
@@ -10480,6 +10548,7 @@ export type PluginCreateData = {
      * `invoke`: fully-qualified verb of a loaded plugin, e.g. `proxmox.put_set_timezone`.
      */
     tool?: string | null;
+    unsigned?: Unsigned & unknown;
     /**
      * `install` with `--name`: explicit plugin version/tag. Omit for newest.
      */
@@ -11139,10 +11208,6 @@ export type PluginUpdateData = {
    */
   body: {
     /**
-     * Accept a release published without a `.minisig` signature. Development builds only.
-     */
-    allowUnsigned?: boolean;
-    /**
      * Actually install the resolved target version. DRY RUN by default: a bare `orca plugin update <name>` resolves installed→newest and reports whether an update is available WITHOUT installing. Pass `--execute` to apply.
      */
     execute?: boolean;
@@ -11150,10 +11215,8 @@ export type PluginUpdateData = {
      * Catalog / target-software name of the plugin to update.
      */
     name?: string;
-    /**
-     * Include pre-release (`-rc`) tags when resolving the newest version. Off by default (stable only), mirroring `plugin.install`.
-     */
-    prerelease?: boolean;
+    prereleases?: Prereleases & unknown;
+    unsigned?: Unsigned & unknown;
     /**
      * Explicit version/tag to move to (e.g. `0.1.1-rc.2`). Omit for the newest release on the resolved channel (same semantics as `plugin.install`).
      */
@@ -17459,10 +17522,10 @@ export type SystemUpdateData = {
    * Args for [`system_update`]. Every field is optional; omit-all APPLIES the channel-latest update fleet-wide (every joined system, then every installed plugin on every one) — fire by default, `dryRun`/`--dry-run` is the opt-in preview (returns current_version / channel / channels / pinned_to / available_versions + pagination without changing anything).
    *
    * One tool, many surfaces:
-   * - orca binary: `channel`, `version` (one-shot, no pin), `dev_source`, `clear_dev_source`
+   * - orca binary: `channel`, `version` (one-shot, no pin), `dev_source`, `host_actions: [clear_dev_source]`
    * - system identity: `hostname`, `fqdn`
    * - addressing overrides: `lan_v4`, `lan_v6`, `tailscale_v4`, `tailscale_v6`
-   * - OS package upgrade: `os_packages`
+   * - OS package upgrade: `host_actions: [os_packages]`
    */
   body: {
     /**
@@ -17470,29 +17533,13 @@ export type SystemUpdateData = {
      */
     action?: SystemUpdateAction | null;
     /**
-     * Fleet scope only: proceed even though another fleet roll holds the single-flight lock. For a genuinely stuck lock — a controller killed mid-roll whose lock has not yet aged out. It defeats the guarantee that the fleet is never updated concurrently (#616), so it is never the routine answer to "already in flight".
-     */
-    break_lock?: boolean;
-    /**
      * Switch update channel: stable | beta. On change, applies latest on the new channel. (For local hot-reload dev builds use `orca dev enable` — that is a separate mechanism, not an update channel.)
      */
     channel?: string | null;
     /**
-     * Clear the dev-source URL.
-     */
-    clear_dev_source?: boolean;
-    /**
      * Daemon action: "stop" (SIGTERM), "park" (SIGUSR1, release port), or "reclaim" (SIGUSR2, take port back). Was the `system.daemon.{stop,park,reclaim}` family.
      */
     daemon?: string | null;
-    /**
-     * Skip the plugin phase entirely: report daemon versions only.
-     *
-     * "What version is every host on" is the commonest question asked of this verb, and answering it does not require enumerating plugins. The full probe costs one `plugin list` plus one dry-run `plugin update` PER PLUGIN per host — around 40 release-source lookups across this fleet — which is what pushes the cheapest, safest form of the call past an MCP client's idle timeout (#626).
-     *
-     * Still applies by default — this just means "roll the daemons, leave plugins alone" instead of skipping the plugin phase's read.
-     */
-    daemons_only?: boolean;
     /**
      * Age cap in days. Pass to set, omit to leave unchanged.
      */
@@ -17506,9 +17553,17 @@ export type SystemUpdateData = {
      */
     execute?: boolean;
     /**
+     * Fleet scope only: roll modifiers. Repeat the flag to combine them.
+     */
+    fleet_options?: Array<FleetOption>;
+    /**
      * Set the host's FQDN setting (no DNS write — UI/peer-display only).
      */
     fqdn?: string | null;
+    /**
+     * THIS-system maintenance actions to run. Repeat the flag to combine them.
+     */
+    host_actions?: Array<HostAction>;
     /**
      * Change this host's OS hostname. Also updates `host.display_name` setting.
      */
@@ -17520,10 +17575,6 @@ export type SystemUpdateData = {
      */
     id?: string | null;
     /**
-     * Reserved forward-compat knob for excluding known-edge/unreachable peers. There is no reliable per-peer reachability signal on the roster today, so the fan-out always attempts every joined peer and records a per-host connect error for any that don't answer. Accepted for stability.
-     */
-    include_edge?: boolean;
-    /**
      * Manual LAN IPv4 override.
      */
     lan_v4?: string | null;
@@ -17531,10 +17582,6 @@ export type SystemUpdateData = {
      * Manual LAN IPv6 override.
      */
     lan_v6?: string | null;
-    /**
-     * Return only the set of selectable channels (in `channels`) plus the host's current channel/version — skips the GitHub version listing entirely. Cheap, cacheable, no network. Ignored if a mutating arg is also present.
-     */
-    list_channels?: boolean;
     /**
      * Toggle local (loopback) operator login on THIS host. `true` (default when unset) accepts `orca auth login`/MCP/REST login over loopback; `false` refuses it so only browser/remote signin remains. Per-instance security control — disabling it on a host with no browser signin path can lock you out, so re-enable requires an existing session.
      */
@@ -17552,10 +17599,6 @@ export type SystemUpdateData = {
      */
     name?: string | null;
     /**
-     * Run the OS package upgrade (apt / apk / brew / unraid plugin). Stays a THIS-SYSTEM action even on a fleet-wide update (the fan-out updates orca daemons and plugins, not every peer's distro).
-     */
-    os_packages?: boolean;
-    /**
      * Peer id to scope this knob to. Omit to write the global default. The CLI long is `--retention-peer` to avoid colliding with the global `--peer` mesh-dispatch flag (#455); the serde/MCP field stays `peer`.
      */
     peer?: string | null;
@@ -17564,17 +17607,9 @@ export type SystemUpdateData = {
      */
     plugin_signatures?: string | null;
     /**
-     * Fleet scope only: resolve plugins to their newest PRERELEASE (`-rc`) rather than newest stable. Unset defaults to the daemon's update channel — a beta-channel host resolves prereleases automatically (#450) so a fleet already on `-rc` plugins isn't a no-op.
-     */
-    prerelease?: boolean;
-    /**
      * Operator-visible reason for `disable_cap`.
      */
     reason?: string | null;
-    /**
-     * Force a re-detect of host addressing channels (LAN + Tailscale + settings overrides). Was `system.host.refresh`. Drives the `HostRefreshHook` registered at server startup.
-     */
-    refresh_host?: boolean;
     /**
      * Set the release SOURCE the daemon lists + downloads updates from — for both the daemon self-update AND plugin installs (which derive their host from this same override). Pass a repo API base URL — GitHub `https://api.github.com/repos/<org>/<repo>` or a Gitea `http(s)://<host>/api/v1/repos/<org>/<repo>` — to pull from the canonical Gitea origin instead of the GitHub mirror (kills mirror-sync lag; every daemon can reach the Gitea origin, and its release reads are public). `http://` is allowed for an internal Gitea over the trusted LAN/mesh. The literal `github` (or `default`) clears the override back to the compiled-in GitHub default. Distinct from `dev_source` (hot-reload dev binaries) — this selects the RELEASE origin.
      */
@@ -17619,6 +17654,10 @@ export type SystemUpdateData = {
      * Page size for the version list (default 20, capped at 100 — the GitHub listing window). Omit → 20.
      */
     versions_per_page?: number | null;
+    /**
+     * `channels` returns only the set of selectable channels (in `channels`) plus the host's current channel/version — skips the GitHub version listing entirely. Cheap, cacheable, no network. Ignored if a mutating arg is also present.
+     */
+    view?: UpdateView | null;
   };
   path?: never;
   query?: {

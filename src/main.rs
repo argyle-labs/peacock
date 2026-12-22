@@ -16,7 +16,8 @@ mod render;
 use std::process::Child;
 
 use anyhow::Result;
-use plugin_toolkit::serve::{PluginSpec, serve};
+use plugin_toolkit::abi::BackendDef;
+use plugin_toolkit::plugin::Plugin;
 
 /// Vite dev-server origin peacock's `npm run dev` binds. orca proxies its `/`
 /// route here when the daemon is in dev mode. `ui/` is an npm workspace root,
@@ -39,13 +40,12 @@ fn main() -> Result<()> {
         None
     };
 
-    let mut spec = PluginSpec::default();
-    spec.name = "peacock".to_string();
-    spec.version = env!("CARGO_PKG_VERSION").to_string();
-    spec.prefixes = vec!["peacock.".to_string()];
-    spec.backends_json = backends_json();
-    spec.schema_json = plugin_toolkit::backend_def::schemas_json("peacock", vec![]);
-    serve(spec)
+    Plugin::named("peacock")
+        .version(env!("CARGO_PKG_VERSION"))
+        .tools(["peacock."])
+        .tool_backend(web_backend())
+        .schemas("peacock", Vec::new())
+        .serve(&plugin_toolkit::tool_registry::INVENTORY_DISPATCHER)
 }
 
 /// The single `web`-domain backend peacock declares. Per orca's "route rides
@@ -53,7 +53,7 @@ fn main() -> Result<()> {
 /// `endpoint` = the prefix (`/`), `capabilities` = the feature flags
 /// (`spa_fallback`, `dev_upstream=…`). `invoke_prefix` = `peacock`, so orca
 /// routes render calls to our `peacock.render` tool.
-fn backends_json() -> String {
+fn web_backend() -> BackendDef {
     let capabilities = [
         "spa_fallback".to_string(),
         format!("dev_upstream={DEV_UPSTREAM}"),
@@ -75,14 +75,14 @@ fn backends_json() -> String {
             .map(|h| format!("csp_style_attr_hash={h}")),
     )
     .collect();
-    plugin_toolkit::backend_def::backends_json(vec![plugin_toolkit::abi::BackendDef {
+    BackendDef {
         domain: "web".to_string(),
         name: "peacock".to_string(),
         endpoint: "/".to_string(),
         capabilities,
         invoke_prefix: "peacock".to_string(),
         ..Default::default()
-    }])
+    }
 }
 
 #[cfg(test)]
@@ -118,21 +118,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn backends_json_declares_root_web_route() {
-        let v: serde_json::Value = serde_json::from_str(&backends_json()).unwrap();
-        let backends = v.as_array().unwrap();
-        assert_eq!(backends.len(), 1);
-        let b = &backends[0];
-        assert_eq!(b["domain"], "web");
-        assert_eq!(b["name"], "peacock");
-        assert_eq!(b["endpoint"], "/");
-        assert_eq!(b["invoke_prefix"], "peacock");
-        let caps: Vec<&str> = b["capabilities"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|c| c.as_str().unwrap())
-            .collect();
+    fn web_backend_declares_root_web_route() {
+        let b = web_backend();
+        assert_eq!(b.domain, "web");
+        assert_eq!(b.name, "peacock");
+        assert_eq!(b.endpoint, "/");
+        assert_eq!(b.invoke_prefix, "peacock");
+        let caps: Vec<&str> = b.capabilities.iter().map(String::as_str).collect();
         assert_eq!(
             caps[..2],
             ["spa_fallback", "dev_upstream=http://127.0.0.1:12004"]
