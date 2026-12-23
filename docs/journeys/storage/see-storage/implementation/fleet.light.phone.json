@@ -1,0 +1,690 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "link",
+    "text": "Overview",
+    "x": 12,
+    "y": 103,
+    "width": 80,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Disks",
+    "x": 92,
+    "y": 103,
+    "width": 55,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Mounts",
+    "x": 147,
+    "y": 103,
+    "width": 67,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Replication",
+    "x": 213,
+    "y": 103,
+    "width": 87,
+    "height": 28
+  },
+  {
+    "role": "heading",
+    "text": "Storage",
+    "x": 12,
+    "y": 147,
+    "width": 170,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 21,
+    "y": 189,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "4 need attention",
+    "x": 87,
+    "y": 189,
+    "width": 94,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Fleet",
+    "x": 12,
+    "y": 223,
+    "width": 52,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "willow",
+    "x": 68,
+    "y": 223,
+    "width": 59,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "maple",
+    "x": 131,
+    "y": 223,
+    "width": 58,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "frigg",
+    "x": 194,
+    "y": 223,
+    "width": 51,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "thor",
+    "x": 249,
+    "y": 223,
+    "width": 48,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "baldur",
+    "x": 300,
+    "y": 223,
+    "width": 60,
+    "height": 27
+  },
+  {
+    "role": "text",
+    "text": "Capacity",
+    "x": 25,
+    "y": 280,
+    "width": 59,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "92.5 TB of 161.3 TB",
+    "x": 25,
+    "y": 302,
+    "width": 131,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Disks",
+    "x": 212,
+    "y": 280,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "14 · 1 warning",
+    "x": 212,
+    "y": 300,
+    "width": 93,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 221,
+    "y": 328,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Mounts",
+    "x": 25,
+    "y": 381,
+    "width": 52,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "4 · 2 need attention",
+    "x": 25,
+    "y": 401,
+    "width": 132,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 34,
+    "y": 429,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Replication",
+    "x": 212,
+    "y": 381,
+    "width": 78,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "3 pairs · 3 conflicts",
+    "x": 212,
+    "y": 401,
+    "width": 129,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 221,
+    "y": 429,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Needs attention",
+    "x": 29,
+    "y": 493,
+    "width": 108,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 38,
+    "y": 546,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "willow sdf: 8 pending sectors",
+    "x": 108,
+    "y": 536,
+    "width": 198,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Pending sectors rose from 0 to 8 this week",
+    "x": 108,
+    "y": 556,
+    "width": 246,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Replace",
+    "x": 29,
+    "y": 581,
+    "width": 47,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 38,
+    "y": 646,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "media on frigg",
+    "x": 108,
+    "y": 626,
+    "width": 98,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "On maple (rank 2) since 3 hours ago · failback to willow waits for idle",
+    "x": 108,
+    "y": 647,
+    "width": 215,
+    "height": 33
+  },
+  {
+    "role": "link",
+    "text": "Open mount",
+    "x": 29,
+    "y": 690,
+    "width": 72,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 38,
+    "y": 755,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "books on baldur",
+    "x": 108,
+    "y": 735,
+    "width": 109,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Readable · writes denied: the share owner changed to root on willow",
+    "x": 108,
+    "y": 755,
+    "width": 240,
+    "height": 33
+  },
+  {
+    "role": "link",
+    "text": "Repair permissions",
+    "x": 29,
+    "y": 799,
+    "width": 112,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 38,
+    "y": 855,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "books: 3 conflicts",
+    "x": 108,
+    "y": 844,
+    "width": 120,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "willow ↔ maple",
+    "x": 108,
+    "y": 864,
+    "width": 88,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Resolve",
+    "x": 29,
+    "y": 890,
+    "width": 46,
+    "height": 18
+  },
+  {
+    "role": "heading",
+    "text": "Systems",
+    "x": 29,
+    "y": 966,
+    "width": 58,
+    "height": 21
+  },
+  {
+    "role": "link",
+    "text": "willow",
+    "x": 29,
+    "y": 1009,
+    "width": 42,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Unraid · 6 disks · 0 mounts",
+    "x": 29,
+    "y": 1029,
+    "width": 143,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "46.6 TB of 84.0 TB",
+    "x": 29,
+    "y": 1063,
+    "width": 101,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 38,
+    "y": 1092,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "sdf: Array disk 4 · 8 pending sectors, rising",
+    "x": 100,
+    "y": 1091,
+    "width": 247,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "maple",
+    "x": 29,
+    "y": 1137,
+    "width": 41,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Linux · 4 disks · 0 mounts",
+    "x": 29,
+    "y": 1157,
+    "width": 136,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "44.0 TB of 72.0 TB",
+    "x": 29,
+    "y": 1191,
+    "width": 100,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 38,
+    "y": 1220,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Healthy",
+    "x": 100,
+    "y": 1219,
+    "width": 44,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "frigg",
+    "x": 29,
+    "y": 1264,
+    "width": 32,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Proxmox · 2 disks · 1 mounts",
+    "x": 29,
+    "y": 1285,
+    "width": 151,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "410 GB of 3.0 TB",
+    "x": 29,
+    "y": 1318,
+    "width": 91,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 38,
+    "y": 1347,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "/mnt/media: On maple (rank 2) since 3 hours ago · failback to willow waits for idle",
+    "x": 29,
+    "y": 1346,
+    "width": 326,
+    "height": 38
+  },
+  {
+    "role": "link",
+    "text": "thor",
+    "x": 29,
+    "y": 1413,
+    "width": 28,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Proxmox · 1 disks · 1 mounts",
+    "x": 29,
+    "y": 1434,
+    "width": 150,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "1.3 TB of 2.0 TB",
+    "x": 29,
+    "y": 1467,
+    "width": 85,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 38,
+    "y": 1496,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Healthy",
+    "x": 91,
+    "y": 1495,
+    "width": 44,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "baldur",
+    "x": 29,
+    "y": 1541,
+    "width": 44,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Linux · 1 disks · 2 mounts",
+    "x": 29,
+    "y": 1561,
+    "width": 134,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "141 GB of 256 GB",
+    "x": 29,
+    "y": 1595,
+    "width": 94,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 38,
+    "y": 1624,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "/mnt/books: Readable · writes denied: the share owner changed to root on willow",
+    "x": 29,
+    "y": 1623,
+    "width": 308,
+    "height": 38
+  },
+  {
+    "role": "heading",
+    "text": "How storage connects",
+    "x": 29,
+    "y": 1721,
+    "width": 152,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "willow array (5 disks + parity)",
+    "x": 38,
+    "y": 1760,
+    "width": 168,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "media",
+    "x": 252,
+    "y": 1760,
+    "width": 35,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "frigg /mnt/media",
+    "x": 38,
+    "y": 1797,
+    "width": 94,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "jellyfin (LXC)",
+    "x": 179,
+    "y": 1797,
+    "width": 73,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "maple tank (raidz2)",
+    "x": 38,
+    "y": 1833,
+    "width": 111,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "media (replica)",
+    "x": 196,
+    "y": 1833,
+    "width": 86,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "baldur /mnt/media",
+    "x": 38,
+    "y": 1869,
+    "width": 104,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "plex (Docker), sonarr (Docker)",
+    "x": 38,
+    "y": 1905,
+    "width": 174,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow array",
+    "x": 38,
+    "y": 1942,
+    "width": 67,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "books",
+    "x": 152,
+    "y": 1942,
+    "width": 35,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "baldur /mnt/books",
+    "x": 233,
+    "y": 1942,
+    "width": 104,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "calibre-web (Docker)",
+    "x": 59,
+    "y": 1978,
+    "width": 121,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Disks hold shares, hosts mount shares, and mounts feed LXCs, VMs and containers.",
+    "x": 29,
+    "y": 2025,
+    "width": 302,
+    "height": 30
+  }
+]

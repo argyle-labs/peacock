@@ -1,0 +1,554 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "link",
+    "text": "Overview",
+    "x": 12,
+    "y": 103,
+    "width": 77,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Disks",
+    "x": 89,
+    "y": 103,
+    "width": 55,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Mounts",
+    "x": 144,
+    "y": 103,
+    "width": 67,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Replication",
+    "x": 211,
+    "y": 103,
+    "width": 91,
+    "height": 28
+  },
+  {
+    "role": "heading",
+    "text": "Replication",
+    "x": 12,
+    "y": 147,
+    "width": 218,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 21,
+    "y": 189,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "3 pairs · 2 need attention",
+    "x": 87,
+    "y": 189,
+    "width": 143,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Fleet",
+    "x": 12,
+    "y": 223,
+    "width": 52,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "willow",
+    "x": 68,
+    "y": 223,
+    "width": 59,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "maple",
+    "x": 131,
+    "y": 223,
+    "width": 58,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "frigg",
+    "x": 194,
+    "y": 223,
+    "width": 51,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "thor",
+    "x": 249,
+    "y": 223,
+    "width": 48,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "baldur",
+    "x": 300,
+    "y": 223,
+    "width": 60,
+    "height": 27
+  },
+  {
+    "role": "heading",
+    "text": "media: willow ↔ maple",
+    "x": 29,
+    "y": 283,
+    "width": 154,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "Syncthing · two-way",
+    "x": 38,
+    "y": 315,
+    "width": 111,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "syncing",
+    "x": 175,
+    "y": 315,
+    "width": 42,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "maple is 1,204 files (38 GB) behind · syncing at 110 MB/s",
+    "x": 29,
+    "y": 347,
+    "width": 318,
+    "height": 38
+  },
+  {
+    "role": "text",
+    "text": "Active",
+    "x": 29,
+    "y": 400,
+    "width": 35,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow · serves 2 mounts",
+    "x": 95,
+    "y": 400,
+    "width": 140,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Standby",
+    "x": 29,
+    "y": 422,
+    "width": 47,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 95,
+    "y": 422,
+    "width": 35,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Last sync",
+    "x": 29,
+    "y": 445,
+    "width": 54,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "12m ago",
+    "x": 95,
+    "y": 445,
+    "width": 48,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Behind",
+    "x": 29,
+    "y": 467,
+    "width": 40,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "1,204 files · 38.0 GB",
+    "x": 95,
+    "y": 467,
+    "width": 115,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Verified",
+    "x": 29,
+    "y": 489,
+    "width": 44,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "48h ago: Checksums match on 48,210 files",
+    "x": 95,
+    "y": 489,
+    "width": 247,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Deletes",
+    "x": 29,
+    "y": 512,
+    "width": 43,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "The standby keeps deleted files",
+    "x": 95,
+    "y": 512,
+    "width": 182,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Verify media",
+    "x": 29,
+    "y": 541,
+    "width": 49,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Promote maple",
+    "x": 86,
+    "y": 541,
+    "width": 99,
+    "height": 23
+  },
+  {
+    "role": "heading",
+    "text": "books: willow ↔ maple",
+    "x": 29,
+    "y": 614,
+    "width": 153,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "Syncthing · two-way",
+    "x": 38,
+    "y": 646,
+    "width": 111,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "conflicts",
+    "x": 175,
+    "y": 646,
+    "width": 47,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "3 conflicts · both sides changed the same files",
+    "x": 29,
+    "y": 678,
+    "width": 314,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Active",
+    "x": 29,
+    "y": 710,
+    "width": 35,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow · serves 1 mount",
+    "x": 95,
+    "y": 710,
+    "width": 132,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Standby",
+    "x": 29,
+    "y": 732,
+    "width": 47,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 95,
+    "y": 732,
+    "width": 35,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Last sync",
+    "x": 29,
+    "y": 754,
+    "width": 54,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "5m ago",
+    "x": 95,
+    "y": 754,
+    "width": 43,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Verified",
+    "x": 29,
+    "y": 777,
+    "width": 44,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Awaiting the first verify",
+    "x": 95,
+    "y": 777,
+    "width": 131,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Deletes",
+    "x": 29,
+    "y": 799,
+    "width": 43,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "The standby keeps deleted files",
+    "x": 95,
+    "y": 799,
+    "width": 182,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Verify books",
+    "x": 29,
+    "y": 828,
+    "width": 49,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Promote maple",
+    "x": 86,
+    "y": 828,
+    "width": 99,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Resolve 3 conflicts",
+    "x": 193,
+    "y": 828,
+    "width": 119,
+    "height": 23
+  },
+  {
+    "role": "heading",
+    "text": "backups: maple → willow",
+    "x": 29,
+    "y": 901,
+    "width": 169,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "rsync · one-way",
+    "x": 38,
+    "y": 933,
+    "width": 87,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "in sync",
+    "x": 151,
+    "y": 933,
+    "width": 38,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "In sync · nightly at 03:00, last run 9 hours ago",
+    "x": 29,
+    "y": 965,
+    "width": 310,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Active",
+    "x": 29,
+    "y": 997,
+    "width": 35,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "maple · serves 1 mount",
+    "x": 95,
+    "y": 997,
+    "width": 132,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Standby",
+    "x": 29,
+    "y": 1020,
+    "width": 47,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow",
+    "x": 95,
+    "y": 1020,
+    "width": 35,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Last sync",
+    "x": 29,
+    "y": 1042,
+    "width": 54,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "9h ago",
+    "x": 95,
+    "y": 1042,
+    "width": 40,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Verified",
+    "x": 29,
+    "y": 1064,
+    "width": 44,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "9h ago: Checksums match on 1,380 files",
+    "x": 95,
+    "y": 1064,
+    "width": 232,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Deletes",
+    "x": 29,
+    "y": 1086,
+    "width": 43,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "The standby keeps deleted files",
+    "x": 95,
+    "y": 1086,
+    "width": 182,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Verify backups",
+    "x": 29,
+    "y": 1116,
+    "width": 49,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Promote willow",
+    "x": 86,
+    "y": 1116,
+    "width": 99,
+    "height": 23
+  }
+]

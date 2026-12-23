@@ -1,0 +1,594 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "link",
+    "text": "Routes",
+    "x": 12,
+    "y": 103,
+    "width": 64,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Interfaces",
+    "x": 76,
+    "y": 103,
+    "width": 85,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Router",
+    "x": 161,
+    "y": 103,
+    "width": 62,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "DNS",
+    "x": 223,
+    "y": 103,
+    "width": 50,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Migrate",
+    "x": 272,
+    "y": 103,
+    "width": 68,
+    "height": 28
+  },
+  {
+    "role": "heading",
+    "text": "Interfaces on frigg",
+    "x": 12,
+    "y": 147,
+    "width": 195,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "Proxmox network (ifupdown2)",
+    "x": 12,
+    "y": 183,
+    "width": 172,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 21,
+    "y": 212,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "4 up · 1 without carrier",
+    "x": 78,
+    "y": 211,
+    "width": 129,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "frigg",
+    "x": 12,
+    "y": 245,
+    "width": 51,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "loki",
+    "x": 67,
+    "y": 245,
+    "width": 45,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "willow",
+    "x": 116,
+    "y": 245,
+    "width": 59,
+    "height": 27
+  },
+  {
+    "role": "text",
+    "text": "enp1s0",
+    "x": 29,
+    "y": 315,
+    "width": 51,
+    "height": 16
+  },
+  {
+    "role": "text",
+    "text": "Ethernet",
+    "x": 101,
+    "y": 316,
+    "width": 47,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "up",
+    "x": 178,
+    "y": 316,
+    "width": 14,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2.5 Gb/s · MTU 1500",
+    "x": 212,
+    "y": 316,
+    "width": 110,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Change MTU on enp1s0",
+    "x": 275,
+    "y": 342,
+    "width": 86,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "MAC",
+    "x": 29,
+    "y": 370,
+    "width": 28,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "bc:24:11:00:01:10",
+    "x": 57,
+    "y": 371,
+    "width": 106,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "vmbr0",
+    "x": 29,
+    "y": 417,
+    "width": 42,
+    "height": 16
+  },
+  {
+    "role": "text",
+    "text": "Bridge",
+    "x": 92,
+    "y": 418,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "up",
+    "x": 158,
+    "y": 418,
+    "width": 14,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "MTU 1500",
+    "x": 193,
+    "y": 418,
+    "width": 55,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Change MTU on vmbr0",
+    "x": 275,
+    "y": 444,
+    "width": 86,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.10/24",
+    "x": 29,
+    "y": 472,
+    "width": 87,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2001:db8:10::10/64",
+    "x": 128,
+    "y": 472,
+    "width": 121,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "MAC",
+    "x": 29,
+    "y": 493,
+    "width": 28,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "bc:24:11:00:01:10",
+    "x": 57,
+    "y": 494,
+    "width": 106,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Members enp1s0",
+    "x": 175,
+    "y": 493,
+    "width": 91,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Carries LAN IPv4, LAN IPv6",
+    "x": 29,
+    "y": 514,
+    "width": 147,
+    "height": 13
+  },
+  {
+    "role": "textbox",
+    "text": "MTU for vmbr0",
+    "x": 29,
+    "y": 560,
+    "width": 87,
+    "height": 36
+  },
+  {
+    "role": "button",
+    "text": "Preview",
+    "x": 128,
+    "y": 563,
+    "width": 71,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "Changes roll back automatically unless frigg answers on the mesh within 120 s.",
+    "x": 29,
+    "y": 617,
+    "width": 320,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "vmbr0.20",
+    "x": 29,
+    "y": 692,
+    "width": 68,
+    "height": 16
+  },
+  {
+    "role": "text",
+    "text": "VLAN 20",
+    "x": 118,
+    "y": 693,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "up",
+    "x": 196,
+    "y": 693,
+    "width": 14,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "MTU 1500",
+    "x": 231,
+    "y": 693,
+    "width": 55,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Change MTU on vmbr0.20",
+    "x": 275,
+    "y": 719,
+    "width": 86,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "198.51.100.10/24",
+    "x": 29,
+    "y": 747,
+    "width": 108,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Members vmbr0",
+    "x": 149,
+    "y": 747,
+    "width": 87,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "tailscale0",
+    "x": 29,
+    "y": 794,
+    "width": 84,
+    "height": 16
+  },
+  {
+    "role": "text",
+    "text": "Tailscale",
+    "x": 134,
+    "y": 795,
+    "width": 47,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "up",
+    "x": 212,
+    "y": 795,
+    "width": 14,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "MTU 1280",
+    "x": 246,
+    "y": 795,
+    "width": 55,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Change MTU on tailscale0",
+    "x": 275,
+    "y": 821,
+    "width": 86,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "100.64.0.10/32",
+    "x": 29,
+    "y": 849,
+    "width": 94,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "fd7a:115c:a1e0::10/128",
+    "x": 135,
+    "y": 849,
+    "width": 148,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Carries Tailscale IPv4, Tailscale IPv6, Tailscale FQDN",
+    "x": 29,
+    "y": 870,
+    "width": 281,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "enp2s0",
+    "x": 29,
+    "y": 916,
+    "width": 51,
+    "height": 16
+  },
+  {
+    "role": "text",
+    "text": "Ethernet",
+    "x": 101,
+    "y": 918,
+    "width": 47,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "no carrier",
+    "x": 178,
+    "y": 918,
+    "width": 53,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "MTU 1500",
+    "x": 251,
+    "y": 918,
+    "width": 55,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Change MTU on enp2s0",
+    "x": 275,
+    "y": 944,
+    "width": 86,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "MAC",
+    "x": 29,
+    "y": 972,
+    "width": 28,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "bc:24:11:00:02:10",
+    "x": 57,
+    "y": 973,
+    "width": 106,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Set MTU 9000 on vmbr0 on frigg",
+    "x": 41,
+    "y": 288,
+    "width": 261,
+    "height": 25
+  },
+  {
+    "role": "button",
+    "text": "Close",
+    "x": 331,
+    "y": 288,
+    "width": 19,
+    "height": 24
+  },
+  {
+    "role": "text",
+    "text": "high risk",
+    "x": 50,
+    "y": 332,
+    "width": 47,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Needs admin",
+    "x": 113,
+    "y": 332,
+    "width": 70,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Plan",
+    "x": 41,
+    "y": 362,
+    "width": 309,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "change",
+    "x": 63,
+    "y": 404,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "frigg vmbr0",
+    "x": 120,
+    "y": 404,
+    "width": 71,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "proxmox",
+    "x": 198,
+    "y": 404,
+    "width": 46,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Interface MTU",
+    "x": 54,
+    "y": 427,
+    "width": 82,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "1500",
+    "x": 54,
+    "y": 449,
+    "width": 27,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "9000",
+    "x": 108,
+    "y": 449,
+    "width": 27,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Rollback: Reverts in 120 s unless frigg answers on the mesh",
+    "x": 41,
+    "y": 489,
+    "width": 307,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Cancel",
+    "x": 204,
+    "y": 536,
+    "width": 65,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Confirm",
+    "x": 278,
+    "y": 536,
+    "width": 72,
+    "height": 33
+  }
+]

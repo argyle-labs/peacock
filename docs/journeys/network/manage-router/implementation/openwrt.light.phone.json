@@ -1,0 +1,762 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "link",
+    "text": "Routes",
+    "x": 12,
+    "y": 103,
+    "width": 64,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Interfaces",
+    "x": 76,
+    "y": 103,
+    "width": 82,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Router",
+    "x": 157,
+    "y": 103,
+    "width": 64,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "DNS",
+    "x": 221,
+    "y": 103,
+    "width": 50,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Migrate",
+    "x": 271,
+    "y": 103,
+    "width": 68,
+    "height": 28
+  },
+  {
+    "role": "heading",
+    "text": "Router · openwrt-lab",
+    "x": 12,
+    "y": 147,
+    "width": 283,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "OpenWrt on openwrt-lab",
+    "x": 12,
+    "y": 183,
+    "width": 142,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 21,
+    "y": 212,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Lab router · staged, serving no clients",
+    "x": 78,
+    "y": 211,
+    "width": 217,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "opnsense · OPNsense",
+    "x": 12,
+    "y": 245,
+    "width": 143,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "openwrt-lab · OpenWrt",
+    "x": 159,
+    "y": 245,
+    "width": 148,
+    "height": 27
+  },
+  {
+    "role": "text",
+    "text": "WAN",
+    "x": 25,
+    "y": 302,
+    "width": 28,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "up · 14 ms",
+    "x": 25,
+    "y": 324,
+    "width": 69,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "DHCP",
+    "x": 212,
+    "y": 302,
+    "width": 34,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "0 leases",
+    "x": 212,
+    "y": 324,
+    "width": 56,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Forwards",
+    "x": 25,
+    "y": 378,
+    "width": 67,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2",
+    "x": 25,
+    "y": 400,
+    "width": 9,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "VPN",
+    "x": 212,
+    "y": 378,
+    "width": 25,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "1 up",
+    "x": 212,
+    "y": 400,
+    "width": 28,
+    "height": 17
+  },
+  {
+    "role": "heading",
+    "text": "Capabilities",
+    "x": 29,
+    "y": 465,
+    "width": 80,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "VLANs",
+    "x": 38,
+    "y": 501,
+    "width": 37,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "3 VLANs",
+    "x": 92,
+    "y": 501,
+    "width": 46,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "DHCP",
+    "x": 163,
+    "y": 501,
+    "width": 32,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "dnsmasq",
+    "x": 213,
+    "y": 501,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Reservations",
+    "x": 38,
+    "y": 530,
+    "width": 71,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "12 reservations",
+    "x": 126,
+    "y": 530,
+    "width": 81,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Port forwards",
+    "x": 38,
+    "y": 559,
+    "width": 74,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "firewall4 redirects",
+    "x": 129,
+    "y": 559,
+    "width": 96,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Firewall rules",
+    "x": 38,
+    "y": 588,
+    "width": 72,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "firewall4 zones",
+    "x": 127,
+    "y": 588,
+    "width": 80,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Aliases",
+    "x": 38,
+    "y": 617,
+    "width": 39,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "OpenWrt expands each alias into its addresses",
+    "x": 94,
+    "y": 617,
+    "width": 249,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Gateways",
+    "x": 38,
+    "y": 646,
+    "width": 53,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "1 WAN",
+    "x": 108,
+    "y": 646,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "VPN",
+    "x": 168,
+    "y": 646,
+    "width": 24,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "WireGuard only",
+    "x": 209,
+    "y": 646,
+    "width": 82,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "WAN",
+    "x": 29,
+    "y": 714,
+    "width": 33,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "wan",
+    "x": 29,
+    "y": 757,
+    "width": 28,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "198.51.100.2",
+    "x": 69,
+    "y": 757,
+    "width": 93,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "14 ms · 0% loss",
+    "x": 174,
+    "y": 758,
+    "width": 84,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 278,
+    "y": 758,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "VLANs",
+    "x": 29,
+    "y": 834,
+    "width": 46,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "LAN",
+    "x": 29,
+    "y": 877,
+    "width": 28,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "VLAN 1",
+    "x": 78,
+    "y": 878,
+    "width": 39,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.0/24",
+    "x": 139,
+    "y": 878,
+    "width": 93,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "DHCP on",
+    "x": 244,
+    "y": 878,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "IoT",
+    "x": 29,
+    "y": 923,
+    "width": 20,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "VLAN 20",
+    "x": 70,
+    "y": 924,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "198.51.100.0/24",
+    "x": 139,
+    "y": 924,
+    "width": 116,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "DHCP on",
+    "x": 268,
+    "y": 924,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Guest",
+    "x": 29,
+    "y": 969,
+    "width": 40,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "VLAN 30",
+    "x": 90,
+    "y": 970,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "203.0.113.128/25",
+    "x": 159,
+    "y": 970,
+    "width": 124,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "DHCP on",
+    "x": 296,
+    "y": 970,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "DHCP reservations",
+    "x": 29,
+    "y": 1046,
+    "width": 128,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "0 leases",
+    "x": 317,
+    "y": 1049,
+    "width": 44,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "jellyfin",
+    "x": 29,
+    "y": 1087,
+    "width": 45,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.31",
+    "x": 86,
+    "y": 1090,
+    "width": 78,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "bc:24:11:00:00:31",
+    "x": 176,
+    "y": 1091,
+    "width": 106,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "plex",
+    "x": 29,
+    "y": 1133,
+    "width": 28,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.40",
+    "x": 69,
+    "y": 1136,
+    "width": 78,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "bc:24:11:00:00:40",
+    "x": 159,
+    "y": 1137,
+    "width": 106,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "willow",
+    "x": 29,
+    "y": 1179,
+    "width": 42,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.20",
+    "x": 83,
+    "y": 1182,
+    "width": 78,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "bc:24:11:00:00:20",
+    "x": 173,
+    "y": 1183,
+    "width": 106,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Port forwards",
+    "x": 29,
+    "y": 1258,
+    "width": 93,
+    "height": 21
+  },
+  {
+    "role": "link",
+    "text": "https",
+    "x": 29,
+    "y": 1300,
+    "width": 36,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "tcp 443 →",
+    "x": 77,
+    "y": 1303,
+    "width": 56,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.80:443",
+    "x": 144,
+    "y": 1302,
+    "width": 109,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "plex",
+    "x": 29,
+    "y": 1346,
+    "width": 28,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "tcp 32400 →",
+    "x": 69,
+    "y": 1349,
+    "width": 69,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.40:32400",
+    "x": 151,
+    "y": 1349,
+    "width": 124,
+    "height": 15
+  },
+  {
+    "role": "heading",
+    "text": "Firewall rules",
+    "x": 29,
+    "y": 1425,
+    "width": 89,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "aliases expanded",
+    "x": 258,
+    "y": 1428,
+    "width": 94,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "block",
+    "x": 38,
+    "y": 1469,
+    "width": 30,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "IoT to LAN",
+    "x": 89,
+    "y": 1468,
+    "width": 70,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "IoT net",
+    "x": 170,
+    "y": 1470,
+    "width": 43,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "→",
+    "x": 214,
+    "y": 1469,
+    "width": 17,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "LAN net",
+    "x": 231,
+    "y": 1470,
+    "width": 43,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "pass",
+    "x": 38,
+    "y": 1515,
+    "width": 26,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "media_hosts to storage",
+    "x": 85,
+    "y": 1514,
+    "width": 160,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.31, 192.0.2.40, 192.0.2.7",
+    "x": 29,
+    "y": 1543,
+    "width": 205,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "→",
+    "x": 234,
+    "y": 1542,
+    "width": 17,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.20, 192.0.2.21",
+    "x": 29,
+    "y": 1543,
+    "width": 290,
+    "height": 30
+  },
+  {
+    "role": "heading",
+    "text": "VPN",
+    "x": 29,
+    "y": 1633,
+    "width": 29,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "WireGuard only",
+    "x": 279,
+    "y": 1636,
+    "width": 82,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "wg0",
+    "x": 29,
+    "y": 1676,
+    "width": 29,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "WireGuard",
+    "x": 79,
+    "y": 1677,
+    "width": 58,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "1 peer · handshake 40 s ago",
+    "x": 29,
+    "y": 1706,
+    "width": 150,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 312,
+    "y": 1706,
+    "width": 40,
+    "height": 13
+  }
+]

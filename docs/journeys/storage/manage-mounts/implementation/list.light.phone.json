@@ -1,0 +1,626 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "link",
+    "text": "Overview",
+    "x": 12,
+    "y": 103,
+    "width": 77,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Disks",
+    "x": 89,
+    "y": 103,
+    "width": 55,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Mounts",
+    "x": 144,
+    "y": 103,
+    "width": 69,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Replication",
+    "x": 213,
+    "y": 103,
+    "width": 87,
+    "height": 28
+  },
+  {
+    "role": "heading",
+    "text": "Mounts",
+    "x": 12,
+    "y": 147,
+    "width": 233,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "attention",
+    "x": 21,
+    "y": 189,
+    "width": 49,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "4 mounts · 2 need attention",
+    "x": 87,
+    "y": 189,
+    "width": 158,
+    "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Fleet",
+    "x": 12,
+    "y": 223,
+    "width": 52,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "willow",
+    "x": 68,
+    "y": 223,
+    "width": 59,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "maple",
+    "x": 131,
+    "y": 223,
+    "width": 58,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "frigg",
+    "x": 194,
+    "y": 223,
+    "width": 51,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "thor",
+    "x": 249,
+    "y": 223,
+    "width": 48,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "baldur",
+    "x": 300,
+    "y": 223,
+    "width": 60,
+    "height": 27
+  },
+  {
+    "role": "link",
+    "text": "media on frigg",
+    "x": 29,
+    "y": 285,
+    "width": 98,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "/mnt/media · NFS 4.2",
+    "x": 29,
+    "y": 305,
+    "width": 112,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "mounted",
+    "x": 304,
+    "y": 295,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "On maple (rank 2) since 3 hours ago · failback to willow waits for idle",
+    "x": 29,
+    "y": 346,
+    "width": 316,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "1",
+    "x": 29,
+    "y": 408,
+    "width": 6,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow",
+    "x": 52,
+    "y": 408,
+    "width": 37,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.20:/mnt/user/media",
+    "x": 97,
+    "y": 409,
+    "width": 175,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "standby",
+    "x": 289,
+    "y": 409,
+    "width": 44,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "1.8 ms",
+    "x": 29,
+    "y": 436,
+    "width": 34,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2",
+    "x": 29,
+    "y": 458,
+    "width": 8,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 52,
+    "y": 458,
+    "width": 36,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.21:/tank/media",
+    "x": 96,
+    "y": 459,
+    "width": 148,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "active",
+    "x": 261,
+    "y": 459,
+    "width": 33,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2.4 ms",
+    "x": 311,
+    "y": 459,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Host frigg",
+    "x": 38,
+    "y": 492,
+    "width": 55,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "LXC jellyfin",
+    "x": 119,
+    "y": 492,
+    "width": 62,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2h ago: Failback to willow waits for idle",
+    "x": 29,
+    "y": 534,
+    "width": 208,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "Open media on frigg",
+    "x": 29,
+    "y": 573,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "media on baldur",
+    "x": 29,
+    "y": 643,
+    "width": 109,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "/mnt/media · NFS 4.2",
+    "x": 29,
+    "y": 663,
+    "width": 112,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "mounted",
+    "x": 304,
+    "y": 653,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "On willow (rank 1)",
+    "x": 29,
+    "y": 704,
+    "width": 102,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "1",
+    "x": 29,
+    "y": 748,
+    "width": 6,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow",
+    "x": 52,
+    "y": 748,
+    "width": 37,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.20:/mnt/user/media",
+    "x": 97,
+    "y": 749,
+    "width": 175,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "active",
+    "x": 289,
+    "y": 749,
+    "width": 33,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "1.8 ms",
+    "x": 29,
+    "y": 776,
+    "width": 34,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2",
+    "x": 29,
+    "y": 798,
+    "width": 8,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 52,
+    "y": 798,
+    "width": 36,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.21:/tank/media",
+    "x": 96,
+    "y": 798,
+    "width": 148,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "standby",
+    "x": 261,
+    "y": 798,
+    "width": 44,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2.4 ms",
+    "x": 322,
+    "y": 798,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Host baldur",
+    "x": 38,
+    "y": 831,
+    "width": 64,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Docker plex",
+    "x": 128,
+    "y": 831,
+    "width": 65,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Docker sonarr",
+    "x": 218,
+    "y": 831,
+    "width": 77,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "Open media on baldur",
+    "x": 29,
+    "y": 861,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "books on baldur",
+    "x": 29,
+    "y": 931,
+    "width": 109,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "/mnt/books · SMB 3.1.1",
+    "x": 29,
+    "y": 952,
+    "width": 120,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "writes denied",
+    "x": 278,
+    "y": 941,
+    "width": 74,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Readable · writes denied: the share owner changed to root on willow",
+    "x": 29,
+    "y": 993,
+    "width": 307,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "1",
+    "x": 29,
+    "y": 1055,
+    "width": 6,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow",
+    "x": 52,
+    "y": 1055,
+    "width": 37,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.20:/books",
+    "x": 97,
+    "y": 1055,
+    "width": 114,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "active",
+    "x": 228,
+    "y": 1055,
+    "width": 33,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2.1 ms",
+    "x": 278,
+    "y": 1055,
+    "width": 34,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Host baldur",
+    "x": 38,
+    "y": 1088,
+    "width": 64,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Docker calibre-web",
+    "x": 128,
+    "y": 1088,
+    "width": 107,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "40m ago: Writes denied on books",
+    "x": 29,
+    "y": 1130,
+    "width": 180,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "Open books on baldur",
+    "x": 29,
+    "y": 1169,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "backups on thor",
+    "x": 29,
+    "y": 1240,
+    "width": 110,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "/mnt/backups · NFS 4.2",
+    "x": 29,
+    "y": 1260,
+    "width": 125,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "mounted",
+    "x": 304,
+    "y": 1249,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "On maple (rank 1)",
+    "x": 29,
+    "y": 1301,
+    "width": 101,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "1",
+    "x": 29,
+    "y": 1345,
+    "width": 6,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 52,
+    "y": 1345,
+    "width": 36,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.21:/tank/backups",
+    "x": 96,
+    "y": 1345,
+    "width": 161,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "active",
+    "x": 275,
+    "y": 1345,
+    "width": 33,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2 ms",
+    "x": 324,
+    "y": 1345,
+    "width": 26,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Host thor",
+    "x": 38,
+    "y": 1378,
+    "width": 51,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "Open backups on thor",
+    "x": 29,
+    "y": 1408,
+    "width": 332,
+    "height": 18
+  }
+]

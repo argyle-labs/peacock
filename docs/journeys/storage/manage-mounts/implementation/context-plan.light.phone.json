@@ -1,0 +1,770 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "link",
+    "text": "Overview",
+    "x": 12,
+    "y": -495,
+    "width": 77,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Disks",
+    "x": 89,
+    "y": -495,
+    "width": 55,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Mounts",
+    "x": 144,
+    "y": -495,
+    "width": 69,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Replication",
+    "x": 213,
+    "y": -495,
+    "width": 87,
+    "height": 28
+  },
+  {
+    "role": "heading",
+    "text": "media on frigg",
+    "x": 12,
+    "y": -451,
+    "width": 366,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "/mnt/media · share media · NFS 4.2",
+    "x": 12,
+    "y": -415,
+    "width": 200,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 21,
+    "y": -386,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "On maple (rank 2) since 3 hours ago · failback to willow waits for idle",
+    "x": 12,
+    "y": -360,
+    "width": 349,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "mounted",
+    "x": 21,
+    "y": -309,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Sources",
+    "x": 29,
+    "y": -257,
+    "width": 55,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Save order",
+    "x": 285,
+    "y": -258,
+    "width": 76,
+    "height": 23
+  },
+  {
+    "role": "text",
+    "text": "Drag to rank. orca mounts the first live source and fails over down the list. The order applies to all 2 mounts of share media.",
+    "x": 29,
+    "y": -211,
+    "width": 320,
+    "height": 47
+  },
+  {
+    "role": "text",
+    "text": "1",
+    "x": 67,
+    "y": -93,
+    "width": 7,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 89,
+    "y": -127,
+    "width": 41,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "active",
+    "x": 147,
+    "y": -126,
+    "width": 33,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2.4 ms",
+    "x": 197,
+    "y": -126,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.21:/tank/media",
+    "x": 89,
+    "y": -102,
+    "width": 171,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Syncthing with willow",
+    "x": 89,
+    "y": -80,
+    "width": 115,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Test maple",
+    "x": 89,
+    "y": -60,
+    "width": 40,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Move maple up",
+    "x": 288,
+    "y": -99,
+    "width": 28,
+    "height": 28
+  },
+  {
+    "role": "button",
+    "text": "Move maple down",
+    "x": 320,
+    "y": -99,
+    "width": 28,
+    "height": 28
+  },
+  {
+    "role": "text",
+    "text": "2",
+    "x": 66,
+    "y": 50,
+    "width": 9,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "willow",
+    "x": 89,
+    "y": -13,
+    "width": 42,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "standby",
+    "x": 148,
+    "y": -12,
+    "width": 44,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "1.8 ms",
+    "x": 209,
+    "y": -12,
+    "width": 34,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "192.0.2.20:/mnt/user/media",
+    "x": 89,
+    "y": 12,
+    "width": 186,
+    "height": 34
+  },
+  {
+    "role": "text",
+    "text": "Syncthing with maple",
+    "x": 89,
+    "y": 54,
+    "width": 115,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Test willow",
+    "x": 89,
+    "y": 74,
+    "width": 40,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Use willow now",
+    "x": 137,
+    "y": 74,
+    "width": 63,
+    "height": 19
+  },
+  {
+    "role": "status",
+    "text": "willow answers in 1.8 ms · read and write work",
+    "x": 89,
+    "y": 97,
+    "width": 191,
+    "height": 34
+  },
+  {
+    "role": "button",
+    "text": "Move willow up",
+    "x": 288,
+    "y": 44,
+    "width": 28,
+    "height": 28
+  },
+  {
+    "role": "button",
+    "text": "Move willow down",
+    "x": 320,
+    "y": 44,
+    "width": 28,
+    "height": 28
+  },
+  {
+    "role": "text",
+    "text": "Advanced",
+    "x": 42,
+    "y": 153,
+    "width": 57,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Options",
+    "x": 29,
+    "y": 179,
+    "width": 45,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "hard,timeo=600,retrans=2",
+    "x": 105,
+    "y": 181,
+    "width": 161,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Credential",
+    "x": 29,
+    "y": 202,
+    "width": 59,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Anonymous (NFS host access)",
+    "x": 105,
+    "y": 202,
+    "width": 175,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Failover",
+    "x": 29,
+    "y": 224,
+    "width": 44,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "On, down the ranked sources",
+    "x": 105,
+    "y": 224,
+    "width": 168,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Fail back",
+    "x": 29,
+    "y": 247,
+    "width": 50,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "To the first source once it is live",
+    "x": 105,
+    "y": 247,
+    "width": 182,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Aggression",
+    "x": 29,
+    "y": 269,
+    "width": 64,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Safe: waits for idle before a remount",
+    "x": 105,
+    "y": 269,
+    "width": 207,
+    "height": 15
+  },
+  {
+    "role": "heading",
+    "text": "Used by",
+    "x": 29,
+    "y": 220,
+    "width": 55,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "Host",
+    "x": 38,
+    "y": 281,
+    "width": 26,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "frigg",
+    "x": 85,
+    "y": 263,
+    "width": 32,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "mnt-media.mount · 192.0.2.21:/tank/media → /mnt/media",
+    "x": 85,
+    "y": 284,
+    "width": 217,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "live",
+    "x": 333,
+    "y": 281,
+    "width": 19,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "LXC",
+    "x": 38,
+    "y": 353,
+    "width": 22,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "jellyfin",
+    "x": 81,
+    "y": 343,
+    "width": 45,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "mp0 /mnt/media → /media",
+    "x": 81,
+    "y": 364,
+    "width": 143,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "live",
+    "x": 333,
+    "y": 353,
+    "width": 19,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Use in another context",
+    "x": 29,
+    "y": 407,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Host",
+    "x": 42,
+    "y": 443,
+    "width": 25,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "LXC",
+    "x": 92,
+    "y": 443,
+    "width": 22,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Docker",
+    "x": 139,
+    "y": 443,
+    "width": 38,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "VM",
+    "x": 202,
+    "y": 443,
+    "width": 18,
+    "height": 13
+  },
+  {
+    "role": "combobox",
+    "text": "LXC audiobookshelf",
+    "x": 29,
+    "y": 500,
+    "width": 126,
+    "height": 35
+  },
+  {
+    "role": "textbox",
+    "text": "Path inside",
+    "x": 167,
+    "y": 498,
+    "width": 184,
+    "height": 36
+  },
+  {
+    "role": "button",
+    "text": "Preview",
+    "x": 29,
+    "y": 547,
+    "width": 71,
+    "height": 33
+  },
+  {
+    "role": "heading",
+    "text": "Timeline",
+    "x": 29,
+    "y": 630,
+    "width": 57,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "just now",
+    "x": 43,
+    "y": 666,
+    "width": 45,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "ranked",
+    "x": 132,
+    "y": 666,
+    "width": 37,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Ranked maple, willow",
+    "x": 186,
+    "y": 665,
+    "width": 126,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "operator ranked the sources of share media",
+    "x": 123,
+    "y": 689,
+    "width": 234,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "2h ago",
+    "x": 43,
+    "y": 720,
+    "width": 37,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "failback waiting",
+    "x": 132,
+    "y": 720,
+    "width": 85,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Failback to willow waits for idle",
+    "x": 123,
+    "y": 746,
+    "width": 181,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow answers again; jellyfin holds 3 open files and the policy is safe",
+    "x": 123,
+    "y": 769,
+    "width": 226,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "3h ago",
+    "x": 43,
+    "y": 817,
+    "width": 37,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "failover",
+    "x": 132,
+    "y": 817,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Failed over from willow to maple",
+    "x": 123,
+    "y": 843,
+    "width": 188,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow stopped answering NFS for 2 checks while it rebooted for an update",
+    "x": 123,
+    "y": 866,
+    "width": 232,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "72h ago",
+    "x": 43,
+    "y": 913,
+    "width": 43,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "ranked",
+    "x": 132,
+    "y": 913,
+    "width": 37,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Ranked willow first",
+    "x": 186,
+    "y": 913,
+    "width": 110,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "operator ranked willow 1 and maple 2 for share media",
+    "x": 123,
+    "y": 936,
+    "width": 217,
+    "height": 30
+  },
+  {
+    "role": "heading",
+    "text": "Use media in LXC audiobookshelf",
+    "x": 41,
+    "y": 288,
+    "width": 264,
+    "height": 25
+  },
+  {
+    "role": "button",
+    "text": "Close",
+    "x": 331,
+    "y": 288,
+    "width": 19,
+    "height": 24
+  },
+  {
+    "role": "text",
+    "text": "low risk",
+    "x": 50,
+    "y": 332,
+    "width": 42,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Needs operator",
+    "x": 108,
+    "y": 332,
+    "width": 83,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Plan",
+    "x": 41,
+    "y": 362,
+    "width": 309,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "add",
+    "x": 63,
+    "y": 404,
+    "width": 21,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "audiobookshelf",
+    "x": 100,
+    "y": 404,
+    "width": 92,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "proxmox",
+    "x": 200,
+    "y": 404,
+    "width": 46,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Add mount point /mnt/media → /media to LXC audiobookshelf",
+    "x": 54,
+    "y": 427,
+    "width": 261,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "—",
+    "x": 54,
+    "y": 468,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "mp1 /mnt/media → /media",
+    "x": 87,
+    "y": 468,
+    "width": 155,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Rollback: Remove the mount from audiobookshelf",
+    "x": 41,
+    "y": 507,
+    "width": 284,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Cancel",
+    "x": 204,
+    "y": 536,
+    "width": 65,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Confirm",
+    "x": 278,
+    "y": 536,
+    "width": 72,
+    "height": 33
+  }
+]

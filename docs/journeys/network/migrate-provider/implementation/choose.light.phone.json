@@ -1,0 +1,170 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "link",
+    "text": "Routes",
+    "x": 12,
+    "y": 103,
+    "width": 64,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Interfaces",
+    "x": 76,
+    "y": 103,
+    "width": 82,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Router",
+    "x": 157,
+    "y": 103,
+    "width": 62,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "DNS",
+    "x": 219,
+    "y": 103,
+    "width": 50,
+    "height": 28
+  },
+  {
+    "role": "link",
+    "text": "Migrate",
+    "x": 269,
+    "y": 103,
+    "width": 70,
+    "height": 28
+  },
+  {
+    "role": "heading",
+    "text": "Migrate a provider",
+    "x": 12,
+    "y": 147,
+    "width": 366,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 21,
+    "y": 189,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Move items between providers of the same kind, with a staged cut-over and rollback",
+    "x": 12,
+    "y": 216,
+    "width": 357,
+    "height": 33
+  },
+  {
+    "role": "heading",
+    "text": "Choose what to move",
+    "x": 29,
+    "y": 285,
+    "width": 146,
+    "height": 21
+  },
+  {
+    "role": "textbox",
+    "text": "Router and firewall",
+    "x": 34,
+    "y": 331,
+    "width": 13,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "OPNsense (opnsense) → OpenWrt (openwrt-lab)",
+    "x": 29,
+    "y": 356,
+    "width": 279,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "DHCP reservations, Port forwards, Firewall rules, VLANs, Static routes",
+    "x": 29,
+    "y": 382,
+    "width": 303,
+    "height": 30
+  },
+  {
+    "role": "textbox",
+    "text": "Internal DNS",
+    "x": 34,
+    "y": 445,
+    "width": 13,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "AdGuard Home (adguard) → Unbound on OPNsense (unbound)",
+    "x": 29,
+    "y": 470,
+    "width": 298,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "DNS rewrites, Blocklists",
+    "x": 29,
+    "y": 515,
+    "width": 128,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Export and compare",
+    "x": 29,
+    "y": 550,
+    "width": 142,
+    "height": 33
+  }
+]
