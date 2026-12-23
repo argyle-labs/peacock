@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
+  import { resolve } from '$app/paths';
   import {
     SectionHead,
     DataTable,
@@ -420,6 +421,16 @@
   {/if}
 {/snippet}
 
+{#snippet controlCell(r: UnifiedRow)}
+  {#if r.kind === 'member'}
+    <a
+      class="control-link"
+      href={resolve('/control/[kind]/[id]', { kind: 'system', id: memberId(r.m) })}
+      aria-label={`Control ${hostnameOf(r)}`}>Control</a
+    >
+  {/if}
+{/snippet}
+
 {#snippet healthCell(r: UnifiedRow)}
   {@const h = rowHealth(r)}
   <span class="health" title={h.title}>
@@ -459,6 +470,7 @@
         { key: 'daemon', label: 'Daemon', width: '110px', cell: daemonCell },
         { key: 'uptime', label: 'Daemon uptime', width: '120px', cell: uptimeCell },
         { key: 'health', label: 'Health', width: '110px', cell: healthCell },
+        { key: 'control', label: 'Control', width: '90px', cell: controlCell },
       ] satisfies Column<UnifiedRow>[])}
       rows={unifiedRows}
       rowKey={(r: UnifiedRow) => r.key}
@@ -715,6 +727,10 @@
   }
   .route-note {
     margin: 0;
+  }
+  .control-link {
+    color: var(--color-accent);
+    font-size: var(--text-sm);
   }
   .health {
     display: inline-flex;

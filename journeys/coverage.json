@@ -72,6 +72,32 @@
       "screen": "SignUpScreen"
     }
   },
+  "control/control-everything": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-control-everything.spec.ts",
+      "screen": "ControlScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "control-everything.yaml",
+      "screen": "ControlScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/83"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "control-everything.yaml",
+      "screen": "ControlScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/83"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "ControlScreen"
+    }
+  },
   "fleet/manage-ups-power": {
     "status": "in-progress",
     "web": {

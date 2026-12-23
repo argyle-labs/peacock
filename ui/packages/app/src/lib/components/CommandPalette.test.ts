@@ -27,7 +27,7 @@ describe('CommandPalette over an open Drawer', () => {
     await tick();
     await tick();
 
-    const input = screen.getByPlaceholderText('Search pages…');
+    const input = screen.getByPlaceholderText('Search pages and verbs…');
     input.focus();
     await fireEvent.keyDown(window, { key: 'Tab' });
     expect(document.activeElement).toBe(input);

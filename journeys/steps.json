@@ -78,6 +78,41 @@
       }
     }
   },
+  "control/control-everything": {
+    "flow": "control-everything",
+    "steps": [
+      "catalog",
+      "catalog-viewer",
+      "palette",
+      "system-verbs",
+      "verb-form",
+      "plan",
+      "applied"
+    ],
+    "content": {
+      "catalog": {
+        "must": ["Control", "Search verbs", "system.power.wake"]
+      },
+      "catalog-viewer": {
+        "must": ["Control", "Search verbs", "system.list"]
+      },
+      "palette": {
+        "must": ["system.power.wake"]
+      },
+      "system-verbs": {
+        "must": ["Everything you can do here", "System · thor", "system.power.wake"]
+      },
+      "verb-form": {
+        "must": ["system.power.wake", "Preview"]
+      },
+      "plan": {
+        "must": ["Plan", "Wake thor with a Wake-on-LAN packet", "wake", "thor", "Cancel", "Confirm"]
+      },
+      "applied": {
+        "must": ["Applied system.power.wake", "Done"]
+      }
+    }
+  },
   "fleet/manage-ups-power": {
     "flow": "manage-ups-power",
     "steps": [

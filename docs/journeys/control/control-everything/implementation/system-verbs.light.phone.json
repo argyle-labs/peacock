@@ -1,0 +1,914 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "heading",
+    "text": "Everything you can do here",
+    "x": 20,
+    "y": 111,
+    "width": 350,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "System · thor",
+    "x": 20,
+    "y": 147,
+    "width": 76,
+    "height": 15
+  },
+  {
+    "role": "textbox",
+    "text": "Search verbs",
+    "x": 20,
+    "y": 203,
+    "width": 350,
+    "height": 39
+  },
+  {
+    "role": "status",
+    "text": "41 verbs",
+    "x": 20,
+    "y": 258,
+    "width": 350,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "System",
+    "x": 20,
+    "y": 293,
+    "width": 46,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "system.build",
+    "x": 33,
+    "y": 330,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 332,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Build a distributable package (deb/rpm/apk/PKGBUILD/pkg/homebrew) from the current orca binary.",
+    "x": 33,
+    "y": 355,
+    "width": 309,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.certs.list",
+    "x": 33,
+    "y": 430,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Mesh cert inventory + trust/secrets status for the host this runs on.",
+    "x": 33,
+    "y": 454,
+    "width": 312,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.cron.diff",
+    "x": 33,
+    "y": 512,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Preview a crontab edit: the before/after text and diff, plus the `expectedCurrent` hash to hand to `system.cron.update`.",
+    "x": 33,
+    "y": 536,
+    "width": 306,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.cron.list",
+    "x": 33,
+    "y": 611,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read a user's crontab on this host.",
+    "x": 33,
+    "y": 635,
+    "width": 186,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.cron.update",
+    "x": 33,
+    "y": 678,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 679,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Edit a user's crontab: enable, disable, add or remove a job.",
+    "x": 33,
+    "y": 702,
+    "width": 314,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.detail",
+    "x": 33,
+    "y": 744,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Snapshot of orca's installation and state.",
+    "x": 33,
+    "y": 768,
+    "width": 218,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.disk_usage",
+    "x": 33,
+    "y": 811,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 174,
+    "y": 812,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Report the largest entries under a path, sorted by size.",
+    "x": 33,
+    "y": 835,
+    "width": 292,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.health",
+    "x": 33,
+    "y": 877,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Host liveness/reachability probe.",
+    "x": 33,
+    "y": 900,
+    "width": 175,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.history",
+    "x": 33,
+    "y": 942,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read a cursor-paginated window of the host's `system` metric history.",
+    "x": 33,
+    "y": 966,
+    "width": 299,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.info.claims.list",
+    "x": 33,
+    "y": 1024,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Cursor-paginated list of the topology claims this host reports — the one list on the fat host snapshot that grows with hosted VMs/containers.",
+    "x": 33,
+    "y": 1048,
+    "width": 307,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.info.detail",
+    "x": 33,
+    "y": 1123,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Fat host snapshot for one host: OS, hardware, per-process CPU, network interfaces, GPUs, filesystem capacity, and the metrics history ring.",
+    "x": 33,
+    "y": 1147,
+    "width": 322,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.install",
+    "x": 33,
+    "y": 1223,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 1225,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Create/install orca on this host (`action=install`).",
+    "x": 33,
+    "y": 1248,
+    "width": 261,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.join",
+    "x": 33,
+    "y": 1291,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 130,
+    "y": 1293,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Establish mesh membership.",
+    "x": 33,
+    "y": 1316,
+    "width": 153,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.journal.read",
+    "x": 33,
+    "y": 1358,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read this host's systemd journal (or a peer's via `--peer`), filtered by unit, time window, priority, and a message pattern.",
+    "x": 33,
+    "y": 1381,
+    "width": 314,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.list",
+    "x": 33,
+    "y": 1457,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Unified systems roster: joined members + in-flight handshakes + mDNS-discovered candidates, each row tagged by `state`.",
+    "x": 33,
+    "y": 1480,
+    "width": 292,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.logs",
+    "x": 33,
+    "y": 1555,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read the orca daemon log tail on this system, filtered by level and substring and paginated by cursor.",
+    "x": 33,
+    "y": 1579,
+    "width": 300,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.mesh.delete",
+    "x": 33,
+    "y": 1639,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 1640,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove mesh membership.",
+    "x": 33,
+    "y": 1663,
+    "width": 147,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.mesh.tier.update",
+    "x": 33,
+    "y": 1707,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 218,
+    "y": 1708,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] [MUTATES STATE] Change the member tier on this host.",
+    "x": 33,
+    "y": 1731,
+    "width": 317,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.mesh.update",
+    "x": 33,
+    "y": 1791,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 1793,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Mutate mesh membership state on this host (or a `--peer` target).",
+    "x": 33,
+    "y": 1816,
+    "width": 312,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.power.arm",
+    "x": 33,
+    "y": 1876,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 1877,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Arm wake-on-LAN for magic packets only on this system's wired interfaces, so no other traffic can wake it, and persist the mode through NetworkManager when it manages the link or a systemd `.link` file when it does not.",
+    "x": 33,
+    "y": 1900,
+    "width": 318,
+    "height": 64
+  },
+  {
+    "role": "link",
+    "text": "system.power.config.upsert",
+    "x": 33,
+    "y": 1994,
+    "width": 190,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 240,
+    "y": 1996,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Replace the power policy at one scope.",
+    "x": 33,
+    "y": 2019,
+    "width": 210,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.power.forget_asleep",
+    "x": 33,
+    "y": 2062,
+    "width": 190,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 240,
+    "y": 2064,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Stop treating a system as asleep on this member, so it is contacted again.",
+    "x": 33,
+    "y": 2086,
+    "width": 301,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.power.inspect",
+    "x": 33,
+    "y": 2145,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Why this host (or a peer via `--peer`) will or will not sleep: kernel sleep modes, ACPI and per-device wake sources, wired NIC Wake-on, logind inhibitors and idle settings, and recent suspend/resume events.",
+    "x": 33,
+    "y": 2169,
+    "width": 313,
+    "height": 64
+  },
+  {
+    "role": "link",
+    "text": "system.power.sleep",
+    "x": 33,
+    "y": 2262,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 2264,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Tell every member this system is going to sleep, then suspend it.",
+    "x": 33,
+    "y": 2287,
+    "width": 283,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.power.status",
+    "x": 33,
+    "y": 2346,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "This system's wake-on-LAN modes and the members it sees asleep.",
+    "x": 33,
+    "y": 2369,
+    "width": 324,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.power.wake",
+    "x": 33,
+    "y": 2429,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 174,
+    "y": 2431,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Wake a sleeping system with a magic packet broadcast on this member's LAN, to the MACs that system recorded as armed when it last went to sleep.",
+    "x": 33,
+    "y": 2454,
+    "width": 311,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.profile",
+    "x": 33,
+    "y": 2530,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 2532,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Toggle heap profiling for a plugin.",
+    "x": 33,
+    "y": 2555,
+    "width": 180,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.refusal_detail",
+    "x": 33,
+    "y": 2598,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 204,
+    "y": 2600,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Read or set whether refusals on this host include their reason.",
+    "x": 33,
+    "y": 2623,
+    "width": 289,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.remediation.get",
+    "x": 33,
+    "y": 2682,
+    "width": 161,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Report this host's self-heal remediation policy.",
+    "x": 33,
+    "y": 2705,
+    "width": 249,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.remediation.set",
+    "x": 33,
+    "y": 2748,
+    "width": 161,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 211,
+    "y": 2750,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Set this host's self-heal remediation policy.",
+    "x": 33,
+    "y": 2773,
+    "width": 231,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.serve_release",
+    "x": 33,
+    "y": 2814,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Serve a release asset from GitHub on behalf of a peer that lacks the `github_token` secret.",
+    "x": 33,
+    "y": 2838,
+    "width": 311,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.service.restart",
+    "x": 33,
+    "y": 2898,
+    "width": 161,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 211,
+    "y": 2899,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Restart a service this host's init system manages.",
+    "x": 33,
+    "y": 2922,
+    "width": 264,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.telemetry.list",
+    "x": 33,
+    "y": 2964,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Per-host snapshot timeseries, newest-first.",
+    "x": 33,
+    "y": 2988,
+    "width": 231,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.topology",
+    "x": 33,
+    "y": 3029,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "READ-ONLY.",
+    "x": 33,
+    "y": 3053,
+    "width": 68,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.uninstall",
+    "x": 33,
+    "y": 3096,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 3098,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Delete orca state on this host.",
+    "x": 33,
+    "y": 3120,
+    "width": 161,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.update",
+    "x": 33,
+    "y": 3164,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 3165,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "The single system-update tool.",
+    "x": 33,
+    "y": 3188,
+    "width": 166,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.update.status",
+    "x": 33,
+    "y": 3230,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Report the outcome of the most recent fleet roll on this host.",
+    "x": 33,
+    "y": 3253,
+    "width": 295,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Storage",
+    "x": 20,
+    "y": 3312,
+    "width": 53,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.create",
+    "x": 33,
+    "y": 3349,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 3351,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Author a new mount placement.",
+    "x": 33,
+    "y": 3374,
+    "width": 170,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.detail",
+    "x": 33,
+    "y": 3416,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "A single placement by `id`, or by its per-host `(host, name)` pair.",
+    "x": 33,
+    "y": 3439,
+    "width": 324,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.list",
+    "x": 33,
+    "y": 3498,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Every mount placement, oldest-authored order stable by `(host, name)`, as a plain array of the reference-object view.",
+    "x": 33,
+    "y": 3521,
+    "width": 303,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.update",
+    "x": 33,
+    "y": 3598,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 3600,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Edit a mount placement or drive one of the mount imperatives.",
+    "x": 33,
+    "y": 3623,
+    "width": 265,
+    "height": 30
+  }
+]

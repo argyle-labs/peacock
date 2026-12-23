@@ -82,6 +82,12 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | [Work the inbox](notifications/work-the-inbox.md) | operator | pending | pending | pending | pending |
 | [Approve a plan](notifications/approve-a-plan.md) | super-admin | pending | pending | pending | pending |
 
+## Control
+
+| Story | As a… | Web | iOS | Android | macOS |
+| --- | --- | --- | --- | --- | --- |
+| [Control everything](control/control-everything.md) | operator | in progress | pending | pending | pending |
+
 ## Layers
 
 tokens -> primitives (`@peacock/ui-kit`) -> screens (`ui/packages/app/src/lib/screens/<category>/`, pure render from props) -> routes (`ui/packages/app/src/routes`, pass data and callbacks only).

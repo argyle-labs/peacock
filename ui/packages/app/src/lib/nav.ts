@@ -9,9 +9,11 @@
 
 import type { RouteId } from '$app/types';
 
+export type PageRoute = Exclude<RouteId, `${string}[${string}`>;
+
 export interface NavItem {
   label: string;
-  href: RouteId;
+  href: PageRoute;
   icon: string;
   enabled?: boolean;
 }
@@ -28,6 +30,10 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Systems', href: '/systems', icon: '🖧', enabled: true },
       { label: 'Actions', href: '/actions', icon: '✋', enabled: true },
     ],
+  },
+  {
+    label: 'Control',
+    items: [{ label: 'Control', href: '/control', icon: '⌘', enabled: true }],
   },
   {
     label: 'Delivery',

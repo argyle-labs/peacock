@@ -1,0 +1,202 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "text",
+    "text": "System · thor",
+    "x": 20,
+    "y": 112,
+    "width": 96,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "system.power.wake",
+    "x": 20,
+    "y": 136,
+    "width": 350,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 29,
+    "y": 178,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "needs admin",
+    "x": 103,
+    "y": 178,
+    "width": 70,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Wake a sleeping system with a magic packet broadcast on this member's LAN, to the MACs that system recorded as armed when it last went to sleep. Run it on a member on the same LAN; `--peer` picks one.",
+    "x": 20,
+    "y": 205,
+    "width": 343,
+    "height": 70
+  },
+  {
+    "role": "textbox",
+    "text": "Id The system to wake.",
+    "x": 20,
+    "y": 315,
+    "width": 350,
+    "height": 36
+  },
+  {
+    "role": "button",
+    "text": "Preview",
+    "x": 20,
+    "y": 384,
+    "width": 71,
+    "height": 33
+  },
+  {
+    "role": "heading",
+    "text": "system.power.wake",
+    "x": 41,
+    "y": 271,
+    "width": 155,
+    "height": 25
+  },
+  {
+    "role": "button",
+    "text": "Close",
+    "x": 331,
+    "y": 271,
+    "width": 19,
+    "height": 24
+  },
+  {
+    "role": "text",
+    "text": "Needs admin",
+    "x": 41,
+    "y": 313,
+    "width": 70,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Plan",
+    "x": 41,
+    "y": 341,
+    "width": 309,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Wake thor with a Wake-on-LAN packet",
+    "x": 41,
+    "y": 372,
+    "width": 222,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "wake",
+    "x": 63,
+    "y": 413,
+    "width": 28,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "thor",
+    "x": 108,
+    "y": 413,
+    "width": 25,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "magic packet to 3c:7c:3f:00:00:02",
+    "x": 54,
+    "y": 436,
+    "width": 198,
+    "height": 15
+  },
+  {
+    "role": "heading",
+    "text": "Inputs",
+    "x": 41,
+    "y": 475,
+    "width": 309,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Id",
+    "x": 41,
+    "y": 506,
+    "width": 11,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "0193a6f0-0000-7000-8000-000000000002",
+    "x": 143,
+    "y": 507,
+    "width": 175,
+    "height": 32
+  },
+  {
+    "role": "button",
+    "text": "Cancel",
+    "x": 204,
+    "y": 553,
+    "width": 65,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Confirm",
+    "x": 278,
+    "y": 553,
+    "width": 72,
+    "height": 33
+  }
+]

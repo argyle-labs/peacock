@@ -183,7 +183,7 @@ jobs:
       - name: Design, journey and story checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: ui
-        run: npm run lint:design && npm run journeys:coverage && npm run lint:stories && npm run lint:scope
+        run: npm run lint:design && npm run journeys:coverage && npm run coverage:operations && npm run lint:stories && npm run lint:scope
       - name: Story tools
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: ui

@@ -1,0 +1,16 @@
+{
+  "dedicated": [
+    "actionComplete",
+    "actionDismiss",
+    "actionList",
+    "authChangePassword",
+    "authMe",
+    "authSignin",
+    "authSignout",
+    "authSignup",
+    "authSignupStatus",
+    "systemHealth",
+    "systemInfoDetail",
+    "systemList"
+  ]
+}

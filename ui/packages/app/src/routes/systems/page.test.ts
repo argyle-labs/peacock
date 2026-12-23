@@ -178,7 +178,7 @@ function rowNamed(
 }
 
 function healthCell(tr: HTMLTableRowElement): HTMLElement {
-  const cell = Array.from(tr.querySelectorAll('td')).at(-1)?.querySelector<HTMLElement>('.health');
+  const cell = tr.querySelector<HTMLElement>('td .health');
   if (!cell) throw new Error('row has no health cell');
   return cell;
 }

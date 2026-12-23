@@ -17,7 +17,8 @@ const server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }
   let raw = '';
   req.on('data', chunk => (raw += chunk));
   req.on('end', () => {
-    const path = new URL(req.url, 'https://localhost').pathname;
+    const url = new URL(req.url, 'https://localhost');
+    const path = url.pathname;
     const body = raw ? JSON.parse(raw) : undefined;
     if (path === '/__journeys/session') {
       session.user = body?.signedIn ? operator : null;
@@ -29,7 +30,7 @@ const server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }
       send(res, 404, { error: `no journey mock for ${path}` });
       return;
     }
-    const { status = 200, json } = handler(body);
+    const { status = 200, json } = handler(body, url.searchParams);
     send(res, status, json);
   });
 });

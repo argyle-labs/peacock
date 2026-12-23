@@ -45,6 +45,7 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | `UserPhone.dc.html`, `UserPhoneDark.dc.html` | Standard user phone | none |
 | `Journeys.dc.html`, `JourneysDark.dc.html` | Journeys · step by step | none |
 | `SignIn.dc.html`, `SignInDark.dc.html` | Sign in, sign up and CLI sign-in hand-off, desktop and phone | [accounts/hand-off-a-cli-sign-in](../stories/accounts/hand-off-a-cli-sign-in.md), [accounts/sign-in](../stories/accounts/sign-in.md), [accounts/sign-up](../stories/accounts/sign-up.md) |
+| `Control.dc.html`, `ControlDark.dc.html` | Control: every verb, ⌘K and Everything you can do here | [control/control-everything](../stories/control/control-everything.md) |
 
 ### Canvas
 

@@ -1,0 +1,1174 @@
+{
+  "spec": "0.2.9-rc.11",
+  "operations": 228,
+  "reachable": 228,
+  "dedicated": 12,
+  "dedicatedPercent": 5.3,
+  "unreachable": [],
+  "map": {
+    "accountCreate": {
+      "verb": "account.create",
+      "universal": "/control/account.create",
+      "dedicated": []
+    },
+    "accountDelete": {
+      "verb": "account.delete",
+      "universal": "/control/account.delete",
+      "dedicated": []
+    },
+    "accountDetail": {
+      "verb": "account.detail",
+      "universal": "/control/account.detail",
+      "dedicated": []
+    },
+    "accountHolderCreate": {
+      "verb": "account.holder.create",
+      "universal": "/control/account.holder.create",
+      "dedicated": []
+    },
+    "accountHolderDelete": {
+      "verb": "account.holder.delete",
+      "universal": "/control/account.holder.delete",
+      "dedicated": []
+    },
+    "accountHolderList": {
+      "verb": "account.holder.list",
+      "universal": "/control/account.holder.list",
+      "dedicated": []
+    },
+    "accountList": {
+      "verb": "account.list",
+      "universal": "/control/account.list",
+      "dedicated": []
+    },
+    "accountRecover": {
+      "verb": "account.recover",
+      "universal": "/control/account.recover",
+      "dedicated": []
+    },
+    "accountRotate": {
+      "verb": "account.rotate",
+      "universal": "/control/account.rotate",
+      "dedicated": []
+    },
+    "accountRotationList": {
+      "verb": "account.rotation.list",
+      "universal": "/control/account.rotation.list",
+      "dedicated": []
+    },
+    "accountUpdate": {
+      "verb": "account.update",
+      "universal": "/control/account.update",
+      "dedicated": []
+    },
+    "accountVerify": {
+      "verb": "account.verify",
+      "universal": "/control/account.verify",
+      "dedicated": []
+    },
+    "actionComplete": {
+      "verb": "action.complete",
+      "universal": "/control/action.complete",
+      "dedicated": [
+        "routes/actions/+page.svelte"
+      ]
+    },
+    "actionDismiss": {
+      "verb": "action.dismiss",
+      "universal": "/control/action.dismiss",
+      "dedicated": [
+        "routes/actions/+page.svelte"
+      ]
+    },
+    "actionList": {
+      "verb": "action.list",
+      "universal": "/control/action.list",
+      "dedicated": [
+        "routes/actions/+page.svelte"
+      ]
+    },
+    "agentDetail": {
+      "verb": "agent.detail",
+      "universal": "/control/agent.detail",
+      "dedicated": []
+    },
+    "agentHookApprove": {
+      "verb": "agent_hook.approve",
+      "universal": "/control/agent_hook.approve",
+      "dedicated": []
+    },
+    "agentHookList": {
+      "verb": "agent_hook.list",
+      "universal": "/control/agent_hook.list",
+      "dedicated": []
+    },
+    "agentList": {
+      "verb": "agent.list",
+      "universal": "/control/agent.list",
+      "dedicated": []
+    },
+    "authChangePassword": {
+      "verb": "authChangePassword",
+      "universal": "/control/authChangePassword",
+      "dedicated": [
+        "lib/stores/session.svelte.ts"
+      ]
+    },
+    "authInviteCreate": {
+      "verb": "auth.invite.create",
+      "universal": "/control/auth.invite.create",
+      "dedicated": []
+    },
+    "authInviteDelete": {
+      "verb": "auth.invite.delete",
+      "universal": "/control/auth.invite.delete",
+      "dedicated": []
+    },
+    "authInviteList": {
+      "verb": "auth.invite.list",
+      "universal": "/control/auth.invite.list",
+      "dedicated": []
+    },
+    "authInviteStatus": {
+      "verb": "authInviteStatus",
+      "universal": "/control/authInviteStatus",
+      "dedicated": []
+    },
+    "authLogin": {
+      "verb": "auth.login",
+      "universal": "/control/auth.login",
+      "dedicated": []
+    },
+    "authLogout": {
+      "verb": "auth.logout",
+      "universal": "/control/auth.logout",
+      "dedicated": []
+    },
+    "authMe": {
+      "verb": "authMe",
+      "universal": "/control/authMe",
+      "dedicated": [
+        "lib/stores/session.svelte.ts"
+      ]
+    },
+    "authSessionCreate": {
+      "verb": "auth.session.create",
+      "universal": "/control/auth.session.create",
+      "dedicated": []
+    },
+    "authSessionDelete": {
+      "verb": "auth.session.delete",
+      "universal": "/control/auth.session.delete",
+      "dedicated": []
+    },
+    "authSessionDetail": {
+      "verb": "auth.session.detail",
+      "universal": "/control/auth.session.detail",
+      "dedicated": []
+    },
+    "authSignin": {
+      "verb": "authSignin",
+      "universal": "/control/authSignin",
+      "dedicated": [
+        "lib/stores/session.svelte.ts"
+      ]
+    },
+    "authSignout": {
+      "verb": "authSignout",
+      "universal": "/control/authSignout",
+      "dedicated": [
+        "lib/stores/session.svelte.ts"
+      ]
+    },
+    "authSignup": {
+      "verb": "authSignup",
+      "universal": "/control/authSignup",
+      "dedicated": [
+        "lib/stores/session.svelte.ts"
+      ]
+    },
+    "authSignupStatus": {
+      "verb": "authSignupStatus",
+      "universal": "/control/authSignupStatus",
+      "dedicated": [
+        "lib/stores/session.svelte.ts"
+      ]
+    },
+    "authTokenCreate": {
+      "verb": "auth.token.create",
+      "universal": "/control/auth.token.create",
+      "dedicated": []
+    },
+    "authTokenDelete": {
+      "verb": "auth.token.delete",
+      "universal": "/control/auth.token.delete",
+      "dedicated": []
+    },
+    "authTokenList": {
+      "verb": "auth.token.list",
+      "universal": "/control/auth.token.list",
+      "dedicated": []
+    },
+    "authTrustedProxiesDetail": {
+      "verb": "auth.trusted_proxies.detail",
+      "universal": "/control/auth.trusted_proxies.detail",
+      "dedicated": []
+    },
+    "authTrustedProxiesUpdate": {
+      "verb": "auth.trusted_proxies.update",
+      "universal": "/control/auth.trusted_proxies.update",
+      "dedicated": []
+    },
+    "backupCheck": {
+      "verb": "backup.check",
+      "universal": "/control/backup.check",
+      "dedicated": []
+    },
+    "backupDetail": {
+      "verb": "backup.detail",
+      "universal": "/control/backup.detail",
+      "dedicated": []
+    },
+    "backupList": {
+      "verb": "backup.list",
+      "universal": "/control/backup.list",
+      "dedicated": []
+    },
+    "backupRestore": {
+      "verb": "backup.restore",
+      "universal": "/control/backup.restore",
+      "dedicated": []
+    },
+    "backupRun": {
+      "verb": "backup.run",
+      "universal": "/control/backup.run",
+      "dedicated": []
+    },
+    "backupSync": {
+      "verb": "backup.sync",
+      "universal": "/control/backup.sync",
+      "dedicated": []
+    },
+    "configDelete": {
+      "verb": "config.delete",
+      "universal": "/control/config.delete",
+      "dedicated": []
+    },
+    "configDetail": {
+      "verb": "config.detail",
+      "universal": "/control/config.detail",
+      "dedicated": []
+    },
+    "configList": {
+      "verb": "config.list",
+      "universal": "/control/config.list",
+      "dedicated": []
+    },
+    "configSourceApply": {
+      "verb": "config.source.apply",
+      "universal": "/control/config.source.apply",
+      "dedicated": []
+    },
+    "configSourceDiff": {
+      "verb": "config.source.diff",
+      "universal": "/control/config.source.diff",
+      "dedicated": []
+    },
+    "configSourcePull": {
+      "verb": "config.source.pull",
+      "universal": "/control/config.source.pull",
+      "dedicated": []
+    },
+    "configSourcePush": {
+      "verb": "config.source.push",
+      "universal": "/control/config.source.push",
+      "dedicated": []
+    },
+    "configSourceStatus": {
+      "verb": "config.source.status",
+      "universal": "/control/config.source.status",
+      "dedicated": []
+    },
+    "configSourceSync": {
+      "verb": "config.source.sync",
+      "universal": "/control/config.source.sync",
+      "dedicated": []
+    },
+    "configUpsert": {
+      "verb": "config.upsert",
+      "universal": "/control/config.upsert",
+      "dedicated": []
+    },
+    "containerCreate": {
+      "verb": "container.create",
+      "universal": "/control/container.create",
+      "dedicated": []
+    },
+    "containerDetail": {
+      "verb": "container.detail",
+      "universal": "/control/container.detail",
+      "dedicated": []
+    },
+    "containerList": {
+      "verb": "container.list",
+      "universal": "/control/container.list",
+      "dedicated": []
+    },
+    "containerPublishAudit": {
+      "verb": "container.publish.audit",
+      "universal": "/control/container.publish.audit",
+      "dedicated": []
+    },
+    "containerUpdate": {
+      "verb": "container.update",
+      "universal": "/control/container.update",
+      "dedicated": []
+    },
+    "dbDetail": {
+      "verb": "db.detail",
+      "universal": "/control/db.detail",
+      "dedicated": []
+    },
+    "dbUpdate": {
+      "verb": "db.update",
+      "universal": "/control/db.update",
+      "dedicated": []
+    },
+    "deployList": {
+      "verb": "deploy.list",
+      "universal": "/control/deploy.list",
+      "dedicated": []
+    },
+    "filesDelete": {
+      "verb": "files.delete",
+      "universal": "/control/files.delete",
+      "dedicated": []
+    },
+    "filesList": {
+      "verb": "files.list",
+      "universal": "/control/files.list",
+      "dedicated": []
+    },
+    "filesRead": {
+      "verb": "files.read",
+      "universal": "/control/files.read",
+      "dedicated": []
+    },
+    "filesSearch": {
+      "verb": "files.search",
+      "universal": "/control/files.search",
+      "dedicated": []
+    },
+    "filesStat": {
+      "verb": "files.stat",
+      "universal": "/control/files.stat",
+      "dedicated": []
+    },
+    "filesTree": {
+      "verb": "files.tree",
+      "universal": "/control/files.tree",
+      "dedicated": []
+    },
+    "filesUpdate": {
+      "verb": "files.update",
+      "universal": "/control/files.update",
+      "dedicated": []
+    },
+    "guestExec": {
+      "verb": "guest.exec",
+      "universal": "/control/guest.exec",
+      "dedicated": []
+    },
+    "guestReadPackages": {
+      "verb": "guest.read_packages",
+      "universal": "/control/guest.read_packages",
+      "dedicated": []
+    },
+    "guestWriteFile": {
+      "verb": "guest.write_file",
+      "universal": "/control/guest.write_file",
+      "dedicated": []
+    },
+    "identityPrivilegeAudit": {
+      "verb": "identity.privilege.audit",
+      "universal": "/control/identity.privilege.audit",
+      "dedicated": []
+    },
+    "identityPrivilegeRepair": {
+      "verb": "identity.privilege.repair",
+      "universal": "/control/identity.privilege.repair",
+      "dedicated": []
+    },
+    "lxcDevPassthrough": {
+      "verb": "lxc.dev_passthrough",
+      "universal": "/control/lxc.dev_passthrough",
+      "dedicated": []
+    },
+    "mediaDetail": {
+      "verb": "media.detail",
+      "universal": "/control/media.detail",
+      "dedicated": []
+    },
+    "mediaList": {
+      "verb": "media.list",
+      "universal": "/control/media.list",
+      "dedicated": []
+    },
+    "mediaUnitDetail": {
+      "verb": "media.unit.detail",
+      "universal": "/control/media.unit.detail",
+      "dedicated": []
+    },
+    "mediaUnitList": {
+      "verb": "media.unit.list",
+      "universal": "/control/media.unit.list",
+      "dedicated": []
+    },
+    "mediaUnitRescan": {
+      "verb": "media.unit.rescan",
+      "universal": "/control/media.unit.rescan",
+      "dedicated": []
+    },
+    "modelBackendsCheck": {
+      "verb": "model.backends_check",
+      "universal": "/control/model.backends_check",
+      "dedicated": []
+    },
+    "modelCreate": {
+      "verb": "model.create",
+      "universal": "/control/model.create",
+      "dedicated": []
+    },
+    "modelDelete": {
+      "verb": "model.delete",
+      "universal": "/control/model.delete",
+      "dedicated": []
+    },
+    "modelDetail": {
+      "verb": "model.detail",
+      "universal": "/control/model.detail",
+      "dedicated": []
+    },
+    "modelList": {
+      "verb": "model.list",
+      "universal": "/control/model.list",
+      "dedicated": []
+    },
+    "modelUpdate": {
+      "verb": "model.update",
+      "universal": "/control/model.update",
+      "dedicated": []
+    },
+    "namespaceAccessCreate": {
+      "verb": "namespace.access.create",
+      "universal": "/control/namespace.access.create",
+      "dedicated": []
+    },
+    "namespaceAccessDelete": {
+      "verb": "namespace.access.delete",
+      "universal": "/control/namespace.access.delete",
+      "dedicated": []
+    },
+    "namespaceAccessList": {
+      "verb": "namespace.access.list",
+      "universal": "/control/namespace.access.list",
+      "dedicated": []
+    },
+    "namespaceCreate": {
+      "verb": "namespace.create",
+      "universal": "/control/namespace.create",
+      "dedicated": []
+    },
+    "namespaceDelete": {
+      "verb": "namespace.delete",
+      "universal": "/control/namespace.delete",
+      "dedicated": []
+    },
+    "namespaceDetail": {
+      "verb": "namespace.detail",
+      "universal": "/control/namespace.detail",
+      "dedicated": []
+    },
+    "namespaceList": {
+      "verb": "namespace.list",
+      "universal": "/control/namespace.list",
+      "dedicated": []
+    },
+    "namespaceUse": {
+      "verb": "namespace.use",
+      "universal": "/control/namespace.use",
+      "dedicated": []
+    },
+    "notifyCreate": {
+      "verb": "notify.create",
+      "universal": "/control/notify.create",
+      "dedicated": []
+    },
+    "notifyList": {
+      "verb": "notify.list",
+      "universal": "/control/notify.list",
+      "dedicated": []
+    },
+    "notifyUpdate": {
+      "verb": "notify.update",
+      "universal": "/control/notify.update",
+      "dedicated": []
+    },
+    "pkiCreate": {
+      "verb": "pki.create",
+      "universal": "/control/pki.create",
+      "dedicated": []
+    },
+    "pkiList": {
+      "verb": "pki.list",
+      "universal": "/control/pki.list",
+      "dedicated": []
+    },
+    "pluginCreate": {
+      "verb": "plugin.create",
+      "universal": "/control/plugin.create",
+      "dedicated": []
+    },
+    "pluginDataCreate": {
+      "verb": "plugin.data.create",
+      "universal": "/control/plugin.data.create",
+      "dedicated": []
+    },
+    "pluginDataDelete": {
+      "verb": "plugin.data.delete",
+      "universal": "/control/plugin.data.delete",
+      "dedicated": []
+    },
+    "pluginDataDetail": {
+      "verb": "plugin.data.detail",
+      "universal": "/control/plugin.data.detail",
+      "dedicated": []
+    },
+    "pluginDataList": {
+      "verb": "plugin.data.list",
+      "universal": "/control/plugin.data.list",
+      "dedicated": []
+    },
+    "pluginDataUpdate": {
+      "verb": "plugin.data.update",
+      "universal": "/control/plugin.data.update",
+      "dedicated": []
+    },
+    "pluginDelete": {
+      "verb": "plugin.delete",
+      "universal": "/control/plugin.delete",
+      "dedicated": []
+    },
+    "pluginDetail": {
+      "verb": "plugin.detail",
+      "universal": "/control/plugin.detail",
+      "dedicated": []
+    },
+    "pluginFileFetch": {
+      "verb": "plugin.file_fetch",
+      "universal": "/control/plugin.file_fetch",
+      "dedicated": []
+    },
+    "pluginList": {
+      "verb": "plugin.list",
+      "universal": "/control/plugin.list",
+      "dedicated": []
+    },
+    "pluginServeAsset": {
+      "verb": "plugin.serve_asset",
+      "universal": "/control/plugin.serve_asset",
+      "dedicated": []
+    },
+    "pluginUpdate": {
+      "verb": "plugin.update",
+      "universal": "/control/plugin.update",
+      "dedicated": []
+    },
+    "scheduleCreate": {
+      "verb": "schedule.create",
+      "universal": "/control/schedule.create",
+      "dedicated": []
+    },
+    "scheduleDetail": {
+      "verb": "schedule.detail",
+      "universal": "/control/schedule.detail",
+      "dedicated": []
+    },
+    "scheduleList": {
+      "verb": "schedule.list",
+      "universal": "/control/schedule.list",
+      "dedicated": []
+    },
+    "scheduleOwnerList": {
+      "verb": "schedule.owner.list",
+      "universal": "/control/schedule.owner.list",
+      "dedicated": []
+    },
+    "schemaCreate": {
+      "verb": "schema.create",
+      "universal": "/control/schema.create",
+      "dedicated": []
+    },
+    "schemaDelete": {
+      "verb": "schema.delete",
+      "universal": "/control/schema.delete",
+      "dedicated": []
+    },
+    "schemaDetail": {
+      "verb": "schema.detail",
+      "universal": "/control/schema.detail",
+      "dedicated": []
+    },
+    "schemaList": {
+      "verb": "schema.list",
+      "universal": "/control/schema.list",
+      "dedicated": []
+    },
+    "secretsAllowedRefsDetail": {
+      "verb": "secrets.allowed_refs.detail",
+      "universal": "/control/secrets.allowed_refs.detail",
+      "dedicated": []
+    },
+    "secretsAllowedRefsUpdate": {
+      "verb": "secrets.allowed_refs.update",
+      "universal": "/control/secrets.allowed_refs.update",
+      "dedicated": []
+    },
+    "secretsBackendsList": {
+      "verb": "secrets.backends.list",
+      "universal": "/control/secrets.backends.list",
+      "dedicated": []
+    },
+    "secretsDelete": {
+      "verb": "secrets.delete",
+      "universal": "/control/secrets.delete",
+      "dedicated": []
+    },
+    "secretsDetail": {
+      "verb": "secrets.detail",
+      "universal": "/control/secrets.detail",
+      "dedicated": []
+    },
+    "secretsGrantCreate": {
+      "verb": "secrets.grant.create",
+      "universal": "/control/secrets.grant.create",
+      "dedicated": []
+    },
+    "secretsGrantDelete": {
+      "verb": "secrets.grant.delete",
+      "universal": "/control/secrets.grant.delete",
+      "dedicated": []
+    },
+    "secretsGrantList": {
+      "verb": "secrets.grant.list",
+      "universal": "/control/secrets.grant.list",
+      "dedicated": []
+    },
+    "secretsInject": {
+      "verb": "secrets.inject",
+      "universal": "/control/secrets.inject",
+      "dedicated": []
+    },
+    "secretsItem": {
+      "verb": "secrets.item",
+      "universal": "/control/secrets.item",
+      "dedicated": []
+    },
+    "secretsList": {
+      "verb": "secrets.list",
+      "universal": "/control/secrets.list",
+      "dedicated": []
+    },
+    "secretsPut": {
+      "verb": "secrets.put",
+      "universal": "/control/secrets.put",
+      "dedicated": []
+    },
+    "secretsRestore": {
+      "verb": "secrets.restore",
+      "universal": "/control/secrets.restore",
+      "dedicated": []
+    },
+    "secretsUpsert": {
+      "verb": "secrets.upsert",
+      "universal": "/control/secrets.upsert",
+      "dedicated": []
+    },
+    "securityFindingsDetail": {
+      "verb": "security.findings.detail",
+      "universal": "/control/security.findings.detail",
+      "dedicated": []
+    },
+    "securityFindingsList": {
+      "verb": "security.findings.list",
+      "universal": "/control/security.findings.list",
+      "dedicated": []
+    },
+    "securityScan": {
+      "verb": "security.scan",
+      "universal": "/control/security.scan",
+      "dedicated": []
+    },
+    "serviceCreate": {
+      "verb": "service.create",
+      "universal": "/control/service.create",
+      "dedicated": []
+    },
+    "serviceDetail": {
+      "verb": "service.detail",
+      "universal": "/control/service.detail",
+      "dedicated": []
+    },
+    "serviceHealth": {
+      "verb": "service.health",
+      "universal": "/control/service.health",
+      "dedicated": []
+    },
+    "serviceInstanceAudit": {
+      "verb": "service.instance.audit",
+      "universal": "/control/service.instance.audit",
+      "dedicated": []
+    },
+    "serviceInstanceCreate": {
+      "verb": "service.instance.create",
+      "universal": "/control/service.instance.create",
+      "dedicated": []
+    },
+    "serviceInstanceDelete": {
+      "verb": "service.instance.delete",
+      "universal": "/control/service.instance.delete",
+      "dedicated": []
+    },
+    "serviceInstanceDetail": {
+      "verb": "service.instance.detail",
+      "universal": "/control/service.instance.detail",
+      "dedicated": []
+    },
+    "serviceInstanceEndpointCreate": {
+      "verb": "service.instance.endpoint.create",
+      "universal": "/control/service.instance.endpoint.create",
+      "dedicated": []
+    },
+    "serviceInstanceEndpointDelete": {
+      "verb": "service.instance.endpoint.delete",
+      "universal": "/control/service.instance.endpoint.delete",
+      "dedicated": []
+    },
+    "serviceInstanceEndpointList": {
+      "verb": "service.instance.endpoint.list",
+      "universal": "/control/service.instance.endpoint.list",
+      "dedicated": []
+    },
+    "serviceInstanceEndpointUpdate": {
+      "verb": "service.instance.endpoint.update",
+      "universal": "/control/service.instance.endpoint.update",
+      "dedicated": []
+    },
+    "serviceInstanceList": {
+      "verb": "service.instance.list",
+      "universal": "/control/service.instance.list",
+      "dedicated": []
+    },
+    "serviceInstanceUpdate": {
+      "verb": "service.instance.update",
+      "universal": "/control/service.instance.update",
+      "dedicated": []
+    },
+    "serviceList": {
+      "verb": "service.list",
+      "universal": "/control/service.list",
+      "dedicated": []
+    },
+    "serviceUpdate": {
+      "verb": "service.update",
+      "universal": "/control/service.update",
+      "dedicated": []
+    },
+    "specCreate": {
+      "verb": "spec.create",
+      "universal": "/control/spec.create",
+      "dedicated": []
+    },
+    "specDelete": {
+      "verb": "spec.delete",
+      "universal": "/control/spec.delete",
+      "dedicated": []
+    },
+    "specDetail": {
+      "verb": "spec.detail",
+      "universal": "/control/spec.detail",
+      "dedicated": []
+    },
+    "specList": {
+      "verb": "spec.list",
+      "universal": "/control/spec.list",
+      "dedicated": []
+    },
+    "specUpdate": {
+      "verb": "spec.update",
+      "universal": "/control/spec.update",
+      "dedicated": []
+    },
+    "storageDetail": {
+      "verb": "storage.detail",
+      "universal": "/control/storage.detail",
+      "dedicated": []
+    },
+    "storageExportDelete": {
+      "verb": "storage.export.delete",
+      "universal": "/control/storage.export.delete",
+      "dedicated": []
+    },
+    "storageExports": {
+      "verb": "storage.exports",
+      "universal": "/control/storage.exports",
+      "dedicated": []
+    },
+    "storageExportUpdate": {
+      "verb": "storage.export.update",
+      "universal": "/control/storage.export.update",
+      "dedicated": []
+    },
+    "storageList": {
+      "verb": "storage.list",
+      "universal": "/control/storage.list",
+      "dedicated": []
+    },
+    "storageLock": {
+      "verb": "storage.lock",
+      "universal": "/control/storage.lock",
+      "dedicated": []
+    },
+    "storageLockList": {
+      "verb": "storage.lock.list",
+      "universal": "/control/storage.lock.list",
+      "dedicated": []
+    },
+    "storageLockReset": {
+      "verb": "storage.lock.reset",
+      "universal": "/control/storage.lock.reset",
+      "dedicated": []
+    },
+    "storageMountCreate": {
+      "verb": "storage.mount.create",
+      "universal": "/control/storage.mount.create",
+      "dedicated": []
+    },
+    "storageMountDelete": {
+      "verb": "storage.mount.delete",
+      "universal": "/control/storage.mount.delete",
+      "dedicated": []
+    },
+    "storageMountDetail": {
+      "verb": "storage.mount.detail",
+      "universal": "/control/storage.mount.detail",
+      "dedicated": []
+    },
+    "storageMountList": {
+      "verb": "storage.mount.list",
+      "universal": "/control/storage.mount.list",
+      "dedicated": []
+    },
+    "storageMountUpdate": {
+      "verb": "storage.mount.update",
+      "universal": "/control/storage.mount.update",
+      "dedicated": []
+    },
+    "storageQuotaConfigUpsert": {
+      "verb": "storage.quota.config.upsert",
+      "universal": "/control/storage.quota.config.upsert",
+      "dedicated": []
+    },
+    "storageQuotaEnforce": {
+      "verb": "storage.quota.enforce",
+      "universal": "/control/storage.quota.enforce",
+      "dedicated": []
+    },
+    "storageQuotaList": {
+      "verb": "storage.quota.list",
+      "universal": "/control/storage.quota.list",
+      "dedicated": []
+    },
+    "storageReplicationCreate": {
+      "verb": "storage.replication.create",
+      "universal": "/control/storage.replication.create",
+      "dedicated": []
+    },
+    "storageReplicationDelete": {
+      "verb": "storage.replication.delete",
+      "universal": "/control/storage.replication.delete",
+      "dedicated": []
+    },
+    "storageReplicationDetail": {
+      "verb": "storage.replication.detail",
+      "universal": "/control/storage.replication.detail",
+      "dedicated": []
+    },
+    "storageReplicationList": {
+      "verb": "storage.replication.list",
+      "universal": "/control/storage.replication.list",
+      "dedicated": []
+    },
+    "storageReplicationUpdate": {
+      "verb": "storage.replication.update",
+      "universal": "/control/storage.replication.update",
+      "dedicated": []
+    },
+    "storageShareCreate": {
+      "verb": "storage.share.create",
+      "universal": "/control/storage.share.create",
+      "dedicated": []
+    },
+    "storageShareDelete": {
+      "verb": "storage.share.delete",
+      "universal": "/control/storage.share.delete",
+      "dedicated": []
+    },
+    "storageShareDetail": {
+      "verb": "storage.share.detail",
+      "universal": "/control/storage.share.detail",
+      "dedicated": []
+    },
+    "storageShareList": {
+      "verb": "storage.share.list",
+      "universal": "/control/storage.share.list",
+      "dedicated": []
+    },
+    "storageShareRepairPermissions": {
+      "verb": "storage.share.repair-permissions",
+      "universal": "/control/storage.share.repair-permissions",
+      "dedicated": []
+    },
+    "storageShareUpdate": {
+      "verb": "storage.share.update",
+      "universal": "/control/storage.share.update",
+      "dedicated": []
+    },
+    "storageUnlock": {
+      "verb": "storage.unlock",
+      "universal": "/control/storage.unlock",
+      "dedicated": []
+    },
+    "systemBuild": {
+      "verb": "system.build",
+      "universal": "/control/system.build",
+      "dedicated": []
+    },
+    "systemCertsList": {
+      "verb": "system.certs.list",
+      "universal": "/control/system.certs.list",
+      "dedicated": []
+    },
+    "systemCronDiff": {
+      "verb": "system.cron.diff",
+      "universal": "/control/system.cron.diff",
+      "dedicated": []
+    },
+    "systemCronList": {
+      "verb": "system.cron.list",
+      "universal": "/control/system.cron.list",
+      "dedicated": []
+    },
+    "systemCronUpdate": {
+      "verb": "system.cron.update",
+      "universal": "/control/system.cron.update",
+      "dedicated": []
+    },
+    "systemDetail": {
+      "verb": "system.detail",
+      "universal": "/control/system.detail",
+      "dedicated": []
+    },
+    "systemDiskUsage": {
+      "verb": "system.disk_usage",
+      "universal": "/control/system.disk_usage",
+      "dedicated": []
+    },
+    "systemHealth": {
+      "verb": "system.health",
+      "universal": "/control/system.health",
+      "dedicated": [
+        "routes/systems/+page.svelte"
+      ]
+    },
+    "systemHistory": {
+      "verb": "system.history",
+      "universal": "/control/system.history",
+      "dedicated": []
+    },
+    "systemInfoClaimsList": {
+      "verb": "system.info.claims.list",
+      "universal": "/control/system.info.claims.list",
+      "dedicated": []
+    },
+    "systemInfoDetail": {
+      "verb": "system.info.detail",
+      "universal": "/control/system.info.detail",
+      "dedicated": [
+        "routes/systems/+page.svelte"
+      ]
+    },
+    "systemInstall": {
+      "verb": "system.install",
+      "universal": "/control/system.install",
+      "dedicated": []
+    },
+    "systemJoin": {
+      "verb": "system.join",
+      "universal": "/control/system.join",
+      "dedicated": []
+    },
+    "systemJournalRead": {
+      "verb": "system.journal.read",
+      "universal": "/control/system.journal.read",
+      "dedicated": []
+    },
+    "systemList": {
+      "verb": "system.list",
+      "universal": "/control/system.list",
+      "dedicated": [
+        "routes/systems/+page.svelte"
+      ]
+    },
+    "systemLogs": {
+      "verb": "system.logs",
+      "universal": "/control/system.logs",
+      "dedicated": []
+    },
+    "systemMeshDelete": {
+      "verb": "system.mesh.delete",
+      "universal": "/control/system.mesh.delete",
+      "dedicated": []
+    },
+    "systemMeshTierUpdate": {
+      "verb": "system.mesh.tier.update",
+      "universal": "/control/system.mesh.tier.update",
+      "dedicated": []
+    },
+    "systemMeshUpdate": {
+      "verb": "system.mesh.update",
+      "universal": "/control/system.mesh.update",
+      "dedicated": []
+    },
+    "systemPowerArm": {
+      "verb": "system.power.arm",
+      "universal": "/control/system.power.arm",
+      "dedicated": []
+    },
+    "systemPowerConfigUpsert": {
+      "verb": "system.power.config.upsert",
+      "universal": "/control/system.power.config.upsert",
+      "dedicated": []
+    },
+    "systemPowerForgetAsleep": {
+      "verb": "system.power.forget_asleep",
+      "universal": "/control/system.power.forget_asleep",
+      "dedicated": []
+    },
+    "systemPowerInspect": {
+      "verb": "system.power.inspect",
+      "universal": "/control/system.power.inspect",
+      "dedicated": []
+    },
+    "systemPowerSleep": {
+      "verb": "system.power.sleep",
+      "universal": "/control/system.power.sleep",
+      "dedicated": []
+    },
+    "systemPowerStatus": {
+      "verb": "system.power.status",
+      "universal": "/control/system.power.status",
+      "dedicated": []
+    },
+    "systemPowerWake": {
+      "verb": "system.power.wake",
+      "universal": "/control/system.power.wake",
+      "dedicated": []
+    },
+    "systemProfile": {
+      "verb": "system.profile",
+      "universal": "/control/system.profile",
+      "dedicated": []
+    },
+    "systemRefusalDetail": {
+      "verb": "system.refusal_detail",
+      "universal": "/control/system.refusal_detail",
+      "dedicated": []
+    },
+    "systemRemediationGet": {
+      "verb": "system.remediation.get",
+      "universal": "/control/system.remediation.get",
+      "dedicated": []
+    },
+    "systemRemediationSet": {
+      "verb": "system.remediation.set",
+      "universal": "/control/system.remediation.set",
+      "dedicated": []
+    },
+    "systemServeRelease": {
+      "verb": "system.serve_release",
+      "universal": "/control/system.serve_release",
+      "dedicated": []
+    },
+    "systemServiceRestart": {
+      "verb": "system.service.restart",
+      "universal": "/control/system.service.restart",
+      "dedicated": []
+    },
+    "systemTelemetryList": {
+      "verb": "system.telemetry.list",
+      "universal": "/control/system.telemetry.list",
+      "dedicated": []
+    },
+    "systemTopology": {
+      "verb": "system.topology",
+      "universal": "/control/system.topology",
+      "dedicated": []
+    },
+    "systemUninstall": {
+      "verb": "system.uninstall",
+      "universal": "/control/system.uninstall",
+      "dedicated": []
+    },
+    "systemUpdate": {
+      "verb": "system.update",
+      "universal": "/control/system.update",
+      "dedicated": []
+    },
+    "systemUpdateStatus": {
+      "verb": "system.update.status",
+      "universal": "/control/system.update.status",
+      "dedicated": []
+    },
+    "unitIdentityCreate": {
+      "verb": "unit.identity.create",
+      "universal": "/control/unit.identity.create",
+      "dedicated": []
+    },
+    "unitIdentityDelete": {
+      "verb": "unit.identity.delete",
+      "universal": "/control/unit.identity.delete",
+      "dedicated": []
+    },
+    "unitIdentityDetail": {
+      "verb": "unit.identity.detail",
+      "universal": "/control/unit.identity.detail",
+      "dedicated": []
+    },
+    "unitIdentityList": {
+      "verb": "unit.identity.list",
+      "universal": "/control/unit.identity.list",
+      "dedicated": []
+    },
+    "unitIdentityUpdate": {
+      "verb": "unit.identity.update",
+      "universal": "/control/unit.identity.update",
+      "dedicated": []
+    },
+    "webUpdate": {
+      "verb": "web.update",
+      "universal": "/control/web.update",
+      "dedicated": []
+    }
+  }
+}

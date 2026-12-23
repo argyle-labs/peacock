@@ -3,10 +3,12 @@
 // handlers over HTTPS to the iOS and Android apps. Type-only imports keep this
 // file runnable by Node with --experimental-strip-types.
 import type {
+  ExecutionPlan,
   MeOk,
   MeshHealthReport,
   MeshInstancesOutput,
   SignupStatus,
+  SystemPowerWakeResponse,
 } from '../../src/lib/client/types.gen';
 
 // The web journeys freeze the browser clock at `now`; the mock server passes
@@ -18,7 +20,7 @@ export interface Reply {
   status?: number;
   json: unknown;
 }
-export type OrcaMock = Record<string, (body: unknown) => Reply>;
+export type OrcaMock = Record<string, (body: unknown, query: URLSearchParams) => Reply>;
 
 export interface Session {
   user: MeOk | null;
@@ -26,6 +28,7 @@ export interface Session {
 
 export const operator: MeOk = { role: 'admin', user_id: 'user-1', username: 'operator' };
 export const operatorPassword = 'correct horse battery staple';
+export const viewer: MeOk = { role: 'read', user_id: 'user-2', username: 'viewer' };
 
 const signupStatus: SignupStatus = { allowed: false, reason: 'closed' };
 
@@ -95,6 +98,23 @@ export const fleetAt = (at: Date): MeshInstancesOutput => ({
 });
 
 export const fleet = fleetAt(now);
+export const thorId = THOR_ID;
+
+const wakePlan: ExecutionPlan = {
+  dryRun: true,
+  tool: 'system.power.wake',
+  summary: 'Wake thor with a Wake-on-LAN packet',
+  changes: [{ target: 'thor', action: 'wake', detail: 'magic packet to 3c:7c:3f:00:00:02' }],
+  detailed: true,
+  inputs: { id: THOR_ID },
+  howToExecute: 'Call system.power.wake again without dryRun',
+};
+
+const wakeApplied: SystemPowerWakeResponse = {
+  id: THOR_ID,
+  macs: ['3c:7c:3f:00:00:02'],
+  sentTo: ['192.0.2.255'],
+};
 
 const healthOf = (at: Date, id: string, host: string, usedPct: number) => ({
   id,
@@ -140,5 +160,8 @@ export function orcaHandlers(session: Session, clock: () => Date = () => now): O
     },
     '/api/v1/system.list': () => ({ json: fleetAt(clock()) }),
     '/api/v1/system.health': () => ({ json: fleetHealthAt(clock()) }),
+    '/api/v1/system.power.wake': (_body, query) => ({
+      json: query.get('dryRun') === 'true' ? wakePlan : wakeApplied,
+    }),
   };
 }

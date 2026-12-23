@@ -1,18 +1,34 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import type { RouteId } from '$app/types';
   import { tick } from 'svelte';
   import { pushOverlay } from '@peacock/ui-kit';
-  import { NAV_SECTIONS } from '$lib/nav';
+  import { NAV_SECTIONS, type PageRoute } from '$lib/nav';
   import { isCommandPaletteOpen, closeCommandPalette } from '$lib/stores/commandPalette.svelte';
+  import { sessionSnapshot } from '$lib/stores/session.svelte';
+  import { canRun, searchVerbs, type Verb } from '$lib/control/catalog';
+  import { loadCatalog } from '$lib/control/spec';
+  import { firstSentence } from '$lib/control/view';
 
-  interface Entry {
+  interface PageEntry {
+    kind: 'page';
+    key: string;
     label: string;
-    href: RouteId;
+    href: PageRoute;
     section: string;
     enabled: boolean;
   }
+
+  interface VerbEntry {
+    kind: 'verb';
+    key: string;
+    label: string;
+    verb: Verb;
+    section: string;
+    enabled: true;
+  }
+
+  type Entry = PageEntry | VerbEntry;
 
   const open = $derived(isCommandPaletteOpen());
   const overlayToken = {};
@@ -27,9 +43,16 @@
   let activeIdx = $state(0);
   let inputEl: HTMLInputElement | null = $state(null);
 
-  const navEntries = $derived<Entry[]>(
+  let verbs = $state<Verb[]>([]);
+
+  const session = $derived(sessionSnapshot());
+  const role = $derived(session.kind === 'signed-in' ? session.user.role : '');
+
+  const navEntries = $derived<PageEntry[]>(
     NAV_SECTIONS.flatMap(s =>
       s.items.map(i => ({
+        kind: 'page' as const,
+        key: `page:${i.href}`,
         label: i.label,
         href: i.href,
         section: s.label,
@@ -38,7 +61,31 @@
     ),
   );
 
-  const filtered = $derived(filterAndRank(navEntries, query));
+  const runnable = $derived(verbs.filter(v => canRun(v, role)));
+
+  const filtered = $derived<Entry[]>(
+    [
+      ...filterAndRank(navEntries, query),
+      ...(query.trim()
+        ? searchVerbs(runnable, query).map((verb): VerbEntry => ({
+            kind: 'verb',
+            key: `verb:${verb.operationId}`,
+            label: verb.name,
+            verb,
+            section: verb.group,
+            enabled: true,
+          }))
+        : []),
+    ].slice(0, 60),
+  );
+
+  $effect(() => {
+    if (open && verbs.length === 0) {
+      void loadCatalog()
+        .then(c => (verbs = c.verbs))
+        .catch(() => undefined);
+    }
+  });
 
   $effect(() => {
     if (open) {
@@ -48,7 +95,7 @@
     }
   });
 
-  function filterAndRank(entries: Entry[], q: string): Entry[] {
+  function filterAndRank(entries: PageEntry[], q: string): PageEntry[] {
     const term = q.trim().toLowerCase();
     if (!term) return entries.slice(0, 60);
     const scored = entries
@@ -82,6 +129,10 @@
 
   async function execute(entry: Entry) {
     closeCommandPalette();
+    if (entry.kind === 'verb') {
+      await goto(resolve('/control/[verb]', { verb: entry.verb.name }));
+      return;
+    }
     if (!entry.enabled) return;
     await goto(resolve(entry.href));
   }
@@ -129,25 +180,34 @@
         onkeydown={handleKey}
         type="text"
         class="cmd-input"
-        placeholder="Search pages…"
+        placeholder="Search pages and verbs…"
         autocomplete="off"
         spellcheck="false"
       />
 
       <div class="cmd-results">
         {#if filtered.length === 0}
-          <div class="cmd-empty">No matching pages</div>
+          <div class="cmd-empty">Nothing matches this search</div>
         {/if}
-        {#each filtered as entry, i (entry.href)}
+        {#each filtered as entry, i (entry.key)}
           <button
             class="cmd-result {i === activeIdx ? 'active' : ''}"
             class:disabled={!entry.enabled}
             onmouseenter={() => (activeIdx = i)}
             onclick={() => execute(entry)}
             type="button"
+            aria-label={entry.label}
+            aria-describedby={entry.kind === 'verb' ? `${entry.key}-desc` : undefined}
           >
-            <span class="cmd-kind">→</span>
-            <span class="cmd-label">{entry.label}</span>
+            <span class="cmd-kind">{entry.kind === 'verb' ? '⌘' : '→'}</span>
+            <span class="cmd-label">
+              <span class:cmd-verb={entry.kind === 'verb'}>{entry.label}</span>
+              {#if entry.kind === 'verb' && entry.verb.description}
+                <span class="cmd-desc" id={`${entry.key}-desc`}
+                  >{firstSentence(entry.verb.description)}</span
+                >
+              {/if}
+            </span>
             <span class="cmd-group">{entry.section}</span>
           </button>
         {/each}
@@ -240,6 +300,19 @@
   }
   .cmd-label {
     flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .cmd-verb {
+    font-family: var(--font-mono);
+  }
+  .cmd-desc {
+    font-size: var(--text-xs);
+    color: var(--color-text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .cmd-group {
     font-size: 10px;

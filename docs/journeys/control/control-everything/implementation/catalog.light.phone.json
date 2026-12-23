@@ -1,0 +1,4850 @@
+[
+  {
+    "role": "button",
+    "text": "Open sidebar",
+    "x": 12,
+    "y": 58,
+    "width": 24,
+    "height": 22
+  },
+  {
+    "role": "link",
+    "text": "orca",
+    "x": 56,
+    "y": 58,
+    "width": 32,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Search ⌘K",
+    "x": 134,
+    "y": 56,
+    "width": 63,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "Theme settings",
+    "x": 209,
+    "y": 56,
+    "width": 44,
+    "height": 26
+  },
+  {
+    "role": "button",
+    "text": "operator",
+    "x": 265,
+    "y": 56,
+    "width": 113,
+    "height": 26
+  },
+  {
+    "role": "heading",
+    "text": "Control",
+    "x": 20,
+    "y": 111,
+    "width": 350,
+    "height": 31
+  },
+  {
+    "role": "text",
+    "text": "Every verb in orca 0.2.9-rc.11 you can run",
+    "x": 20,
+    "y": 147,
+    "width": 236,
+    "height": 15
+  },
+  {
+    "role": "textbox",
+    "text": "Search verbs",
+    "x": 20,
+    "y": 203,
+    "width": 350,
+    "height": 39
+  },
+  {
+    "role": "status",
+    "text": "228 verbs",
+    "x": 20,
+    "y": 258,
+    "width": 350,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Account",
+    "x": 20,
+    "y": 293,
+    "width": 56,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "account.create",
+    "x": 33,
+    "y": 330,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 332,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] [MUTATES STATE] Record an account on a unit, backed by an orca secret no other account uses.",
+    "x": 33,
+    "y": 355,
+    "width": 324,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "account.delete",
+    "x": 33,
+    "y": 415,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 417,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Forget an account.",
+    "x": 33,
+    "y": 439,
+    "width": 101,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "account.detail",
+    "x": 33,
+    "y": 481,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "One account by id.",
+    "x": 33,
+    "y": 505,
+    "width": 101,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "account.holder.create",
+    "x": 33,
+    "y": 548,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 204,
+    "y": 549,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Record that a unit holds an account's credential in a provider setting.",
+    "x": 33,
+    "y": 572,
+    "width": 278,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "account.holder.delete",
+    "x": 33,
+    "y": 632,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 204,
+    "y": 634,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Forget that a unit holds an account's credential.",
+    "x": 33,
+    "y": 657,
+    "width": 256,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "account.holder.list",
+    "x": 33,
+    "y": 699,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "The units recorded as holding an account's credential, with the provider and setting each holds it in.",
+    "x": 33,
+    "y": 722,
+    "width": 316,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "account.list",
+    "x": 33,
+    "y": 781,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List accounts on every unit, filtered by unit, kind or tag.",
+    "x": 33,
+    "y": 804,
+    "width": 295,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "account.recover",
+    "x": 33,
+    "y": 847,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 160,
+    "y": 849,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] [MUTATES STATE] Finish an interrupted rotation: restore the stored value held before it and push that value to the owning unit and every bound holder.",
+    "x": 33,
+    "y": 872,
+    "width": 302,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "account.rotate",
+    "x": 33,
+    "y": 949,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 950,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] [MUTATES STATE] Rotate a managed account's credential: store a new value keeping the previous one restorable, apply it on the owning unit and every bound holder, then verify all of them.",
+    "x": 33,
+    "y": 973,
+    "width": 323,
+    "height": 64
+  },
+  {
+    "role": "link",
+    "text": "account.rotation.list",
+    "x": 33,
+    "y": 1066,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "The rotation journal of one account, newest first: each rotation's last step and outcome.",
+    "x": 33,
+    "y": 1089,
+    "width": 289,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "account.update",
+    "x": 33,
+    "y": 1149,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 1151,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Change an account's roles, enabled state or tags.",
+    "x": 33,
+    "y": 1174,
+    "width": 265,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "account.verify",
+    "x": 33,
+    "y": 1217,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 1219,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Check that the live credential on the owning unit and every bound holder matches the stored value.",
+    "x": 33,
+    "y": 1242,
+    "width": 314,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Action",
+    "x": 20,
+    "y": 1300,
+    "width": 43,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "action.complete",
+    "x": 33,
+    "y": 1338,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 160,
+    "y": 1339,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Mark an action item done: claim it, save the values it asks for, run its check, then retry the blocked call.",
+    "x": 33,
+    "y": 1362,
+    "width": 307,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "action.dismiss",
+    "x": 33,
+    "y": 1422,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 1424,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Drop a pending action item, or one stuck in running, without retrying its call.",
+    "x": 33,
+    "y": 1447,
+    "width": 320,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "action.list",
+    "x": 33,
+    "y": 1506,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List operator action items: steps orca needs a person to carry out before it retries a blocked call.",
+    "x": 33,
+    "y": 1529,
+    "width": 299,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Agent",
+    "x": 20,
+    "y": 1588,
+    "width": 38,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "agent.detail",
+    "x": 33,
+    "y": 1624,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Return the full system prompt for a named orca agent.",
+    "x": 33,
+    "y": 1647,
+    "width": 289,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "agent.list",
+    "x": 33,
+    "y": 1689,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List all available orca agents with their names and descriptions.",
+    "x": 33,
+    "y": 1712,
+    "width": 265,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Agent Hook",
+    "x": 20,
+    "y": 1771,
+    "width": 75,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "agent_hook.approve",
+    "x": 33,
+    "y": 1808,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 1810,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Approve a plugin hook so it is materialized into Claude settings.",
+    "x": 33,
+    "y": 1833,
+    "width": 290,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "agent_hook.list",
+    "x": 33,
+    "y": 1891,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List every plugin-contributed hook with its hash and approval state.",
+    "x": 33,
+    "y": 1915,
+    "width": 278,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Auth",
+    "x": 20,
+    "y": 1973,
+    "width": 31,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "auth.invite.create",
+    "x": 33,
+    "y": 2011,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 2012,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Create an invite link that signs up one person (or up to `max_uses`) holding exactly the listed grants.",
+    "x": 33,
+    "y": 2035,
+    "width": 290,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "auth.invite.delete",
+    "x": 33,
+    "y": 2095,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 2097,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Revoke an invite so its link signs no one up.",
+    "x": 33,
+    "y": 2120,
+    "width": 231,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "auth.invite.list",
+    "x": 33,
+    "y": 2162,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List invites with their status, grants, and who redeemed them.",
+    "x": 33,
+    "y": 2185,
+    "width": 296,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "auth.login",
+    "x": 33,
+    "y": 2244,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Authenticate the operator on THIS host and persist a CLI session at `$ORCA_HOME/session` (mode 0600).",
+    "x": 33,
+    "y": 2267,
+    "width": 303,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "auth.logout",
+    "x": 33,
+    "y": 2326,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Revoke the on-disk CLI session and remove `$ORCA_HOME/session`.",
+    "x": 33,
+    "y": 2349,
+    "width": 233,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "auth.session.create",
+    "x": 33,
+    "y": 2409,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 189,
+    "y": 2411,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Authenticate with a provider.",
+    "x": 33,
+    "y": 2434,
+    "width": 153,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "auth.session.delete",
+    "x": 33,
+    "y": 2477,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 189,
+    "y": 2479,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a stored credential.",
+    "x": 33,
+    "y": 2501,
+    "width": 149,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "auth.session.detail",
+    "x": 33,
+    "y": 2543,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Snapshot every configured credential the host knows about (Anthropic key + OAuth tokens).",
+    "x": 33,
+    "y": 2567,
+    "width": 318,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "auth.token.create",
+    "x": 33,
+    "y": 2627,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 174,
+    "y": 2628,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Mint a new REST/MCP bearer token on THIS host.",
+    "x": 33,
+    "y": 2651,
+    "width": 264,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "auth.token.delete",
+    "x": 33,
+    "y": 2694,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 174,
+    "y": 2696,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Revoke a token by id.",
+    "x": 33,
+    "y": 2719,
+    "width": 114,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "auth.token.list",
+    "x": 33,
+    "y": 2761,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List all REST/MCP bearer tokens registered on this host.",
+    "x": 33,
+    "y": 2784,
+    "width": 298,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "auth.trusted_proxies.detail",
+    "x": 33,
+    "y": 2826,
+    "width": 197,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Proxies whose `X-Forwarded-For` the web sign-in routes believe.",
+    "x": 33,
+    "y": 2849,
+    "width": 307,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "auth.trusted_proxies.update",
+    "x": 33,
+    "y": 2909,
+    "width": 197,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 247,
+    "y": 2911,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Replace the proxies whose `X-Forwarded-For` the web sign-in routes believe.",
+    "x": 33,
+    "y": 2934,
+    "width": 295,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "authChangePassword",
+    "x": 33,
+    "y": 2993,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "authInviteStatus",
+    "x": 33,
+    "y": 3037,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "authMe",
+    "x": 33,
+    "y": 3081,
+    "width": 44,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "authSignin",
+    "x": 33,
+    "y": 3126,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "authSignout",
+    "x": 33,
+    "y": 3170,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "authSignup",
+    "x": 33,
+    "y": 3214,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "link",
+    "text": "authSignupStatus",
+    "x": 33,
+    "y": 3258,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Backup",
+    "x": 20,
+    "y": 3303,
+    "width": 46,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "backup.check",
+    "x": 33,
+    "y": 3340,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 3342,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Check the whole fleet for backup destinations that write the same folder on the same backing (which corrupts backups).",
+    "x": 33,
+    "y": 3365,
+    "width": 320,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "backup.detail",
+    "x": 33,
+    "y": 3423,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read-only backup detail.",
+    "x": 33,
+    "y": 3447,
+    "width": 133,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "backup.list",
+    "x": 33,
+    "y": 3488,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List available backups, newest first — the set a restore selects from.",
+    "x": 33,
+    "y": 3512,
+    "width": 291,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "backup.restore",
+    "x": 33,
+    "y": 3572,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 3573,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Restore a kind/instance from a dated backup.",
+    "x": 33,
+    "y": 3596,
+    "width": 242,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "backup.run",
+    "x": 33,
+    "y": 3640,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 123,
+    "y": 3641,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Run backups.",
+    "x": 33,
+    "y": 3664,
+    "width": 72,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "backup.sync",
+    "x": 33,
+    "y": 3707,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 130,
+    "y": 3709,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Sync one opted-in kind with the other hosts sharing its targets, on THIS host only.",
+    "x": 33,
+    "y": 3732,
+    "width": 293,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Config",
+    "x": 20,
+    "y": 3791,
+    "width": 44,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "config.delete",
+    "x": 33,
+    "y": 3828,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 3830,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Delete a config row owned by the local host.",
+    "x": 33,
+    "y": 3852,
+    "width": 237,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "config.detail",
+    "x": 33,
+    "y": 3894,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Fetch a single config row by noun+name.",
+    "x": 33,
+    "y": 3918,
+    "width": 219,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "config.list",
+    "x": 33,
+    "y": 3960,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List config rows.",
+    "x": 33,
+    "y": 3983,
+    "width": 88,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "config.source.apply",
+    "x": 33,
+    "y": 4026,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 189,
+    "y": 4028,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[STUB] Write the reconcile plan to the live config store.",
+    "x": 33,
+    "y": 4051,
+    "width": 295,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "config.source.diff",
+    "x": 33,
+    "y": 4092,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Dry-run reconcile: parse `config/<host>/*.toml`, validate each row against its live noun schema (Draft 2020-12), and diff against the live config store.",
+    "x": 33,
+    "y": 4116,
+    "width": 316,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "config.source.pull",
+    "x": 33,
+    "y": 4193,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 4194,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[STUB] Fetch/refresh the meerkat checkout (git pull).",
+    "x": 33,
+    "y": 4217,
+    "width": 285,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "config.source.push",
+    "x": 33,
+    "y": 4260,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 4262,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[STUB] PR-writeback of live rows back to git.",
+    "x": 33,
+    "y": 4285,
+    "width": 241,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "config.source.status",
+    "x": 33,
+    "y": 4327,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Report ConfigSource readiness: daemon liveness, checkout presence, and the repo-vs-live row counts.",
+    "x": 33,
+    "y": 4350,
+    "width": 318,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "config.source.sync",
+    "x": 33,
+    "y": 4410,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 4412,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[STUB] One-shot pull → diff → apply → push.",
+    "x": 33,
+    "y": 4435,
+    "width": 242,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "config.upsert",
+    "x": 33,
+    "y": 4478,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 4480,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Upsert a config row.",
+    "x": 33,
+    "y": 4502,
+    "width": 108,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Container",
+    "x": 20,
+    "y": 4544,
+    "width": 65,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "container.create",
+    "x": 33,
+    "y": 4582,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 4583,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Run a one-shot command inside a container/CT and return its captured output (`action=exec`).",
+    "x": 33,
+    "y": 4606,
+    "width": 312,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "container.detail",
+    "x": 33,
+    "y": 4665,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Detail for a container.",
+    "x": 33,
+    "y": 4688,
+    "width": 115,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "container.list",
+    "x": 33,
+    "y": 4730,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List containers across every registered adapter on this host.",
+    "x": 33,
+    "y": 4753,
+    "width": 321,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "container.publish.audit",
+    "x": 33,
+    "y": 4795,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Report every container port, on every system, published on all host interfaces (`0.0.0.0`, `::`), and separately every port whose bind address the runtime did not report.",
+    "x": 33,
+    "y": 4819,
+    "width": 323,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "container.update",
+    "x": 33,
+    "y": 4895,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 4897,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Drive a container-lifecycle imperative.",
+    "x": 33,
+    "y": 4920,
+    "width": 202,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Db",
+    "x": 20,
+    "y": 4962,
+    "width": 16,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "db.detail",
+    "x": 33,
+    "y": 4998,
+    "width": 66,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read-only DB detail.",
+    "x": 33,
+    "y": 5021,
+    "width": 110,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "db.update",
+    "x": 33,
+    "y": 5064,
+    "width": 66,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 116,
+    "y": 5066,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Drive DB maintenance.",
+    "x": 33,
+    "y": 5089,
+    "width": 122,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Deploy",
+    "x": 20,
+    "y": 5131,
+    "width": 44,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "deploy.list",
+    "x": 33,
+    "y": 5167,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Every registered deploy target, addressed by its stable UUID.",
+    "x": 33,
+    "y": 5190,
+    "width": 292,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Files",
+    "x": 20,
+    "y": 5249,
+    "width": 31,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "files.delete",
+    "x": 33,
+    "y": 5286,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 5288,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Combine any of: delete a file (`path`), unregister a root (`unregister_root`), remove a global ignore pattern (`remove_ignore_pattern`).",
+    "x": 33,
+    "y": 5311,
+    "width": 295,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "files.list",
+    "x": 33,
+    "y": 5386,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List filesystem resources.",
+    "x": 33,
+    "y": 5410,
+    "width": 136,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "files.read",
+    "x": 33,
+    "y": 5452,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read a text file.",
+    "x": 33,
+    "y": 5475,
+    "width": 83,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "files.search",
+    "x": 33,
+    "y": 5517,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Case-insensitive line search across one or all registered roots.",
+    "x": 33,
+    "y": 5540,
+    "width": 298,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "files.stat",
+    "x": 33,
+    "y": 5599,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Metadata for a single path — kind (file/dir), byte size, existence flag.",
+    "x": 33,
+    "y": 5622,
+    "width": 283,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "files.tree",
+    "x": 33,
+    "y": 5681,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Recursive directory tree.",
+    "x": 33,
+    "y": 5704,
+    "width": 131,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "files.update",
+    "x": 33,
+    "y": 5747,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 5749,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Combine any of: write a file (`path` + `content`), register/update a root (`register_root_*`), add a global ignore pattern (`add_ignore_pattern`).",
+    "x": 33,
+    "y": 5772,
+    "width": 291,
+    "height": 47
+  },
+  {
+    "role": "text",
+    "text": "Guest",
+    "x": 20,
+    "y": 5847,
+    "width": 38,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "guest.exec",
+    "x": 33,
+    "y": 5885,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 123,
+    "y": 5886,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Run an allowlisted command inside a guest, returning its captured stdout/stderr/exit code.",
+    "x": 33,
+    "y": 5909,
+    "width": 301,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "guest.read_packages",
+    "x": 33,
+    "y": 5968,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read a guest's OS release and installed-package databases through a fixed command set.",
+    "x": 33,
+    "y": 5991,
+    "width": 320,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "guest.write_file",
+    "x": 33,
+    "y": 6051,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 6053,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Write a file into a guest — the confined `pct push` seam for an LXC, the guest-agent `file-write` for a VM.",
+    "x": 33,
+    "y": 6076,
+    "width": 318,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Identity",
+    "x": 20,
+    "y": 6135,
+    "width": 53,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "identity.privilege.audit",
+    "x": 33,
+    "y": 6171,
+    "width": 175,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Report every sudo/doas grant on the host this runs on, flagging dangling targets and sole grants.",
+    "x": 33,
+    "y": 6194,
+    "width": 292,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "identity.privilege.repair",
+    "x": 33,
+    "y": 6254,
+    "width": 183,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 233,
+    "y": 6256,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Rewrite only `/etc/sudoers.d/orca` (and its Unraid flash copy and boot block) for the service user.",
+    "x": 33,
+    "y": 6279,
+    "width": 295,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Lxc",
+    "x": 20,
+    "y": 6337,
+    "width": 22,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "lxc.dev_passthrough",
+    "x": 33,
+    "y": 6375,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 189,
+    "y": 6376,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Bind a host device node into an LXC guest's `dev0` slot — mirrors the `orca admin lxc-dev-passthrough` privilege boundary.",
+    "x": 33,
+    "y": 6399,
+    "width": 312,
+    "height": 47
+  },
+  {
+    "role": "text",
+    "text": "Media",
+    "x": 20,
+    "y": 6475,
+    "width": 36,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "media.detail",
+    "x": 33,
+    "y": 6511,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "The media TYPE as an entity: both halves of the served-by/downloaded-by relation at the registration level — what *can* acquire and what *can* serve it, each server with its reachable URL and, with `--user`, the orca-managed per-user credentials to set up a device.",
+    "x": 33,
+    "y": 6534,
+    "width": 311,
+    "height": 81
+  },
+  {
+    "role": "link",
+    "text": "media.list",
+    "x": 33,
+    "y": 6644,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Every registered media provider (app × media-type × role) and its capabilities.",
+    "x": 33,
+    "y": 6667,
+    "width": 311,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "media.unit.detail",
+    "x": 33,
+    "y": 6726,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "One managed media UNIT addressed by external id, carrying its own resolved `downloadedBy` / `servedBy` — the concrete fact (\"where did THIS book come from, where can I play it\"), which the type-level relation cannot answer.",
+    "x": 33,
+    "y": 6749,
+    "width": 316,
+    "height": 64
+  },
+  {
+    "role": "link",
+    "text": "media.unit.list",
+    "x": 33,
+    "y": 6841,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "The convergence view: every canonical media UNIT, merged across all backends that contribute a unit view (`units` capability).",
+    "x": 33,
+    "y": 6865,
+    "width": 322,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "media.unit.rescan",
+    "x": 33,
+    "y": 6942,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 174,
+    "y": 6943,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Tell every server of this media type that ONE item's path changed, so each re-reads just that item.",
+    "x": 33,
+    "y": 6966,
+    "width": 301,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Model",
+    "x": 20,
+    "y": 7025,
+    "width": 40,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "model.backends_check",
+    "x": 33,
+    "y": 7061,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Probe every configured LLM backend (DB-registered providers + the `LMSTUDIO_URL` / `OLLAMA_URL` env defaults + the Anthropic API if a key is configured) and report which are reachable and what they serve right now.",
+    "x": 33,
+    "y": 7084,
+    "width": 310,
+    "height": 64
+  },
+  {
+    "role": "link",
+    "text": "model.create",
+    "x": 33,
+    "y": 7178,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 7180,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Install a new model.",
+    "x": 33,
+    "y": 7203,
+    "width": 106,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "model.delete",
+    "x": 33,
+    "y": 7246,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 7247,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a model row and its stored API key.",
+    "x": 33,
+    "y": 7270,
+    "width": 232,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "model.detail",
+    "x": 33,
+    "y": 7312,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Show one installed model.",
+    "x": 33,
+    "y": 7335,
+    "width": 140,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "model.list",
+    "x": 33,
+    "y": 7377,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List installed models (filter by provider / enabled) — THIN + paginated.",
+    "x": 33,
+    "y": 7401,
+    "width": 316,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "model.update",
+    "x": 33,
+    "y": 7461,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 7462,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Modify an existing model.",
+    "x": 33,
+    "y": 7485,
+    "width": 137,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Namespace",
+    "x": 20,
+    "y": 7527,
+    "width": 69,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "namespace.access.create",
+    "x": 33,
+    "y": 7564,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 218,
+    "y": 7566,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Grant another user access to a namespace.",
+    "x": 33,
+    "y": 7589,
+    "width": 232,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "namespace.access.delete",
+    "x": 33,
+    "y": 7632,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 218,
+    "y": 7634,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Revoke a user's access to a namespace.",
+    "x": 33,
+    "y": 7657,
+    "width": 216,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "namespace.access.list",
+    "x": 33,
+    "y": 7699,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List the access grants on a namespace (owner only).",
+    "x": 33,
+    "y": 7722,
+    "width": 281,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "namespace.create",
+    "x": 33,
+    "y": 7765,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 7767,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Create a new namespace owned by the current user.",
+    "x": 33,
+    "y": 7790,
+    "width": 281,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "namespace.delete",
+    "x": 33,
+    "y": 7833,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 7834,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Delete a namespace (owner only).",
+    "x": 33,
+    "y": 7857,
+    "width": 182,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "namespace.detail",
+    "x": 33,
+    "y": 7899,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Show details of a namespace (defaults to the active one).",
+    "x": 33,
+    "y": 7923,
+    "width": 307,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "namespace.list",
+    "x": 33,
+    "y": 7964,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List all namespaces the current user can access (owned + shared).",
+    "x": 33,
+    "y": 7988,
+    "width": 310,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "namespace.use",
+    "x": 33,
+    "y": 8048,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 8049,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Set the active namespace for the current user.",
+    "x": 33,
+    "y": 8072,
+    "width": 248,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Notify",
+    "x": 20,
+    "y": 8114,
+    "width": 42,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "notify.create",
+    "x": 33,
+    "y": 8151,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 8153,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Create a notification.",
+    "x": 33,
+    "y": 8176,
+    "width": 112,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "notify.list",
+    "x": 33,
+    "y": 8218,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List dismissable notifications, newest first.",
+    "x": 33,
+    "y": 8241,
+    "width": 227,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "notify.update",
+    "x": 33,
+    "y": 8284,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 8286,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Update notification state.",
+    "x": 33,
+    "y": 8309,
+    "width": 136,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Pki",
+    "x": 20,
+    "y": 8351,
+    "width": 18,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "pki.create",
+    "x": 33,
+    "y": 8388,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 123,
+    "y": 8390,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Initialize orca PKI (CA + server cert) or issue a plugin cert.",
+    "x": 33,
+    "y": 8413,
+    "width": 309,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "pki.list",
+    "x": 33,
+    "y": 8455,
+    "width": 58,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List all issued plugin certs.",
+    "x": 33,
+    "y": 8478,
+    "width": 142,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Plugin",
+    "x": 20,
+    "y": 8520,
+    "width": 42,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "plugin.create",
+    "x": 33,
+    "y": 8556,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Create a plugin artifact.",
+    "x": 33,
+    "y": 8579,
+    "width": 126,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "plugin.data.create",
+    "x": 33,
+    "y": 8622,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 8624,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Install a plugin from a manifest.",
+    "x": 33,
+    "y": 8647,
+    "width": 167,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "plugin.data.delete",
+    "x": 33,
+    "y": 8690,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 8692,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Delete the whole plugin, or just a single credential or data entry.",
+    "x": 33,
+    "y": 8715,
+    "width": 308,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.data.detail",
+    "x": 33,
+    "y": 8773,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Show one installed plugin, optionally with the value stored at `data_key`.",
+    "x": 33,
+    "y": 8797,
+    "width": 324,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.data.list",
+    "x": 33,
+    "y": 8855,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List plugins with their tier, enabled state, credentials, and data keys.",
+    "x": 33,
+    "y": 8879,
+    "width": 306,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.data.update",
+    "x": 33,
+    "y": 8939,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 8940,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Modify an existing plugin: toggle enabled, set/sync credentials, set data.",
+    "x": 33,
+    "y": 8963,
+    "width": 271,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.delete",
+    "x": 33,
+    "y": 9023,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 9025,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a plugin: delete its executable from the install dir and unregister its tools from the live registry.",
+    "x": 33,
+    "y": 9048,
+    "width": 306,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.detail",
+    "x": 33,
+    "y": 9107,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Full detail for ONE plugin — the heavy shape (full tool list + compat ranges).",
+    "x": 33,
+    "y": 9130,
+    "width": 314,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.file_fetch",
+    "x": 33,
+    "y": 9190,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 174,
+    "y": 9192,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Fetch a single file's raw content from a plugin's repo at a ref — e.g.",
+    "x": 33,
+    "y": 9214,
+    "width": 321,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.list",
+    "x": 33,
+    "y": 9273,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List the first-party catalog joined with installed + loaded plugins — THIN + paginated.",
+    "x": 33,
+    "y": 9297,
+    "width": 299,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.serve_asset",
+    "x": 33,
+    "y": 9355,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Serve a plugin release asset from GitHub on behalf of a peer that lacks the `github_token` secret.",
+    "x": 33,
+    "y": 9379,
+    "width": 322,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "plugin.update",
+    "x": 33,
+    "y": 9439,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 9440,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Update ONE installed plugin to the newest release (or a pinned `--version`).",
+    "x": 33,
+    "y": 9463,
+    "width": 296,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Schedule",
+    "x": 20,
+    "y": 9522,
+    "width": 61,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "schedule.create",
+    "x": 33,
+    "y": 9559,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 160,
+    "y": 9561,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Invoke a scheduled job immediately, out-of-band from the loop.",
+    "x": 33,
+    "y": 9584,
+    "width": 310,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "schedule.detail",
+    "x": 33,
+    "y": 9643,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Show per-job last-run status from the scheduler_runs history.",
+    "x": 33,
+    "y": 9666,
+    "width": 287,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "schedule.list",
+    "x": 33,
+    "y": 9725,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List schedule rows with their next firing time.",
+    "x": 33,
+    "y": 9748,
+    "width": 239,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "schedule.owner.list",
+    "x": 33,
+    "y": 9790,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List this host's schedules that the scheduler refuses to run for want of a valid local owner.",
+    "x": 33,
+    "y": 9813,
+    "width": 314,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Schema",
+    "x": 20,
+    "y": 9872,
+    "width": 48,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "schema.create",
+    "x": 33,
+    "y": 9909,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 9911,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Add or update a schema database in orca.db.",
+    "x": 33,
+    "y": 9934,
+    "width": 242,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "schema.delete",
+    "x": 33,
+    "y": 9977,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 9979,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a schema database from orca.db by name.",
+    "x": 33,
+    "y": 10001,
+    "width": 273,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "schema.detail",
+    "x": 33,
+    "y": 10043,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Multi-tab introspection across every configured database.",
+    "x": 33,
+    "y": 10067,
+    "width": 310,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "schema.list",
+    "x": 33,
+    "y": 10108,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List the registered schema databases.",
+    "x": 33,
+    "y": 10132,
+    "width": 204,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Secrets",
+    "x": 20,
+    "y": 10174,
+    "width": 51,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "secrets.allowed_refs.detail",
+    "x": 33,
+    "y": 10210,
+    "width": 197,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Scope prefixes a secrets backend's refs must match before `secrets inject`, `secrets item` and `secrets run` read them.",
+    "x": 33,
+    "y": 10233,
+    "width": 317,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "secrets.allowed_refs.update",
+    "x": 33,
+    "y": 10310,
+    "width": 197,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 247,
+    "y": 10311,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Replace the scope prefixes a secrets backend's refs must match.",
+    "x": 33,
+    "y": 10334,
+    "width": 308,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "secrets.backends.list",
+    "x": 33,
+    "y": 10393,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List secrets backends on this host with their resolve/put/restore capability.",
+    "x": 33,
+    "y": 10416,
+    "width": 236,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "secrets.delete",
+    "x": 33,
+    "y": 10476,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 10478,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a secret.",
+    "x": 33,
+    "y": 10501,
+    "width": 92,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "secrets.detail",
+    "x": 33,
+    "y": 10543,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] Fetch a secret value by name.",
+    "x": 33,
+    "y": 10566,
+    "width": 229,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "secrets.grant.create",
+    "x": 33,
+    "y": 10609,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 10611,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Grant a plugin read access to an existing secret outside its namespace.",
+    "x": 33,
+    "y": 10634,
+    "width": 313,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "secrets.grant.delete",
+    "x": 33,
+    "y": 10694,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 10696,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Revoke a plugin's grant on a secret.",
+    "x": 33,
+    "y": 10719,
+    "width": 191,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "secrets.grant.list",
+    "x": 33,
+    "y": 10760,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List secret grants, optionally for one holder.",
+    "x": 33,
+    "y": 10784,
+    "width": 233,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "secrets.inject",
+    "x": 33,
+    "y": 10826,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] Render a template, replacing `{{ secret \"name\" }}` with the named orca secret and `<scheme>://...` with its value from the secrets backend that declares that scheme.",
+    "x": 33,
+    "y": 10849,
+    "width": 321,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "secrets.item",
+    "x": 33,
+    "y": 10926,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 10927,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] Fetch every field of an item reference from the secrets backend that declares its scheme, as a label-to-value object.",
+    "x": 33,
+    "y": 10950,
+    "width": 318,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "secrets.list",
+    "x": 33,
+    "y": 11026,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List configured secrets (names + backends + metadata).",
+    "x": 33,
+    "y": 11049,
+    "width": 302,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "secrets.put",
+    "x": 33,
+    "y": 11092,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 130,
+    "y": 11094,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] [MUTATES STATE] Write a new value for an existing secret through its backend, keeping the replaced value restorable with `secrets restore`.",
+    "x": 33,
+    "y": 11117,
+    "width": 307,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "secrets.restore",
+    "x": 33,
+    "y": 11194,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 160,
+    "y": 11196,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] [MUTATES STATE] Restore the value a secret held before its last `secrets put`.",
+    "x": 33,
+    "y": 11219,
+    "width": 310,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "secrets.upsert",
+    "x": 33,
+    "y": 11279,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 11280,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Idempotent upsert — create the secret if absent, replace it if present.",
+    "x": 33,
+    "y": 11303,
+    "width": 323,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Security",
+    "x": 20,
+    "y": 11362,
+    "width": 56,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "security.findings.detail",
+    "x": 33,
+    "y": 11398,
+    "width": 175,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "One security finding by unit, scanner, CVE/check id and package.",
+    "x": 33,
+    "y": 11421,
+    "width": 297,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "security.findings.list",
+    "x": 33,
+    "y": 11480,
+    "width": 161,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Security findings recorded on this system, open by default, highest severity first.",
+    "x": 33,
+    "y": 11503,
+    "width": 315,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "security.scan",
+    "x": 33,
+    "y": 11563,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 11565,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Run registered security scanners against one unit and record their findings on this system.",
+    "x": 33,
+    "y": 11588,
+    "width": 287,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Service",
+    "x": 20,
+    "y": 11647,
+    "width": 48,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "service.create",
+    "x": 33,
+    "y": 11684,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 11686,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Create a service artifact.",
+    "x": 33,
+    "y": 11708,
+    "width": 132,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.detail",
+    "x": 33,
+    "y": 11750,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Detail for a service instance.",
+    "x": 33,
+    "y": 11774,
+    "width": 152,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.health",
+    "x": 33,
+    "y": 11815,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Fleet-wide service health.",
+    "x": 33,
+    "y": 11839,
+    "width": 138,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.audit",
+    "x": 33,
+    "y": 11881,
+    "width": 161,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Report the routes of orca-deployed service instances that point at loopback.",
+    "x": 33,
+    "y": 11904,
+    "width": 309,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "service.instance.create",
+    "x": 33,
+    "y": 11964,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 218,
+    "y": 11966,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Register a new service.instance endpoint.",
+    "x": 33,
+    "y": 11989,
+    "width": 223,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.delete",
+    "x": 33,
+    "y": 12032,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 218,
+    "y": 12033,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a service instance and its typed endpoints.",
+    "x": 33,
+    "y": 12056,
+    "width": 275,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.detail",
+    "x": 33,
+    "y": 12098,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Show one service instance with its typed endpoints.",
+    "x": 33,
+    "y": 12121,
+    "width": 277,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.endpoint.create",
+    "x": 33,
+    "y": 12165,
+    "width": 234,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 284,
+    "y": 12166,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Add a typed endpoint to a service instance.",
+    "x": 33,
+    "y": 12189,
+    "width": 232,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.endpoint.delete",
+    "x": 33,
+    "y": 12232,
+    "width": 234,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 284,
+    "y": 12234,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a typed endpoint from a service instance.",
+    "x": 33,
+    "y": 12257,
+    "width": 267,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.endpoint.list",
+    "x": 33,
+    "y": 12299,
+    "width": 219,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List typed endpoints on service instances.",
+    "x": 33,
+    "y": 12322,
+    "width": 225,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.endpoint.update",
+    "x": 33,
+    "y": 12365,
+    "width": 234,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 284,
+    "y": 12367,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Update a typed endpoint on a service instance.",
+    "x": 33,
+    "y": 12390,
+    "width": 252,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.list",
+    "x": 33,
+    "y": 12432,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List registered service instances with their typed endpoints.",
+    "x": 33,
+    "y": 12455,
+    "width": 320,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.instance.update",
+    "x": 33,
+    "y": 12498,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 218,
+    "y": 12500,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Modify an existing service.instance endpoint.",
+    "x": 33,
+    "y": 12523,
+    "width": 242,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "service.list",
+    "x": 33,
+    "y": 12565,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Every service backend registered with this daemon, with the runtimes and lifecycle capabilities each advertises.",
+    "x": 33,
+    "y": 12588,
+    "width": 322,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "service.update",
+    "x": 33,
+    "y": 12648,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 12650,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Update a running service instance.",
+    "x": 33,
+    "y": 12673,
+    "width": 186,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Spec",
+    "x": 20,
+    "y": 12714,
+    "width": 30,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "spec.create",
+    "x": 33,
+    "y": 12752,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 130,
+    "y": 12753,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Fetch a JSON OpenAPI spec from `url` and persist it under `name` in orca.db.",
+    "x": 33,
+    "y": 12776,
+    "width": 315,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "spec.delete",
+    "x": 33,
+    "y": 12836,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 130,
+    "y": 12838,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a spec from orca.db.",
+    "x": 33,
+    "y": 12861,
+    "width": 156,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "spec.detail",
+    "x": 33,
+    "y": 12903,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Detail for a spec surface.",
+    "x": 33,
+    "y": 12926,
+    "width": 134,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "spec.list",
+    "x": 33,
+    "y": 12968,
+    "width": 66,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List every registered OpenAPI / GraphQL spec — filesystem-resident, DB-backed, and plugin-declared — with per-source metadata.",
+    "x": 33,
+    "y": 12991,
+    "width": 322,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "spec.update",
+    "x": 33,
+    "y": 13068,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 130,
+    "y": 13070,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Update a spec surface.",
+    "x": 33,
+    "y": 13093,
+    "width": 124,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Storage",
+    "x": 20,
+    "y": 13135,
+    "width": 53,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "storage.detail",
+    "x": 33,
+    "y": 13171,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Capacity/usage for a volume on a named backend.",
+    "x": 33,
+    "y": 13194,
+    "width": 269,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.export.delete",
+    "x": 33,
+    "y": 13237,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 204,
+    "y": 13239,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Withdraw the export at `path` on `provider`; the data is left untouched.",
+    "x": 33,
+    "y": 13262,
+    "width": 320,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "storage.export.update",
+    "x": 33,
+    "y": 13322,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 204,
+    "y": 13323,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Create or replace the export at `path` on `provider`.",
+    "x": 33,
+    "y": 13346,
+    "width": 282,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.exports",
+    "x": 33,
+    "y": 13388,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "What this host *serves* to the network — the NFS/SMB server exports each registered backend publishes, distinct from what the host mounts (`storage.share.list`).",
+    "x": 33,
+    "y": 13411,
+    "width": 313,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "storage.list",
+    "x": 33,
+    "y": 13487,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Every storage backend registered with this daemon, with the capabilities each advertises.",
+    "x": 33,
+    "y": 13510,
+    "width": 324,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "storage.lock",
+    "x": 33,
+    "y": 13570,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 13572,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Lease a path on this member so the storage quota janitor leaves it, everything under it and anything containing it alone until the lease expires or is unlocked.",
+    "x": 33,
+    "y": 13595,
+    "width": 305,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "storage.lock.list",
+    "x": 33,
+    "y": 13671,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Storage leases on this member.",
+    "x": 33,
+    "y": 13694,
+    "width": 168,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.lock.reset",
+    "x": 33,
+    "y": 13737,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 13739,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Move a corrupt lease file aside (as a uniquely named `.corrupt` file) and start with no leases.",
+    "x": 33,
+    "y": 13762,
+    "width": 280,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.create",
+    "x": 33,
+    "y": 13822,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 13823,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Author a new mount placement.",
+    "x": 33,
+    "y": 13846,
+    "width": 170,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.delete",
+    "x": 33,
+    "y": 13889,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 13891,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a mount placement by `id`.",
+    "x": 33,
+    "y": 13914,
+    "width": 192,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.detail",
+    "x": 33,
+    "y": 13956,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "A single placement by `id`, or by its per-host `(host, name)` pair.",
+    "x": 33,
+    "y": 13979,
+    "width": 324,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.list",
+    "x": 33,
+    "y": 14038,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Every mount placement, oldest-authored order stable by `(host, name)`, as a plain array of the reference-object view.",
+    "x": 33,
+    "y": 14061,
+    "width": 303,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "storage.mount.update",
+    "x": 33,
+    "y": 14138,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 14140,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Edit a mount placement or drive one of the mount imperatives.",
+    "x": 33,
+    "y": 14163,
+    "width": 265,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "storage.quota.config.upsert",
+    "x": 33,
+    "y": 14223,
+    "width": 197,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 247,
+    "y": 14224,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Replace the storage quota config at one scope after validating it: bases may not be `/`, `$HOME`, its ancestors or system directories (fleet and class bases are checked for shape only, as existence is per member), the floor is capped at 90%, and every root must be a valid path or glob.",
+    "x": 33,
+    "y": 14247,
+    "width": 321,
+    "height": 81
+  },
+  {
+    "role": "link",
+    "text": "storage.quota.enforce",
+    "x": 33,
+    "y": 14358,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 204,
+    "y": 14360,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Delete items older than their class's max age, then least-recently-used items in rebuildable path classes (`cargo-target`, `ci-cache`, `sccache`, `tmp`) until every class is within budget, then (bounded by min age and per-run caps) until every volume is above the free floor.",
+    "x": 33,
+    "y": 14383,
+    "width": 319,
+    "height": 81
+  },
+  {
+    "role": "link",
+    "text": "storage.quota.list",
+    "x": 33,
+    "y": 14492,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Usage of each declared path class against its budget, and free space of every volume a root lives on against the free floor.",
+    "x": 33,
+    "y": 14515,
+    "width": 310,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "storage.replication.create",
+    "x": 33,
+    "y": 14592,
+    "width": 190,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 240,
+    "y": 14594,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Register a new storage.replication endpoint.",
+    "x": 33,
+    "y": 14617,
+    "width": 236,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.replication.delete",
+    "x": 33,
+    "y": 14660,
+    "width": 190,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 240,
+    "y": 14662,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a registered storage.replication endpoint.",
+    "x": 33,
+    "y": 14684,
+    "width": 267,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.replication.detail",
+    "x": 33,
+    "y": 14726,
+    "width": 190,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Detail for one replication relationship, folding in its observed [`ReplicationStatus`](storage::ReplicationStatus) resolved host-local on read.",
+    "x": 33,
+    "y": 14750,
+    "width": 322,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "storage.replication.list",
+    "x": 33,
+    "y": 14825,
+    "width": 175,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List registered storage.replication endpoints.",
+    "x": 33,
+    "y": 14849,
+    "width": 240,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.replication.update",
+    "x": 33,
+    "y": 14892,
+    "width": 190,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 240,
+    "y": 14893,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Modify an existing storage.replication endpoint.",
+    "x": 33,
+    "y": 14916,
+    "width": 255,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.share.create",
+    "x": 33,
+    "y": 14959,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 14961,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Register a new storage.share endpoint.",
+    "x": 33,
+    "y": 14984,
+    "width": 209,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.share.delete",
+    "x": 33,
+    "y": 15027,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 15029,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a registered storage.share endpoint.",
+    "x": 33,
+    "y": 15052,
+    "width": 240,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.share.detail",
+    "x": 33,
+    "y": 15094,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Detail for a single storage.share endpoint.",
+    "x": 33,
+    "y": 15117,
+    "width": 224,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.share.list",
+    "x": 33,
+    "y": 15159,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Canonical share definitions from the replicated `shares` table (default), or — with `live=true` — a live enumeration across registered backends.",
+    "x": 33,
+    "y": 15182,
+    "width": 308,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "storage.share.repair-permissions",
+    "x": 33,
+    "y": 15259,
+    "width": 234,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 284,
+    "y": 15261,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Repair a share's permissions.",
+    "x": 33,
+    "y": 15284,
+    "width": 157,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.share.update",
+    "x": 33,
+    "y": 15327,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 15328,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Edit a share row, or drive a coordinated source op.",
+    "x": 33,
+    "y": 15351,
+    "width": 268,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "storage.unlock",
+    "x": 33,
+    "y": 15394,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 15396,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Release a storage lease by id.",
+    "x": 33,
+    "y": 15419,
+    "width": 159,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "System",
+    "x": 20,
+    "y": 15461,
+    "width": 46,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "system.build",
+    "x": 33,
+    "y": 15498,
+    "width": 88,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 138,
+    "y": 15500,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Build a distributable package (deb/rpm/apk/PKGBUILD/pkg/homebrew) from the current orca binary.",
+    "x": 33,
+    "y": 15523,
+    "width": 309,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.certs.list",
+    "x": 33,
+    "y": 15598,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Mesh cert inventory + trust/secrets status for the host this runs on.",
+    "x": 33,
+    "y": 15622,
+    "width": 312,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.cron.diff",
+    "x": 33,
+    "y": 15680,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Preview a crontab edit: the before/after text and diff, plus the `expectedCurrent` hash to hand to `system.cron.update`.",
+    "x": 33,
+    "y": 15704,
+    "width": 306,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.cron.list",
+    "x": 33,
+    "y": 15779,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read a user's crontab on this host.",
+    "x": 33,
+    "y": 15803,
+    "width": 186,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.cron.update",
+    "x": 33,
+    "y": 15846,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 15848,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Edit a user's crontab: enable, disable, add or remove a job.",
+    "x": 33,
+    "y": 15870,
+    "width": 314,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.detail",
+    "x": 33,
+    "y": 15912,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Snapshot of orca's installation and state.",
+    "x": 33,
+    "y": 15936,
+    "width": 218,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.disk_usage",
+    "x": 33,
+    "y": 15979,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 174,
+    "y": 15980,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Report the largest entries under a path, sorted by size.",
+    "x": 33,
+    "y": 16003,
+    "width": 292,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.health",
+    "x": 33,
+    "y": 16045,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Host liveness/reachability probe.",
+    "x": 33,
+    "y": 16068,
+    "width": 175,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.history",
+    "x": 33,
+    "y": 16110,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read a cursor-paginated window of the host's `system` metric history.",
+    "x": 33,
+    "y": 16134,
+    "width": 299,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.info.claims.list",
+    "x": 33,
+    "y": 16192,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Cursor-paginated list of the topology claims this host reports — the one list on the fat host snapshot that grows with hosted VMs/containers.",
+    "x": 33,
+    "y": 16216,
+    "width": 307,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.info.detail",
+    "x": 33,
+    "y": 16291,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Fat host snapshot for one host: OS, hardware, per-process CPU, network interfaces, GPUs, filesystem capacity, and the metrics history ring.",
+    "x": 33,
+    "y": 16315,
+    "width": 322,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.install",
+    "x": 33,
+    "y": 16391,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 16393,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Create/install orca on this host (`action=install`).",
+    "x": 33,
+    "y": 16416,
+    "width": 261,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.join",
+    "x": 33,
+    "y": 16459,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 130,
+    "y": 16461,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Establish mesh membership.",
+    "x": 33,
+    "y": 16484,
+    "width": 153,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.journal.read",
+    "x": 33,
+    "y": 16526,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read this host's systemd journal (or a peer's via `--peer`), filtered by unit, time window, priority, and a message pattern.",
+    "x": 33,
+    "y": 16549,
+    "width": 314,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.list",
+    "x": 33,
+    "y": 16625,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Unified systems roster: joined members + in-flight handshakes + mDNS-discovered candidates, each row tagged by `state`.",
+    "x": 33,
+    "y": 16648,
+    "width": 292,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.logs",
+    "x": 33,
+    "y": 16724,
+    "width": 80,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Read the orca daemon log tail on this system, filtered by level and substring and paginated by cursor.",
+    "x": 33,
+    "y": 16747,
+    "width": 300,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.mesh.delete",
+    "x": 33,
+    "y": 16807,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 16809,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove mesh membership.",
+    "x": 33,
+    "y": 16831,
+    "width": 147,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.mesh.tier.update",
+    "x": 33,
+    "y": 16875,
+    "width": 168,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 218,
+    "y": 16876,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "[SENSITIVE] [MUTATES STATE] Change the member tier on this host.",
+    "x": 33,
+    "y": 16899,
+    "width": 317,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.mesh.update",
+    "x": 33,
+    "y": 16959,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 16961,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Mutate mesh membership state on this host (or a `--peer` target).",
+    "x": 33,
+    "y": 16984,
+    "width": 312,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.power.arm",
+    "x": 33,
+    "y": 17044,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 17046,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Arm wake-on-LAN for magic packets only on this system's wired interfaces, so no other traffic can wake it, and persist the mode through NetworkManager when it manages the link or a systemd `.link` file when it does not.",
+    "x": 33,
+    "y": 17068,
+    "width": 318,
+    "height": 64
+  },
+  {
+    "role": "link",
+    "text": "system.power.config.upsert",
+    "x": 33,
+    "y": 17162,
+    "width": 190,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 240,
+    "y": 17164,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Replace the power policy at one scope.",
+    "x": 33,
+    "y": 17187,
+    "width": 210,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.power.forget_asleep",
+    "x": 33,
+    "y": 17230,
+    "width": 190,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 240,
+    "y": 17232,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Stop treating a system as asleep on this member, so it is contacted again.",
+    "x": 33,
+    "y": 17255,
+    "width": 301,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.power.inspect",
+    "x": 33,
+    "y": 17313,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Why this host (or a peer via `--peer`) will or will not sleep: kernel sleep modes, ACPI and per-device wake sources, wired NIC Wake-on, logind inhibitors and idle settings, and recent suspend/resume events.",
+    "x": 33,
+    "y": 17337,
+    "width": 313,
+    "height": 64
+  },
+  {
+    "role": "link",
+    "text": "system.power.sleep",
+    "x": 33,
+    "y": 17430,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 182,
+    "y": 17432,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Tell every member this system is going to sleep, then suspend it.",
+    "x": 33,
+    "y": 17455,
+    "width": 283,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.power.status",
+    "x": 33,
+    "y": 17514,
+    "width": 139,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "This system's wake-on-LAN modes and the members it sees asleep.",
+    "x": 33,
+    "y": 17537,
+    "width": 324,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.power.wake",
+    "x": 33,
+    "y": 17597,
+    "width": 124,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 174,
+    "y": 17599,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Wake a sleeping system with a magic packet broadcast on this member's LAN, to the MACs that system recorded as armed when it last went to sleep.",
+    "x": 33,
+    "y": 17622,
+    "width": 311,
+    "height": 47
+  },
+  {
+    "role": "link",
+    "text": "system.profile",
+    "x": 33,
+    "y": 17699,
+    "width": 102,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 152,
+    "y": 17700,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Toggle heap profiling for a plugin.",
+    "x": 33,
+    "y": 17723,
+    "width": 180,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.refusal_detail",
+    "x": 33,
+    "y": 17766,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 204,
+    "y": 17768,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Read or set whether refusals on this host include their reason.",
+    "x": 33,
+    "y": 17791,
+    "width": 289,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.remediation.get",
+    "x": 33,
+    "y": 17850,
+    "width": 161,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Report this host's self-heal remediation policy.",
+    "x": 33,
+    "y": 17873,
+    "width": 249,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.remediation.set",
+    "x": 33,
+    "y": 17916,
+    "width": 161,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 211,
+    "y": 17918,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Set this host's self-heal remediation policy.",
+    "x": 33,
+    "y": 17941,
+    "width": 231,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.serve_release",
+    "x": 33,
+    "y": 17983,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Serve a release asset from GitHub on behalf of a peer that lacks the `github_token` secret.",
+    "x": 33,
+    "y": 18006,
+    "width": 311,
+    "height": 30
+  },
+  {
+    "role": "link",
+    "text": "system.service.restart",
+    "x": 33,
+    "y": 18066,
+    "width": 161,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 211,
+    "y": 18068,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Restart a service this host's init system manages.",
+    "x": 33,
+    "y": 18090,
+    "width": 264,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.telemetry.list",
+    "x": 33,
+    "y": 18132,
+    "width": 154,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Per-host snapshot timeseries, newest-first.",
+    "x": 33,
+    "y": 18156,
+    "width": 231,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.topology",
+    "x": 33,
+    "y": 18197,
+    "width": 110,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "READ-ONLY.",
+    "x": 33,
+    "y": 18221,
+    "width": 68,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.uninstall",
+    "x": 33,
+    "y": 18264,
+    "width": 117,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 167,
+    "y": 18266,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Delete orca state on this host.",
+    "x": 33,
+    "y": 18288,
+    "width": 161,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.update",
+    "x": 33,
+    "y": 18332,
+    "width": 95,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 145,
+    "y": 18333,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "The single system-update tool.",
+    "x": 33,
+    "y": 18356,
+    "width": 166,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "system.update.status",
+    "x": 33,
+    "y": 18398,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Report the outcome of the most recent fleet roll on this host.",
+    "x": 33,
+    "y": 18421,
+    "width": 295,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Unit",
+    "x": 20,
+    "y": 18480,
+    "width": 27,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "unit.identity.create",
+    "x": 33,
+    "y": 18517,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 18519,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Register a new unit.identity endpoint.",
+    "x": 33,
+    "y": 18542,
+    "width": 200,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "unit.identity.delete",
+    "x": 33,
+    "y": 18585,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 18587,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Remove a registered unit.identity endpoint.",
+    "x": 33,
+    "y": 18610,
+    "width": 230,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "unit.identity.detail",
+    "x": 33,
+    "y": 18652,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Detail for a single unit.identity endpoint.",
+    "x": 33,
+    "y": 18675,
+    "width": 214,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "unit.identity.list",
+    "x": 33,
+    "y": 18717,
+    "width": 132,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "List registered unit.identity endpoints.",
+    "x": 33,
+    "y": 18740,
+    "width": 204,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "unit.identity.update",
+    "x": 33,
+    "y": 18783,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 196,
+    "y": 18785,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Modify an existing unit.identity endpoint.",
+    "x": 33,
+    "y": 18808,
+    "width": 218,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Web",
+    "x": 20,
+    "y": 18850,
+    "width": 25,
+    "height": 12
+  },
+  {
+    "role": "link",
+    "text": "web.update",
+    "x": 33,
+    "y": 18887,
+    "width": 73,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "plan first",
+    "x": 123,
+    "y": 18889,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "The single web-route ownership tool.",
+    "x": 33,
+    "y": 18912,
+    "width": 199,
+    "height": 13
+  }
+]

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import type { RouteId } from '$app/types';
+  import type { PageRoute } from '$lib/nav';
 
   interface Props {
-    href?: RouteId;
+    href?: PageRoute;
     label?: string;
   }
   let { href = '/', label = 'orca' }: Props = $props();

@@ -104,6 +104,39 @@
         }
       }
     },
+    "control/control-everything": {
+      "screen": "/control",
+      "steps": {
+        "catalog": {
+          "only": ["web"]
+        },
+        "catalog-viewer": {
+          "fixture": "signed in as a viewer",
+          "only": ["web"]
+        },
+        "palette": {
+          "interaction": "press ⌘K and search for wake",
+          "only": ["web"]
+        },
+        "system-verbs": {
+          "interaction": "open a system's Control link",
+          "only": ["web"]
+        },
+        "verb-form": {
+          "interaction": "open system.power.wake from a system's Control page",
+          "only": ["web"]
+        },
+        "plan": {
+          "interaction": "preview system.power.wake",
+          "only": ["web"]
+        },
+        "applied": {
+          "interaction": "confirm the plan",
+          "mutates": true,
+          "only": ["web"]
+        }
+      }
+    },
     "fleet/manage-ups-power": {
       "screen": "/power",
       "steps": {

@@ -14,11 +14,12 @@ Exit criteria:
 2. Every mvp screen is built and journey-captured on web, iOS, Android and macOS.
 3. The content compare (`npm run journeys:compare`) passes for every mvp story.
 
-Captured: 2/7 Web, 1/7 iOS, 0/7 Android, 0/7 macOS.
+Captured: 3/8 Web, 1/8 iOS, 0/8 Android, 0/8 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Sign in](stories/accounts/sign-in.md) | Every client starts here; nothing else works without it. | decided | captured | captured | pending | pending |
+| [Control everything](stories/control/control-everything.md) | Every OpenAPI operation is reachable from the UI; dedicated screens grow from here (peacock#83). | decided | captured | pending | pending | pending |
 | [Work the inbox](stories/notifications/work-the-inbox.md) | See and act on alerts and findings. | decided | pending | pending | pending | pending |
 | [See plugins](stories/plugins/see-plugins.md) | Installed plugins per system with version, state and updates; installing is post-mvp. | decided | pending | pending | pending | pending |
 | [Control a service](stories/services/control-a-service.md) | The safe start, stop, restart and update actions on a service or container, with confirmation. | decided | pending | pending | pending | pending |
