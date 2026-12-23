@@ -1,13 +1,14 @@
 // One set of journey fixtures for every platform: Playwright answers the web
 // client from these, and `npm run journeys:mock-server` serves the same
-// handlers over HTTPS to the iOS and Android apps. Type-only imports keep this
-// file runnable by Node with --experimental-strip-types.
+// handlers over HTTPS to the iOS and Android apps. Relative imports carry their
+// .ts extension so Node runs this file with --experimental-strip-types.
 import type {
   MeOk,
   MeshHealthReport,
   MeshInstancesOutput,
   SignupStatus,
 } from '../../src/lib/client/types.gen';
+import { designHandlers } from './design.ts';
 
 // The web journeys freeze the browser clock at `now`; the mock server passes
 // the real time instead, so relative times ("last seen 3h ago") read the same
@@ -140,5 +141,6 @@ export function orcaHandlers(session: Session, clock: () => Date = () => now): O
     },
     '/api/v1/system.list': () => ({ json: fleetAt(clock()) }),
     '/api/v1/system.health': () => ({ json: fleetHealthAt(clock()) }),
+    ...designHandlers(clock),
   };
 }

@@ -12,11 +12,14 @@
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { getSidebarOpen, isMobileViewport, closeSidebar } from '$lib/stores/sidebar.svelte';
-  import { NAV_SECTIONS } from '$lib/nav';
+  import { navFor } from '$lib/nav';
+  import { sessionSnapshot } from '$lib/stores/session.svelte';
 
   const open = $derived(getSidebarOpen());
   const mobile = $derived(isMobileViewport());
   const pathname = $derived($page.url.pathname);
+  const session = $derived(sessionSnapshot());
+  const sections = $derived(navFor(session.kind === 'signed-in' ? session.user.role : null));
 
   let asideEl: HTMLElement | null = $state(null);
 
@@ -71,7 +74,7 @@
 
 <aside class="sidebar" aria-hidden={!open} inert={!open} bind:this={asideEl} onscroll={onScroll}>
   <nav>
-    {#each NAV_SECTIONS as section (section.label)}
+    {#each sections as section (section.label)}
       <div class="section">
         <div class="section-label">{section.label}</div>
         <ul>
@@ -96,7 +99,8 @@
               {:else}
                 <a
                   class="nav-item"
-                  class:active={pathname === resolve(item.href)}
+                  class:active={pathname === resolve(item.href) ||
+                    (item.href !== '/' && pathname.startsWith(`${resolve(item.href)}/`))}
                   href={resolve(item.href)}
                   onclick={e => {
                     handleNav(item, e);

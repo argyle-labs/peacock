@@ -13,6 +13,7 @@
   import Sidebar from '$lib/components/Sidebar.svelte';
   import AppTopbar from '$lib/components/AppTopbar.svelte';
   import ServerHealthBanner from '$lib/components/ServerHealthBanner.svelte';
+  import PrivacyBanner from '$lib/components/PrivacyBanner.svelte';
   import CommandPaletteHost from '$lib/components/CommandPaletteHost.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -66,6 +67,7 @@
 <div class="app">
   <AppTopbar onSearch={() => paletteLoader.open()} />
   <ServerHealthBanner />
+  <PrivacyBanner />
   <div class="body">
     {#if session.kind === 'signed-in'}
       <Sidebar />

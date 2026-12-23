@@ -62,6 +62,25 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | [Control a service](services/control-a-service.md) | operator | pending | pending | pending | pending |
 | [Place workloads](services/place-workloads.md) | operator | pending | pending | pending | pending |
 
+## Storage
+
+| Story | As a… | Web | iOS | Android | macOS |
+| --- | --- | --- | --- | --- | --- |
+| [See storage](storage/see-storage.md) | operator | in progress | pending | pending | pending |
+| [Manage disks](storage/manage-disks.md) | operator | in progress | pending | pending | pending |
+| [Manage mounts](storage/manage-mounts.md) | operator | in progress | pending | pending | pending |
+| [Replicate shares](storage/replicate-shares.md) | operator | in progress | pending | pending | pending |
+
+## Network
+
+| Story | As a… | Web | iOS | Android | macOS |
+| --- | --- | --- | --- | --- | --- |
+| [See and change routes](network/see-routes.md) | operator | in progress | pending | pending | pending |
+| [See interfaces](network/see-interfaces.md) | operator | in progress | pending | pending | pending |
+| [Manage the router](network/manage-router.md) | operator | in progress | pending | pending | pending |
+| [Edit DNS](network/edit-dns.md) | operator | in progress | pending | pending | pending |
+| [Migrate a network provider](network/migrate-provider.md) | operator | in progress | pending | pending | pending |
+
 ## Plugins
 
 | Story | As a… | Web | iOS | Android | macOS |

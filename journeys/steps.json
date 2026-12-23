@@ -140,6 +140,125 @@
       }
     }
   },
+  "network/edit-dns": {
+    "flow": "edit-dns",
+    "steps": [
+      "records",
+      "resolve",
+      "route-owned",
+      "record-plan"
+    ],
+    "content": {
+      "records": {
+        "must": ["DNS", "1 record differs from its route", "Check a name", "Records", "jellyfin.example.net", "Providers, blocklists and upstreams"]
+      },
+      "resolve": {
+        "must": ["Internal", "Tailnet", "Public", "Route says 192.0.2.31", "drift", "no record"]
+      },
+      "route-owned": {
+        "must": ["jellyfin.example.net belongs to a route; change it on the route"]
+      },
+      "record-plan": {
+        "must": ["Add TXT _atproto.example.net on cloudflare", "Plan", "Confirm"]
+      }
+    }
+  },
+  "network/manage-router": {
+    "flow": "manage-router",
+    "steps": [
+      "opnsense",
+      "openwrt"
+    ],
+    "content": {
+      "opnsense": {
+        "must": ["Router · opnsense", "Capabilities", "WAN", "VLANs", "DHCP reservations", "Port forwards", "Firewall rules", "VPN"]
+      },
+      "openwrt": {
+        "must": ["Router · openwrt-lab", "OpenWrt expands each alias into its addresses", "aliases expanded", "WireGuard only"]
+      }
+    }
+  },
+  "network/migrate-provider": {
+    "flow": "migrate-provider",
+    "steps": [
+      "choose",
+      "review",
+      "staged",
+      "cutover-plan",
+      "cut-over",
+      "rolled-back"
+    ],
+    "content": {
+      "choose": {
+        "must": ["Migrate a provider", "Choose what to move", "Router and firewall", "Internal DNS", "Export and compare"]
+      },
+      "review": {
+        "must": ["OPNsense → OpenWrt", "3 same", "1 mapped", "1 stay on the source", "OpenWrt expands the alias into its 3 addresses", "Stage on openwrt-lab"]
+      },
+      "staged": {
+        "must": ["Staged on openwrt-lab: both active, opnsense serves every client", "Cut over to openwrt-lab"]
+      },
+      "cutover-plan": {
+        "must": ["Cut over from opnsense to openwrt-lab", "Plan", "DHCP points clients at openwrt-lab", "Confirm"]
+      },
+      "cut-over": {
+        "must": ["openwrt-lab is active · opnsense is ready for rollback", "Roll back to opnsense"]
+      },
+      "rolled-back": {
+        "must": ["Rolled back: opnsense is active again; openwrt-lab keeps the staged copy"]
+      }
+    }
+  },
+  "network/see-interfaces": {
+    "flow": "see-interfaces",
+    "steps": [
+      "interfaces",
+      "mtu-plan",
+      "gateway-refused"
+    ],
+    "content": {
+      "interfaces": {
+        "must": ["Interfaces on frigg", "vmbr0", "tailscale0", "no carrier", "Carries LAN IPv4, LAN IPv6"]
+      },
+      "mtu-plan": {
+        "must": ["Set MTU 9000 on vmbr0 on frigg", "Plan", "Rollback: Reverts in 120 s unless frigg answers on the mesh", "Confirm"]
+      },
+      "gateway-refused": {
+        "must": ["Set MTU 9000 on vmbr0 on loki", "Refused", "loki runs the gateway (opnsense); its bridge changes from the console on loki", "Close"]
+      }
+    }
+  },
+  "network/see-routes": {
+    "flow": "see-routes",
+    "steps": [
+      "index",
+      "routes",
+      "invalid",
+      "preview",
+      "applied",
+      "privacy"
+    ],
+    "content": {
+      "index": {
+        "must": ["Network", "1 entity has drift", "Routes by entity", "jellyfin", "plex", "Providers"]
+      },
+      "routes": {
+        "must": ["jellyfin routes", "Where each route is realized", "Internal DNS", "Public DNS", "Tailnet DNS", "Proxy", "Router", "drift", "Repair drift", "Edit routes"]
+      },
+      "invalid": {
+        "must": ["Edit routes", "192.0.2.300: an IPv4 route takes four numbers from 0 to 255, such as 192.0.2.31", "Preview changes"]
+      },
+      "preview": {
+        "must": ["Change the routes of jellyfin", "Plan", "DHCP reservation", "Internal DNS rewrite", "Proxy upstream", "Confirm"]
+      },
+      "applied": {
+        "must": ["jellyfin routes", "6 routes · all realized", "Edit routes"]
+      },
+      "privacy": {
+        "must": ["Privacy mode: addresses are masked for screenshots.", "Turn off", "jellyfin routes"]
+      }
+    }
+  },
   "notifications/work-the-inbox": {
     "flow": "work-the-inbox",
     "steps": [
@@ -245,6 +364,110 @@
       },
       "failed": {
         "must": ["Stop failed: unit busy"]
+      }
+    }
+  },
+  "storage/manage-disks": {
+    "flow": "manage-disks",
+    "steps": [
+      "inventory",
+      "detail",
+      "format-plan",
+      "mismatch",
+      "formatted"
+    ],
+    "content": {
+      "inventory": {
+        "must": ["Disks", "14 disks · 1 warning", "willow", "maple", "frigg", "Array disk 4 · 8 pending sectors, rising"]
+      },
+      "detail": {
+        "must": ["Disks on frigg", "nvme1n1", "Unassigned · new disk, ready to use", "Run SMART test", "Add to a pool", "Format"]
+      },
+      "format-plan": {
+        "must": ["Format nvme1n1 on frigg", "destructive", "Plan", "Permanent: the erased data is gone for good.", "Type frigg/nvme1n1 to confirm", "Cancel", "Confirm"]
+      },
+      "mismatch": {
+        "must": ["Type frigg/nvme1n1 exactly to confirm.", "Confirm"]
+      },
+      "formatted": {
+        "must": ["Formatted nvme1n1 on frigg as ext4 and added storage scratch", "Done"]
+      }
+    }
+  },
+  "storage/manage-mounts": {
+    "flow": "manage-mounts",
+    "steps": [
+      "list",
+      "sources",
+      "rank-plan",
+      "ranked",
+      "context-plan",
+      "context-added",
+      "repair-plan"
+    ],
+    "content": {
+      "list": {
+        "must": ["Mounts", "media on frigg", "On maple (rank 2) since 3 hours ago · failback to willow waits for idle", "writes denied", "Open media on frigg"]
+      },
+      "sources": {
+        "must": ["media on frigg", "Sources", "Save order", "Used by", "Timeline", "Failback to willow waits for idle", "Use in another context"]
+      },
+      "rank-plan": {
+        "must": ["Rank the sources of share media", "Plan", "maple becomes rank 1", "Cancel", "Confirm"]
+      },
+      "ranked": {
+        "must": ["Ranked maple, willow", "Save order", "maple", "willow"]
+      },
+      "context-plan": {
+        "must": ["Use media in LXC audiobookshelf", "Add mount point /mnt/media → /media to LXC audiobookshelf", "Confirm"]
+      },
+      "context-added": {
+        "must": ["Used by", "audiobookshelf"]
+      },
+      "repair-plan": {
+        "must": ["Repair permissions on books", "Owner and mode, recursively", "Confirm"]
+      }
+    }
+  },
+  "storage/replicate-shares": {
+    "flow": "replicate-shares",
+    "steps": [
+      "status",
+      "conflicts",
+      "verified",
+      "promote-plan",
+      "promoted"
+    ],
+    "content": {
+      "status": {
+        "must": ["Replication", "media: willow ↔ maple", "maple is 1,204 files (38 GB) behind · syncing at 110 MB/s", "books: willow ↔ maple", "3 conflicts · both sides changed the same files", "Verify media", "Promote maple"]
+      },
+      "conflicts": {
+        "must": ["Resolve 2 conflicts", "Keep willow", "Keep maple", "Keep both"]
+      },
+      "verified": {
+        "must": ["just now: Checksums match on 47,006 files · 1,204 files are still syncing to maple", "Verify media", "Promote maple"]
+      },
+      "promote-plan": {
+        "must": ["Promote maple to active for media", "Plan", "Waits until maple has synced the last 1,204 files", "maple becomes rank 1, willow rank 2", "Confirm"]
+      },
+      "promoted": {
+        "must": ["media: maple ↔ willow", "In sync · maple is active"]
+      }
+    }
+  },
+  "storage/see-storage": {
+    "flow": "see-storage",
+    "steps": [
+      "fleet",
+      "system"
+    ],
+    "content": {
+      "fleet": {
+        "must": ["Storage", "4 need attention", "Capacity", "Disks", "Mounts", "Replication", "Needs attention", "willow sdf: 8 pending sectors", "Repair permissions", "Systems", "How storage connects"]
+      },
+      "system": {
+        "must": ["Storage on willow", "2 need attention", "willow sdf: 8 pending sectors", "books: 3 conflicts"]
       }
     }
   },

@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import type { MeOk } from '$lib/client/types.gen';
+  import { privacyOn, setPrivacy } from '$lib/stores/privacy.svelte';
   import { signOut } from '$lib/stores/session.svelte';
 
   let { user }: { user: MeOk } = $props();
@@ -51,6 +52,17 @@
         <div class="username">{user.username}</div>
         <div class="role-line">{user.role}</div>
       </div>
+      <button
+        class="item"
+        role="menuitemcheckbox"
+        aria-checked={privacyOn()}
+        onclick={() => {
+          setPrivacy(!privacyOn());
+          open = false;
+        }}
+      >
+        Privacy mode: {privacyOn() ? 'on' : 'off'}
+      </button>
       <button class="item" role="menuitem" onclick={onChangePassword}> Change password </button>
       <button class="item" role="menuitem" onclick={onSignOut}>Sign out</button>
     </div>

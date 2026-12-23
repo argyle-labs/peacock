@@ -14,6 +14,7 @@ export interface NavItem {
   href: RouteId;
   icon: string;
   enabled?: boolean;
+  admin?: boolean;
 }
 
 export interface NavSection {
@@ -27,6 +28,8 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: 'Systems', href: '/systems', icon: '🖧', enabled: true },
       { label: 'Actions', href: '/actions', icon: '✋', enabled: true },
+      { label: 'Storage', href: '/storage', icon: '🗄', enabled: true, admin: true },
+      { label: 'Network', href: '/network', icon: '🌐', enabled: true, admin: true },
     ],
   },
   {
@@ -34,3 +37,13 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [{ label: 'Releases', href: '/releases', icon: '🚀', enabled: true }],
   },
 ];
+
+const ADMIN_ROLES = new Set(['admin', 'super-admin']);
+
+export function navFor(role: string | null): NavSection[] {
+  const admin = role !== null && ADMIN_ROLES.has(role);
+  return NAV_SECTIONS.map(section => ({
+    ...section,
+    items: section.items.filter(item => admin || item.admin !== true),
+  })).filter(section => section.items.length);
+}

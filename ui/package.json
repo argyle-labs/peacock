@@ -14,6 +14,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @peacock/app",
+    "dev:mock": "npm run dev:mock -w @peacock/app",
     "build": "npm run build -w @peacock/app",
     "build:storybook": "npm run build-storybook -w @peacock/ui-kit",
     "preview": "npm run preview -w @peacock/app",

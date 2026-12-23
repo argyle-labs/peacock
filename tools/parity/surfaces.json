@@ -174,6 +174,107 @@
         }
       }
     },
+    "network/edit-dns": {
+      "screen": "/network/dns",
+      "steps": {
+        "records": {
+          "missing": "dns.view, orca#1578"
+        },
+        "resolve": {
+          "missing": "dns.resolve (split-horizon), orca#1578 orca#428"
+        },
+        "route-owned": {
+          "interaction": "submit a record a route owns",
+          "missing": "dns.record.plan refusing route-owned records, orca#1578"
+        },
+        "record-plan": {
+          "mutates": true,
+          "missing": "dns.record.plan, orca#1578"
+        }
+      }
+    },
+    "network/manage-router": {
+      "screen": "/network/router",
+      "steps": {
+        "opnsense": {
+          "missing": "network.router.view with capabilities, orca#1578"
+        },
+        "openwrt": {
+          "missing": "network.router.view for openwrt (plugin), orca#1578"
+        }
+      }
+    },
+    "network/migrate-provider": {
+      "screen": "/network/migrate",
+      "steps": {
+        "choose": {
+          "missing": "network.migration.options, orca#1578"
+        },
+        "review": {
+          "missing": "network.migration.plan (export, diff, capability report), orca#1578"
+        },
+        "staged": {
+          "mutates": true,
+          "missing": "network.migration.stage, orca#1578"
+        },
+        "cutover-plan": {
+          "mutates": true,
+          "missing": "network.migration.cutover, orca#1578"
+        },
+        "cut-over": {
+          "mutates": true,
+          "missing": "plan.apply (typed confirmation, refusals), orca#1590"
+        },
+        "rolled-back": {
+          "mutates": true,
+          "missing": "network.migration.rollback, orca#1578"
+        }
+      }
+    },
+    "network/see-interfaces": {
+      "screen": "/network/interfaces",
+      "steps": {
+        "interfaces": {
+          "missing": "network.interface.list, orca#1578"
+        },
+        "mtu-plan": {
+          "mutates": true,
+          "missing": "network.interface.plan with auto-rollback, orca#1578"
+        },
+        "gateway-refused": {
+          "mutates": true,
+          "missing": "network.interface.plan refusing the gateway bridge, orca#1578 orca#1590"
+        }
+      }
+    },
+    "network/see-routes": {
+      "screen": "/network",
+      "steps": {
+        "index": {
+          "missing": "route.index, orca#1591"
+        },
+        "routes": {
+          "missing": "route.view with observed realization state, orca#1591"
+        },
+        "invalid": {
+          "interaction": "preview an invalid route value",
+          "missing": "route.plan validation, orca#1591"
+        },
+        "preview": {
+          "mutates": true,
+          "missing": "route.plan, orca#1591"
+        },
+        "applied": {
+          "mutates": true,
+          "missing": "plan.apply (typed confirmation, refusals), orca#1590"
+        },
+        "privacy": {
+          "interaction": "turn privacy mode on from the account menu",
+          "only": ["web"],
+          "fixture": "privacy mode masks the render layer"
+        }
+      }
+    },
     "notifications/work-the-inbox": {
       "screen": "/notifications",
       "steps": {
@@ -312,6 +413,96 @@
         },
         "failed": {
           "fixture": "a stop that fails"
+        }
+      }
+    },
+    "storage/manage-disks": {
+      "screen": "/storage/disks",
+      "steps": {
+        "inventory": {
+          "missing": "storage.disk.list, orca#1585"
+        },
+        "detail": {
+          "missing": "storage.disk.list SMART and actions, orca#1585"
+        },
+        "format-plan": {
+          "mutates": true,
+          "missing": "storage.disk.plan, orca#1585"
+        },
+        "mismatch": {
+          "mutates": true,
+          "interaction": "confirm with a wrong phrase",
+          "missing": "plan.apply (typed confirmation, refusals), orca#1590"
+        },
+        "formatted": {
+          "mutates": true,
+          "missing": "plan.apply (typed confirmation, refusals), orca#1590"
+        }
+      }
+    },
+    "storage/manage-mounts": {
+      "screen": "/storage/mounts",
+      "steps": {
+        "list": {
+          "missing": "storage.mount.summary (consumers, per-source state, headline), orca#1586"
+        },
+        "sources": {
+          "missing": "storage.mount.view and storage.mount.probe, orca#1586 orca#1587"
+        },
+        "rank-plan": {
+          "mutates": true,
+          "missing": "storage.mount.rank, orca#1587"
+        },
+        "ranked": {
+          "mutates": true,
+          "missing": "plan.apply (typed confirmation, refusals), orca#1590"
+        },
+        "context-plan": {
+          "mutates": true,
+          "missing": "storage.mount.context.plan, orca#1586"
+        },
+        "context-added": {
+          "mutates": true,
+          "missing": "plan.apply (typed confirmation, refusals), orca#1590"
+        },
+        "repair-plan": {
+          "mutates": true,
+          "missing": "storage.mount.repair as a plan over storage.share.repair-permissions, orca#1586"
+        }
+      }
+    },
+    "storage/replicate-shares": {
+      "screen": "/storage/replication",
+      "steps": {
+        "status": {
+          "missing": "storage.replication.summary, orca#1588"
+        },
+        "conflicts": {
+          "mutates": true,
+          "missing": "storage.replication.conflict.resolve, orca#1588"
+        },
+        "verified": {
+          "mutates": true,
+          "missing": "storage.replication.verify, orca#1588"
+        },
+        "promote-plan": {
+          "mutates": true,
+          "missing": "storage.replication.promote, orca#1588 orca#1587"
+        },
+        "promoted": {
+          "mutates": true,
+          "missing": "plan.apply (typed confirmation, refusals), orca#1590"
+        }
+      }
+    },
+    "storage/see-storage": {
+      "screen": "/storage",
+      "steps": {
+        "fleet": {
+          "missing": "storage.overview, orca#1589"
+        },
+        "system": {
+          "missing": "storage.overview by system, orca#1589"
         }
       }
     },
