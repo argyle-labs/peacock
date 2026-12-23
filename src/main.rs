@@ -45,7 +45,7 @@ fn main() -> Result<()> {
         .tools(["peacock."])
         .tool_backend(web_backend())
         .schemas("peacock", Vec::new())
-        .serve(&plugin_toolkit::tool_registry::INVENTORY_DISPATCHER)
+        .serve()
 }
 
 /// The single `web`-domain backend peacock declares. Per orca's "route rides
