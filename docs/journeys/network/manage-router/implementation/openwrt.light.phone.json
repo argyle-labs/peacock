@@ -43,7 +43,7 @@
     "role": "link",
     "text": "Routes",
     "x": 12,
-    "y": 103,
+    "y": -51,
     "width": 64,
     "height": 28
   },
@@ -51,7 +51,7 @@
     "role": "link",
     "text": "Interfaces",
     "x": 76,
-    "y": 103,
+    "y": -51,
     "width": 82,
     "height": 28
   },
@@ -59,7 +59,7 @@
     "role": "link",
     "text": "Router",
     "x": 157,
-    "y": 103,
+    "y": -51,
     "width": 64,
     "height": 28
   },
@@ -67,7 +67,7 @@
     "role": "link",
     "text": "DNS",
     "x": 221,
-    "y": 103,
+    "y": -51,
     "width": 50,
     "height": 28
   },
@@ -75,7 +75,7 @@
     "role": "link",
     "text": "Migrate",
     "x": 271,
-    "y": 103,
+    "y": -51,
     "width": 68,
     "height": 28
   },
@@ -83,7 +83,7 @@
     "role": "heading",
     "text": "Router · openwrt-lab",
     "x": 12,
-    "y": 147,
+    "y": -7,
     "width": 283,
     "height": 31
   },
@@ -91,7 +91,7 @@
     "role": "text",
     "text": "OpenWrt on openwrt-lab",
     "x": 12,
-    "y": 183,
+    "y": 29,
     "width": 142,
     "height": 15
   },
@@ -99,7 +99,7 @@
     "role": "text",
     "text": "healthy",
     "x": 21,
-    "y": 212,
+    "y": 58,
     "width": 40,
     "height": 13
   },
@@ -107,7 +107,7 @@
     "role": "text",
     "text": "Lab router · staged, serving no clients",
     "x": 78,
-    "y": 211,
+    "y": 57,
     "width": 217,
     "height": 15
   },
@@ -115,7 +115,7 @@
     "role": "link",
     "text": "opnsense · OPNsense",
     "x": 12,
-    "y": 245,
+    "y": 91,
     "width": 143,
     "height": 27
   },
@@ -123,7 +123,7 @@
     "role": "link",
     "text": "openwrt-lab · OpenWrt",
     "x": 159,
-    "y": 245,
+    "y": 91,
     "width": 148,
     "height": 27
   },
@@ -131,7 +131,7 @@
     "role": "text",
     "text": "WAN",
     "x": 25,
-    "y": 302,
+    "y": 148,
     "width": 28,
     "height": 13
   },
@@ -139,7 +139,7 @@
     "role": "text",
     "text": "up · 14 ms",
     "x": 25,
-    "y": 324,
+    "y": 170,
     "width": 69,
     "height": 17
   },
@@ -147,7 +147,7 @@
     "role": "text",
     "text": "DHCP",
     "x": 212,
-    "y": 302,
+    "y": 148,
     "width": 34,
     "height": 13
   },
@@ -155,7 +155,7 @@
     "role": "text",
     "text": "0 leases",
     "x": 212,
-    "y": 324,
+    "y": 170,
     "width": 56,
     "height": 17
   },
@@ -163,7 +163,7 @@
     "role": "text",
     "text": "Forwards",
     "x": 25,
-    "y": 378,
+    "y": 224,
     "width": 67,
     "height": 13
   },
@@ -171,7 +171,7 @@
     "role": "text",
     "text": "2",
     "x": 25,
-    "y": 400,
+    "y": 246,
     "width": 9,
     "height": 17
   },
@@ -179,23 +179,23 @@
     "role": "text",
     "text": "VPN",
     "x": 212,
-    "y": 378,
+    "y": 224,
     "width": 25,
     "height": 13
   },
   {
     "role": "text",
-    "text": "1 up",
+    "text": "1 up · 0 down",
     "x": 212,
-    "y": 400,
-    "width": 28,
+    "y": 246,
+    "width": 89,
     "height": 17
   },
   {
     "role": "heading",
     "text": "Capabilities",
     "x": 29,
-    "y": 465,
+    "y": 311,
     "width": 80,
     "height": 21
   },
@@ -203,7 +203,7 @@
     "role": "text",
     "text": "VLANs",
     "x": 38,
-    "y": 501,
+    "y": 347,
     "width": 37,
     "height": 13
   },
@@ -211,7 +211,7 @@
     "role": "text",
     "text": "3 VLANs",
     "x": 92,
-    "y": 501,
+    "y": 347,
     "width": 46,
     "height": 13
   },
@@ -219,7 +219,7 @@
     "role": "text",
     "text": "DHCP",
     "x": 163,
-    "y": 501,
+    "y": 347,
     "width": 32,
     "height": 13
   },
@@ -227,7 +227,7 @@
     "role": "text",
     "text": "dnsmasq",
     "x": 213,
-    "y": 501,
+    "y": 347,
     "width": 48,
     "height": 13
   },
@@ -235,7 +235,7 @@
     "role": "text",
     "text": "Reservations",
     "x": 38,
-    "y": 530,
+    "y": 376,
     "width": 71,
     "height": 13
   },
@@ -243,7 +243,7 @@
     "role": "text",
     "text": "12 reservations",
     "x": 126,
-    "y": 530,
+    "y": 376,
     "width": 81,
     "height": 13
   },
@@ -251,7 +251,7 @@
     "role": "text",
     "text": "Port forwards",
     "x": 38,
-    "y": 559,
+    "y": 405,
     "width": 74,
     "height": 13
   },
@@ -259,7 +259,7 @@
     "role": "text",
     "text": "firewall4 redirects",
     "x": 129,
-    "y": 559,
+    "y": 405,
     "width": 96,
     "height": 13
   },
@@ -267,7 +267,7 @@
     "role": "text",
     "text": "Firewall rules",
     "x": 38,
-    "y": 588,
+    "y": 434,
     "width": 72,
     "height": 13
   },
@@ -275,7 +275,7 @@
     "role": "text",
     "text": "firewall4 zones",
     "x": 127,
-    "y": 588,
+    "y": 434,
     "width": 80,
     "height": 13
   },
@@ -283,7 +283,7 @@
     "role": "text",
     "text": "Aliases",
     "x": 38,
-    "y": 617,
+    "y": 463,
     "width": 39,
     "height": 13
   },
@@ -291,7 +291,7 @@
     "role": "text",
     "text": "OpenWrt expands each alias into its addresses",
     "x": 94,
-    "y": 617,
+    "y": 463,
     "width": 249,
     "height": 13
   },
@@ -299,7 +299,7 @@
     "role": "text",
     "text": "Gateways",
     "x": 38,
-    "y": 646,
+    "y": 492,
     "width": 53,
     "height": 13
   },
@@ -307,7 +307,7 @@
     "role": "text",
     "text": "1 WAN",
     "x": 108,
-    "y": 646,
+    "y": 492,
     "width": 35,
     "height": 13
   },
@@ -315,7 +315,7 @@
     "role": "text",
     "text": "VPN",
     "x": 168,
-    "y": 646,
+    "y": 492,
     "width": 24,
     "height": 13
   },
@@ -323,7 +323,7 @@
     "role": "text",
     "text": "WireGuard only",
     "x": 209,
-    "y": 646,
+    "y": 492,
     "width": 82,
     "height": 13
   },
@@ -331,432 +331,632 @@
     "role": "heading",
     "text": "WAN",
     "x": 29,
-    "y": 714,
+    "y": 560,
     "width": 33,
     "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a WAN",
+    "x": 284,
+    "y": 561,
+    "width": 77,
+    "height": 19
   },
   {
     "role": "text",
     "text": "wan",
     "x": 29,
-    "y": 757,
+    "y": 603,
     "width": 28,
     "height": 17
   },
   {
     "role": "text",
-    "text": "198.51.100.2",
-    "x": 69,
-    "y": 757,
-    "width": 93,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "14 ms · 0% loss",
-    "x": 174,
-    "y": 758,
-    "width": 84,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "healthy",
-    "x": 278,
-    "y": 758,
-    "width": 40,
-    "height": 13
-  },
-  {
-    "role": "heading",
-    "text": "VLANs",
+    "text": "Interface eth0 · Address 198.51.100.2",
     "x": 29,
-    "y": 834,
-    "width": 46,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "LAN",
-    "x": 29,
-    "y": 877,
-    "width": 28,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "VLAN 1",
-    "x": 78,
-    "y": 878,
-    "width": 39,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "192.0.2.0/24",
-    "x": 139,
-    "y": 878,
-    "width": 93,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "DHCP on",
-    "x": 244,
-    "y": 878,
-    "width": 48,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "IoT",
-    "x": 29,
-    "y": 923,
-    "width": 20,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "VLAN 20",
-    "x": 70,
-    "y": 924,
-    "width": 48,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "198.51.100.0/24",
-    "x": 139,
-    "y": 924,
-    "width": 116,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "DHCP on",
-    "x": 268,
-    "y": 924,
-    "width": 48,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Guest",
-    "x": 29,
-    "y": 969,
-    "width": 40,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "VLAN 30",
-    "x": 90,
-    "y": 970,
-    "width": 48,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "203.0.113.128/25",
-    "x": 159,
-    "y": 970,
-    "width": 124,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "DHCP on",
-    "x": 296,
-    "y": 970,
-    "width": 48,
-    "height": 13
-  },
-  {
-    "role": "heading",
-    "text": "DHCP reservations",
-    "x": 29,
-    "y": 1046,
-    "width": 128,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "0 leases",
-    "x": 317,
-    "y": 1049,
-    "width": 44,
-    "height": 13
-  },
-  {
-    "role": "link",
-    "text": "jellyfin",
-    "x": 29,
-    "y": 1087,
-    "width": 45,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "192.0.2.31",
-    "x": 86,
-    "y": 1090,
-    "width": 78,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "bc:24:11:00:00:31",
-    "x": 176,
-    "y": 1091,
-    "width": 106,
-    "height": 13
-  },
-  {
-    "role": "link",
-    "text": "plex",
-    "x": 29,
-    "y": 1133,
-    "width": 28,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "192.0.2.40",
-    "x": 69,
-    "y": 1136,
-    "width": 78,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "bc:24:11:00:00:40",
-    "x": 159,
-    "y": 1137,
-    "width": 106,
-    "height": 13
-  },
-  {
-    "role": "link",
-    "text": "willow",
-    "x": 29,
-    "y": 1179,
-    "width": 42,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "192.0.2.20",
-    "x": 83,
-    "y": 1182,
-    "width": 78,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "bc:24:11:00:00:20",
-    "x": 173,
-    "y": 1183,
-    "width": 106,
-    "height": 13
-  },
-  {
-    "role": "heading",
-    "text": "Port forwards",
-    "x": 29,
-    "y": 1258,
-    "width": 93,
-    "height": 21
-  },
-  {
-    "role": "link",
-    "text": "https",
-    "x": 29,
-    "y": 1300,
-    "width": 36,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "tcp 443 →",
-    "x": 77,
-    "y": 1303,
-    "width": 56,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "192.0.2.80:443",
-    "x": 144,
-    "y": 1302,
-    "width": 109,
-    "height": 15
-  },
-  {
-    "role": "link",
-    "text": "plex",
-    "x": 29,
-    "y": 1346,
-    "width": 28,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "tcp 32400 →",
-    "x": 69,
-    "y": 1349,
-    "width": 69,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "192.0.2.40:32400",
-    "x": 151,
-    "y": 1349,
-    "width": 124,
-    "height": 15
-  },
-  {
-    "role": "heading",
-    "text": "Firewall rules",
-    "x": 29,
-    "y": 1425,
-    "width": 89,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "aliases expanded",
-    "x": 258,
-    "y": 1428,
-    "width": 94,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "block",
-    "x": 38,
-    "y": 1469,
-    "width": 30,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "IoT to LAN",
-    "x": 89,
-    "y": 1468,
-    "width": 70,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "IoT net",
-    "x": 170,
-    "y": 1470,
-    "width": 43,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "→",
-    "x": 214,
-    "y": 1469,
-    "width": 17,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "LAN net",
-    "x": 231,
-    "y": 1470,
-    "width": 43,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "pass",
-    "x": 38,
-    "y": 1515,
-    "width": 26,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "media_hosts to storage",
-    "x": 85,
-    "y": 1514,
-    "width": 160,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "192.0.2.31, 192.0.2.40, 192.0.2.7",
-    "x": 29,
-    "y": 1543,
-    "width": 205,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "→",
-    "x": 234,
-    "y": 1542,
-    "width": 17,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "192.0.2.20, 192.0.2.21",
-    "x": 29,
-    "y": 1543,
-    "width": 290,
-    "height": 30
-  },
-  {
-    "role": "heading",
-    "text": "VPN",
-    "x": 29,
-    "y": 1633,
-    "width": 29,
-    "height": 21
-  },
-  {
-    "role": "text",
-    "text": "WireGuard only",
-    "x": 279,
-    "y": 1636,
-    "width": 82,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "wg0",
-    "x": 29,
-    "y": 1676,
-    "width": 29,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "WireGuard",
-    "x": 79,
-    "y": 1677,
-    "width": 58,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "1 peer · handshake 40 s ago",
-    "x": 29,
-    "y": 1706,
-    "width": 150,
+    "y": 623,
+    "width": 199,
     "height": 13
   },
   {
     "role": "text",
     "text": "healthy",
     "x": 312,
-    "y": 1706,
+    "y": 612,
     "width": 40,
     "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit WAN wan",
+    "x": 29,
+    "y": 647,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete WAN wan",
+    "x": 75,
+    "y": 647,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 139,
+    "y": 649,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 174,
+    "y": 649,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "The gateway needs its WAN",
+    "x": 180,
+    "y": 649,
+    "width": 149,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Gateways",
+    "x": 29,
+    "y": 724,
+    "width": 66,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a gateway",
+    "x": 266,
+    "y": 725,
+    "width": 95,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "WAN_DHCP",
+    "x": 29,
+    "y": 767,
+    "width": 82,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Address 198.51.100.1 · Monitor address 192.0.2.53",
+    "x": 29,
+    "y": 787,
+    "width": 208,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 312,
+    "y": 785,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit gateway WAN_DHCP",
+    "x": 29,
+    "y": 828,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete gateway WAN_DHCP",
+    "x": 75,
+    "y": 828,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "heading",
+    "text": "VLANs",
+    "x": 29,
+    "y": 905,
+    "width": 46,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a VLAN",
+    "x": 280,
+    "y": 906,
+    "width": 81,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "LAN",
+    "x": 29,
+    "y": 948,
+    "width": 28,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Tag 1 · Subnet 192.0.2.0/24 · DHCP on",
+    "x": 29,
+    "y": 968,
+    "width": 203,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit VLAN LAN",
+    "x": 263,
+    "y": 955,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete VLAN LAN",
+    "x": 309,
+    "y": 955,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "IoT",
+    "x": 29,
+    "y": 1011,
+    "width": 20,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Tag 20 · Subnet 198.51.100.0/24 · DHCP on",
+    "x": 29,
+    "y": 1031,
+    "width": 213,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Edit VLAN IoT",
+    "x": 263,
+    "y": 1027,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete VLAN IoT",
+    "x": 309,
+    "y": 1027,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Guest",
+    "x": 29,
+    "y": 1090,
+    "width": 40,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Tag 30 · Subnet 203.0.113.128/25 · DHCP on",
+    "x": 29,
+    "y": 1111,
+    "width": 220,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Edit VLAN Guest",
+    "x": 263,
+    "y": 1106,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete VLAN Guest",
+    "x": 309,
+    "y": 1106,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "heading",
+    "text": "DHCP reservations",
+    "x": 29,
+    "y": 1201,
+    "width": 128,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a reservation",
+    "x": 251,
+    "y": 1202,
+    "width": 110,
+    "height": 19
+  },
+  {
+    "role": "link",
+    "text": "jellyfin",
+    "x": 29,
+    "y": 1244,
+    "width": 45,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "MAC bc:24:11:00:00:31 · Address 192.0.2.31",
+    "x": 29,
+    "y": 1264,
+    "width": 178,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Edit reservation jellyfin",
+    "x": 263,
+    "y": 1260,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete reservation jellyfin",
+    "x": 309,
+    "y": 1260,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "link",
+    "text": "plex",
+    "x": 29,
+    "y": 1324,
+    "width": 28,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "MAC bc:24:11:00:00:40 · Address 192.0.2.40",
+    "x": 29,
+    "y": 1344,
+    "width": 180,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Edit reservation plex",
+    "x": 263,
+    "y": 1340,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete reservation plex",
+    "x": 309,
+    "y": 1340,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "link",
+    "text": "willow",
+    "x": 29,
+    "y": 1404,
+    "width": 42,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "MAC bc:24:11:00:00:20 · Address 192.0.2.20",
+    "x": 29,
+    "y": 1424,
+    "width": 179,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Edit reservation willow",
+    "x": 263,
+    "y": 1420,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete reservation willow",
+    "x": 309,
+    "y": 1420,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "heading",
+    "text": "Port forwards",
+    "x": 29,
+    "y": 1515,
+    "width": 93,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a port forward",
+    "x": 245,
+    "y": 1516,
+    "width": 116,
+    "height": 19
+  },
+  {
+    "role": "link",
+    "text": "https",
+    "x": 29,
+    "y": 1558,
+    "width": 36,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Protocol tcp · External port 443 · Internal address and port 192.0.2.80:443",
+    "x": 29,
+    "y": 1578,
+    "width": 219,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Edit port forward https",
+    "x": 263,
+    "y": 1574,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete port forward https",
+    "x": 309,
+    "y": 1574,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "link",
+    "text": "plex",
+    "x": 29,
+    "y": 1638,
+    "width": 28,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Protocol tcp · External port 32400 · Internal address and port 192.0.2.40:32400",
+    "x": 29,
+    "y": 1658,
+    "width": 189,
+    "height": 47
+  },
+  {
+    "role": "button",
+    "text": "Edit port forward plex",
+    "x": 263,
+    "y": 1662,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete port forward plex",
+    "x": 309,
+    "y": 1662,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "heading",
+    "text": "Firewall rules",
+    "x": 29,
+    "y": 1766,
+    "width": 89,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a firewall rule",
+    "x": 249,
+    "y": 1767,
+    "width": 112,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "IoT to LAN",
+    "x": 29,
+    "y": 1809,
+    "width": 70,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Action (pass or block) block · Source IoT net · Destination LAN net",
+    "x": 29,
+    "y": 1829,
+    "width": 216,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Edit firewall rule IoT to LAN",
+    "x": 263,
+    "y": 1825,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete firewall rule IoT to LAN",
+    "x": 309,
+    "y": 1825,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "media_hosts to storage",
+    "x": 29,
+    "y": 1889,
+    "width": 160,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Action (pass or block) pass · Source 192.0.2.31, 192.0.2.40, 192.0.2.7 · Destination 192.0.2.20, 192.0.2.21",
+    "x": 29,
+    "y": 1909,
+    "width": 193,
+    "height": 47
+  },
+  {
+    "role": "button",
+    "text": "Edit firewall rule media_hosts to storage",
+    "x": 263,
+    "y": 1913,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete firewall rule media_hosts to storage",
+    "x": 309,
+    "y": 1913,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "heading",
+    "text": "Aliases",
+    "x": 29,
+    "y": 2016,
+    "width": 49,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add an alias",
+    "x": 29,
+    "y": 2045,
+    "width": 81,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Add an alias",
+    "x": 118,
+    "y": 2046,
+    "width": 65,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 183,
+    "y": 2046,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "OpenWrt has no aliases",
+    "x": 190,
+    "y": 2046,
+    "width": 126,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "OpenWrt has no aliases; orca expands each alias into its addresses in the rules",
+    "x": 29,
+    "y": 2089,
+    "width": 300,
+    "height": 30
+  },
+  {
+    "role": "heading",
+    "text": "VPN",
+    "x": 29,
+    "y": 2195,
+    "width": 29,
+    "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a tunnel",
+    "x": 277,
+    "y": 2196,
+    "width": 84,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "wg0",
+    "x": 29,
+    "y": 2238,
+    "width": 29,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Kind WireGuard · Peer 198.51.100.9:51820",
+    "x": 29,
+    "y": 2258,
+    "width": 225,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "healthy",
+    "x": 312,
+    "y": 2247,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Restart wg0",
+    "x": 29,
+    "y": 2282,
+    "width": 81,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Edit tunnel wg0",
+    "x": 118,
+    "y": 2282,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete tunnel wg0",
+    "x": 164,
+    "y": 2282,
+    "width": 52,
+    "height": 19
   }
 ]

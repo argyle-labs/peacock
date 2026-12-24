@@ -10,17 +10,19 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-disks
 
 ## Acceptance criteria
 
-1. Disks are grouped by system, each showing device, media, size, a server headline and health.
-2. Details show role, serial, SMART results, temperature, pending sectors, trend and what uses the disk.
-3. Actions come from the server; an action the server holds back shows its reason, stated as what the disk is doing.
-4. A destructive action (Format) first shows a dry-run plan listing every erase step, marked destructive and permanent.
-5. The plan asks the operator to type the disk's name; a wrong phrase is refused by the server with its message, and nothing runs.
+1. Disks are grouped by system, each showing device, media, size, a server headline and health; a disk that needs attention is listed with its cause and remediation (test, replace).
+2. Details show the server's facts: role, label, filesystem, serial, the stable device path, SMART results and what uses the disk.
+3. Actions come from the server; an action the server holds back shows its reason, stated as what the disk is doing. The label is editable through a plan.
+4. A destructive action (Format) first shows a dry-run plan listing every erase step, marked destructive and permanent, with its expiry.
+5. The plan asks the operator to type the disk's stable by-id device path, shown by the server; a wrong phrase is refused by the server with its message, and nothing runs.
 6. The right phrase runs the plan once; the result and its audit record show, and the disk's new role appears.
+7. A plan left open past its expiry cannot be confirmed; Preview again asks the server for a fresh plan.
+8. In privacy mode the plan's names show as aliases and the device path and serial are masked.
 
 ## Missing in orca
 
-- `storage.disk.list` and `storage.disk.plan` across Unraid, Proxmox and Linux: [orca#1585](https://gitea.scottkey.me/argyle-labs/orca/issues/1585).
-- Typed confirmation and `plan.apply`: [orca#1590](https://gitea.scottkey.me/argyle-labs/orca/issues/1590).
+- Disk inventory with remediations across Unraid, Proxmox and Linux: [orca#1585](https://gitea.scottkey.me/argyle-labs/orca/issues/1585).
+- One plan type, typed confirmation, expiry and `plan.apply`: [orca#1590](https://gitea.scottkey.me/argyle-labs/orca/issues/1590).
 
 ## Implementation
 
@@ -33,7 +35,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-disks
 | Android | pending | `argyle-labs/orca-android` `manage-disks.yaml` | inventory, detail, format-plan, mismatch, formatted |
 | macOS | pending | none | inventory, detail, format-plan, mismatch, formatted |
 
-- Web screen: none
+- Web screen: [ManageDisksScreen](../../../ui/packages/app/src/lib/screens/storage/ManageDisksScreen.svelte)
 - iOS, Android and macOS screen: `ManageDisksScreen`
 
 <!-- end of generated section -->

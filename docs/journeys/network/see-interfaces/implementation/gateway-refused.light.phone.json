@@ -84,7 +84,7 @@
     "text": "Interfaces on loki",
     "x": 12,
     "y": 147,
-    "width": 327,
+    "width": 366,
     "height": 31
   },
   {
@@ -97,25 +97,33 @@
   },
   {
     "role": "text",
-    "text": "healthy",
+    "text": "needs attention",
     "x": 21,
     "y": 212,
-    "width": 40,
+    "width": 86,
     "height": 13
   },
   {
-    "role": "text",
-    "text": "4 up · 1 without carrier · loki runs the gateway",
-    "x": 78,
-    "y": 211,
-    "width": 261,
-    "height": 15
+    "role": "link",
+    "text": "4 up · 1 needs attention · loki runs the gateway",
+    "x": 12,
+    "y": 237,
+    "width": 272,
+    "height": 18
+  },
+  {
+    "role": "button",
+    "text": "Add a VLAN",
+    "x": 12,
+    "y": 268,
+    "width": 82,
+    "height": 23
   },
   {
     "role": "link",
     "text": "frigg",
     "x": 12,
-    "y": 245,
+    "y": 307,
     "width": 51,
     "height": 27
   },
@@ -123,7 +131,7 @@
     "role": "link",
     "text": "loki",
     "x": 67,
-    "y": 245,
+    "y": 307,
     "width": 45,
     "height": 27
   },
@@ -131,55 +139,135 @@
     "role": "link",
     "text": "willow",
     "x": 116,
-    "y": 245,
+    "y": 307,
     "width": 59,
     "height": 27
+  },
+  {
+    "role": "heading",
+    "text": "Needs attention",
+    "x": 29,
+    "y": 367,
+    "width": 108,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "needs attention",
+    "x": 38,
+    "y": 411,
+    "width": 86,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "enp2s0 on loki has no carrier",
+    "x": 141,
+    "y": 410,
+    "width": 196,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "No link for 2 days and nothing is configured on it",
+    "x": 29,
+    "y": 438,
+    "width": 278,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Disable enp2s0 on loki",
+    "x": 29,
+    "y": 463,
+    "width": 58,
+    "height": 23
   },
   {
     "role": "text",
     "text": "enp1s0",
     "x": 29,
-    "y": 315,
-    "width": 51,
-    "height": 16
+    "y": 555,
+    "width": 47,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Ethernet",
-    "x": 101,
-    "y": 316,
+    "x": 97,
+    "y": 555,
     "width": 47,
     "height": 13
   },
   {
     "role": "text",
     "text": "up",
-    "x": 178,
-    "y": 316,
+    "x": 173,
+    "y": 555,
     "width": 14,
     "height": 13
   },
   {
     "role": "text",
     "text": "2.5 Gb/s · MTU 1500",
-    "x": 212,
-    "y": 316,
+    "x": 208,
+    "y": 555,
     "width": 110,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on enp1s0",
-    "x": 275,
-    "y": 342,
-    "width": 86,
+    "text": "Edit enp1s0 on loki",
+    "x": 29,
+    "y": 589,
+    "width": 38,
     "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable enp1s0 on loki",
+    "x": 75,
+    "y": 589,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface enp1s0",
+    "x": 140,
+    "y": 589,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 204,
+    "y": 591,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 239,
+    "y": 591,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It is a physical port",
+    "x": 245,
+    "y": 591,
+    "width": 101,
+    "height": 13
   },
   {
     "role": "text",
     "text": "MAC",
     "x": 29,
-    "y": 370,
+    "y": 617,
     "width": 28,
     "height": 13
   },
@@ -187,7 +275,7 @@
     "role": "text",
     "text": "bc:24:11:00:01:12",
     "x": 57,
-    "y": 371,
+    "y": 618,
     "width": 106,
     "height": 13
   },
@@ -195,47 +283,111 @@
     "role": "text",
     "text": "vmbr0",
     "x": 29,
-    "y": 417,
-    "width": 42,
-    "height": 16
+    "y": 665,
+    "width": 39,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Bridge",
-    "x": 92,
-    "y": 418,
+    "x": 89,
+    "y": 665,
     "width": 36,
     "height": 13
   },
   {
     "role": "text",
     "text": "up",
-    "x": 158,
-    "y": 418,
+    "x": 155,
+    "y": 665,
     "width": 14,
     "height": 13
   },
   {
     "role": "text",
     "text": "MTU 1500",
-    "x": 193,
-    "y": 418,
+    "x": 189,
+    "y": 665,
     "width": 55,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on vmbr0",
-    "x": 275,
-    "y": 444,
-    "width": 86,
+    "text": "Edit vmbr0 on loki",
+    "x": 29,
+    "y": 699,
+    "width": 38,
     "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable vmbr0 on loki",
+    "x": 75,
+    "y": 699,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface vmbr0",
+    "x": 140,
+    "y": 699,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Disable",
+    "x": 29,
+    "y": 727,
+    "width": 40,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 69,
+    "y": 727,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "loki runs the gateway; this bridge changes from the console",
+    "x": 29,
+    "y": 727,
+    "width": 321,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 29,
+    "y": 769,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 64,
+    "y": 769,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It carries the gateway",
+    "x": 70,
+    "y": 769,
+    "width": 115,
+    "height": 13
   },
   {
     "role": "text",
     "text": "192.0.2.12/24",
     "x": 29,
-    "y": 472,
+    "y": 794,
     "width": 87,
     "height": 13
   },
@@ -243,7 +395,7 @@
     "role": "text",
     "text": "2001:db8:10::12/64",
     "x": 128,
-    "y": 472,
+    "y": 794,
     "width": 121,
     "height": 13
   },
@@ -251,7 +403,7 @@
     "role": "text",
     "text": "MAC",
     "x": 29,
-    "y": 493,
+    "y": 815,
     "width": 28,
     "height": 13
   },
@@ -259,151 +411,199 @@
     "role": "text",
     "text": "bc:24:11:00:01:12",
     "x": 57,
-    "y": 494,
+    "y": 816,
     "width": 106,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Members enp1s0",
+    "text": "Members",
     "x": 175,
-    "y": 493,
-    "width": 91,
+    "y": 815,
+    "width": 53,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "enp1s0",
+    "x": 228,
+    "y": 816,
+    "width": 37,
     "height": 13
   },
   {
     "role": "text",
     "text": "Carries LAN IPv4, LAN IPv6",
     "x": 29,
-    "y": 514,
+    "y": 835,
     "width": 147,
     "height": 13
-  },
-  {
-    "role": "textbox",
-    "text": "MTU for vmbr0",
-    "x": 29,
-    "y": 560,
-    "width": 87,
-    "height": 36
-  },
-  {
-    "role": "button",
-    "text": "Preview",
-    "x": 128,
-    "y": 563,
-    "width": 71,
-    "height": 33
-  },
-  {
-    "role": "text",
-    "text": "Changes roll back automatically unless loki answers on the mesh within 120 s.",
-    "x": 29,
-    "y": 617,
-    "width": 314,
-    "height": 30
   },
   {
     "role": "text",
     "text": "vmbr0.20",
     "x": 29,
-    "y": 692,
-    "width": 68,
-    "height": 16
+    "y": 883,
+    "width": 62,
+    "height": 15
   },
   {
     "role": "text",
     "text": "VLAN 20",
-    "x": 118,
-    "y": 693,
+    "x": 112,
+    "y": 883,
     "width": 48,
     "height": 13
   },
   {
     "role": "text",
     "text": "up",
-    "x": 196,
-    "y": 693,
+    "x": 190,
+    "y": 883,
     "width": 14,
     "height": 13
   },
   {
     "role": "text",
     "text": "MTU 1500",
-    "x": 231,
-    "y": 693,
+    "x": 225,
+    "y": 883,
     "width": 55,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on vmbr0.20",
-    "x": 275,
-    "y": 719,
-    "width": 86,
+    "text": "Edit vmbr0.20 on loki",
+    "x": 29,
+    "y": 917,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable vmbr0.20 on loki",
+    "x": 75,
+    "y": 917,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface vmbr0.20",
+    "x": 140,
+    "y": 917,
+    "width": 52,
     "height": 19
   },
   {
     "role": "text",
     "text": "198.51.100.12/24",
     "x": 29,
-    "y": 747,
+    "y": 945,
     "width": 108,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Members vmbr0",
+    "text": "Members",
     "x": 149,
-    "y": 747,
-    "width": 87,
+    "y": 945,
+    "width": 53,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "vmbr0",
+    "x": 202,
+    "y": 946,
+    "width": 31,
     "height": 13
   },
   {
     "role": "text",
     "text": "tailscale0",
     "x": 29,
-    "y": 794,
-    "width": 84,
-    "height": 16
+    "y": 993,
+    "width": 78,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Tailscale",
-    "x": 134,
-    "y": 795,
+    "x": 128,
+    "y": 993,
     "width": 47,
     "height": 13
   },
   {
     "role": "text",
     "text": "up",
-    "x": 212,
-    "y": 795,
+    "x": 205,
+    "y": 993,
     "width": 14,
     "height": 13
   },
   {
     "role": "text",
     "text": "MTU 1280",
-    "x": 246,
-    "y": 795,
+    "x": 240,
+    "y": 993,
     "width": 55,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on tailscale0",
-    "x": 275,
-    "y": 821,
-    "width": 86,
+    "text": "Edit tailscale0 on loki",
+    "x": 29,
+    "y": 1027,
+    "width": 38,
     "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable tailscale0 on loki",
+    "x": 75,
+    "y": 1027,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface tailscale0",
+    "x": 140,
+    "y": 1027,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 204,
+    "y": 1029,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 239,
+    "y": 1029,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It is a physical port",
+    "x": 245,
+    "y": 1029,
+    "width": 101,
+    "height": 13
   },
   {
     "role": "text",
     "text": "100.64.0.12/32",
     "x": 29,
-    "y": 849,
+    "y": 1055,
     "width": 94,
     "height": 13
   },
@@ -411,7 +611,7 @@
     "role": "text",
     "text": "fd7a:115c:a1e0::12/128",
     "x": 135,
-    "y": 849,
+    "y": 1055,
     "width": 148,
     "height": 13
   },
@@ -419,7 +619,7 @@
     "role": "text",
     "text": "Carries Tailscale IPv4, Tailscale IPv6, Tailscale FQDN",
     "x": 29,
-    "y": 870,
+    "y": 1076,
     "width": 281,
     "height": 13
   },
@@ -427,47 +627,87 @@
     "role": "text",
     "text": "enp2s0",
     "x": 29,
-    "y": 916,
-    "width": 51,
-    "height": 16
+    "y": 1124,
+    "width": 47,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Ethernet",
-    "x": 101,
-    "y": 918,
+    "x": 97,
+    "y": 1124,
     "width": 47,
     "height": 13
   },
   {
     "role": "text",
     "text": "no carrier",
-    "x": 178,
-    "y": 918,
+    "x": 173,
+    "y": 1124,
     "width": 53,
     "height": 13
   },
   {
     "role": "text",
     "text": "MTU 1500",
-    "x": 251,
-    "y": 918,
+    "x": 247,
+    "y": 1124,
     "width": 55,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on enp2s0",
-    "x": 275,
-    "y": 944,
-    "width": 86,
+    "text": "Edit enp2s0 on loki",
+    "x": 29,
+    "y": 1158,
+    "width": 38,
     "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable enp2s0 on loki",
+    "x": 75,
+    "y": 1158,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface enp2s0",
+    "x": 140,
+    "y": 1158,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 204,
+    "y": 1160,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 239,
+    "y": 1160,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It is a physical port",
+    "x": 245,
+    "y": 1160,
+    "width": 101,
+    "height": 13
   },
   {
     "role": "text",
     "text": "MAC",
     "x": 29,
-    "y": 972,
+    "y": 1186,
     "width": 28,
     "height": 13
   },
@@ -475,7 +715,7 @@
     "role": "text",
     "text": "bc:24:11:00:02:12",
     "x": 57,
-    "y": 973,
+    "y": 1187,
     "width": 106,
     "height": 13
   },
@@ -483,7 +723,7 @@
     "role": "heading",
     "text": "Set MTU 9000 on vmbr0 on loki",
     "x": 41,
-    "y": 225,
+    "y": 201,
     "width": 251,
     "height": 25
   },
@@ -491,7 +731,7 @@
     "role": "button",
     "text": "Close",
     "x": 331,
-    "y": 226,
+    "y": 202,
     "width": 19,
     "height": 24
   },
@@ -499,7 +739,7 @@
     "role": "text",
     "text": "high risk",
     "x": 50,
-    "y": 270,
+    "y": 245,
     "width": 47,
     "height": 13
   },
@@ -507,15 +747,31 @@
     "role": "text",
     "text": "Needs admin",
     "x": 113,
-    "y": 270,
+    "y": 245,
     "width": 70,
     "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Expires in 10 min",
+    "x": 191,
+    "y": 245,
+    "width": 90,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "loki applies the MTU and checks in on the mesh",
+    "x": 41,
+    "y": 276,
+    "width": 273,
+    "height": 15
   },
   {
     "role": "heading",
     "text": "Plan",
     "x": 41,
-    "y": 300,
+    "y": 306,
     "width": 309,
     "height": 18
   },
@@ -523,7 +779,7 @@
     "role": "text",
     "text": "change",
     "x": 63,
-    "y": 342,
+    "y": 348,
     "width": 40,
     "height": 13
   },
@@ -531,7 +787,7 @@
     "role": "text",
     "text": "loki vmbr0",
     "x": 120,
-    "y": 341,
+    "y": 347,
     "width": 63,
     "height": 15
   },
@@ -539,7 +795,7 @@
     "role": "text",
     "text": "proxmox",
     "x": 191,
-    "y": 342,
+    "y": 348,
     "width": 46,
     "height": 13
   },
@@ -547,31 +803,47 @@
     "role": "text",
     "text": "Interface MTU",
     "x": 54,
-    "y": 365,
+    "y": 371,
     "width": 82,
     "height": 15
   },
   {
     "role": "text",
-    "text": "1500",
+    "text": "Before",
     "x": 54,
-    "y": 387,
-    "width": 27,
-    "height": 13
+    "y": 393,
+    "width": 38,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "1500",
+    "x": 99,
+    "y": 393,
+    "width": 28,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "After",
+    "x": 54,
+    "y": 411,
+    "width": 28,
+    "height": 15
   },
   {
     "role": "text",
     "text": "9000",
-    "x": 108,
-    "y": 387,
-    "width": 27,
-    "height": 13
+    "x": 99,
+    "y": 411,
+    "width": 31,
+    "height": 15
   },
   {
     "role": "heading",
     "text": "Refused",
     "x": 41,
-    "y": 425,
+    "y": 450,
     "width": 309,
     "height": 18
   },
@@ -579,7 +851,7 @@
     "role": "text",
     "text": "vmbr0 on loki",
     "x": 54,
-    "y": 466,
+    "y": 490,
     "width": 81,
     "height": 15
   },
@@ -587,23 +859,23 @@
     "role": "text",
     "text": "loki runs the gateway (opnsense); its bridge changes from the console on loki",
     "x": 54,
-    "y": 489,
+    "y": 513,
     "width": 260,
     "height": 38
   },
   {
     "role": "text",
-    "text": "Rollback: Reverts in 120 s unless loki answers on the mesh",
+    "text": "Rollback: reverts in 120 s unless loki answers on the mesh.",
     "x": 41,
-    "y": 551,
-    "width": 300,
+    "y": 575,
+    "width": 296,
     "height": 33
   },
   {
     "role": "button",
     "text": "Close",
     "x": 291,
-    "y": 599,
+    "y": 623,
     "width": 58,
     "height": 33
   }

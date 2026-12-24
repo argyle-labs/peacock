@@ -2,14 +2,13 @@ import path from 'node:path';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { journeys } from './src/dev/journeys';
-import { mockOrca } from './src/dev/mockOrca.ts';
 
 const mock = process.env['PEACOCK_MOCK'] === '1';
 
 export default defineConfig({
   plugins: [
     journeys(path.resolve(import.meta.dirname, '../../../site-dist')),
-    ...(mock ? [mockOrca()] : []),
+    ...(mock ? [(await import('./src/dev/mockOrca.ts')).mockOrca()] : []),
     sveltekit(),
   ],
   server: {

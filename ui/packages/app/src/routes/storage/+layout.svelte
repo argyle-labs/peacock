@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { LinkBar } from '@peacock/ui-kit';
   import { page } from '$app/state';
-  import { resolve } from '$app/paths';
   import { scopedHref } from '$lib/proposed/targets';
-  import LinkBar from '$lib/screens/shared/LinkBar.svelte';
+  import AdminArea from '$lib/screens/shared/AdminArea.svelte';
   import '$lib/screens/shared/screen.css';
 
   let { children }: { children: Snippet } = $props();
@@ -21,15 +21,15 @@
       href: scopedHref(area.path, system),
       current:
         area.path === '/storage'
-          ? page.url.pathname === resolve('/storage')
-          : area.path === '/storage/mounts'
-            ? page.url.pathname.startsWith(resolve('/storage/mount'))
-            : page.url.pathname.startsWith(resolve(area.path)),
+          ? page.route.id === '/storage'
+          : (page.route.id?.startsWith(area.path) ?? false),
     })),
   );
 </script>
 
 <div class="sn-screen">
-  <LinkBar label="Storage" items={tabs} />
-  {@render children()}
+  <AdminArea>
+    <LinkBar label="Storage" items={tabs} />
+    {@render children()}
+  </AdminArea>
 </div>

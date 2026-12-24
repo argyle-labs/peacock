@@ -10,11 +10,11 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#edit-dns)
 
 ## Acceptance criteria
 
-1. Records list name, type, value, provider and context, with drift against the owning route.
-2. The checker shows each context's answer against what the route expects.
-3. A record owned by a route is changed on the route; the server refuses it here and names the route.
-4. Other records are added or changed through a plan.
-5. Providers, blocklists and upstreams sit one level deeper.
+1. Records list name, type, value, provider and context, with drift against the owning route; drift is listed with its remediation.
+2. The checker starts empty and shows each context's answer against what the route expects.
+3. A record owned by a route is changed on the route: its action links there, and the server refuses it in the record form, naming the route, next to the name field.
+4. Other records are added, changed and deleted through a plan; the add form starts from the server's default provider and an empty name.
+5. Providers, blocklists and upstreams sit one level deeper, each created, edited and deleted through a plan.
 
 ## Missing in orca
 
@@ -32,7 +32,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#edit-dns)
 | Android | pending | `argyle-labs/orca-android` `edit-dns.yaml` | records, resolve, route-owned, record-plan |
 | macOS | pending | none | records, resolve, route-owned, record-plan |
 
-- Web screen: none
+- Web screen: [EditDnsScreen](../../../ui/packages/app/src/lib/screens/network/EditDnsScreen.svelte)
 - iOS, Android and macOS screen: `EditDnsScreen`
 
 <!-- end of generated section -->

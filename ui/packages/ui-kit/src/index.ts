@@ -48,20 +48,37 @@ export { default as StatusDot } from './primitives/StatusDot.svelte';
 export { default as MetricRow } from './primitives/MetricRow.svelte';
 export { default as ProgressBar } from './primitives/ProgressBar.svelte';
 export { default as Spinner } from './primitives/Spinner.svelte';
+export { default as HealthBadge } from './primitives/HealthBadge.svelte';
+export { default as Tiles } from './primitives/Tiles.svelte';
+export { default as Timeline } from './primitives/Timeline.svelte';
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 export { default as DataTable } from './primitives/DataTable.svelte';
 export { default as Cell } from './primitives/Cell.svelte';
 export { default as Chart } from './primitives/Chart.svelte';
+export { default as RankedList } from './primitives/RankedList.svelte';
 
 // ── Types ────────────────────────────────────────────────────────────────────
-export type { Tone, CellSpec, ChartPoint, Row, PathResult } from './types';
+export type {
+  Tone,
+  CellSpec,
+  ChartPoint,
+  Row,
+  PathResult,
+  HealthLevel,
+  TileItem,
+  LinkItem,
+  TimelineItem,
+} from './types';
 export { resolvePath } from './types';
 export { relTime, fmtUptime } from './utils/format';
 export { pushOverlay } from './utils/overlayFocus';
 
 // ── Structure & overlays ─────────────────────────────────────────────────────
 export { default as SectionHead } from './primitives/SectionHead.svelte';
+export { default as Card } from './primitives/Card.svelte';
+export { default as PageHead } from './primitives/PageHead.svelte';
+export { default as LinkBar } from './primitives/LinkBar.svelte';
 export { default as Modal } from './primitives/Modal.svelte';
 export { default as Drawer } from './primitives/Drawer.svelte';
 export { default as Popover } from './primitives/Popover.svelte';

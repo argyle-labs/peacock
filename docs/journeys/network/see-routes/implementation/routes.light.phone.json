@@ -84,7 +84,7 @@
     "text": "jellyfin routes",
     "x": 12,
     "y": 147,
-    "width": 330,
+    "width": 366,
     "height": 31
   },
   {
@@ -97,41 +97,81 @@
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "needs attention",
     "x": 21,
     "y": 212,
-    "width": 49,
+    "width": 86,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "1 drift: internal DNS answers the old address",
+    "x": 12,
+    "y": 237,
+    "width": 260,
+    "height": 18
+  },
+  {
+    "role": "button",
+    "text": "Edit routes of jellyfin",
+    "x": 12,
+    "y": 268,
+    "width": 76,
+    "height": 23
+  },
+  {
+    "role": "link",
+    "text": "Open the service jellyfin",
+    "x": 96,
+    "y": 270,
+    "width": 99,
+    "height": 18
+  },
+  {
+    "role": "heading",
+    "text": "Needs attention",
+    "x": 29,
+    "y": 324,
+    "width": 108,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "needs attention",
+    "x": 38,
+    "y": 368,
+    "width": 86,
     "height": 13
   },
   {
     "role": "text",
-    "text": "1 drift: internal DNS answers the old address",
-    "x": 87,
-    "y": 211,
-    "width": 254,
-    "height": 15
+    "text": "jellyfin.example.net: internal DNS answers 192.0.2.30",
+    "x": 29,
+    "y": 396,
+    "width": 286,
+    "height": 38
   },
   {
-    "role": "button",
-    "text": "Repair drift",
-    "x": 12,
-    "y": 241,
-    "width": 90,
+    "role": "text",
+    "text": "The adguard rewrite still points at the old address; the route says 192.0.2.31",
+    "x": 29,
+    "y": 445,
+    "width": 310,
     "height": 33
   },
   {
     "role": "button",
-    "text": "Edit routes",
-    "x": 110,
-    "y": 241,
-    "width": 88,
-    "height": 33
+    "text": "Repair drift of jellyfin",
+    "x": 29,
+    "y": 488,
+    "width": 78,
+    "height": 23
   },
   {
     "role": "heading",
     "text": "Where each route is realized",
     "x": 29,
-    "y": 307,
+    "y": 569,
     "width": 192,
     "height": 21
   },
@@ -139,7 +179,7 @@
     "role": "text",
     "text": "Route",
     "x": 37,
-    "y": 349,
+    "y": 611,
     "width": 32,
     "height": 13
   },
@@ -147,7 +187,7 @@
     "role": "text",
     "text": "Internal DNS",
     "x": 237,
-    "y": 349,
+    "y": 611,
     "width": 69,
     "height": 13
   },
@@ -155,7 +195,7 @@
     "role": "text",
     "text": "Public DNS",
     "x": 367,
-    "y": 349,
+    "y": 611,
     "width": 61,
     "height": 13
   },
@@ -163,7 +203,7 @@
     "role": "text",
     "text": "Tailnet DNS",
     "x": 497,
-    "y": 349,
+    "y": 611,
     "width": 64,
     "height": 13
   },
@@ -171,7 +211,7 @@
     "role": "text",
     "text": "Proxy",
     "x": 627,
-    "y": 349,
+    "y": 611,
     "width": 31,
     "height": 13
   },
@@ -179,7 +219,7 @@
     "role": "text",
     "text": "Router",
     "x": 757,
-    "y": 349,
+    "y": 611,
     "width": 36,
     "height": 13
   },
@@ -187,7 +227,7 @@
     "role": "text",
     "text": "FQDN",
     "x": 37,
-    "y": 383,
+    "y": 645,
     "width": 32,
     "height": 13
   },
@@ -195,7 +235,7 @@
     "role": "text",
     "text": "jellyfin.example.net:443",
     "x": 37,
-    "y": 401,
+    "y": 663,
     "width": 149,
     "height": 13
   },
@@ -203,7 +243,7 @@
     "role": "text",
     "text": "registered · declared",
     "x": 37,
-    "y": 417,
+    "y": 679,
     "width": 113,
     "height": 13
   },
@@ -211,7 +251,7 @@
     "role": "text",
     "text": "adguard",
     "x": 237,
-    "y": 383,
+    "y": 645,
     "width": 48,
     "height": 15
   },
@@ -219,7 +259,7 @@
     "role": "text",
     "text": "drift",
     "x": 246,
-    "y": 408,
+    "y": 670,
     "width": 23,
     "height": 13
   },
@@ -227,23 +267,31 @@
     "role": "text",
     "text": "Answers 192.0.2.30; the route says 192.0.2.31",
     "x": 237,
-    "y": 432,
-    "width": 93,
-    "height": 64
+    "y": 693,
+    "width": 108,
+    "height": 47
   },
   {
     "role": "text",
-    "text": "—",
-    "x": 367,
-    "y": 384,
-    "width": 10,
+    "text": "not used",
+    "x": 376,
+    "y": 647,
+    "width": 48,
     "height": 13
+  },
+  {
+    "role": "text",
+    "text": "No record in this context",
+    "x": 367,
+    "y": 670,
+    "width": 89,
+    "height": 30
   },
   {
     "role": "text",
     "text": "tailscale",
     "x": 497,
-    "y": 383,
+    "y": 645,
     "width": 49,
     "height": 15
   },
@@ -251,7 +299,7 @@
     "role": "text",
     "text": "realized",
     "x": 506,
-    "y": 408,
+    "y": 670,
     "width": 43,
     "height": 13
   },
@@ -259,15 +307,15 @@
     "role": "text",
     "text": "Split DNS example.net → adguard",
     "x": 497,
-    "y": 432,
-    "width": 81,
+    "y": 693,
+    "width": 79,
     "height": 47
   },
   {
     "role": "text",
     "text": "caddy",
     "x": 627,
-    "y": 383,
+    "y": 645,
     "width": 36,
     "height": 15
   },
@@ -275,7 +323,7 @@
     "role": "text",
     "text": "realized",
     "x": 636,
-    "y": 408,
+    "y": 670,
     "width": 43,
     "height": 13
   },
@@ -283,23 +331,31 @@
     "role": "text",
     "text": "jellyfin.example.net → 192.0.2.31:8096",
     "x": 627,
-    "y": 432,
-    "width": 112,
-    "height": 47
+    "y": 693,
+    "width": 103,
+    "height": 30
   },
   {
     "role": "text",
-    "text": "—",
-    "x": 757,
-    "y": 384,
-    "width": 10,
+    "text": "not used",
+    "x": 766,
+    "y": 647,
+    "width": 48,
     "height": 13
+  },
+  {
+    "role": "text",
+    "text": "No record in this context",
+    "x": 757,
+    "y": 670,
+    "width": 89,
+    "height": 30
   },
   {
     "role": "text",
     "text": "LAN IPv4",
     "x": 37,
-    "y": 515,
+    "y": 760,
     "width": 51,
     "height": 13
   },
@@ -307,7 +363,7 @@
     "role": "text",
     "text": "192.0.2.31:8096",
     "x": 37,
-    "y": 533,
+    "y": 778,
     "width": 93,
     "height": 13
   },
@@ -315,47 +371,79 @@
     "role": "text",
     "text": "registered · proxmox",
     "x": 37,
-    "y": 549,
+    "y": 794,
     "width": 113,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "not used",
+    "x": 246,
+    "y": 762,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "No record in this context",
     "x": 237,
-    "y": 516,
-    "width": 10,
+    "y": 785,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 376,
+    "y": 762,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 367,
-    "y": 516,
-    "width": 10,
+    "y": 785,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 506,
+    "y": 762,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 497,
-    "y": 516,
-    "width": 10,
+    "y": 785,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 636,
+    "y": 762,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 627,
-    "y": 516,
-    "width": 10,
-    "height": 13
+    "y": 785,
+    "width": 89,
+    "height": 30
   },
   {
     "role": "text",
     "text": "opnsense",
     "x": 757,
-    "y": 515,
+    "y": 760,
     "width": 57,
     "height": 15
   },
@@ -363,23 +451,23 @@
     "role": "text",
     "text": "realized",
     "x": 766,
-    "y": 539,
+    "y": 784,
     "width": 43,
     "height": 13
   },
   {
     "role": "text",
-    "text": "DHCP reservation bc:24:11:00:00:31",
+    "text": "DHCP reservation → 192.0.2.31",
     "x": 757,
-    "y": 563,
-    "width": 106,
+    "y": 807,
+    "width": 109,
     "height": 30
   },
   {
     "role": "text",
     "text": "LAN IPv6",
     "x": 37,
-    "y": 613,
+    "y": 858,
     "width": 51,
     "height": 13
   },
@@ -387,7 +475,7 @@
     "role": "text",
     "text": "[2001:db8:10::31]:8096",
     "x": 37,
-    "y": 631,
+    "y": 876,
     "width": 137,
     "height": 13
   },
@@ -395,55 +483,95 @@
     "role": "text",
     "text": "observed · autodetect",
     "x": 37,
-    "y": 647,
+    "y": 892,
     "width": 120,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "not used",
+    "x": 246,
+    "y": 860,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "No record in this context",
     "x": 237,
-    "y": 614,
-    "width": 10,
+    "y": 883,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 376,
+    "y": 860,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 367,
-    "y": 614,
-    "width": 10,
+    "y": 883,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 506,
+    "y": 860,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 497,
-    "y": 614,
-    "width": 10,
+    "y": 883,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 636,
+    "y": 860,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 627,
-    "y": 614,
-    "width": 10,
+    "y": 883,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 766,
+    "y": 860,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 757,
-    "y": 614,
-    "width": 10,
-    "height": 13
+    "y": 883,
+    "width": 89,
+    "height": 30
   },
   {
     "role": "text",
     "text": "Tailscale FQDN",
     "x": 37,
-    "y": 681,
+    "y": 934,
     "width": 84,
     "height": 13
   },
@@ -451,7 +579,7 @@
     "role": "text",
     "text": "jellyfin.tail0000.ts.net:8096",
     "x": 37,
-    "y": 698,
+    "y": 952,
     "width": 180,
     "height": 13
   },
@@ -459,31 +587,47 @@
     "role": "text",
     "text": "registered · tailscale",
     "x": 37,
-    "y": 714,
+    "y": 967,
     "width": 111,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
-    "x": 237,
-    "y": 682,
-    "width": 10,
+    "text": "not used",
+    "x": 246,
+    "y": 936,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
-    "x": 367,
-    "y": 682,
-    "width": 10,
+    "text": "No record in this context",
+    "x": 237,
+    "y": 959,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 376,
+    "y": 936,
+    "width": 48,
     "height": 13
+  },
+  {
+    "role": "text",
+    "text": "No record in this context",
+    "x": 367,
+    "y": 959,
+    "width": 89,
+    "height": 30
   },
   {
     "role": "text",
     "text": "tailscale",
     "x": 497,
-    "y": 681,
+    "y": 934,
     "width": 49,
     "height": 15
   },
@@ -491,7 +635,7 @@
     "role": "text",
     "text": "realized",
     "x": 506,
-    "y": 705,
+    "y": 958,
     "width": 43,
     "height": 13
   },
@@ -499,31 +643,47 @@
     "role": "text",
     "text": "MagicDNS",
     "x": 497,
-    "y": 729,
-    "width": 50,
+    "y": 981,
+    "width": 56,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "not used",
+    "x": 636,
+    "y": 936,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "No record in this context",
     "x": 627,
-    "y": 682,
-    "width": 10,
+    "y": 959,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 766,
+    "y": 936,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 757,
-    "y": 682,
-    "width": 10,
-    "height": 13
+    "y": 959,
+    "width": 89,
+    "height": 30
   },
   {
     "role": "text",
     "text": "Tailscale IPv4",
     "x": 37,
-    "y": 762,
+    "y": 1015,
     "width": 76,
     "height": 13
   },
@@ -531,7 +691,7 @@
     "role": "text",
     "text": "100.64.0.31:8096",
     "x": 37,
-    "y": 779,
+    "y": 1033,
     "width": 99,
     "height": 13
   },
@@ -539,55 +699,95 @@
     "role": "text",
     "text": "observed · tailscale",
     "x": 37,
-    "y": 795,
+    "y": 1048,
     "width": 106,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "not used",
+    "x": 246,
+    "y": 1017,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "No record in this context",
     "x": 237,
-    "y": 763,
-    "width": 10,
+    "y": 1040,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 376,
+    "y": 1017,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 367,
-    "y": 763,
-    "width": 10,
+    "y": 1040,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 506,
+    "y": 1017,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 497,
-    "y": 763,
-    "width": 10,
+    "y": 1040,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 636,
+    "y": 1017,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 627,
-    "y": 763,
-    "width": 10,
+    "y": 1040,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 766,
+    "y": 1017,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 757,
-    "y": 763,
-    "width": 10,
-    "height": 13
+    "y": 1040,
+    "width": 89,
+    "height": 30
   },
   {
     "role": "text",
     "text": "Tailscale IPv6",
     "x": 37,
-    "y": 829,
+    "y": 1090,
     "width": 77,
     "height": 13
   },
@@ -595,7 +795,7 @@
     "role": "text",
     "text": "[fd7a:115c:a1e0::31]:8096",
     "x": 37,
-    "y": 847,
+    "y": 1108,
     "width": 155,
     "height": 13
   },
@@ -603,48 +803,88 @@
     "role": "text",
     "text": "observed · tailscale",
     "x": 37,
-    "y": 863,
+    "y": 1124,
     "width": 106,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "not used",
+    "x": 246,
+    "y": 1092,
+    "width": 48,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "No record in this context",
     "x": 237,
-    "y": 830,
-    "width": 10,
+    "y": 1115,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 376,
+    "y": 1092,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 367,
-    "y": 830,
-    "width": 10,
+    "y": 1115,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 506,
+    "y": 1092,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 497,
-    "y": 830,
-    "width": 10,
+    "y": 1115,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 636,
+    "y": 1092,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 627,
-    "y": 830,
-    "width": 10,
+    "y": 1115,
+    "width": 89,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "not used",
+    "x": 766,
+    "y": 1092,
+    "width": 48,
     "height": 13
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "No record in this context",
     "x": 757,
-    "y": 830,
-    "width": 10,
-    "height": 13
+    "y": 1115,
+    "width": 89,
+    "height": 30
   }
 ]

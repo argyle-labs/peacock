@@ -81,27 +81,27 @@
   },
   {
     "role": "heading",
-    "text": "Migrate a provider",
+    "text": "OPNsense → OpenWrt",
     "x": 12,
     "y": 147,
-    "width": 271,
+    "width": 320,
     "height": 31
   },
   {
     "role": "text",
-    "text": "healthy",
+    "text": "needs attention",
     "x": 21,
     "y": 189,
-    "width": 40,
+    "width": 86,
     "height": 13
   },
   {
-    "role": "text",
+    "role": "link",
     "text": "5 items from OPNsense to OpenWrt",
-    "x": 78,
-    "y": 189,
-    "width": 205,
-    "height": 15
+    "x": 124,
+    "y": 188,
+    "width": 208,
+    "height": 18
   },
   {
     "role": "text",
@@ -169,171 +169,99 @@
   },
   {
     "role": "heading",
-    "text": "OPNsense → OpenWrt",
+    "text": "Needs attention",
     "x": 29,
     "y": 481,
-    "width": 151,
+    "width": 108,
     "height": 21
   },
   {
     "role": "text",
-    "text": "3 same",
+    "text": "needs attention",
     "x": 38,
-    "y": 513,
-    "width": 40,
+    "y": 525,
+    "width": 86,
     "height": 13
   },
   {
     "role": "text",
-    "text": "1 mapped",
-    "x": 104,
-    "y": 513,
-    "width": 53,
+    "text": "PIA port-forward refresh has no equivalent on openwrt-lab",
+    "x": 29,
+    "y": 553,
+    "width": 309,
+    "height": 38
+  },
+  {
+    "role": "text",
+    "text": "The PIA port refresh runs on OPNsense only; plex keeps forwarding 32400",
+    "x": 29,
+    "y": 602,
+    "width": 321,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Keep PIA port-forward refresh on opnsense",
+    "x": 29,
+    "y": 646,
+    "width": 126,
+    "height": 23
+  },
+  {
+    "role": "heading",
+    "text": "Items",
+    "x": 29,
+    "y": 727,
+    "width": 38,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "3 same · 1 mapped · 1 stay on the source",
+    "x": 144,
+    "y": 730,
+    "width": 217,
     "height": 13
   },
   {
     "role": "text",
-    "text": "1 stay on the source",
-    "x": 182,
-    "y": 513,
-    "width": 109,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "VLANs",
+    "text": "VLAN",
     "x": 38,
-    "y": 562,
-    "width": 37,
+    "y": 779,
+    "width": 31,
     "height": 13
   },
   {
     "role": "text",
     "text": "IoT (20)",
-    "x": 96,
-    "y": 553,
+    "x": 90,
+    "y": 770,
     "width": 53,
     "height": 17
   },
   {
     "role": "text",
     "text": "VLAN 20 on igc1",
-    "x": 96,
-    "y": 574,
-    "width": 93,
+    "x": 90,
+    "y": 790,
+    "width": 88,
     "height": 13
   },
   {
     "role": "text",
     "text": "→",
-    "x": 189,
-    "y": 573,
+    "x": 178,
+    "y": 790,
     "width": 17,
     "height": 13
   },
   {
     "role": "text",
     "text": "VLAN 20 on lan.20",
-    "x": 206,
-    "y": 574,
-    "width": 106,
+    "x": 195,
+    "y": 790,
+    "width": 100,
     "height": 13
-  },
-  {
-    "role": "text",
-    "text": "same",
-    "x": 38,
-    "y": 600,
-    "width": 29,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "DHCP reservations",
-    "x": 38,
-    "y": 646,
-    "width": 103,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "12 reservations",
-    "x": 29,
-    "y": 674,
-    "width": 104,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "Kea",
-    "x": 29,
-    "y": 695,
-    "width": 19,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "→",
-    "x": 48,
-    "y": 694,
-    "width": 17,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "dnsmasq host entries",
-    "x": 64,
-    "y": 695,
-    "width": 124,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "same",
-    "x": 323,
-    "y": 683,
-    "width": 29,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Port forwards",
-    "x": 38,
-    "y": 763,
-    "width": 74,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "plex 32400",
-    "x": 133,
-    "y": 737,
-    "width": 77,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "NAT rdr 32400 → 192.0.2.40",
-    "x": 133,
-    "y": 758,
-    "width": 162,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "→",
-    "x": 295,
-    "y": 757,
-    "width": 13,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "firewall4 redirect 32400 → 192.0.2.40",
-    "x": 133,
-    "y": 774,
-    "width": 162,
-    "height": 30
   },
   {
     "role": "text",
@@ -345,49 +273,145 @@
   },
   {
     "role": "text",
-    "text": "Firewall rules",
+    "text": "DHCP reservation",
     "x": 38,
-    "y": 898,
-    "width": 72,
+    "y": 863,
+    "width": 97,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "12 reservations",
+    "x": 29,
+    "y": 890,
+    "width": 104,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "Kea",
+    "x": 29,
+    "y": 910,
+    "width": 20,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "→",
+    "x": 49,
+    "y": 910,
+    "width": 17,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "dnsmasq host entries",
+    "x": 65,
+    "y": 910,
+    "width": 115,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "same",
+    "x": 323,
+    "y": 900,
+    "width": 29,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Port forward",
+    "x": 38,
+    "y": 971,
+    "width": 68,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "plex 32400",
+    "x": 127,
+    "y": 953,
+    "width": 77,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "NAT rdr 32400 → 192.0.2.40",
+    "x": 127,
+    "y": 973,
+    "width": 152,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "→",
+    "x": 280,
+    "y": 973,
+    "width": 17,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "firewall4 redirect 32400 → 192.0.2.40",
+    "x": 127,
+    "y": 973,
+    "width": 215,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "same",
+    "x": 38,
+    "y": 1017,
+    "width": 29,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Firewall rule",
+    "x": 38,
+    "y": 1098,
+    "width": 66,
     "height": 13
   },
   {
     "role": "text",
     "text": "media_hosts to storage",
-    "x": 131,
-    "y": 862,
+    "x": 125,
+    "y": 1062,
     "width": 160,
     "height": 17
   },
   {
     "role": "text",
     "text": "alias media_hosts",
-    "x": 131,
-    "y": 883,
-    "width": 106,
+    "x": 125,
+    "y": 1082,
+    "width": 96,
     "height": 13
   },
   {
     "role": "text",
     "text": "→",
-    "x": 237,
-    "y": 882,
+    "x": 221,
+    "y": 1082,
     "width": 17,
     "height": 13
   },
   {
     "role": "text",
     "text": "192.0.2.31, 192.0.2.40, 192.0.2.7",
-    "x": 131,
-    "y": 883,
-    "width": 191,
+    "x": 125,
+    "y": 1082,
+    "width": 232,
     "height": 30
   },
   {
     "role": "text",
     "text": "OpenWrt expands the alias into its 3 addresses",
-    "x": 131,
-    "y": 916,
+    "x": 125,
+    "y": 1116,
     "width": 207,
     "height": 33
   },
@@ -395,88 +419,80 @@
     "role": "text",
     "text": "mapped",
     "x": 38,
-    "y": 963,
+    "y": 1162,
     "width": 44,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Static routes",
+    "text": "Static route",
     "x": 38,
-    "y": 1035,
-    "width": 70,
+    "y": 1235,
+    "width": 64,
     "height": 13
   },
   {
     "role": "text",
     "text": "PIA port-forward refresh",
-    "x": 129,
-    "y": 1007,
+    "x": 123,
+    "y": 1207,
     "width": 167,
     "height": 17
   },
   {
     "role": "text",
     "text": "OPNsense PIA script",
-    "x": 129,
-    "y": 1028,
-    "width": 118,
+    "x": 123,
+    "y": 1227,
+    "width": 111,
     "height": 13
   },
   {
     "role": "text",
     "text": "→",
-    "x": 247,
-    "y": 1027,
+    "x": 233,
+    "y": 1227,
     "width": 17,
     "height": 13
   },
   {
     "role": "text",
-    "text": "opnsense keeps it",
-    "x": 264,
-    "y": 1027,
-    "width": 97,
+    "text": "opnsense",
+    "x": 250,
+    "y": 1227,
+    "width": 52,
     "height": 13
   },
   {
     "role": "text",
-    "text": "PIA port refresh runs on OPNsense only; plex keeps forwarding 32400",
-    "x": 129,
-    "y": 1044,
-    "width": 231,
+    "text": "The PIA port refresh runs on OPNsense only; plex keeps forwarding 32400",
+    "x": 123,
+    "y": 1244,
+    "width": 225,
     "height": 33
   },
   {
     "role": "text",
     "text": "stays on the source",
     "x": 38,
-    "y": 1091,
+    "y": 1291,
     "width": 107,
     "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Capability report: mapped items change shape on OpenWrt; the rest move as they are.",
-    "x": 29,
-    "y": 1141,
-    "width": 320,
-    "height": 30
   },
   {
     "role": "button",
     "text": "Stage on openwrt-lab",
     "x": 29,
-    "y": 1197,
-    "width": 150,
-    "height": 33
+    "y": 1329,
+    "width": 134,
+    "height": 23
   },
   {
     "role": "text",
-    "text": "Rollback: OPNsense keeps its configuration until you finish; rollback restores it as the active provider",
+    "text": "OPNsense keeps its configuration until you finish; rollback restores it as the active provider.",
     "x": 29,
-    "y": 1254,
-    "width": 317,
+    "y": 1376,
+    "width": 311,
     "height": 30
   }
 ]

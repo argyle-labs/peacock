@@ -10,19 +10,22 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-mount
 
 ## Acceptance criteria
 
-1. Each mount shows host, target, protocol, health, a server headline, its sources in rank order with state and latency, its consumers and its last event.
-2. A mount that reads but cannot write shows "writes denied", distinct from stale or missing, and offers Repair permissions, previewed as a plan on the server.
-3. A mount's page lists its sources as a ranked list that can be reordered by dragging or by move buttons; Save order previews a plan covering every mount of the share.
+1. Mounts are grouped per host, each showing host, target, protocol, health, a server headline, its sources in rank order with state and latency, its consumers and its last event; each card has one link, to the mount.
+2. Health tells "writes denied", "stale", "missing" and "timed out" apart; each mount that needs attention is listed with what is wrong, the cause and its remediation (repair permissions, fail back, remount), each previewing a plan.
+3. A mount's page lists its sources as a ranked list reordered by dragging, by the arrow keys on a row's handle (announced) or by move buttons; Save order previews a plan covering every mount of the share.
 4. Test probes one source for reachability, read, write and latency without failing over; Use now previews a failover plan.
-5. "Used by" shows every consumer (host, LXC, Docker, VM) with its effective mount and whether it is live.
-6. Using the mount in another context picks the kind, the guest or container and the path, then previews a plan; the new consumer appears once applied.
-7. The timeline lists failovers, failbacks, waiting failbacks and re-ranks, each with its reason.
-8. Credentials show as secret references only.
+5. "Used by" shows every consumer (host, LXC, Docker, VM) with its effective mount and whether it is live, each editable and removable through a plan.
+6. Using the mount in another context is a server form (consumer and path) that previews a plan; the new consumer appears once applied.
+7. The timeline lists failovers, failbacks, waiting failbacks, re-ranks and repairs, each with its reason.
+8. Mount options, failover, failback, remount policy and the credential (a secret reference only) are editable through a plan; a value the server refuses shows its message next to the field.
+9. An action that fails after the screen loaded shows a page-level alert and keeps the screen.
+10. A stale host is shown as stale, not as healthy, and the list updates from a pushed event without a manual refresh.
 
 ## Missing in orca
 
-- Mount view with consumers, per-source state and history: [orca#1586](https://gitea.scottkey.me/argyle-labs/orca/issues/1586).
+- Mount view with consumers, per-source state, history and remediations: [orca#1586](https://gitea.scottkey.me/argyle-labs/orca/issues/1586).
 - Atomic source ranking, equivalent sources, probe and manual failover: [orca#1587](https://gitea.scottkey.me/argyle-labs/orca/issues/1587).
+- Mount change events on `/api/subscribe`: [orca#1276](https://gitea.scottkey.me/argyle-labs/orca/issues/1276).
 
 ## Implementation
 
@@ -35,7 +38,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-mount
 | Android | pending | `argyle-labs/orca-android` `manage-mounts.yaml` | list, sources, rank-plan, ranked, context-plan, context-added, repair-plan |
 | macOS | pending | none | list, sources, rank-plan, ranked, context-plan, context-added, repair-plan |
 
-- Web screen: none
+- Web screen: [ManageMountsScreen](../../../ui/packages/app/src/lib/screens/storage/ManageMountsScreen.svelte)
 - iOS, Android and macOS screen: `ManageMountsScreen`
 
 <!-- end of generated section -->

@@ -37,7 +37,6 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | [Open a system](systems/open-a-system.md) | operator | pending | pending | pending | pending |
 | [Change a system state](systems/change-system-state.md) | operator | pending | pending | pending | pending |
 | [Back up and restore a system](systems/back-up-and-restore.md) | operator | pending | pending | pending | pending |
-| [Check mount health](systems/check-mount-health.md) | operator | pending | pending | pending | pending |
 | [Clean up disk](systems/clean-up-disk.md) | operator | pending | pending | pending | pending |
 | [Watch a workstation](systems/watch-a-workstation.md) | operator | pending | pending | pending | pending |
 | [Triage a system that is not answering](systems/triage-an-unreachable-system.md) | operator | pending | pending | pending | pending |
@@ -61,6 +60,7 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | [Adopt a service](services/adopt-a-service.md) | operator | pending | pending | pending | pending |
 | [Control a service](services/control-a-service.md) | operator | pending | pending | pending | pending |
 | [Place workloads](services/place-workloads.md) | operator | pending | pending | pending | pending |
+| [Manage a service](services/manage-a-service.md) | operator | in progress | pending | pending | pending |
 
 ## Storage
 
@@ -113,22 +113,22 @@ SectionHead, Modal, Drawer, Popover.
 
 | Name | Kind | Needed by |
 | --- | --- | --- |
-| EmptyState | primitive | [check-mount-health](systems/check-mount-health.md), [approve-a-plan](notifications/approve-a-plan.md), [run-a-tool-action](tools/run-a-tool-action.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md), [see-topology](fleet/see-topology.md), [adopt-a-service](services/adopt-a-service.md) |
-| Skeleton | primitive | [check-mount-health](systems/check-mount-health.md), [approve-a-plan](notifications/approve-a-plan.md), [run-a-tool-action](tools/run-a-tool-action.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md), [see-topology](fleet/see-topology.md), [adopt-a-service](services/adopt-a-service.md) |
-| Banner (inline alert) | primitive | [check-mount-health](systems/check-mount-health.md), [approve-a-plan](notifications/approve-a-plan.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md), [see-topology](fleet/see-topology.md), [adopt-a-service](services/adopt-a-service.md) |
+| EmptyState | primitive | [approve-a-plan](notifications/approve-a-plan.md), [run-a-tool-action](tools/run-a-tool-action.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md), [see-topology](fleet/see-topology.md), [adopt-a-service](services/adopt-a-service.md) |
+| Skeleton | primitive | [approve-a-plan](notifications/approve-a-plan.md), [run-a-tool-action](tools/run-a-tool-action.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md), [see-topology](fleet/see-topology.md), [adopt-a-service](services/adopt-a-service.md) |
+| Banner (inline alert) | primitive | [approve-a-plan](notifications/approve-a-plan.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md), [see-topology](fleet/see-topology.md), [adopt-a-service](services/adopt-a-service.md) |
 | TextInput | primitive | [run-a-tool-action](tools/run-a-tool-action.md), [adopt-a-service](services/adopt-a-service.md), [watch-a-workstation](systems/watch-a-workstation.md), [clean-up-disk](systems/clean-up-disk.md) |
 | Select | primitive | [run-a-tool-action](tools/run-a-tool-action.md), [adopt-a-service](services/adopt-a-service.md), [see-systems](systems/see-systems.md), [back-up-and-restore](systems/back-up-and-restore.md), [place-workloads](services/place-workloads.md), [clean-up-disk](systems/clean-up-disk.md) |
 | Checkbox | primitive | [run-a-tool-action](tools/run-a-tool-action.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md) |
 | Tabs | primitive | [run-a-tool-action](tools/run-a-tool-action.md), [work-the-inbox](notifications/work-the-inbox.md) |
-| CodeBlock (monospace, diff) | primitive | [check-mount-health](systems/check-mount-health.md), [approve-a-plan](notifications/approve-a-plan.md), [adopt-a-service](services/adopt-a-service.md) |
+| CodeBlock (monospace, diff) | primitive | [approve-a-plan](notifications/approve-a-plan.md), [adopt-a-service](services/adopt-a-service.md) |
 | Stepper | primitive | [roll-out-an-update](fleet/roll-out-an-update.md), [adopt-a-service](services/adopt-a-service.md) |
 | Toast | primitive | [approve-a-plan](notifications/approve-a-plan.md), [run-a-tool-action](tools/run-a-tool-action.md), [work-the-inbox](notifications/work-the-inbox.md) |
 | Graph (node-link) | primitive | [see-topology](fleet/see-topology.md) |
 | ViewModelProvider / MSW harness | story infra | all |
-| PlanView | pattern | [check-mount-health](systems/check-mount-health.md), [approve-a-plan](notifications/approve-a-plan.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md), [adopt-a-service](services/adopt-a-service.md) |
-| ApprovalGate | pattern | [check-mount-health](systems/check-mount-health.md), [approve-a-plan](notifications/approve-a-plan.md), [work-the-inbox](notifications/work-the-inbox.md) |
+| PlanView | pattern | [approve-a-plan](notifications/approve-a-plan.md), [roll-out-an-update](fleet/roll-out-an-update.md), [work-the-inbox](notifications/work-the-inbox.md), [adopt-a-service](services/adopt-a-service.md) |
+| ApprovalGate | pattern | [approve-a-plan](notifications/approve-a-plan.md), [work-the-inbox](notifications/work-the-inbox.md) |
 | RiskBadge (Badge variant) | pattern | [approve-a-plan](notifications/approve-a-plan.md), [run-a-tool-action](tools/run-a-tool-action.md), [work-the-inbox](notifications/work-the-inbox.md) |
-| HostResultList | pattern | [check-mount-health](systems/check-mount-health.md), [roll-out-an-update](fleet/roll-out-an-update.md) |
+| HostResultList | pattern | [roll-out-an-update](fleet/roll-out-an-update.md) |
 | SchemaForm | pattern | [run-a-tool-action](tools/run-a-tool-action.md), [adopt-a-service](services/adopt-a-service.md) |
 | ActionRunner | pattern | [run-a-tool-action](tools/run-a-tool-action.md) |
 | InstanceScopePicker | pattern | [run-a-tool-action](tools/run-a-tool-action.md) |

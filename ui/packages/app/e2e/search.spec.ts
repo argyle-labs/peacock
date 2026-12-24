@@ -11,12 +11,16 @@ test.describe('Search flow', () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('/');
 
-    const searchInput = page.locator('#search, input[type="search"], input[placeholder*="search" i]').first();
+    const searchInput = page
+      .locator('#search, input[type="search"], input[placeholder*="search" i]')
+      .first();
     await expect(searchInput).toBeFocused({ timeout: 2000 });
   });
 
   test('Escape clears and blurs search', async ({ page }) => {
-    const searchInput = page.locator('#search, input[type="search"], input[placeholder*="search" i]').first();
+    const searchInput = page
+      .locator('#search, input[type="search"], input[placeholder*="search" i]')
+      .first();
 
     if (await searchInput.isVisible()) {
       await searchInput.focus();
@@ -33,10 +37,12 @@ test.describe('Search flow', () => {
     await page.goto('/schema');
     await page.waitForLoadState('networkidle');
 
-    const searchInput = page.locator('input[placeholder*="Search" i], input[type="search"]').first();
+    const searchInput = page
+      .locator('input[placeholder*="Search" i], input[type="search"]')
+      .first();
 
     // Skip if schema page has no search input (data not loaded yet)
-    if (!await searchInput.isVisible({ timeout: 5000 }).catch(() => false)) {
+    if (!(await searchInput.isVisible({ timeout: 5000 }).catch(() => false))) {
       test.skip();
       return;
     }
@@ -54,7 +60,9 @@ test.describe('Search flow', () => {
 
   test('search modal opens and closes', async ({ page }) => {
     // Try Cmd+K or the search icon if present
-    const searchTrigger = page.locator('[aria-label*="search" i], button[title*="search" i]').first();
+    const searchTrigger = page
+      .locator('[aria-label*="search" i], button[title*="search" i]')
+      .first();
 
     if (await searchTrigger.isVisible()) {
       await searchTrigger.click();

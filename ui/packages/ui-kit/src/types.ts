@@ -26,6 +26,28 @@ export type Row = Record<string, unknown>;
  * state (e.g. `Cell`'s `badge` kind). Shared here so the two never drift. */
 export type Tone = 'neutral' | 'success' | 'warning' | 'error' | 'info' | 'accent';
 
+export type HealthLevel = 'ok' | 'warn' | 'critical' | 'unknown';
+
+export interface TileItem {
+  id: string;
+  label: string;
+  href: string | null;
+  health: HealthLevel;
+}
+
+export interface LinkItem {
+  label: string;
+  href: string;
+  current: boolean;
+}
+
+export interface TimelineItem {
+  id: string;
+  when: string;
+  label: string;
+  tone: Tone;
+}
+
 /**
  * A `CellSpec` describes one table cell as DATA, not markup. It is the
  * portable half of `Column<T>`'s rendering (the other half is the Svelte

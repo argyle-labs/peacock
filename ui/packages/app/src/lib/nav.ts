@@ -9,9 +9,11 @@
 
 import type { RouteId } from '$app/types';
 
+export type StaticRoute = Exclude<RouteId, `${string}[${string}]${string}`>;
+
 export interface NavItem {
   label: string;
-  href: RouteId;
+  href: StaticRoute;
   icon: string;
   enabled?: boolean;
   admin?: boolean;
@@ -28,6 +30,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: 'Systems', href: '/systems', icon: '🖧', enabled: true },
       { label: 'Actions', href: '/actions', icon: '✋', enabled: true },
+      { label: 'Services', href: '/services', icon: '🧩', enabled: true, admin: true },
       { label: 'Storage', href: '/storage', icon: '🗄', enabled: true, admin: true },
       { label: 'Network', href: '/network', icon: '🌐', enabled: true, admin: true },
     ],
@@ -40,8 +43,12 @@ export const NAV_SECTIONS: NavSection[] = [
 
 const ADMIN_ROLES = new Set(['admin', 'super-admin']);
 
+export function isAdmin(role: string | null): boolean {
+  return role !== null && ADMIN_ROLES.has(role);
+}
+
 export function navFor(role: string | null): NavSection[] {
-  const admin = role !== null && ADMIN_ROLES.has(role);
+  const admin = isAdmin(role);
   return NAV_SECTIONS.map(section => ({
     ...section,
     items: section.items.filter(item => admin || item.admin !== true),

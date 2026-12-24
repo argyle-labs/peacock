@@ -76,24 +76,32 @@
     "text": "Replication",
     "x": 12,
     "y": 147,
-    "width": 218,
+    "width": 206,
     "height": 31
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "failing",
     "x": 21,
     "y": 189,
-    "width": 49,
+    "width": 33,
     "height": 13
   },
   {
-    "role": "text",
+    "role": "link",
     "text": "3 pairs · 2 need attention",
-    "x": 87,
-    "y": 189,
-    "width": 143,
-    "height": 15
+    "x": 71,
+    "y": 188,
+    "width": 146,
+    "height": 18
+  },
+  {
+    "role": "button",
+    "text": "Add replication",
+    "x": 279,
+    "y": 184,
+    "width": 99,
+    "height": 23
   },
   {
     "role": "link",
@@ -145,9 +153,113 @@
   },
   {
     "role": "heading",
-    "text": "media: willow ↔ maple",
+    "text": "Needs attention",
     "x": 29,
     "y": 283,
+    "width": 108,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "failing",
+    "x": 38,
+    "y": 327,
+    "width": 33,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "media: maple is 1,204 files (38 GB) behind and stopped receiving 6 hours ago",
+    "x": 29,
+    "y": 353,
+    "width": 332,
+    "height": 42
+  },
+  {
+    "role": "text",
+    "text": "Syncthing on maple cannot write 212 files under /tank/media/tv: permission denied (owner root:root)",
+    "x": 29,
+    "y": 404,
+    "width": 295,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Repair permissions on maple",
+    "x": 29,
+    "y": 448,
+    "width": 172,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Restart sync of media",
+    "x": 209,
+    "y": 448,
+    "width": 85,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Rescan media",
+    "x": 301,
+    "y": 448,
+    "width": 57,
+    "height": 23
+  },
+  {
+    "role": "link",
+    "text": "Open the logs of media",
+    "x": 29,
+    "y": 479,
+    "width": 82,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "needs attention",
+    "x": 38,
+    "y": 525,
+    "width": 86,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "books: 3 files changed on both willow and maple",
+    "x": 29,
+    "y": 551,
+    "width": 327,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "Both sides edited the same files between syncs, so Syncthing kept neither change",
+    "x": 29,
+    "y": 581,
+    "width": 292,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Keep both copies of all 3 conflicting files in books",
+    "x": 29,
+    "y": 625,
+    "width": 151,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Resolve all conflicts in books by a rule",
+    "x": 188,
+    "y": 625,
+    "width": 124,
+    "height": 23
+  },
+  {
+    "role": "heading",
+    "text": "media: willow ↔ maple",
+    "x": 29,
+    "y": 706,
     "width": 154,
     "height": 21
   },
@@ -155,55 +267,55 @@
     "role": "text",
     "text": "Syncthing · two-way",
     "x": 38,
-    "y": 315,
+    "y": 738,
     "width": 111,
     "height": 13
   },
   {
     "role": "text",
-    "text": "syncing",
+    "text": "stalled",
     "x": 175,
-    "y": 315,
-    "width": 42,
+    "y": 738,
+    "width": 37,
     "height": 13
   },
   {
     "role": "text",
-    "text": "maple is 1,204 files (38 GB) behind · syncing at 110 MB/s",
+    "text": "maple is 1,204 files (38 GB) behind · stalled for 6 hours",
     "x": 29,
-    "y": 347,
-    "width": 318,
+    "y": 769,
+    "width": 330,
     "height": 38
   },
   {
     "role": "text",
-    "text": "Active",
+    "text": "active",
     "x": 29,
-    "y": 400,
+    "y": 823,
     "width": 35,
     "height": 15
   },
   {
     "role": "text",
-    "text": "willow · serves 2 mounts",
-    "x": 95,
-    "y": 400,
-    "width": 140,
+    "text": "willow",
+    "x": 88,
+    "y": 823,
+    "width": 35,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Standby",
+    "text": "standby",
     "x": 29,
-    "y": 422,
+    "y": 845,
     "width": 47,
     "height": 15
   },
   {
     "role": "text",
     "text": "maple",
-    "x": 95,
-    "y": 422,
+    "x": 88,
+    "y": 845,
     "width": 35,
     "height": 15
   },
@@ -211,87 +323,207 @@
     "role": "text",
     "text": "Last sync",
     "x": 29,
-    "y": 445,
+    "y": 875,
     "width": 54,
     "height": 15
   },
   {
     "role": "text",
-    "text": "12m ago",
-    "x": 95,
-    "y": 445,
-    "width": 48,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "Behind",
-    "x": 29,
-    "y": 467,
-    "width": 40,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "1,204 files · 38.0 GB",
-    "x": 95,
-    "y": 467,
-    "width": 115,
+    "text": "6 hours ago",
+    "x": 113,
+    "y": 875,
+    "width": 68,
     "height": 15
   },
   {
     "role": "text",
     "text": "Verified",
     "x": 29,
-    "y": 489,
+    "y": 898,
     "width": 44,
     "height": 15
   },
   {
     "role": "text",
-    "text": "48h ago: Checksums match on 48,210 files",
-    "x": 95,
-    "y": 489,
-    "width": 247,
-    "height": 15
+    "text": "2 days ago: checksums match on 48,210 files",
+    "x": 113,
+    "y": 898,
+    "width": 233,
+    "height": 33
   },
   {
     "role": "text",
-    "text": "Deletes",
+    "text": "Deleted files",
     "x": 29,
-    "y": 512,
-    "width": 43,
+    "y": 938,
+    "width": 72,
     "height": 15
   },
   {
     "role": "text",
-    "text": "The standby keeps deleted files",
-    "x": 95,
-    "y": 512,
-    "width": 182,
+    "text": "Keep deleted files on the other side",
+    "x": 113,
+    "y": 938,
+    "width": 203,
     "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Serves",
+    "x": 29,
+    "y": 960,
+    "width": 39,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "2 mounts",
+    "x": 113,
+    "y": 960,
+    "width": 53,
+    "height": 15
+  },
+  {
+    "role": "heading",
+    "text": "Folders",
+    "x": 29,
+    "y": 990,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "media",
+    "x": 29,
+    "y": 1021,
+    "width": 36,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow",
+    "x": 77,
+    "y": 1021,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "/mnt/user/media",
+    "x": 113,
+    "y": 1022,
+    "width": 93,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 218,
+    "y": 1021,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "/tank/media",
+    "x": 254,
+    "y": 1022,
+    "width": 68,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Ignored",
+    "x": 29,
+    "y": 1050,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": ".Trash-*",
+    "x": 29,
+    "y": 1085,
+    "width": 58,
+    "height": 14
+  },
+  {
+    "role": "text",
+    "text": "*.partial",
+    "x": 95,
+    "y": 1085,
+    "width": 66,
+    "height": 14
   },
   {
     "role": "button",
     "text": "Verify media",
     "x": 29,
-    "y": 541,
+    "y": 1114,
     "width": 49,
     "height": 23
   },
   {
     "role": "button",
-    "text": "Promote maple",
+    "text": "Edit replication media",
     "x": 86,
-    "y": 541,
+    "y": 1114,
+    "width": 39,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Pause media",
+    "x": 133,
+    "y": 1114,
+    "width": 50,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Promote maple for media",
+    "x": 191,
+    "y": 1114,
     "width": 99,
     "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Delete replication media",
+    "x": 298,
+    "y": 1114,
+    "width": 53,
+    "height": 23
+  },
+  {
+    "role": "text",
+    "text": "Promote maple",
+    "x": 29,
+    "y": 1150,
+    "width": 81,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 110,
+    "y": 1150,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "maple is 38 GB behind; promote after it catches up",
+    "x": 29,
+    "y": 1150,
+    "width": 298,
+    "height": 30
   },
   {
     "role": "heading",
     "text": "books: willow ↔ maple",
     "x": 29,
-    "y": 614,
+    "y": 1233,
     "width": 153,
     "height": 21
   },
@@ -299,7 +531,7 @@
     "role": "text",
     "text": "Syncthing · two-way",
     "x": 38,
-    "y": 646,
+    "y": 1265,
     "width": 111,
     "height": 13
   },
@@ -307,7 +539,7 @@
     "role": "text",
     "text": "conflicts",
     "x": 175,
-    "y": 646,
+    "y": 1265,
     "width": 47,
     "height": 13
   },
@@ -315,39 +547,39 @@
     "role": "text",
     "text": "3 conflicts · both sides changed the same files",
     "x": 29,
-    "y": 678,
+    "y": 1296,
     "width": 314,
     "height": 17
   },
   {
     "role": "text",
-    "text": "Active",
+    "text": "active",
     "x": 29,
-    "y": 710,
+    "y": 1329,
     "width": 35,
     "height": 15
   },
   {
     "role": "text",
-    "text": "willow · serves 1 mount",
-    "x": 95,
-    "y": 710,
-    "width": 132,
+    "text": "willow",
+    "x": 88,
+    "y": 1329,
+    "width": 35,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Standby",
+    "text": "standby",
     "x": 29,
-    "y": 732,
+    "y": 1351,
     "width": 47,
     "height": 15
   },
   {
     "role": "text",
     "text": "maple",
-    "x": 95,
-    "y": 732,
+    "x": 88,
+    "y": 1351,
     "width": 35,
     "height": 15
   },
@@ -355,79 +587,335 @@
     "role": "text",
     "text": "Last sync",
     "x": 29,
-    "y": 754,
+    "y": 1381,
     "width": 54,
     "height": 15
   },
   {
     "role": "text",
-    "text": "5m ago",
-    "x": 95,
-    "y": 754,
-    "width": 43,
+    "text": "5 minutes ago",
+    "x": 113,
+    "y": 1381,
+    "width": 81,
     "height": 15
   },
   {
     "role": "text",
     "text": "Verified",
     "x": 29,
-    "y": 777,
+    "y": 1403,
     "width": 44,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Awaiting the first verify",
-    "x": 95,
-    "y": 777,
-    "width": 131,
+    "text": "Never: run Verify to compare checksums",
+    "x": 113,
+    "y": 1403,
+    "width": 232,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Deletes",
+    "text": "Deleted files",
     "x": 29,
-    "y": 799,
-    "width": 43,
+    "y": 1426,
+    "width": 72,
     "height": 15
   },
   {
     "role": "text",
-    "text": "The standby keeps deleted files",
-    "x": 95,
-    "y": 799,
-    "width": 182,
+    "text": "Keep deleted files on the other side",
+    "x": 113,
+    "y": 1426,
+    "width": 203,
     "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Serves",
+    "x": 29,
+    "y": 1448,
+    "width": 39,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "1 mount",
+    "x": 113,
+    "y": 1448,
+    "width": 45,
+    "height": 15
+  },
+  {
+    "role": "heading",
+    "text": "Folders",
+    "x": 29,
+    "y": 1477,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "books",
+    "x": 29,
+    "y": 1509,
+    "width": 36,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "willow",
+    "x": 77,
+    "y": 1509,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "/mnt/user/books",
+    "x": 113,
+    "y": 1510,
+    "width": 93,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 218,
+    "y": 1509,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "/tank/books",
+    "x": 254,
+    "y": 1510,
+    "width": 68,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Conflicting files",
+    "x": 29,
+    "y": 1538,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Pratchett/Guards! Guards!/metadata.opf",
+    "x": 29,
+    "y": 1579,
+    "width": 256,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "willow: 4.8 KB, modified 30m ago · changed here",
+    "x": 29,
+    "y": 1596,
+    "width": 261,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "maple: 4.8 KB, modified 28m ago · changed here",
+    "x": 29,
+    "y": 1613,
+    "width": 261,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Keep both copies of Pratchett/Guards! Guards!/metadata.opf",
+    "x": 29,
+    "y": 1637,
+    "width": 72,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Keep willow copy of Pratchett/Guards! Guards!/metadata.opf",
+    "x": 109,
+    "y": 1637,
+    "width": 89,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Keep maple copy of Pratchett/Guards! Guards!/metadata.opf",
+    "x": 205,
+    "y": 1637,
+    "width": 88,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Le Guin/The Dispossessed/cover.jpg",
+    "x": 29,
+    "y": 1684,
+    "width": 229,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "willow: 412 KB, modified 3h ago · changed here",
+    "x": 29,
+    "y": 1701,
+    "width": 253,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "maple: 389 KB, modified 2h ago · changed here",
+    "x": 29,
+    "y": 1717,
+    "width": 255,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Keep both copies of Le Guin/The Dispossessed/cover.jpg",
+    "x": 29,
+    "y": 1741,
+    "width": 72,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Keep willow copy of Le Guin/The Dispossessed/cover.jpg",
+    "x": 109,
+    "y": 1741,
+    "width": 89,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Keep maple copy of Le Guin/The Dispossessed/cover.jpg",
+    "x": 205,
+    "y": 1741,
+    "width": 88,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "metadata.db",
+    "x": 29,
+    "y": 1788,
+    "width": 74,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "willow: 28.4 MB, modified 6m ago · changed here",
+    "x": 29,
+    "y": 1805,
+    "width": 264,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "maple: 28.4 MB, modified 7m ago · changed here",
+    "x": 29,
+    "y": 1822,
+    "width": 263,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Keep both copies of metadata.db",
+    "x": 29,
+    "y": 1846,
+    "width": 72,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Keep willow copy of metadata.db",
+    "x": 109,
+    "y": 1846,
+    "width": 89,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Keep maple copy of metadata.db",
+    "x": 205,
+    "y": 1846,
+    "width": 88,
+    "height": 19
   },
   {
     "role": "button",
     "text": "Verify books",
     "x": 29,
-    "y": 828,
+    "y": 1885,
     "width": 49,
     "height": 23
   },
   {
     "role": "button",
-    "text": "Promote maple",
+    "text": "Edit replication books",
     "x": 86,
-    "y": 828,
+    "y": 1885,
+    "width": 39,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Pause books",
+    "x": 133,
+    "y": 1885,
+    "width": 50,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Promote maple for books",
+    "x": 191,
+    "y": 1885,
     "width": 99,
     "height": 23
   },
   {
     "role": "button",
-    "text": "Resolve 3 conflicts",
-    "x": 193,
-    "y": 828,
-    "width": 119,
+    "text": "Delete replication books",
+    "x": 298,
+    "y": 1885,
+    "width": 53,
     "height": 23
+  },
+  {
+    "role": "text",
+    "text": "Promote maple",
+    "x": 29,
+    "y": 1921,
+    "width": 81,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 110,
+    "y": 1921,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Resolve the 3 conflicts first",
+    "x": 116,
+    "y": 1921,
+    "width": 146,
+    "height": 13
   },
   {
     "role": "heading",
     "text": "backups: maple → willow",
     "x": 29,
-    "y": 901,
+    "y": 1987,
     "width": 169,
     "height": 21
   },
@@ -435,7 +923,7 @@
     "role": "text",
     "text": "rsync · one-way",
     "x": 38,
-    "y": 933,
+    "y": 2019,
     "width": 87,
     "height": 13
   },
@@ -443,47 +931,47 @@
     "role": "text",
     "text": "in sync",
     "x": 151,
-    "y": 933,
+    "y": 2019,
     "width": 38,
     "height": 13
   },
   {
     "role": "text",
-    "text": "In sync · nightly at 03:00, last run 9 hours ago",
+    "text": "In sync · maple is active",
     "x": 29,
-    "y": 965,
-    "width": 310,
+    "y": 2051,
+    "width": 160,
     "height": 17
   },
   {
     "role": "text",
-    "text": "Active",
+    "text": "active",
     "x": 29,
-    "y": 997,
+    "y": 2083,
     "width": 35,
     "height": 15
   },
   {
     "role": "text",
-    "text": "maple · serves 1 mount",
-    "x": 95,
-    "y": 997,
-    "width": 132,
+    "text": "maple",
+    "x": 88,
+    "y": 2083,
+    "width": 35,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Standby",
+    "text": "standby",
     "x": 29,
-    "y": 1020,
+    "y": 2105,
     "width": 47,
     "height": 15
   },
   {
     "role": "text",
     "text": "willow",
-    "x": 95,
-    "y": 1020,
+    "x": 88,
+    "y": 2105,
     "width": 35,
     "height": 15
   },
@@ -491,64 +979,152 @@
     "role": "text",
     "text": "Last sync",
     "x": 29,
-    "y": 1042,
+    "y": 2135,
     "width": 54,
     "height": 15
   },
   {
     "role": "text",
-    "text": "9h ago",
-    "x": 95,
-    "y": 1042,
-    "width": 40,
+    "text": "9 hours ago",
+    "x": 113,
+    "y": 2135,
+    "width": 68,
     "height": 15
   },
   {
     "role": "text",
     "text": "Verified",
     "x": 29,
-    "y": 1064,
+    "y": 2158,
     "width": 44,
     "height": 15
   },
   {
     "role": "text",
-    "text": "9h ago: Checksums match on 1,380 files",
-    "x": 95,
-    "y": 1064,
-    "width": 232,
-    "height": 15
+    "text": "9 hours ago: checksums match on 1,380 files",
+    "x": 113,
+    "y": 2158,
+    "width": 231,
+    "height": 33
   },
   {
     "role": "text",
-    "text": "Deletes",
+    "text": "Deleted files",
     "x": 29,
-    "y": 1086,
-    "width": 43,
+    "y": 2198,
+    "width": 72,
     "height": 15
   },
   {
     "role": "text",
-    "text": "The standby keeps deleted files",
-    "x": 95,
-    "y": 1086,
-    "width": 182,
+    "text": "Keep deleted files on the other side",
+    "x": 113,
+    "y": 2198,
+    "width": 203,
     "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Serves",
+    "x": 29,
+    "y": 2220,
+    "width": 39,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "1 mount",
+    "x": 113,
+    "y": 2220,
+    "width": 45,
+    "height": 15
+  },
+  {
+    "role": "heading",
+    "text": "Folders",
+    "x": 29,
+    "y": 2250,
+    "width": 332,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "backups",
+    "x": 29,
+    "y": 2281,
+    "width": 51,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "maple",
+    "x": 92,
+    "y": 2281,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "/tank/backups",
+    "x": 127,
+    "y": 2282,
+    "width": 81,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "willow",
+    "x": 29,
+    "y": 2303,
+    "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "/mnt/user/backups",
+    "x": 65,
+    "y": 2304,
+    "width": 106,
+    "height": 13
   },
   {
     "role": "button",
     "text": "Verify backups",
     "x": 29,
-    "y": 1116,
+    "y": 2331,
     "width": 49,
     "height": 23
   },
   {
     "role": "button",
-    "text": "Promote willow",
+    "text": "Edit replication backups",
     "x": 86,
-    "y": 1116,
+    "y": 2331,
+    "width": 39,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Pause backups",
+    "x": 133,
+    "y": 2331,
+    "width": 50,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Promote willow for backups",
+    "x": 191,
+    "y": 2331,
     "width": 99,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Delete replication backups",
+    "x": 298,
+    "y": 2331,
+    "width": 53,
     "height": 23
   }
 ]

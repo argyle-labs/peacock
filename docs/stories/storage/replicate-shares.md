@@ -10,16 +10,19 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#replicate-sh
 
 ## Acceptance criteria
 
-1. Each pair shows both servers, engine and direction, a server state and headline, last sync, files behind, last verify and the delete policy.
-2. Conflicts list each path with size and time on both sides, and resolve one at a time by keeping one side or both.
-3. Verify compares checksums and reports what matches and what is still syncing.
-4. Promote previews a plan that waits for sync, ranks the standby first on the share and remounts every mount that uses it.
-5. After promotion the pair shows the new active server and the mounts follow it.
+1. Each pair shows its endpoints by role, engine and direction, a server state (in sync, syncing, behind, stalled, paused, error or conflicts) and headline, and the server's facts (last sync, last verify, delete policy, mounts served).
+2. A pair that needs attention is listed with what is wrong, why (for example, permission denied on the standby) and its remediation: repair, restart, rescan, and a link to the logs.
+3. Conflicts list each file with both versions' size and modification time; each resolves through a plan: keep both (the safe default) or keep one side's (destructive); all of them resolve at once, keeping both or by a rule.
+4. Verify previews a read-only plan and reports what matches and what is missing.
+5. Promote is offered by the server only when the standby can take over; otherwise it is unavailable with the reason. It previews a plan that ranks the standby first and remounts every mount that uses the share.
+6. After promotion the endpoints show their new roles and the mounts follow the new active server.
+7. Edit opens the replication editor: direction (two-way or one-way from an endpoint), endpoints, folders with a root and path on each endpoint, ignore patterns, the delete policy, the engine's settings and pause; Add replication opens it empty. Every save previews one plan stating the effect on each side; the server validates each field.
 
 ## Missing in orca
 
-- Replication view, conflicts, verify and promote: [orca#1588](https://gitea.scottkey.me/argyle-labs/orca/issues/1588).
+- Replication view with the reason a pair is behind, conflicts per file, verify, promote, pause and the editor (`ReplicationSpec`, `storage.replication.plan`): [orca#1588](https://gitea.scottkey.me/argyle-labs/orca/issues/1588).
 - Share ranking that promotion drives: [orca#1587](https://gitea.scottkey.me/argyle-labs/orca/issues/1587).
+- Allowed actions with reasons: [orca#1276](https://gitea.scottkey.me/argyle-labs/orca/issues/1276).
 
 ## Implementation
 
@@ -32,7 +35,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#replicate-sh
 | Android | pending | `argyle-labs/orca-android` `replicate-shares.yaml` | status, conflicts, verified, promote-plan, promoted |
 | macOS | pending | none | status, conflicts, verified, promote-plan, promoted |
 
-- Web screen: none
+- Web screen: [ReplicateSharesScreen](../../../ui/packages/app/src/lib/screens/storage/ReplicateSharesScreen.svelte)
 - iOS, Android and macOS screen: `ReplicateSharesScreen`
 
 <!-- end of generated section -->

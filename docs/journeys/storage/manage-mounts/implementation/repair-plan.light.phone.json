@@ -89,121 +89,297 @@
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "needs attention",
     "x": 21,
     "y": 212,
-    "width": 49,
+    "width": 86,
     "height": 13
   },
   {
-    "role": "text",
-    "text": "Readable · writes denied: the share owner changed to root on willow",
+    "role": "link",
+    "text": "Readable · writes denied since 40 minutes ago",
     "x": 12,
-    "y": 238,
-    "width": 352,
-    "height": 33
+    "y": 237,
+    "width": 272,
+    "height": 18
   },
   {
     "role": "text",
     "text": "writes denied",
     "x": 21,
-    "y": 295,
+    "y": 271,
     "width": 74,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Repair permissions",
-    "x": 112,
-    "y": 286,
-    "width": 135,
+    "text": "Use books on baldur in another context",
+    "x": 12,
+    "y": 297,
+    "width": 139,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Edit mount books on baldur",
+    "x": 159,
+    "y": 297,
+    "width": 39,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Remount books on baldur",
+    "x": 206,
+    "y": 297,
+    "width": 66,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Delete mount books on baldur",
+    "x": 279,
+    "y": 297,
+    "width": 53,
+    "height": 23
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 12,
+    "y": 329,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 47,
+    "y": 329,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Guests or containers still use it; remove them first",
+    "x": 53,
+    "y": 329,
+    "width": 266,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Needs attention",
+    "x": 29,
+    "y": 377,
+    "width": 108,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "needs attention",
+    "x": 38,
+    "y": 422,
+    "width": 86,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "books on baldur: writes denied",
+    "x": 141,
+    "y": 421,
+    "width": 208,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "The owner of /mnt/user/books on willow changed to root:root 40 minutes ago, so the share user cannot write",
+    "x": 29,
+    "y": 449,
+    "width": 323,
     "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Repair permissions on books",
+    "x": 29,
+    "y": 492,
+    "width": 120,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Remount books on baldur",
+    "x": 157,
+    "y": 492,
+    "width": 66,
+    "height": 23
   },
   {
     "role": "heading",
     "text": "Sources",
     "x": 29,
-    "y": 353,
+    "y": 574,
     "width": 55,
     "height": 21
   },
   {
     "role": "button",
-    "text": "Save order",
+    "text": "Save order for share books",
     "x": 285,
-    "y": 352,
+    "y": 573,
     "width": 76,
     "height": 23
   },
   {
     "role": "text",
-    "text": "Drag to rank. orca mounts the first live source and fails over down the list. The order applies to all 1 mounts of share books.",
+    "text": "orca mounts the first live source and fails over down the list. The order applies to all 1 mounts of share books.",
     "x": 29,
-    "y": 399,
-    "width": 320,
-    "height": 47
+    "y": 620,
+    "width": 322,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Reorder willow, position 1 of 1",
+    "x": 42,
+    "y": 773,
+    "width": 20,
+    "height": 23
   },
   {
     "role": "text",
     "text": "1",
-    "x": 67,
-    "y": 517,
+    "x": 77,
+    "y": 776,
     "width": 7,
     "height": 17
   },
   {
     "role": "text",
     "text": "willow",
-    "x": 89,
-    "y": 483,
+    "x": 99,
+    "y": 687,
     "width": 42,
     "height": 17
   },
   {
     "role": "text",
     "text": "active",
-    "x": 148,
-    "y": 484,
+    "x": 158,
+    "y": 689,
     "width": 33,
     "height": 13
   },
   {
     "role": "text",
     "text": "2.1 ms",
-    "x": 198,
-    "y": 484,
+    "x": 208,
+    "y": 689,
     "width": 34,
     "height": 13
   },
   {
     "role": "text",
     "text": "192.0.2.20:/books",
-    "x": 89,
-    "y": 508,
+    "x": 99,
+    "y": 713,
     "width": 132,
     "height": 15
   },
   {
     "role": "text",
     "text": "Syncthing with maple",
-    "x": 89,
-    "y": 531,
+    "x": 99,
+    "y": 735,
     "width": 115,
     "height": 13
   },
   {
     "role": "button",
     "text": "Test willow",
-    "x": 89,
-    "y": 550,
+    "x": 99,
+    "y": 755,
     "width": 40,
     "height": 19
   },
   {
     "role": "button",
+    "text": "Use willow now for books on baldur",
+    "x": 99,
+    "y": 782,
+    "width": 63,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Edit source willow",
+    "x": 170,
+    "y": 782,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete source willow",
+    "x": 216,
+    "y": 782,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Use now",
+    "x": 99,
+    "y": 810,
+    "width": 46,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 145,
+    "y": 810,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "willow already serves this mount",
+    "x": 99,
+    "y": 810,
+    "width": 166,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 99,
+    "y": 852,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 133,
+    "y": 852,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It is the only source of the share",
+    "x": 99,
+    "y": 852,
+    "width": 180,
+    "height": 30
+  },
+  {
+    "role": "button",
     "text": "Move willow up",
     "x": 288,
-    "y": 511,
+    "y": 771,
     "width": 28,
     "height": 28
   },
@@ -211,15 +387,31 @@
     "role": "button",
     "text": "Move willow down",
     "x": 320,
-    "y": 511,
+    "y": 771,
     "width": 28,
     "height": 28
   },
   {
     "role": "text",
+    "text": "Drag a row, or focus its handle and press the up or down arrow.",
+    "x": 29,
+    "y": 906,
+    "width": 301,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "books has one source; add an equivalent source to rank",
+    "x": 29,
+    "y": 963,
+    "width": 298,
+    "height": 13
+  },
+  {
+    "role": "text",
     "text": "Equivalent source: maple",
     "x": 42,
-    "y": 600,
+    "y": 1012,
     "width": 143,
     "height": 15
   },
@@ -227,7 +419,7 @@
     "role": "text",
     "text": "192.0.2.21:/books",
     "x": 42,
-    "y": 624,
+    "y": 1036,
     "width": 132,
     "height": 15
   },
@@ -235,39 +427,47 @@
     "role": "text",
     "text": "maple exports books over SMB and replicates it with willow",
     "x": 42,
-    "y": 646,
+    "y": 1058,
     "width": 280,
     "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Add maple as a source of books",
+    "x": 42,
+    "y": 1095,
+    "width": 102,
+    "height": 19
   },
   {
     "role": "text",
     "text": "Advanced",
     "x": 42,
-    "y": 701,
+    "y": 1136,
     "width": 57,
     "height": 15
   },
   {
     "role": "text",
     "text": "vers=3.1.1,seal",
-    "x": 105,
-    "y": 729,
-    "width": 101,
-    "height": 13
+    "x": 100,
+    "y": 1154,
+    "width": 83,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Credential",
     "x": 29,
-    "y": 750,
+    "y": 1176,
     "width": 59,
     "height": 15
   },
   {
     "role": "text",
     "text": "secret:smb.books",
-    "x": 105,
-    "y": 750,
+    "x": 100,
+    "y": 1176,
     "width": 102,
     "height": 15
   },
@@ -275,15 +475,15 @@
     "role": "text",
     "text": "Failover",
     "x": 29,
-    "y": 772,
+    "y": 1199,
     "width": 44,
     "height": 15
   },
   {
     "role": "text",
     "text": "On, down the ranked sources",
-    "x": 105,
-    "y": 772,
+    "x": 100,
+    "y": 1199,
     "width": 168,
     "height": 15
   },
@@ -291,39 +491,39 @@
     "role": "text",
     "text": "Fail back",
     "x": 29,
-    "y": 795,
+    "y": 1221,
     "width": 50,
     "height": 15
   },
   {
     "role": "text",
     "text": "To the first source once it is live",
-    "x": 105,
-    "y": 795,
+    "x": 100,
+    "y": 1221,
     "width": 182,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Aggression",
+    "text": "Remount",
     "x": 29,
-    "y": 817,
-    "width": 64,
+    "y": 1243,
+    "width": 51,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Safe: waits for idle before a remount",
-    "x": 105,
-    "y": 817,
-    "width": 207,
+    "text": "Waits for idle before a remount",
+    "x": 100,
+    "y": 1243,
+    "width": 177,
     "height": 15
   },
   {
     "role": "heading",
     "text": "Used by",
     "x": 29,
-    "y": 768,
+    "y": 1203,
     "width": 55,
     "height": 21
   },
@@ -331,7 +531,7 @@
     "role": "text",
     "text": "Host",
     "x": 38,
-    "y": 829,
+    "y": 1256,
     "width": 26,
     "height": 13
   },
@@ -339,23 +539,23 @@
     "role": "text",
     "text": "baldur",
     "x": 85,
-    "y": 811,
+    "y": 1246,
     "width": 44,
     "height": 17
   },
   {
     "role": "text",
-    "text": "mnt-books.mount · //192.0.2.20/books → /mnt/books",
+    "text": "192.0.2.20:/books → /mnt/books",
     "x": 85,
-    "y": 832,
-    "width": 224,
-    "height": 30
+    "y": 1266,
+    "width": 171,
+    "height": 13
   },
   {
     "role": "text",
     "text": "live",
     "x": 333,
-    "y": 829,
+    "y": 1256,
     "width": 19,
     "height": 13
   },
@@ -363,7 +563,7 @@
     "role": "text",
     "text": "Docker",
     "x": 38,
-    "y": 901,
+    "y": 1319,
     "width": 39,
     "height": 13
   },
@@ -371,7 +571,7 @@
     "role": "text",
     "text": "calibre-web",
     "x": 98,
-    "y": 891,
+    "y": 1309,
     "width": 80,
     "height": 17
   },
@@ -379,95 +579,39 @@
     "role": "text",
     "text": "/mnt/books → /books",
     "x": 98,
-    "y": 912,
-    "width": 118,
+    "y": 1329,
+    "width": 112,
     "height": 13
   },
   {
     "role": "text",
     "text": "live",
     "x": 38,
-    "y": 938,
+    "y": 1356,
     "width": 19,
     "height": 13
   },
   {
-    "role": "heading",
-    "text": "Use in another context",
-    "x": 29,
-    "y": 984,
-    "width": 332,
-    "height": 18
-  },
-  {
-    "role": "text",
-    "text": "Host",
-    "x": 42,
-    "y": 1051,
-    "width": 25,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "LXC",
-    "x": 92,
-    "y": 1051,
-    "width": 22,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Docker",
-    "x": 139,
-    "y": 1051,
+    "role": "button",
+    "text": "Edit mount point calibre-web",
+    "x": 78,
+    "y": 1354,
     "width": 38,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "VM",
-    "x": 202,
-    "y": 1051,
-    "width": 18,
-    "height": 13
-  },
-  {
-    "role": "combobox",
-    "text": "LXC",
-    "x": 245,
-    "y": 1037,
-    "width": 38,
-    "height": 35
-  },
-  {
-    "role": "textbox",
-    "text": "Path inside",
-    "x": 29,
-    "y": 1106,
-    "width": 184,
-    "height": 36
+    "height": 19
   },
   {
     "role": "button",
-    "text": "Preview",
-    "x": 225,
-    "y": 1109,
-    "width": 71,
-    "height": 33
-  },
-  {
-    "role": "text",
-    "text": "Every LXC on baldur already uses this mount.",
-    "x": 29,
-    "y": 1166,
-    "width": 242,
-    "height": 13
+    "text": "Delete mount point calibre-web",
+    "x": 124,
+    "y": 1354,
+    "width": 52,
+    "height": 19
   },
   {
     "role": "heading",
     "text": "Timeline",
     "x": 29,
-    "y": 1243,
+    "y": 1432,
     "width": 57,
     "height": 21
   },
@@ -475,7 +619,7 @@
     "role": "text",
     "text": "40m ago",
     "x": 43,
-    "y": 1280,
+    "y": 1468,
     "width": 47,
     "height": 13
   },
@@ -483,7 +627,7 @@
     "role": "text",
     "text": "writes denied",
     "x": 132,
-    "y": 1280,
+    "y": 1468,
     "width": 74,
     "height": 13
   },
@@ -491,23 +635,23 @@
     "role": "text",
     "text": "Writes denied on books",
     "x": 223,
-    "y": 1279,
+    "y": 1467,
     "width": 137,
     "height": 15
   },
   {
     "role": "text",
-    "text": "owner of /mnt/user/books is root:root on willow; repair permissions on willow",
+    "text": "the owner of /mnt/user/books changed to root:root on willow",
     "x": 123,
-    "y": 1302,
-    "width": 215,
+    "y": 1491,
+    "width": 220,
     "height": 30
   },
   {
     "role": "heading",
     "text": "Repair permissions on books",
     "x": 41,
-    "y": 297,
+    "y": 263,
     "width": 227,
     "height": 25
   },
@@ -515,7 +659,7 @@
     "role": "button",
     "text": "Close",
     "x": 331,
-    "y": 298,
+    "y": 264,
     "width": 19,
     "height": 24
   },
@@ -523,7 +667,7 @@
     "role": "text",
     "text": "medium risk",
     "x": 50,
-    "y": 341,
+    "y": 308,
     "width": 67,
     "height": 13
   },
@@ -531,15 +675,31 @@
     "role": "text",
     "text": "Needs admin",
     "x": 133,
-    "y": 341,
+    "y": 308,
     "width": 70,
     "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Expires in 10 min",
+    "x": 211,
+    "y": 308,
+    "width": 90,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Sets the owner and mode of /mnt/user/books on willow back to the share user",
+    "x": 41,
+    "y": 339,
+    "width": 274,
+    "height": 33
   },
   {
     "role": "heading",
     "text": "Plan",
     "x": 41,
-    "y": 371,
+    "y": 386,
     "width": 309,
     "height": 18
   },
@@ -547,7 +707,7 @@
     "role": "text",
     "text": "change",
     "x": 63,
-    "y": 413,
+    "y": 429,
     "width": 40,
     "height": 13
   },
@@ -555,7 +715,7 @@
     "role": "text",
     "text": "willow /mnt/user/books",
     "x": 120,
-    "y": 413,
+    "y": 428,
     "width": 138,
     "height": 15
   },
@@ -563,7 +723,7 @@
     "role": "text",
     "text": "storage",
     "x": 266,
-    "y": 413,
+    "y": 429,
     "width": 41,
     "height": 13
   },
@@ -571,31 +731,47 @@
     "role": "text",
     "text": "Owner and mode, recursively",
     "x": 54,
-    "y": 436,
+    "y": 451,
     "width": 167,
     "height": 15
   },
   {
     "role": "text",
-    "text": "root:root 0755",
+    "text": "Before",
     "x": 54,
-    "y": 459,
-    "width": 94,
-    "height": 13
+    "y": 474,
+    "width": 38,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "root:root 0755",
+    "x": 99,
+    "y": 474,
+    "width": 83,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "After",
+    "x": 54,
+    "y": 492,
+    "width": 28,
+    "height": 15
   },
   {
     "role": "text",
     "text": "nobody:users 0775",
-    "x": 175,
-    "y": 459,
-    "width": 114,
-    "height": 13
+    "x": 99,
+    "y": 492,
+    "width": 110,
+    "height": 15
   },
   {
     "role": "text",
-    "text": "Rollback: Restore root:root 0755",
+    "text": "Rollback: restore root:root 0755.",
     "x": 41,
-    "y": 498,
+    "y": 531,
     "width": 186,
     "height": 15
   },
@@ -603,7 +779,7 @@
     "role": "button",
     "text": "Cancel",
     "x": 204,
-    "y": 527,
+    "y": 561,
     "width": 65,
     "height": 33
   },
@@ -611,7 +787,7 @@
     "role": "button",
     "text": "Confirm",
     "x": 278,
-    "y": 527,
+    "y": 561,
     "width": 72,
     "height": 33
   }

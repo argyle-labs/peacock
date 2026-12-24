@@ -10,11 +10,11 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#migrate-prov
 
 ## Acceptance criteria
 
-1. Choose what to move (router and firewall, or internal DNS) and the target provider.
-2. Export and compare shows every item as same, mapped (with how) or staying on the source (with why), with counts.
-3. Stage runs both providers with the target serving no clients.
-4. Cut over previews a plan and moves clients to the target; the source stays ready.
-5. Roll back restores the source as active and keeps the target's staged copy.
+1. Choose what to move (router and firewall, or internal DNS) and pick the destination; the server lists migrations in progress, each at its own address.
+2. Export and compare shows every item as same, mapped (with how) or staying on the source (with why), with counts; each item that stays on the source is listed with its remediation.
+3. Stage is a plan that runs both providers with the target serving no clients.
+4. Cut over previews a plan that moves clients to the target and keeps the gateway up; the source stays ready.
+5. Roll back is a typed-confirmation plan that restores the source as active, never takes the gateway down, and keeps the target's staged copy.
 
 ## Missing in orca
 
@@ -31,7 +31,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#migrate-prov
 | Android | pending | `argyle-labs/orca-android` `migrate-provider.yaml` | choose, review, staged, cutover-plan, cut-over, rolled-back |
 | macOS | pending | none | choose, review, staged, cutover-plan, cut-over, rolled-back |
 
-- Web screen: none
+- Web screen: [MigrateProviderScreen](../../../ui/packages/app/src/lib/screens/network/MigrateProviderScreen.svelte)
 - iOS, Android and macOS screen: `MigrateProviderScreen`
 
 <!-- end of generated section -->

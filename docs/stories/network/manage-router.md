@@ -10,9 +10,9 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-route
 
 ## Acceptance criteria
 
-1. The screen shows WAN, VLANs, DHCP reservations, port forwards, firewall rules and VPN in the same layout for every provider.
-2. Capability badges list every feature; a feature the provider handles differently shows how it does.
-3. Reservations and forwards that belong to a route link to that entity's routes.
+1. The screen shows WAN, gateways, VLANs, DHCP reservations, port forwards, firewall rules, aliases and VPN in the same layout for every provider; a tunnel or WAN that is down is listed with its cause and remediation.
+2. Capability badges list every feature; a feature the provider handles differently shows how it does, and its actions are unavailable with the reason.
+3. Every object is created, edited and deleted through a plan; reservations and forwards that belong to a route link to that entity's routes.
 4. Switching routers keeps the same screen.
 
 ## Missing in orca
@@ -31,7 +31,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-route
 | Android | pending | `argyle-labs/orca-android` `manage-router.yaml` | opnsense, openwrt |
 | macOS | pending | none | opnsense, openwrt |
 
-- Web screen: none
+- Web screen: [ManageRouterScreen](../../../ui/packages/app/src/lib/screens/network/ManageRouterScreen.svelte)
 - iOS, Android and macOS screen: `ManageRouterScreen`
 
 <!-- end of generated section -->

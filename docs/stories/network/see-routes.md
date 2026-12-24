@@ -10,16 +10,16 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-routes)
 
 ## Acceptance criteria
 
-1. Network lists entities with their primary route, route count, health and headline, plus tiles for routes, drift, router and DNS.
-2. An entity's page shows every route against every context; each cell names the provider and its state, and "—" marks a context the route has no record in.
-3. Drift offers Repair drift, which previews the provider changes.
-4. Edit routes changes values, adds or removes routes and sets each to registered or observed; an invalid value is refused by the server with its message.
+1. Network lists entities with their primary route, route count, health and headline, plus tiles for routes, drift, router and DNS, and the attention list with each remediation.
+2. An entity's page shows every route against every context; each cell names the provider and its state, or "not used" where the route has no record in that context.
+3. Drift is listed with its cause and offers Repair drift, which previews the provider changes.
+4. Edit routes changes values and ports, adds any number of routes of a kind and removes routes, keyed by id; a new route starts empty and observed, with nothing chosen, so nothing becomes public by default. An invalid value is refused by the server with its message next to the route.
 5. Preview changes lists every provider change (router reservation, DNS rewrite, proxy upstream) before anything runs; the result names how many providers changed.
-6. Privacy mode masks every address and name on the page and shows a banner while on.
+6. Privacy mode masks every address and shows every name as a stable alias, the same on every screen and in the plan, and shows a banner while on.
 
 ## Missing in orca
 
-- `route.*` verbs and observed realization state: [orca#1591](https://gitea.scottkey.me/argyle-labs/orca/issues/1591).
+- `route.*` verbs, observed realization state and drift remediation: [orca#1591](https://gitea.scottkey.me/argyle-labs/orca/issues/1591).
 - Route model and realizers: [orca#1578](https://gitea.scottkey.me/argyle-labs/orca/issues/1578).
 
 ## Implementation
@@ -33,7 +33,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-routes)
 | Android | pending | `argyle-labs/orca-android` `see-routes.yaml` | index, routes, invalid, preview, applied, privacy |
 | macOS | pending | none | index, routes, invalid, preview, applied, privacy |
 
-- Web screen: none
+- Web screen: [SeeRoutesScreen](../../../ui/packages/app/src/lib/screens/network/SeeRoutesScreen.svelte)
 - iOS, Android and macOS screen: `SeeRoutesScreen`
 
 <!-- end of generated section -->

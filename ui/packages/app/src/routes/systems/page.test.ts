@@ -184,19 +184,25 @@ function healthCell(tr: HTMLTableRowElement): HTMLElement {
 }
 
 describe('/systems page', () => {
-  it('renders every row, including route popovers that have never been opened', async () => {
+  it('renders every row', async () => {
     await renderPage();
     expect(systemsTable().querySelectorAll('tbody tr')).toHaveLength(8);
   });
 
-  it('opens a route popover through the function binding', async () => {
+  it('lists every route of a system', async () => {
     await renderPage();
-    const trigger = within(rowNamed('bravo')).getByRole('button', { name: /10\.0\.0\.2/ });
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await fireEvent.click(trigger);
-    await tick();
-    expect(screen.getByRole('dialog', { name: 'Routes for bravo' })).toBeInTheDocument();
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const routes = within(rowNamed('bravo')).getByRole('list', { name: 'Routes of bravo' });
+    expect(routes).toHaveTextContent('10.0.0.2:12000');
+  });
+
+  it('names the columns for what they hold, with no uptime column', async () => {
+    await renderPage();
+    const headers = Array.from(systemsTable().querySelectorAll('th')).map(th =>
+      th.textContent.trim(),
+    );
+    expect(headers).toContain('Name');
+    expect(headers).toContain('Routes');
+    expect(headers).not.toContain('Daemon uptime');
   });
 
   it('derives health from the probe: healthy, daemon stopped, unreachable, disk pressure', async () => {
@@ -227,28 +233,25 @@ describe('/systems page', () => {
     expect(healthCell(rowNamed('bravo')).title).toBe('checked 30s ago');
   });
 
-  it('warns when the current route is not in the reachable set', async () => {
-    await renderPage();
-    const warn = rowNamed('charlie').querySelector('.route-warn');
-    expect(warn).toHaveAttribute('aria-label', 'current route not in the reachable set');
-    expect(rowNamed('bravo').querySelector('.route-warn')).toBeNull();
-  });
-
-  it('joins health by id, falling back to peer id for an id-less local row, not the id-less roster error row', async () => {
+  it('joins health by id, falling back to peer id for an id-less row, not the id-less roster error row', async () => {
     await renderPage();
     expect(healthCell(rowNamed('bravo'))).toHaveTextContent('up');
-    const local = rowNamed('alpha', tr => tr.textContent.includes('(this system)'));
-    expect(healthCell(local)).toHaveTextContent('up');
+    const alpha = rowNamed(
+      'alpha',
+      tr => within(tr).queryByRole('button', { name: 'alpha' }) !== null,
+    );
+    expect(healthCell(alpha)).toHaveTextContent('up');
     expect(screen.getByText(/Health is incomplete: enumerate mesh systems/)).toBeInTheDocument();
   });
 
-  it('renders the local route without a warning and an empty LAN list sensibly', async () => {
+  it('marks no row as the system serving the page', async () => {
     await renderPage();
-    const local = rowNamed('alpha', tr => tr.textContent.includes('(this system)'));
-    expect(local.querySelector('.route-warn')).toBeNull();
-    await fireEvent.click(within(local).getByRole('button', { name: /localhost/ }));
-    await tick();
-    expect(screen.getByText('No LAN addresses reported')).toBeInTheDocument();
+    expect(systemsTable()).not.toHaveTextContent('this system');
+    const alpha = rowNamed(
+      'alpha',
+      tr => within(tr).queryByRole('button', { name: 'alpha' }) !== null,
+    );
+    expect(alpha).toHaveTextContent('No routes reported');
   });
 
   it('drops stale rows whose id duplicates a member or each other', async () => {
@@ -261,8 +264,10 @@ describe('/systems page', () => {
 
   it('labels a stale self-identity row instead of showing it as a second live system', async () => {
     await renderPage();
-    const former = rowNamed('alpha', tr => !tr.textContent.includes('(this system)'));
-    expect(former).toHaveTextContent('(former identity of this system)');
+    const former = rowNamed(
+      'alpha',
+      tr => within(tr).queryByRole('button', { name: 'alpha' }) === null,
+    );
     expect(healthCell(former)).toHaveTextContent('retired');
     expect(within(former).queryByRole('button', { name: 'alpha' })).toBeNull();
   });

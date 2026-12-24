@@ -1,17 +1,21 @@
-import type { MountHealth, RemountAggression } from '$lib/client/types.gen';
-import type { Health, Ref, Scope, Target, Tile } from './plan';
+import type { MountHealth } from '$lib/client/types.gen';
+import type {
+  AllowedAction,
+  Attention,
+  Fact,
+  FieldValue,
+  FormField,
+  Health,
+  Ref,
+  Remediation,
+  Scope,
+  Text,
+  Tile,
+  Uuid,
+} from './plan';
 
 export interface ScopeArgs {
-  system: string | null;
-}
-
-export interface Attention {
-  id: string;
-  health: Health;
-  title: string;
-  detail: string;
-  target: Target;
-  action: string | null;
+  systemId: Uuid | null;
 }
 
 export type StoragePlatform = 'unraid' | 'proxmox' | 'linux';
@@ -22,111 +26,94 @@ export interface StorageSystemRow {
   health: Health;
   usedBytes: number;
   totalBytes: number;
-  disks: number;
-  mounts: number;
-  replication: string | null;
-  headline: string;
+  summary: Text;
+  headline: Text;
 }
 
 export interface StorageFlowLink {
-  disk: string;
-  share: string;
-  mount: string;
-  consumers: string[];
+  id: Uuid;
+  nodes: Text[];
 }
 
 export interface StorageOverview {
   scope: Scope;
   health: Health;
-  headline: string;
+  headline: Text;
   tiles: Tile[];
   attention: Attention[];
   systems: StorageSystemRow[];
   flows: StorageFlowLink[];
+  flowNote: Text;
 }
 
 export type DiskMedia = 'hdd' | 'ssd' | 'nvme';
 
-export type DiskActionKind =
-  'smart_test' | 'scrub' | 'spin_down' | 'identify' | 'add_to_pool' | 'replace' | 'format';
-
-export interface DiskAction {
-  action: DiskActionKind;
-  label: string;
-  destructive: boolean;
-  allowed: boolean;
-  reason: string | null;
-}
-
-export interface DiskSmart {
-  health: Health;
-  temperatureC: number | null;
-  reallocated: number;
-  pending: number;
-  powerOnHours: number;
-  lastTest: string | null;
-  trend: string;
-}
+export type DiskUseKind = 'pool' | 'share' | 'mount' | 'guest';
 
 export interface DiskUse {
-  kind: 'pool' | 'share' | 'mount' | 'guest';
-  name: string;
+  id: Uuid;
+  kind: DiskUseKind;
+  name: Text;
 }
 
 export interface DiskView {
-  id: string;
+  id: Uuid;
   system: Ref;
   platform: StoragePlatform;
   device: string;
+  byIdPath: string;
   model: string;
   serial: string;
   sizeBytes: number;
   media: DiskMedia;
-  role: string;
-  filesystem: string | null;
-  usedBytes: number | null;
   health: Health;
-  headline: string;
-  smart: DiskSmart;
+  headline: Text;
+  facts: Fact[];
+  smart: Fact[];
   uses: DiskUse[];
-  actions: DiskAction[];
+  actions: AllowedAction[];
+  remediation: Remediation | null;
 }
 
 export interface DiskList {
   scope: Scope;
   health: Health;
-  headline: string;
+  headline: Text;
+  attention: Attention[];
   disks: DiskView[];
-}
-
-export interface DiskPlanArgs {
-  diskId: string;
-  action: DiskActionKind;
 }
 
 export type MountProtocol = 'nfs4' | 'smb3';
 
+export interface ProtocolView {
+  kind: MountProtocol;
+  label: string;
+}
+
 export type SourceState = 'active' | 'standby' | 'down' | 'disabled';
 
 export interface MountSource {
-  id: string;
+  id: Uuid;
   rank: number;
   server: Ref;
   address: string;
   path: string;
   state: SourceState;
   latencyMs: number | null;
-  replication: string | null;
+  replication: Text | null;
+  actions: AllowedAction[];
 }
 
 export type ContextKind = 'host' | 'lxc' | 'docker' | 'vm';
 
 export interface MountContext {
+  id: Uuid;
   kind: ContextKind;
-  name: string;
-  effective: string;
+  consumer: Ref;
+  effective: Text;
   live: boolean;
-  detail: string;
+  detail: Text;
+  actions: AllowedAction[];
 }
 
 export type MountEventKind =
@@ -139,165 +126,213 @@ export type MountEventKind =
   | 'reordered';
 
 export interface MountEvent {
-  id: string;
-  atMs: number;
+  id: Uuid;
+  at: number;
   kind: MountEventKind;
-  title: string;
-  reason: string;
-}
-
-export interface MountPolicyView {
-  failover: boolean;
-  returnToPrimary: boolean;
-  aggression: RemountAggression;
+  title: Text;
+  reason: Text;
 }
 
 export interface MountSummary {
-  id: string;
-  name: string;
+  id: Uuid;
   share: Ref;
   host: Ref;
   target: string;
-  protocol: MountProtocol;
+  protocol: ProtocolView;
   health: MountHealth;
   overall: Health;
-  headline: string;
+  headline: Text;
   sources: MountSource[];
   contexts: MountContext[];
-  policy: MountPolicyView;
   lastEvent: MountEvent | null;
+  remediation: Remediation | null;
 }
 
 export interface MountList {
   scope: Scope;
   health: Health;
-  headline: string;
+  headline: Text;
+  attention: Attention[];
   mounts: MountSummary[];
+  actions: AllowedAction[];
 }
 
 export interface SourceSuggestion {
+  id: Uuid;
   server: Ref;
   address: string;
   path: string;
-  reason: string;
-}
-
-export interface ContextOption {
-  kind: ContextKind;
-  name: string;
-  path: string;
+  reason: Text;
+  actions: AllowedAction[];
 }
 
 export interface MountDetail extends MountSummary {
-  options: string;
-  credentialRef: string | null;
-  placements: number;
+  rankNote: Text;
+  rank: AllowedAction;
+  facts: Fact[];
   events: MountEvent[];
   suggestions: SourceSuggestion[];
-  contextOptions: ContextOption[];
+  actions: AllowedAction[];
 }
 
 export interface MountIdArgs {
-  mountId: string;
+  mountId: Uuid;
 }
 
 export interface MountRankArgs {
-  mountId: string;
-  order: string[];
+  mountId: Uuid;
+  order: Uuid[];
 }
 
 export interface MountSourceArgs {
-  mountId: string;
-  sourceId: string;
-}
-
-export interface MountContextArgs {
-  mountId: string;
-  kind: ContextKind;
-  name: string;
-  path: string;
+  mountId: Uuid;
+  sourceId: Uuid;
 }
 
 export interface SourceProbe {
-  sourceId: string;
+  sourceId: Uuid;
   reachable: boolean;
   read: boolean;
   write: boolean;
   latencyMs: number | null;
-  detail: string;
+  detail: Text;
 }
 
 export type ReplicationEngine = 'syncthing' | 'zfs_send' | 'rsync' | 'pbs_sync';
 
-export type ReplicationState = 'in_sync' | 'behind' | 'paused' | 'error' | 'conflicts';
+export type ReplicationState =
+  'in_sync' | 'syncing' | 'behind' | 'stalled' | 'paused' | 'error' | 'conflicts';
+
+export type EndpointRole = 'active' | 'standby' | 'replica';
+
+export type ReplicationDirection = 'two_way' | 'one_way';
+
+export type DeletePolicy = 'keep_on_target' | 'mirror';
 
 export interface ReplicationEndpoint {
+  id: Uuid;
   system: Ref;
-  share: string;
-  role: 'active' | 'standby';
+  role: EndpointRole;
 }
 
-export interface VerifyResult {
-  atMs: number;
-  match: boolean;
-  files: number;
-  mismatches: number;
-  detail: string;
+export interface FolderLocationView {
+  system: Ref;
+  path: string;
 }
 
-export interface ReplicationPair {
-  id: string;
-  name: string;
-  engine: ReplicationEngine;
-  mode: 'two_way' | 'one_way';
-  a: ReplicationEndpoint;
-  b: ReplicationEndpoint;
-  state: ReplicationState;
-  headline: string;
-  behindFiles: number;
-  behindBytes: number;
-  lastSyncMs: number | null;
-  throughputBps: number | null;
-  conflicts: number;
-  deletesOnTarget: boolean;
-  lastVerify: VerifyResult | null;
-  mountsServed: number;
+export interface ReplicationFolderView {
+  id: Uuid;
+  label: string;
+  locations: FolderLocationView[];
+}
+
+export interface ConflictVersion {
+  system: Ref;
+  sizeBytes: number;
+  modifiedAt: number;
+  changed: boolean;
 }
 
 export interface ReplicationConflict {
-  id: string;
+  id: Uuid;
   path: string;
-  aSize: number;
-  bSize: number;
-  aModifiedMs: number;
-  bModifiedMs: number;
+  versions: ConflictVersion[];
+  actions: AllowedAction[];
 }
 
-export interface ReplicationRun {
-  atMs: number;
-  result: string;
-  files: number;
-  bytes: number;
+export interface ReplicationPair {
+  id: Uuid;
+  name: string;
+  engine: ReplicationEngine;
+  engineLabel: string;
+  direction: ReplicationDirection;
+  sourceEndpoint: Uuid | null;
+  endpoints: ReplicationEndpoint[];
+  folders: ReplicationFolderView[];
+  ignores: string[];
+  state: ReplicationState;
+  health: Health;
+  headline: Text;
+  facts: Fact[];
+  remediation: Remediation | null;
+  conflicts: ReplicationConflict[];
+  actions: AllowedAction[];
 }
 
 export interface ReplicationList {
   scope: Scope;
   health: Health;
-  headline: string;
-  pairs: ReplicationDetail[];
+  headline: Text;
+  attention: Attention[];
+  pairs: ReplicationPair[];
+  actions: AllowedAction[];
 }
 
-export interface ReplicationDetail extends ReplicationPair {
-  conflictList: ReplicationConflict[];
-  runs: ReplicationRun[];
+export interface PathRoot {
+  id: Uuid;
+  system: Ref;
+  path: string;
+  label: string;
 }
 
-export interface ReplicationIdArgs {
-  id: string;
+export interface FolderLocationSpec {
+  systemId: Uuid;
+  rootId: Uuid;
+  subpath: string;
 }
 
-export interface ConflictResolveArgs {
-  id: string;
-  conflictId: string;
-  keep: 'a' | 'b' | 'both';
+export interface ReplicationFolderSpec {
+  id: Uuid | null;
+  label: string;
+  locations: FolderLocationSpec[];
+}
+
+export interface ReplicationEndpointSpec {
+  id: Uuid | null;
+  systemId: Uuid;
+}
+
+export interface ReplicationSpec {
+  id: Uuid | null;
+  name: string;
+  engine: ReplicationEngine;
+  direction: ReplicationDirection;
+  sourceSystemId: Uuid | null;
+  endpoints: ReplicationEndpointSpec[];
+  folders: ReplicationFolderSpec[];
+  ignores: string[];
+  deletes: DeletePolicy;
+  settings: Record<string, FieldValue>;
+  paused: boolean;
+}
+
+export interface EngineCapability {
+  engine: ReplicationEngine;
+  label: string;
+  twoWay: boolean;
+  multiEndpoint: boolean;
+  ignores: boolean;
+  settings: FormField[];
+}
+
+export interface DeletePolicyOption {
+  value: DeletePolicy;
+  label: Text;
+}
+
+export interface ReplicationEditor {
+  title: Text;
+  spec: ReplicationSpec;
+  engines: EngineCapability[];
+  systems: Ref[];
+  roots: PathRoot[];
+  deletePolicies: DeletePolicyOption[];
+}
+
+export interface ReplicationEditorArgs {
+  pairId: Uuid | null;
+}
+
+export interface ReplicationPlanArgs {
+  spec: ReplicationSpec;
 }

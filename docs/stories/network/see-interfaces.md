@@ -10,9 +10,10 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-interfac
 
 ## Acceptance criteria
 
-1. Interfaces for the chosen system show name, kind, state, speed, MTU, addresses, MAC, members and the route kinds they carry.
-2. Changing an interface previews a plan that rolls back unless the system answers on the mesh within its window.
+1. Interfaces for the chosen system show name, kind, state, a server summary (speed, MTU), addresses, MAC, members and the routes they carry; an interface that needs attention is listed with its cause and remediation.
+2. Editing an interface is a server form with the server's bounds; it previews a plan that rolls back unless the system answers on the mesh within its window. A value outside the bounds is refused next to the field.
 3. A change to the gateway's bridge from a remote session is refused in the plan, with the reason; the plan cannot be confirmed.
+4. VLANs are added, and interfaces enabled, disabled and deleted, through plans; a physical port cannot be deleted, with the reason.
 
 ## Missing in orca
 
@@ -29,7 +30,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-interfac
 | Android | pending | `argyle-labs/orca-android` `see-interfaces.yaml` | interfaces, mtu-plan, gateway-refused |
 | macOS | pending | none | interfaces, mtu-plan, gateway-refused |
 
-- Web screen: none
+- Web screen: [SeeInterfacesScreen](../../../ui/packages/app/src/lib/screens/network/SeeInterfacesScreen.svelte)
 - iOS, Android and macOS screen: `SeeInterfacesScreen`
 
 <!-- end of generated section -->

@@ -1,14 +1,12 @@
 <script lang="ts">
-  import { Button, Spinner } from '@peacock/ui-kit';
+  import { Spinner } from '@peacock/ui-kit';
+  import PageError from './PageError.svelte';
 
   let { error, onRetry }: { error: string | null; onRetry: () => void } = $props();
 </script>
 
 {#if error}
-  <div class="state" role="alert">
-    <span>{error}</span>
-    <Button size="sm" onclick={onRetry}>Retry</Button>
-  </div>
+  <PageError message={error} {onRetry} />
 {:else}
   <div class="state"><Spinner /></div>
 {/if}

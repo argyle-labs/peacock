@@ -43,7 +43,7 @@
     "role": "link",
     "text": "Routes",
     "x": 12,
-    "y": -470,
+    "y": -347,
     "width": 64,
     "height": 28
   },
@@ -51,7 +51,7 @@
     "role": "link",
     "text": "Interfaces",
     "x": 76,
-    "y": -470,
+    "y": -347,
     "width": 82,
     "height": 28
   },
@@ -59,7 +59,7 @@
     "role": "link",
     "text": "Router",
     "x": 157,
-    "y": -470,
+    "y": -347,
     "width": 62,
     "height": 28
   },
@@ -67,7 +67,7 @@
     "role": "link",
     "text": "DNS",
     "x": 219,
-    "y": -470,
+    "y": -347,
     "width": 50,
     "height": 28
   },
@@ -75,31 +75,31 @@
     "role": "link",
     "text": "Migrate",
     "x": 269,
-    "y": -470,
+    "y": -347,
     "width": 70,
     "height": 28
   },
   {
     "role": "heading",
-    "text": "Migrate a provider",
+    "text": "OPNsense → OpenWrt",
     "x": 12,
-    "y": -426,
+    "y": -303,
     "width": 366,
     "height": 31
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "needs attention",
     "x": 21,
-    "y": -384,
-    "width": 49,
+    "y": -261,
+    "width": 86,
     "height": 13
   },
   {
     "role": "text",
     "text": "Rolled back: opnsense is active again; openwrt-lab keeps the staged copy",
     "x": 12,
-    "y": -357,
+    "y": -234,
     "width": 350,
     "height": 33
   },
@@ -107,7 +107,7 @@
     "role": "text",
     "text": "Export",
     "x": 21,
-    "y": -302,
+    "y": -179,
     "width": 36,
     "height": 13
   },
@@ -115,7 +115,7 @@
     "role": "text",
     "text": "Read the typed model from the source",
     "x": 12,
-    "y": -279,
+    "y": -156,
     "width": 205,
     "height": 13
   },
@@ -123,7 +123,7 @@
     "role": "text",
     "text": "Review",
     "x": 21,
-    "y": -253,
+    "y": -130,
     "width": 39,
     "height": 13
   },
@@ -131,7 +131,7 @@
     "role": "text",
     "text": "Per-item diff and capability report",
     "x": 12,
-    "y": -230,
+    "y": -107,
     "width": 181,
     "height": 13
   },
@@ -139,7 +139,7 @@
     "role": "text",
     "text": "Stage",
     "x": 21,
-    "y": -203,
+    "y": -80,
     "width": 32,
     "height": 13
   },
@@ -147,7 +147,7 @@
     "role": "text",
     "text": "Both providers active; the target serves no clients",
     "x": 12,
-    "y": -180,
+    "y": -57,
     "width": 211,
     "height": 30
   },
@@ -155,7 +155,7 @@
     "role": "text",
     "text": "Cut over",
     "x": 21,
-    "y": -136,
+    "y": -13,
     "width": 46,
     "height": 13
   },
@@ -163,103 +163,87 @@
     "role": "text",
     "text": "The target takes over; the source stays ready for rollback",
     "x": 12,
-    "y": -113,
+    "y": 10,
     "width": 209,
     "height": 30
   },
   {
     "role": "heading",
-    "text": "OPNsense → OpenWrt",
+    "text": "Items",
     "x": 29,
-    "y": -48,
-    "width": 151,
+    "y": 75,
+    "width": 38,
     "height": 21
   },
   {
     "role": "text",
-    "text": "3 same",
+    "text": "3 same · 1 mapped · 1 stay on the source",
+    "x": 144,
+    "y": 79,
+    "width": 217,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "VLAN",
     "x": 38,
-    "y": -15,
-    "width": 40,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "1 mapped",
-    "x": 104,
-    "y": -15,
-    "width": 53,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "1 stay on the source",
-    "x": 182,
-    "y": -15,
-    "width": 109,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "VLANs",
-    "x": 38,
-    "y": 34,
-    "width": 37,
+    "y": 128,
+    "width": 31,
     "height": 13
   },
   {
     "role": "text",
     "text": "IoT (20)",
-    "x": 96,
-    "y": 24,
+    "x": 90,
+    "y": 119,
     "width": 53,
     "height": 17
   },
   {
     "role": "text",
     "text": "VLAN 20 on igc1",
-    "x": 96,
-    "y": 45,
-    "width": 93,
+    "x": 90,
+    "y": 139,
+    "width": 88,
     "height": 13
   },
   {
     "role": "text",
     "text": "→",
-    "x": 189,
-    "y": 44,
+    "x": 178,
+    "y": 139,
     "width": 17,
     "height": 13
   },
   {
     "role": "text",
     "text": "VLAN 20 on lan.20",
-    "x": 206,
-    "y": 45,
-    "width": 106,
+    "x": 195,
+    "y": 139,
+    "width": 100,
     "height": 13
   },
   {
     "role": "text",
     "text": "same",
     "x": 38,
-    "y": 71,
+    "y": 165,
     "width": 29,
     "height": 13
   },
   {
     "role": "text",
-    "text": "DHCP reservations",
+    "text": "DHCP reservation",
     "x": 38,
-    "y": 117,
-    "width": 103,
+    "y": 211,
+    "width": 97,
     "height": 13
   },
   {
     "role": "text",
     "text": "12 reservations",
     "x": 29,
-    "y": 145,
+    "y": 239,
     "width": 104,
     "height": 17
   },
@@ -267,127 +251,127 @@
     "role": "text",
     "text": "Kea",
     "x": 29,
-    "y": 166,
-    "width": 19,
+    "y": 259,
+    "width": 20,
     "height": 13
   },
   {
     "role": "text",
     "text": "→",
-    "x": 48,
-    "y": 165,
+    "x": 49,
+    "y": 259,
     "width": 17,
     "height": 13
   },
   {
     "role": "text",
     "text": "dnsmasq host entries",
-    "x": 64,
-    "y": 166,
-    "width": 124,
+    "x": 65,
+    "y": 259,
+    "width": 115,
     "height": 13
   },
   {
     "role": "text",
     "text": "same",
     "x": 323,
-    "y": 155,
+    "y": 249,
     "width": 29,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Port forwards",
+    "text": "Port forward",
     "x": 38,
-    "y": 234,
-    "width": 74,
+    "y": 320,
+    "width": 68,
     "height": 13
   },
   {
     "role": "text",
     "text": "plex 32400",
-    "x": 133,
-    "y": 208,
+    "x": 127,
+    "y": 302,
     "width": 77,
     "height": 17
   },
   {
     "role": "text",
     "text": "NAT rdr 32400 → 192.0.2.40",
-    "x": 133,
-    "y": 229,
-    "width": 162,
+    "x": 127,
+    "y": 322,
+    "width": 152,
     "height": 13
   },
   {
     "role": "text",
     "text": "→",
-    "x": 295,
-    "y": 228,
-    "width": 13,
+    "x": 280,
+    "y": 322,
+    "width": 17,
     "height": 13
   },
   {
     "role": "text",
     "text": "firewall4 redirect 32400 → 192.0.2.40",
-    "x": 133,
-    "y": 246,
-    "width": 162,
+    "x": 127,
+    "y": 322,
+    "width": 215,
     "height": 30
   },
   {
     "role": "text",
     "text": "same",
     "x": 38,
-    "y": 289,
+    "y": 366,
     "width": 29,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Firewall rules",
+    "text": "Firewall rule",
     "x": 38,
-    "y": 370,
-    "width": 72,
+    "y": 447,
+    "width": 66,
     "height": 13
   },
   {
     "role": "text",
     "text": "media_hosts to storage",
-    "x": 131,
-    "y": 334,
+    "x": 125,
+    "y": 411,
     "width": 160,
     "height": 17
   },
   {
     "role": "text",
     "text": "alias media_hosts",
-    "x": 131,
-    "y": 355,
-    "width": 106,
+    "x": 125,
+    "y": 431,
+    "width": 96,
     "height": 13
   },
   {
     "role": "text",
     "text": "→",
-    "x": 237,
-    "y": 354,
+    "x": 221,
+    "y": 431,
     "width": 17,
     "height": 13
   },
   {
     "role": "text",
     "text": "192.0.2.31, 192.0.2.40, 192.0.2.7",
-    "x": 131,
-    "y": 355,
-    "width": 191,
+    "x": 125,
+    "y": 431,
+    "width": 232,
     "height": 30
   },
   {
     "role": "text",
     "text": "OpenWrt expands the alias into its 3 addresses",
-    "x": 131,
-    "y": 388,
+    "x": 125,
+    "y": 465,
     "width": 207,
     "height": 33
   },
@@ -395,88 +379,80 @@
     "role": "text",
     "text": "mapped",
     "x": 38,
-    "y": 434,
+    "y": 511,
     "width": 44,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Static routes",
+    "text": "Static route",
     "x": 38,
-    "y": 507,
-    "width": 70,
+    "y": 584,
+    "width": 64,
     "height": 13
   },
   {
     "role": "text",
     "text": "PIA port-forward refresh",
-    "x": 129,
-    "y": 479,
+    "x": 123,
+    "y": 556,
     "width": 167,
     "height": 17
   },
   {
     "role": "text",
     "text": "OPNsense PIA script",
-    "x": 129,
-    "y": 500,
-    "width": 118,
+    "x": 123,
+    "y": 576,
+    "width": 111,
     "height": 13
   },
   {
     "role": "text",
     "text": "→",
-    "x": 247,
-    "y": 499,
+    "x": 233,
+    "y": 576,
     "width": 17,
     "height": 13
   },
   {
     "role": "text",
-    "text": "opnsense keeps it",
-    "x": 264,
-    "y": 499,
-    "width": 97,
+    "text": "opnsense",
+    "x": 250,
+    "y": 576,
+    "width": 52,
     "height": 13
   },
   {
     "role": "text",
-    "text": "PIA port refresh runs on OPNsense only; plex keeps forwarding 32400",
-    "x": 129,
-    "y": 516,
-    "width": 231,
+    "text": "The PIA port refresh runs on OPNsense only; plex keeps forwarding 32400",
+    "x": 123,
+    "y": 593,
+    "width": 225,
     "height": 33
   },
   {
     "role": "text",
     "text": "stays on the source",
     "x": 38,
-    "y": 562,
+    "y": 640,
     "width": 107,
     "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Capability report: mapped items change shape on OpenWrt; the rest move as they are.",
-    "x": 29,
-    "y": 613,
-    "width": 320,
-    "height": 30
   },
   {
     "role": "button",
     "text": "Stage on openwrt-lab",
     "x": 29,
-    "y": 669,
-    "width": 150,
-    "height": 33
+    "y": 678,
+    "width": 134,
+    "height": 23
   },
   {
     "role": "text",
-    "text": "Rollback: OPNsense keeps its configuration until you finish; rollback restores it as the active provider",
+    "text": "OPNsense keeps its configuration until you finish; rollback restores it as the active provider.",
     "x": 29,
-    "y": 726,
-    "width": 317,
+    "y": 725,
+    "width": 311,
     "height": 30
   }
 ]

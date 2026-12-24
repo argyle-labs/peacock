@@ -43,7 +43,7 @@
     "role": "link",
     "text": "Routes",
     "x": 12,
-    "y": -712,
+    "y": -500,
     "width": 64,
     "height": 28
   },
@@ -51,7 +51,7 @@
     "role": "link",
     "text": "Interfaces",
     "x": 76,
-    "y": -712,
+    "y": -500,
     "width": 82,
     "height": 28
   },
@@ -59,7 +59,7 @@
     "role": "link",
     "text": "Router",
     "x": 157,
-    "y": -712,
+    "y": -500,
     "width": 62,
     "height": 28
   },
@@ -67,7 +67,7 @@
     "role": "link",
     "text": "DNS",
     "x": 219,
-    "y": -712,
+    "y": -500,
     "width": 50,
     "height": 28
   },
@@ -75,7 +75,7 @@
     "role": "link",
     "text": "Migrate",
     "x": 270,
-    "y": -712,
+    "y": -500,
     "width": 68,
     "height": 28
   },
@@ -83,31 +83,71 @@
     "role": "heading",
     "text": "DNS",
     "x": 12,
-    "y": -668,
-    "width": 242,
+    "y": -456,
+    "width": 283,
     "height": 31
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "needs attention",
     "x": 21,
-    "y": -626,
-    "width": 49,
+    "y": -414,
+    "width": 86,
     "height": 13
   },
   {
-    "role": "text",
+    "role": "link",
     "text": "1 record differs from its route",
-    "x": 87,
-    "y": -626,
-    "width": 167,
+    "x": 124,
+    "y": -415,
+    "width": 171,
+    "height": 18
+  },
+  {
+    "role": "heading",
+    "text": "Needs attention",
+    "x": 29,
+    "y": -363,
+    "width": 108,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "needs attention",
+    "x": 38,
+    "y": -319,
+    "width": 86,
+    "height": 13
+  },
+  {
+    "role": "link",
+    "text": "jellyfin.example.net answers 192.0.2.30 on adguard",
+    "x": 29,
+    "y": -293,
+    "width": 332,
+    "height": 42
+  },
+  {
+    "role": "text",
+    "text": "The route says 192.0.2.31",
+    "x": 29,
+    "y": -242,
+    "width": 146,
     "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Repair drift of jellyfin",
+    "x": 29,
+    "y": -216,
+    "width": 78,
+    "height": 23
   },
   {
     "role": "heading",
     "text": "Check a name",
     "x": 29,
-    "y": -575,
+    "y": -135,
     "width": 95,
     "height": 21
   },
@@ -115,7 +155,7 @@
     "role": "textbox",
     "text": "Name",
     "x": 29,
-    "y": -520,
+    "y": -80,
     "width": 258,
     "height": 36
   },
@@ -123,7 +163,7 @@
     "role": "button",
     "text": "Check",
     "x": 299,
-    "y": -516,
+    "y": -77,
     "width": 62,
     "height": 33
   },
@@ -131,7 +171,7 @@
     "role": "text",
     "text": "Internal",
     "x": 29,
-    "y": -461,
+    "y": -22,
     "width": 52,
     "height": 17
   },
@@ -139,7 +179,7 @@
     "role": "text",
     "text": "adguard",
     "x": 113,
-    "y": -460,
+    "y": -21,
     "width": 44,
     "height": 13
   },
@@ -147,7 +187,7 @@
     "role": "text",
     "text": "192.0.2.30",
     "x": 29,
-    "y": -430,
+    "y": 9,
     "width": 78,
     "height": 15
   },
@@ -155,7 +195,7 @@
     "role": "text",
     "text": "Route says 192.0.2.31",
     "x": 29,
-    "y": -412,
+    "y": 28,
     "width": 115,
     "height": 13
   },
@@ -163,7 +203,7 @@
     "role": "text",
     "text": "drift",
     "x": 329,
-    "y": -422,
+    "y": 17,
     "width": 23,
     "height": 13
   },
@@ -171,7 +211,7 @@
     "role": "text",
     "text": "Tailnet",
     "x": 29,
-    "y": -369,
+    "y": 71,
     "width": 45,
     "height": 17
   },
@@ -179,7 +219,7 @@
     "role": "text",
     "text": "tailscale → adguard",
     "x": 113,
-    "y": -368,
+    "y": 72,
     "width": 105,
     "height": 13
   },
@@ -187,7 +227,7 @@
     "role": "text",
     "text": "192.0.2.30",
     "x": 29,
-    "y": -338,
+    "y": 102,
     "width": 78,
     "height": 15
   },
@@ -195,7 +235,7 @@
     "role": "text",
     "text": "Route says 192.0.2.31",
     "x": 29,
-    "y": -319,
+    "y": 120,
     "width": 115,
     "height": 13
   },
@@ -203,7 +243,7 @@
     "role": "text",
     "text": "drift",
     "x": 329,
-    "y": -330,
+    "y": 109,
     "width": 23,
     "height": 13
   },
@@ -211,7 +251,7 @@
     "role": "text",
     "text": "Public",
     "x": 29,
-    "y": -276,
+    "y": 163,
     "width": 42,
     "height": 17
   },
@@ -219,31 +259,55 @@
     "role": "text",
     "text": "cloudflare",
     "x": 113,
-    "y": -275,
+    "y": 164,
     "width": 53,
     "height": 13
   },
   {
     "role": "text",
-    "text": "NXDOMAIN",
-    "x": 29,
-    "y": -245,
-    "width": 67,
-    "height": 15
-  },
-  {
-    "role": "text",
     "text": "no record",
     "x": 300,
-    "y": -246,
+    "y": 193,
     "width": 52,
     "height": 13
   },
   {
-    "role": "link",
-    "text": "Open the route for jellyfin.example.net",
+    "role": "text",
+    "text": "needs attention",
+    "x": 38,
+    "y": 234,
+    "width": 86,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "jellyfin.example.net answers differently from its route",
     "x": 29,
-    "y": -208,
+    "y": 262,
+    "width": 322,
+    "height": 38
+  },
+  {
+    "role": "text",
+    "text": "adguard still has the old rewrite",
+    "x": 29,
+    "y": 311,
+    "width": 180,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Repair drift of jellyfin",
+    "x": 29,
+    "y": 336,
+    "width": 78,
+    "height": 23
+  },
+  {
+    "role": "link",
+    "text": "Open the routes of jellyfin",
+    "x": 29,
+    "y": 371,
     "width": 332,
     "height": 18
   },
@@ -251,455 +315,447 @@
     "role": "heading",
     "text": "Records",
     "x": 29,
-    "y": -140,
+    "y": 440,
     "width": 56,
     "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a record",
+    "x": 276,
+    "y": 441,
+    "width": 85,
+    "height": 19
   },
   {
     "role": "text",
     "text": "Name",
     "x": 37,
-    "y": -98,
+    "y": 482,
     "width": 32,
     "height": 13
   },
   {
     "role": "text",
     "text": "Type",
-    "x": 95,
-    "y": -98,
+    "x": 85,
+    "y": 482,
     "width": 27,
     "height": 13
   },
   {
     "role": "text",
     "text": "Value",
-    "x": 155,
-    "y": -98,
+    "x": 127,
+    "y": 482,
     "width": 30,
     "height": 13
   },
   {
     "role": "text",
     "text": "Provider",
-    "x": 238,
-    "y": -98,
+    "x": 197,
+    "y": 482,
     "width": 46,
     "height": 13
   },
   {
     "role": "text",
     "text": "Owner",
-    "x": 315,
-    "y": -98,
+    "x": 271,
+    "y": 482,
     "width": 36,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Actions",
+    "x": 325,
+    "y": 482,
+    "width": 41,
     "height": 13
   },
   {
     "role": "text",
     "text": "jellyfin.example.net",
     "x": 37,
-    "y": -62,
-    "width": 40,
-    "height": 69
+    "y": 517,
+    "width": 31,
+    "height": 64
   },
   {
     "role": "text",
     "text": "A",
-    "x": 95,
-    "y": -64,
+    "x": 85,
+    "y": 516,
     "width": 8,
     "height": 15
   },
   {
     "role": "text",
     "text": "192.0.2.30",
-    "x": 155,
-    "y": -62,
-    "width": 61,
+    "x": 127,
+    "y": 518,
+    "width": 54,
     "height": 32
   },
   {
     "role": "text",
     "text": "drift",
-    "x": 164,
-    "y": -24,
+    "x": 136,
+    "y": 555,
     "width": 23,
     "height": 13
   },
   {
     "role": "text",
     "text": "The route says 192.0.2.31",
-    "x": 155,
-    "y": -24,
-    "width": 65,
-    "height": 51
+    "x": 127,
+    "y": 575,
+    "width": 54,
+    "height": 50
   },
   {
     "role": "text",
     "text": "adguard",
-    "x": 238,
-    "y": -64,
+    "x": 197,
+    "y": 516,
     "width": 47,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Internal",
-    "x": 238,
-    "y": -45,
+    "text": "internal",
+    "x": 197,
+    "y": 535,
     "width": 40,
     "height": 13
   },
   {
     "role": "link",
-    "text": "Route",
-    "x": 315,
-    "y": -64,
-    "width": 34,
+    "text": "jellyfin",
+    "x": 271,
+    "y": 516,
+    "width": 39,
     "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Change jellyfin.example.net on the route",
+    "x": 325,
+    "y": 515,
+    "width": 52,
+    "height": 55
   },
   {
     "role": "text",
     "text": "plex.example.net",
     "x": 37,
-    "y": 50,
-    "width": 40,
-    "height": 51
+    "y": 647,
+    "width": 31,
+    "height": 64
   },
   {
     "role": "text",
     "text": "A",
-    "x": 95,
-    "y": 48,
+    "x": 85,
+    "y": 646,
     "width": 8,
     "height": 15
   },
   {
     "role": "text",
     "text": "192.0.2.40",
-    "x": 155,
-    "y": 50,
-    "width": 61,
+    "x": 127,
+    "y": 648,
+    "width": 54,
     "height": 32
   },
   {
     "role": "text",
     "text": "adguard",
-    "x": 238,
-    "y": 48,
+    "x": 197,
+    "y": 646,
     "width": 47,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Internal",
-    "x": 238,
-    "y": 68,
+    "text": "internal",
+    "x": 197,
+    "y": 665,
     "width": 40,
     "height": 13
   },
   {
     "role": "link",
-    "text": "Route",
-    "x": 315,
-    "y": 48,
-    "width": 34,
+    "text": "plex",
+    "x": 271,
+    "y": 646,
+    "width": 24,
     "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Change plex.example.net on the route",
+    "x": 325,
+    "y": 645,
+    "width": 52,
+    "height": 55
   },
   {
     "role": "text",
     "text": "plex.example.net",
     "x": 37,
-    "y": 124,
-    "width": 40,
-    "height": 51
+    "y": 731,
+    "width": 31,
+    "height": 64
   },
   {
     "role": "text",
     "text": "A",
-    "x": 95,
-    "y": 122,
+    "x": 85,
+    "y": 730,
     "width": 8,
     "height": 15
   },
   {
     "role": "text",
     "text": "203.0.113.7",
-    "x": 155,
-    "y": 124,
-    "width": 61,
+    "x": 127,
+    "y": 732,
+    "width": 54,
     "height": 32
   },
   {
     "role": "text",
     "text": "cloudflare",
-    "x": 238,
-    "y": 122,
+    "x": 197,
+    "y": 730,
     "width": 57,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Public",
-    "x": 238,
-    "y": 141,
+    "text": "public",
+    "x": 197,
+    "y": 750,
     "width": 33,
     "height": 13
   },
   {
     "role": "link",
-    "text": "Route",
-    "x": 315,
-    "y": 122,
-    "width": 34,
+    "text": "plex",
+    "x": 271,
+    "y": 730,
+    "width": 24,
     "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Change plex.example.net on the route",
+    "x": 325,
+    "y": 729,
+    "width": 52,
+    "height": 55
   },
   {
     "role": "text",
     "text": "gitea.example.net",
     "x": 37,
-    "y": 197,
-    "width": 40,
-    "height": 51
+    "y": 816,
+    "width": 31,
+    "height": 64
   },
   {
     "role": "text",
     "text": "A",
-    "x": 95,
-    "y": 195,
+    "x": 85,
+    "y": 815,
     "width": 8,
     "height": 15
   },
   {
     "role": "text",
     "text": "192.0.2.41",
-    "x": 155,
-    "y": 197,
-    "width": 61,
+    "x": 127,
+    "y": 817,
+    "width": 54,
     "height": 32
   },
   {
     "role": "text",
     "text": "adguard",
-    "x": 238,
-    "y": 195,
+    "x": 197,
+    "y": 815,
     "width": 47,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Internal",
-    "x": 238,
-    "y": 214,
+    "text": "internal",
+    "x": 197,
+    "y": 834,
     "width": 40,
     "height": 13
   },
   {
     "role": "link",
-    "text": "Route",
-    "x": 315,
-    "y": 195,
-    "width": 34,
+    "text": "gitea",
+    "x": 271,
+    "y": 815,
+    "width": 29,
     "height": 15
+  },
+  {
+    "role": "link",
+    "text": "Change gitea.example.net on the route",
+    "x": 325,
+    "y": 814,
+    "width": 52,
+    "height": 55
   },
   {
     "role": "text",
     "text": "example.net",
     "x": 37,
-    "y": 271,
-    "width": 40,
-    "height": 32
+    "y": 900,
+    "width": 31,
+    "height": 47
   },
   {
     "role": "text",
     "text": "MX",
-    "x": 95,
-    "y": 269,
+    "x": 85,
+    "y": 899,
     "width": 19,
     "height": 15
   },
   {
     "role": "text",
     "text": "10 mx.mail.example.org",
-    "x": 155,
-    "y": 271,
-    "width": 61,
+    "x": 127,
+    "y": 901,
+    "width": 54,
     "height": 69
   },
   {
     "role": "text",
     "text": "cloudflare",
-    "x": 238,
-    "y": 269,
+    "x": 197,
+    "y": 899,
     "width": 57,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Public",
-    "x": 238,
-    "y": 288,
+    "text": "public",
+    "x": 197,
+    "y": 919,
     "width": 33,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Record",
-    "x": 315,
-    "y": 270,
-    "width": 38,
+    "text": "none",
+    "x": 271,
+    "y": 900,
+    "width": 26,
     "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit record example.net",
+    "x": 325,
+    "y": 898,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete record example.net",
+    "x": 325,
+    "y": 925,
+    "width": 52,
+    "height": 19
   },
   {
     "role": "text",
     "text": "_dmarc.example.net",
     "x": 37,
-    "y": 363,
-    "width": 40,
-    "height": 51
+    "y": 993,
+    "width": 31,
+    "height": 64
   },
   {
     "role": "text",
     "text": "TXT",
-    "x": 95,
-    "y": 361,
+    "x": 85,
+    "y": 992,
     "width": 24,
     "height": 15
   },
   {
     "role": "text",
     "text": "v=DMARC1; p=reject",
-    "x": 155,
-    "y": 363,
-    "width": 61,
-    "height": 32
+    "x": 127,
+    "y": 994,
+    "width": 54,
+    "height": 51
   },
   {
     "role": "text",
     "text": "cloudflare",
-    "x": 238,
-    "y": 361,
+    "x": 197,
+    "y": 992,
     "width": 57,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Public",
-    "x": 238,
-    "y": 380,
+    "text": "public",
+    "x": 197,
+    "y": 1011,
     "width": 33,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Record",
-    "x": 315,
-    "y": 362,
+    "text": "none",
+    "x": 271,
+    "y": 993,
+    "width": 26,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit record _dmarc.example.net",
+    "x": 325,
+    "y": 991,
     "width": 38,
-    "height": 13
+    "height": 19
   },
   {
-    "role": "text",
-    "text": "example.net",
-    "x": 37,
-    "y": 436,
-    "width": 40,
-    "height": 32
-  },
-  {
-    "role": "text",
-    "text": "CNAME",
-    "x": 95,
-    "y": 434,
-    "width": 44,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "split DNS → adguard",
-    "x": 155,
-    "y": 436,
-    "width": 61,
-    "height": 32
-  },
-  {
-    "role": "text",
-    "text": "tailscale",
-    "x": 238,
-    "y": 434,
-    "width": 47,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "Tailnet",
-    "x": 238,
-    "y": 454,
-    "width": 35,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Record",
-    "x": 315,
-    "y": 435,
-    "width": 38,
-    "height": 13
+    "role": "button",
+    "text": "Delete record _dmarc.example.net",
+    "x": 325,
+    "y": 1018,
+    "width": 52,
+    "height": 19
   },
   {
     "role": "text",
     "text": "Records owned by a route change on that route. Other records change here.",
     "x": 29,
-    "y": 504,
+    "y": 1091,
     "width": 291,
     "height": 30
-  },
-  {
-    "role": "combobox",
-    "text": "Provider adguard cloudflare tailscale",
-    "x": 29,
-    "y": 584,
-    "width": 96,
-    "height": 35
-  },
-  {
-    "role": "textbox",
-    "text": "Record name",
-    "x": 137,
-    "y": 583,
-    "width": 224,
-    "height": 36
-  },
-  {
-    "role": "combobox",
-    "text": "Type A AAAA CNAME TXT MX SRV",
-    "x": 29,
-    "y": 655,
-    "width": 82,
-    "height": 35
-  },
-  {
-    "role": "textbox",
-    "text": "Value",
-    "x": 123,
-    "y": 653,
-    "width": 238,
-    "height": 36
-  },
-  {
-    "role": "button",
-    "text": "Preview",
-    "x": 29,
-    "y": 702,
-    "width": 71,
-    "height": 33
   },
   {
     "role": "text",
     "text": "Providers, blocklists and upstreams",
     "x": 25,
-    "y": 769,
+    "y": 1169,
     "width": 204,
     "height": 15
   },
@@ -707,7 +763,7 @@
     "role": "heading",
     "text": "Providers",
     "x": 29,
-    "y": 815,
+    "y": 1216,
     "width": 64,
     "height": 21
   },
@@ -715,7 +771,7 @@
     "role": "text",
     "text": "adguard",
     "x": 29,
-    "y": 858,
+    "y": 1259,
     "width": 56,
     "height": 17
   },
@@ -723,7 +779,7 @@
     "role": "text",
     "text": "Internal DNS",
     "x": 106,
-    "y": 859,
+    "y": 1260,
     "width": 69,
     "height": 13
   },
@@ -731,23 +787,31 @@
     "role": "text",
     "text": "1 rewrite drifted",
     "x": 29,
-    "y": 888,
+    "y": 1287,
     "width": 85,
     "height": 13
   },
   {
     "role": "text",
-    "text": "attention",
-    "x": 303,
-    "y": 888,
-    "width": 49,
+    "text": "needs attention",
+    "x": 38,
+    "y": 1314,
+    "width": 86,
     "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit provider adguard",
+    "x": 145,
+    "y": 1312,
+    "width": 38,
+    "height": 19
   },
   {
     "role": "text",
     "text": "cloudflare",
     "x": 29,
-    "y": 933,
+    "y": 1359,
     "width": 68,
     "height": 17
   },
@@ -755,7 +819,7 @@
     "role": "text",
     "text": "Public DNS",
     "x": 118,
-    "y": 934,
+    "y": 1360,
     "width": 61,
     "height": 13
   },
@@ -763,7 +827,7 @@
     "role": "text",
     "text": "2 public records",
     "x": 29,
-    "y": 963,
+    "y": 1389,
     "width": 87,
     "height": 13
   },
@@ -771,15 +835,23 @@
     "role": "text",
     "text": "healthy",
     "x": 312,
-    "y": 963,
+    "y": 1389,
     "width": 40,
     "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit provider cloudflare",
+    "x": 29,
+    "y": 1415,
+    "width": 38,
+    "height": 19
   },
   {
     "role": "text",
     "text": "tailscale",
     "x": 29,
-    "y": 1008,
+    "y": 1461,
     "width": 56,
     "height": 17
   },
@@ -787,7 +859,7 @@
     "role": "text",
     "text": "Tailnet DNS",
     "x": 106,
-    "y": 1009,
+    "y": 1462,
     "width": 64,
     "height": 13
   },
@@ -795,7 +867,7 @@
     "role": "text",
     "text": "Split DNS example.net → adguard",
     "x": 29,
-    "y": 1038,
+    "y": 1491,
     "width": 180,
     "height": 13
   },
@@ -803,23 +875,39 @@
     "role": "text",
     "text": "healthy",
     "x": 312,
-    "y": 1038,
+    "y": 1491,
     "width": 40,
     "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit provider tailscale",
+    "x": 29,
+    "y": 1517,
+    "width": 38,
+    "height": 19
   },
   {
     "role": "heading",
     "text": "Blocklists",
     "x": 29,
-    "y": 1114,
+    "y": 1594,
     "width": 66,
     "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add a blocklist",
+    "x": 266,
+    "y": 1595,
+    "width": 95,
+    "height": 19
   },
   {
     "role": "text",
     "text": "AdGuard DNS filter",
     "x": 29,
-    "y": 1157,
+    "y": 1637,
     "width": 123,
     "height": 17
   },
@@ -827,7 +915,7 @@
     "role": "text",
     "text": "52,180 rules",
     "x": 295,
-    "y": 1158,
+    "y": 1638,
     "width": 66,
     "height": 13
   },
@@ -835,15 +923,31 @@
     "role": "text",
     "text": "on",
     "x": 38,
-    "y": 1187,
+    "y": 1667,
     "width": 14,
     "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit blocklist AdGuard DNS filter",
+    "x": 73,
+    "y": 1665,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete blocklist AdGuard DNS filter",
+    "x": 119,
+    "y": 1665,
+    "width": 52,
+    "height": 19
   },
   {
     "role": "text",
     "text": "OISD small",
     "x": 29,
-    "y": 1232,
+    "y": 1712,
     "width": 71,
     "height": 17
   },
@@ -851,7 +955,7 @@
     "role": "text",
     "text": "41,022 rules",
     "x": 296,
-    "y": 1233,
+    "y": 1713,
     "width": 65,
     "height": 13
   },
@@ -859,39 +963,127 @@
     "role": "text",
     "text": "on",
     "x": 38,
-    "y": 1262,
+    "y": 1742,
     "width": 14,
     "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit blocklist OISD small",
+    "x": 73,
+    "y": 1740,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete blocklist OISD small",
+    "x": 119,
+    "y": 1740,
+    "width": 52,
+    "height": 19
   },
   {
     "role": "heading",
     "text": "Upstreams",
     "x": 29,
-    "y": 1338,
+    "y": 1818,
     "width": 74,
     "height": 21
+  },
+  {
+    "role": "button",
+    "text": "Add an upstream",
+    "x": 254,
+    "y": 1819,
+    "width": 107,
+    "height": 19
   },
   {
     "role": "text",
     "text": "tls://dns.quad9.net",
     "x": 29,
-    "y": 1375,
-    "width": 147,
-    "height": 15
+    "y": 1861,
+    "width": 121,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "DNS over TLS",
+    "x": 287,
+    "y": 1862,
+    "width": 74,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "on",
+    "x": 38,
+    "y": 1891,
+    "width": 14,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit upstream tls://dns.quad9.net",
+    "x": 73,
+    "y": 1889,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete upstream tls://dns.quad9.net",
+    "x": 119,
+    "y": 1889,
+    "width": 52,
+    "height": 19
   },
   {
     "role": "text",
     "text": "https://cloudflare-dns.com/dns-query",
     "x": 29,
-    "y": 1404,
-    "width": 279,
-    "height": 15
+    "y": 1936,
+    "width": 207,
+    "height": 38
+  },
+  {
+    "role": "text",
+    "text": "DNS over HTTPS",
+    "x": 270,
+    "y": 1947,
+    "width": 91,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "on",
+    "x": 38,
+    "y": 1987,
+    "width": 14,
+    "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Edit upstream https://cloudflare-dns.com/dns-query",
+    "x": 73,
+    "y": 1985,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete upstream https://cloudflare-dns.com/dns-query",
+    "x": 119,
+    "y": 1985,
+    "width": 52,
+    "height": 19
   },
   {
     "role": "heading",
     "text": "Add TXT _atproto.example.net on cloudflare",
     "x": 41,
-    "y": 284,
+    "y": 260,
     "width": 290,
     "height": 51
   },
@@ -899,7 +1091,7 @@
     "role": "button",
     "text": "Close",
     "x": 331,
-    "y": 298,
+    "y": 273,
     "width": 19,
     "height": 24
   },
@@ -907,7 +1099,7 @@
     "role": "text",
     "text": "high risk",
     "x": 50,
-    "y": 354,
+    "y": 330,
     "width": 47,
     "height": 13
   },
@@ -915,15 +1107,31 @@
     "role": "text",
     "text": "Needs operator",
     "x": 113,
-    "y": 354,
+    "y": 330,
     "width": 83,
     "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Expires in 10 min",
+    "x": 205,
+    "y": 330,
+    "width": 90,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "cloudflare answers _atproto.example.net with did=did:plc:example",
+    "x": 41,
+    "y": 360,
+    "width": 260,
+    "height": 33
   },
   {
     "role": "heading",
     "text": "Plan",
     "x": 41,
-    "y": 384,
+    "y": 408,
     "width": 309,
     "height": 18
   },
@@ -931,7 +1139,7 @@
     "role": "text",
     "text": "add",
     "x": 63,
-    "y": 426,
+    "y": 450,
     "width": 21,
     "height": 13
   },
@@ -939,7 +1147,7 @@
     "role": "text",
     "text": "_atproto.example.net",
     "x": 100,
-    "y": 425,
+    "y": 450,
     "width": 129,
     "height": 15
   },
@@ -947,7 +1155,7 @@
     "role": "text",
     "text": "cloudflare",
     "x": 237,
-    "y": 426,
+    "y": 450,
     "width": 53,
     "height": 13
   },
@@ -955,39 +1163,39 @@
     "role": "text",
     "text": "TXT record",
     "x": 54,
-    "y": 449,
+    "y": 473,
     "width": 64,
     "height": 15
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "After",
     "x": 54,
-    "y": 471,
-    "width": 7,
-    "height": 13
+    "y": 495,
+    "width": 28,
+    "height": 15
   },
   {
     "role": "text",
     "text": "did=did:plc:example",
-    "x": 87,
-    "y": 471,
-    "width": 128,
-    "height": 13
+    "x": 90,
+    "y": 495,
+    "width": 116,
+    "height": 15
   },
   {
     "role": "text",
-    "text": "Rollback: Delete the record",
+    "text": "Rollback: delete the record.",
     "x": 41,
-    "y": 510,
-    "width": 155,
+    "y": 535,
+    "width": 158,
     "height": 15
   },
   {
     "role": "button",
     "text": "Cancel",
     "x": 204,
-    "y": 540,
+    "y": 564,
     "width": 65,
     "height": 33
   },
@@ -995,7 +1203,7 @@
     "role": "button",
     "text": "Confirm",
     "x": 278,
-    "y": 540,
+    "y": 564,
     "width": 72,
     "height": 33
   }

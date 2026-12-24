@@ -11,16 +11,16 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-storage)
 ## Acceptance criteria
 
 1. The fleet overview shows one server-computed health and headline, and tiles for capacity, disks, mounts and replication; each tile opens its screen.
-2. "Needs attention" lists every item the server flags, each with one action that opens where it is fixed.
-3. Each system with storage has a row with its platform (Unraid, Proxmox, Linux), capacity, disk and mount counts and headline; choosing it scopes every storage screen to that system.
+2. The headline counts what needs attention and links to the attention list; each item states what is wrong, the cause when the server knows it, and its remediation as server actions, primary first, each previewing a plan.
+3. Each system with storage has a row with its platform (Unraid, Proxmox, Linux), capacity, a server summary and headline; choosing it scopes every storage screen to that system.
 4. "How storage connects" shows the chain disk → share → mount → consumers.
 5. Scoped to a system, the same screen shows only that system's storage; Fleet returns to every system.
-6. Storage is an admin item in the one nav; other roles see no Storage item.
+6. Storage is an admin item in the one nav; a signed-in user without the admin role sees no Storage item and gets a "Needs admin" page.
 
 ## Missing in orca
 
-- `storage.overview` view model per system and fleet-wide: [orca#1589](https://gitea.scottkey.me/argyle-labs/orca/issues/1589).
-- Push on `/api/subscribe`: [orca#1276](https://gitea.scottkey.me/argyle-labs/orca/issues/1276).
+- `storage.overview` view model with remediations per system and fleet-wide: [orca#1589](https://gitea.scottkey.me/argyle-labs/orca/issues/1589).
+- Allowed actions and push on `/api/subscribe`: [orca#1276](https://gitea.scottkey.me/argyle-labs/orca/issues/1276).
 
 ## Implementation
 
@@ -33,7 +33,7 @@ Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-storage)
 | Android | pending | `argyle-labs/orca-android` `see-storage.yaml` | fleet, system |
 | macOS | pending | none | fleet, system |
 
-- Web screen: none
+- Web screen: [SeeStorageScreen](../../../ui/packages/app/src/lib/screens/storage/SeeStorageScreen.svelte)
 - iOS, Android and macOS screen: `SeeStorageScreen`
 
 <!-- end of generated section -->

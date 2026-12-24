@@ -1,41 +1,16 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { resolve } from '$app/paths';
-  import { call, messageOf } from '$lib/proposed/client';
-  import type { RouterView } from '$lib/proposed/network';
-  import { entityHref, hrefOf } from '$lib/proposed/targets';
-  import RouterScreen from '$lib/screens/network/RouterScreen.svelte';
-  import LoadState from '$lib/screens/shared/LoadState.svelte';
+  import ManageRouterScreen from '$lib/screens/network/ManageRouterScreen.svelte';
+  import ScreenFrame from '$lib/screens/shared/ScreenFrame.svelte';
+  import { actionFlow, provideActionFlow } from '$lib/stores/actionFlow.svelte';
+  import { useView } from '$lib/stores/view.svelte';
 
-  let view = $state<RouterView | null>(null);
-  let error = $state<string | null>(null);
-
-  const router = $derived(page.url.searchParams.get('router'));
-
-  async function load(id: string | null) {
-    try {
-      view = await call('network.router.view', { router: id });
-      error = null;
-    } catch (e) {
-      error = messageOf(e);
-    }
-  }
-
-  function retry() {
-    void load(router);
-  }
-
-  function routerHref(id: string): string {
-    return `${resolve('/network/router')}?router=${encodeURIComponent(id)}`;
-  }
-
-  $effect(() => {
-    void load(router);
-  });
+  const view = useView('network.router.view', () => ({
+    routerId: page.url.searchParams.get('router'),
+  }));
+  const flow = provideActionFlow(actionFlow(view.reload));
 </script>
 
-{#if view}
-  <RouterScreen {view} {hrefOf} {entityHref} {routerHref} />
-{:else}
-  <LoadState {error} onRetry={retry} />
-{/if}
+<ScreenFrame data={view.data} error={view.error} {flow} reload={() => void view.reload()}>
+  {#snippet children(data)}<ManageRouterScreen view={data} />{/snippet}
+</ScreenFrame>

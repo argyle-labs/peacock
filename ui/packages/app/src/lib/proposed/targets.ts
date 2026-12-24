@@ -1,41 +1,64 @@
 import { resolve } from '$app/paths';
-import type { Target } from './plan';
+import type { Target, Uuid } from './plan';
 
-const withSystem = (base: string, system: string | null) =>
-  system ? `${base}?system=${encodeURIComponent(system)}` : base;
+type ScopedPath =
+  | '/storage'
+  | '/storage/disks'
+  | '/storage/mounts'
+  | '/storage/replication'
+  | '/network/interfaces'
+  | '/network/router';
 
-const withId = (base: string, id: string) => `${base}?id=${encodeURIComponent(id)}`;
+export function scopedHref(path: ScopedPath, systemId: Uuid | null): string {
+  const base = resolve(path);
+  return systemId ? `${base}?system=${encodeURIComponent(systemId)}` : base;
+}
 
-export const mountHref = (id: string) => withId(resolve('/storage/mount'), id);
+export const mountHref = (id: Uuid) => resolve('/storage/mounts/[id]', { id });
 
-export const entityHref = (id: string) => withId(resolve('/network/entity'), id);
+export const entityHref = (id: Uuid) => resolve('/network/entities/[id]', { id });
+
+export const migrationHref = (id: Uuid) => resolve('/network/migrate/[id]', { id });
+
+export const serviceHref = (id: Uuid) => resolve('/services/[id]', { id });
+
+export const logsHref = (id: Uuid) => resolve('/logs/[id]', { id });
+
+export const routerHref = (id: Uuid) => {
+  const base = resolve('/network/router');
+  return `${base}?router=${encodeURIComponent(id)}`;
+};
 
 export function hrefOf(target: Target): string {
+  const { id } = target;
   switch (target.kind) {
+    case 'storage':
+      return scopedHref('/storage', id);
     case 'disks':
-      return withSystem(resolve('/storage/disks'), target.id);
+      return scopedHref('/storage/disks', id);
     case 'mounts':
-      return withSystem(resolve('/storage/mounts'), target.id);
+      return scopedHref('/storage/mounts', id);
     case 'mount':
-      return target.id ? mountHref(target.id) : resolve('/storage/mounts');
+      return id ? mountHref(id) : resolve('/storage/mounts');
     case 'replication':
-      return resolve('/storage/replication');
+      return id ? `${resolve('/storage/replication')}#pair-${id}` : resolve('/storage/replication');
     case 'routes':
       return resolve('/network');
     case 'entity':
-      return target.id ? entityHref(target.id) : resolve('/network');
+      return id ? entityHref(id) : resolve('/network');
     case 'interfaces':
-      return withSystem(resolve('/network/interfaces'), target.id);
+      return scopedHref('/network/interfaces', id);
     case 'router':
-      return resolve('/network/router');
+      return id ? routerHref(id) : resolve('/network/router');
     case 'dns':
       return resolve('/network/dns');
+    case 'migrate':
+      return resolve('/network/migrate');
+    case 'migration':
+      return id ? migrationHref(id) : resolve('/network/migrate');
+    case 'service':
+      return id ? serviceHref(id) : resolve('/services');
+    case 'logs':
+      return id ? logsHref(id) : resolve('/');
   }
-}
-
-export function scopedHref(
-  path: '/storage' | '/storage/disks' | '/storage/mounts' | '/storage/replication',
-  system: string | null,
-): string {
-  return withSystem(resolve(path), system);
 }

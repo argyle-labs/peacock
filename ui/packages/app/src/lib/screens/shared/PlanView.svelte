@@ -1,117 +1,168 @@
 <script lang="ts">
   import { Badge, Button, Modal, type Tone } from '@peacock/ui-kit';
-  import type { ChangeKind, Plan, PlanApplyOutput, PlanRisk } from '$lib/proposed/plan';
+  import type { ChangeKind, Plan, PlanChange, PlanRisk } from '$lib/proposed/plan';
+  import type { ActionFlow } from '$lib/stores/actionFlow.svelte';
+  import { hrefOf } from '$lib/proposed/targets';
+  import { nameOf, plain } from '$lib/stores/privacy.svelte';
   import Addr from './Addr.svelte';
+  import Txt from './Txt.svelte';
 
-  let {
-    plan,
-    busy,
-    error,
-    result,
-    onConfirm,
-    onClose,
-  }: {
-    plan: Plan | null;
-    busy: boolean;
-    error: string | null;
-    result: PlanApplyOutput | null;
-    onConfirm: (confirmation: string | null) => void;
-    onClose: () => void;
-  } = $props();
+  let { flow }: { flow: ActionFlow } = $props();
 
   let typed = $state('');
+  let now = $state(Date.now());
 
   $effect(() => {
-    if (plan) typed = '';
+    if (flow.plan) typed = '';
   });
 
-  const risks: Record<PlanRisk, { label: string; tone: Tone }> = {
-    low: { label: 'low risk', tone: 'success' },
-    medium: { label: 'medium risk', tone: 'info' },
-    high: { label: 'high risk', tone: 'warning' },
-    destructive: { label: 'destructive', tone: 'error' },
+  $effect(() => {
+    if (!flow.plan) return;
+    now = Date.now();
+    const timer = setInterval(() => {
+      now = Date.now();
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+    };
+  });
+
+  const risks: Record<PlanRisk, Tone> = {
+    low: 'success',
+    medium: 'info',
+    high: 'warning',
+    destructive: 'error',
   };
-  const changes: Record<ChangeKind, { label: string; tone: Tone }> = {
-    add: { label: 'add', tone: 'success' },
-    change: { label: 'change', tone: 'info' },
-    remove: { label: 'erase', tone: 'error' },
-    keep: { label: 'keep', tone: 'neutral' },
+  const changes: Record<ChangeKind, Tone> = {
+    add: 'success',
+    change: 'info',
+    remove: 'error',
+    keep: 'neutral',
   };
+
+  const expired = $derived(flow.plan !== null && now >= flow.plan.expiresAt);
+  const stale = $derived(expired || flow.applyError?.code === 'plan_expired');
+  const minutesLeft = $derived(
+    flow.plan ? Math.max(1, Math.ceil((flow.plan.expiresAt - now) / 60_000)) : 0,
+  );
+
+  function groups(plan: Plan): { group: string; changes: PlanChange[] }[] {
+    const out: { group: string; changes: PlanChange[] }[] = [];
+    for (const change of plan.changes) {
+      const last = out.at(-1);
+      if (last?.group === change.group) last.changes.push(change);
+      else out.push({ group: change.group, changes: [change] });
+    }
+    return out;
+  }
+
+  function closePlan() {
+    if (flow.plan || flow.result) flow.close();
+  }
 
   function confirm(e: SubmitEvent) {
     e.preventDefault();
-    if (!plan) return;
-    onConfirm(plan.confirmation.kind === 'typed' ? typed : null);
+    const plan = flow.plan;
+    if (!plan || stale) return;
+    flow.confirm(plan.confirmation.kind === 'typed' ? typed : null);
   }
 </script>
 
-<Modal open={plan !== null || result !== null} title={plan?.title ?? 'Done'} onclose={onClose}>
-  {#if result}
+<Modal
+  open={flow.plan !== null || flow.result !== null}
+  title={flow.plan ? plain(flow.plan.title) : 'Applied'}
+  onclose={closePlan}
+>
+  {#if flow.result}
     <div class="done">
-      <p class="result" role="status">{result.result}</p>
-      <p class="audit">Audit record {result.auditId}</p>
-      <div class="buttons"><Button variant="primary" onclick={onClose}>Done</Button></div>
+      <p class="result" role="status"><Txt value={flow.result.result} /></p>
+      <p class="audit">Audit record {flow.result.auditId}</p>
+      {#if flow.result.created}
+        <a class="open" href={hrefOf(flow.result.created.target)} onclick={flow.close}
+          >Open {nameOf(flow.result.created.ref)}</a
+        >
+      {/if}
+      <div class="buttons"><Button variant="primary" onclick={flow.close}>Done</Button></div>
     </div>
-  {:else if plan}
-    <form class="plan" onsubmit={confirm}>
+  {:else if flow.plan}
+    {@const plan = flow.plan}
+    <form class="plan" onsubmit={confirm} aria-label="Plan">
       <div class="meta">
-        <Badge tone={risks[plan.risk].tone}>{risks[plan.risk].label}</Badge>
+        <Badge tone={risks[plan.risk]}>{plan.riskLabel}</Badge>
         <span>Needs {plan.role}</span>
+        <span>{stale ? 'Expired' : `Expires in ${String(minutesLeft)} min`}</span>
       </div>
-      <h3>Plan</h3>
-      <ol class="steps">
-        {#each plan.steps as step, i (i)}
-          <li>
-            <div class="step-head">
-              <Badge tone={changes[step.change].tone}>{changes[step.change].label}</Badge>
-              <span class="target">{step.target}</span>
-              <span class="provider">{step.provider}</span>
-            </div>
-            <p class="summary">{step.summary}</p>
-            {#if step.before !== null || step.after !== null}
-              <p class="diff">
-                <Addr value={step.before ?? '—'} />
-                <span aria-hidden="true">→</span>
-                <Addr value={step.after ?? '—'} />
-              </p>
-            {/if}
-          </li>
-        {/each}
-      </ol>
+      <p class="summary"><Txt value={plan.summary} /></p>
+      {#each groups(plan) as group (group.group)}
+        <h3>{group.group}</h3>
+        <ol class="steps">
+          {#each group.changes as step (step.id)}
+            <li>
+              <div class="step-head">
+                <Badge tone={changes[step.action]}>{step.action}</Badge>
+                <span class="target"><Txt value={step.subject} /></span>
+                <span class="provider">{step.provider}</span>
+              </div>
+              <p class="summary"><Txt value={step.summary} /></p>
+              {#if step.before !== null || step.after !== null}
+                <dl class="diff">
+                  {#if step.before}<dt>Before</dt>
+                    <dd><Txt value={step.before} /></dd>{/if}
+                  {#if step.after}<dt>After</dt>
+                    <dd><Txt value={step.after} /></dd>{/if}
+                </dl>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+      {/each}
       {#if plan.refusals.length}
         <h3>Refused</h3>
         <ul class="refusals">
-          {#each plan.refusals as refusal (refusal.item)}
-            <li><span class="target">{refusal.item}</span><span>{refusal.reason}</span></li>
+          {#each plan.refusals as refusal (refusal.id)}
+            <li>
+              <span class="target"><Txt value={refusal.subject} /></span>
+              <span><Txt value={refusal.reason} /></span>
+            </li>
           {/each}
         </ul>
       {/if}
-      <p class="rollback">
-        {plan.rollback
-          ? `Rollback: ${plan.rollback}`
-          : 'Permanent: the erased data is gone for good.'}
-      </p>
-      {#if plan.confirmation.kind === 'typed'}
+      {#if plan.rollback}<p class="rollback"><Txt value={plan.rollback} /></p>{/if}
+      {#if plan.permanent}<p class="rollback permanent"><Txt value={plan.permanent} /></p>{/if}
+      {#if plan.confirmation.kind === 'typed' && !plan.refusals.length}
         <label class="typed">
-          Type {plan.confirmation.phrase} to confirm
+          <span
+            ><Txt value={plan.confirmation.prompt} />
+            <Addr value={plan.confirmation.phrase} /></span
+          >
           <input
             bind:value={typed}
             autocomplete="off"
             spellcheck="false"
-            aria-invalid={error ? 'true' : undefined}
+            aria-invalid={flow.applyError?.field === 'confirmation' ? 'true' : undefined}
           />
         </label>
       {/if}
-      {#if error}<p class="error" role="alert">{error}</p>{/if}
+      {#if stale}
+        <p class="error" role="alert">
+          {flow.applyError?.code === 'plan_expired'
+            ? flow.applyError.message
+            : 'This plan expired before it was confirmed.'}
+        </p>
+      {:else if flow.applyError}
+        <p class="error" role="alert">{flow.applyError.message}</p>
+      {/if}
       <div class="buttons">
-        <Button variant="ghost" onclick={onClose}
+        <Button variant="ghost" onclick={flow.close}
           >{plan.refusals.length ? 'Close' : 'Cancel'}</Button
         >
-        {#if !plan.refusals.length}
+        {#if stale}
+          <Button variant="primary" disabled={flow.busy} onclick={flow.again}>Preview again</Button>
+        {:else if !plan.refusals.length}
           <Button
             type="submit"
             variant={plan.risk === 'destructive' || plan.risk === 'high' ? 'danger' : 'primary'}
-            disabled={busy || (plan.confirmation.kind === 'typed' && typed === '')}
+            disabled={flow.busy || (plan.confirmation.kind === 'typed' && typed === '')}
           >
             Confirm
           </Button>
@@ -130,6 +181,7 @@
   }
   .meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
     color: var(--color-text-muted);
@@ -175,17 +227,31 @@
     font-size: var(--text-xs);
   }
   .summary,
-  .diff,
   .rollback,
   .audit {
     margin: 0;
     font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
+  .permanent {
+    color: var(--color-error);
+  }
   .diff {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0 var(--space-2);
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .diff dt {
+    color: var(--color-text-dim);
+  }
+  .diff dd {
+    margin: 0;
+  }
+  .open {
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
   }
   .result {
     margin: 0;

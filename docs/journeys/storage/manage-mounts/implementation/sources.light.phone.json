@@ -43,7 +43,7 @@
     "role": "link",
     "text": "Overview",
     "x": 12,
-    "y": 103,
+    "y": -277,
     "width": 77,
     "height": 28
   },
@@ -51,7 +51,7 @@
     "role": "link",
     "text": "Disks",
     "x": 89,
-    "y": 103,
+    "y": -277,
     "width": 55,
     "height": 28
   },
@@ -59,7 +59,7 @@
     "role": "link",
     "text": "Mounts",
     "x": 144,
-    "y": 103,
+    "y": -277,
     "width": 69,
     "height": 28
   },
@@ -67,7 +67,7 @@
     "role": "link",
     "text": "Replication",
     "x": 213,
-    "y": 103,
+    "y": -277,
     "width": 87,
     "height": 28
   },
@@ -75,7 +75,7 @@
     "role": "heading",
     "text": "media on frigg",
     "x": 12,
-    "y": 147,
+    "y": -233,
     "width": 366,
     "height": 31
   },
@@ -83,135 +83,255 @@
     "role": "text",
     "text": "/mnt/media · share media · NFS 4.2",
     "x": 12,
-    "y": 183,
+    "y": -197,
     "width": 200,
     "height": 15
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "needs attention",
     "x": 21,
-    "y": 212,
-    "width": 49,
+    "y": -168,
+    "width": 86,
     "height": 13
   },
   {
-    "role": "text",
+    "role": "link",
     "text": "On maple (rank 2) since 3 hours ago · failback to willow waits for idle",
     "x": 12,
-    "y": 238,
-    "width": 349,
-    "height": 33
+    "y": -143,
+    "width": 366,
+    "height": 37
   },
   {
     "role": "text",
     "text": "mounted",
     "x": 21,
-    "y": 289,
+    "y": -91,
     "width": 48,
     "height": 13
+  },
+  {
+    "role": "button",
+    "text": "Use media on frigg in another context",
+    "x": 12,
+    "y": -65,
+    "width": 139,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Edit mount media on frigg",
+    "x": 159,
+    "y": -65,
+    "width": 39,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Remount media on frigg",
+    "x": 206,
+    "y": -65,
+    "width": 66,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Delete mount media on frigg",
+    "x": 279,
+    "y": -65,
+    "width": 53,
+    "height": 23
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 12,
+    "y": -33,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 47,
+    "y": -33,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Guests or containers still use it; remove them first",
+    "x": 53,
+    "y": -33,
+    "width": 266,
+    "height": 13
+  },
+  {
+    "role": "heading",
+    "text": "Needs attention",
+    "x": 29,
+    "y": 16,
+    "width": 108,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "needs attention",
+    "x": 38,
+    "y": 60,
+    "width": 86,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "media on frigg runs on maple, rank 2",
+    "x": 29,
+    "y": 88,
+    "width": 247,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "willow answers again; the failback waits for idle because jellyfin holds 3 open files",
+    "x": 29,
+    "y": 116,
+    "width": 321,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Use willow now for media on frigg",
+    "x": 29,
+    "y": 159,
+    "width": 140,
+    "height": 23
   },
   {
     "role": "heading",
     "text": "Sources",
     "x": 29,
-    "y": 341,
+    "y": 241,
     "width": 55,
     "height": 21
   },
   {
     "role": "button",
-    "text": "Save order",
+    "text": "Save order for share media",
     "x": 285,
-    "y": 340,
+    "y": 240,
     "width": 76,
     "height": 23
   },
   {
     "role": "text",
-    "text": "Drag to rank. orca mounts the first live source and fails over down the list. The order applies to all 2 mounts of share media.",
+    "text": "orca mounts the first live source and fails over down the list. The order applies to all 2 mounts of share media.",
     "x": 29,
-    "y": 387,
-    "width": 320,
-    "height": 47
+    "y": 288,
+    "width": 322,
+    "height": 30
+  },
+  {
+    "role": "button",
+    "text": "Reorder willow, position 1 of 2",
+    "x": 42,
+    "y": 427,
+    "width": 20,
+    "height": 23
   },
   {
     "role": "text",
     "text": "1",
-    "x": 67,
-    "y": 533,
+    "x": 77,
+    "y": 430,
     "width": 7,
     "height": 17
   },
   {
     "role": "text",
     "text": "willow",
-    "x": 89,
-    "y": 471,
+    "x": 99,
+    "y": 355,
     "width": 42,
     "height": 17
   },
   {
     "role": "text",
     "text": "standby",
-    "x": 148,
-    "y": 472,
+    "x": 158,
+    "y": 356,
     "width": 44,
     "height": 13
   },
   {
     "role": "text",
     "text": "1.8 ms",
-    "x": 209,
-    "y": 472,
+    "x": 219,
+    "y": 356,
     "width": 34,
     "height": 13
   },
   {
     "role": "text",
     "text": "192.0.2.20:/mnt/user/media",
-    "x": 89,
-    "y": 496,
-    "width": 186,
+    "x": 99,
+    "y": 380,
+    "width": 178,
     "height": 34
   },
   {
     "role": "text",
     "text": "Syncthing with maple",
-    "x": 89,
-    "y": 538,
+    "x": 99,
+    "y": 421,
     "width": 115,
     "height": 13
   },
   {
     "role": "button",
     "text": "Test willow",
-    "x": 89,
-    "y": 558,
+    "x": 99,
+    "y": 441,
     "width": 40,
     "height": 19
   },
   {
     "role": "button",
-    "text": "Use willow now",
-    "x": 137,
-    "y": 558,
+    "text": "Use willow now for media on frigg",
+    "x": 99,
+    "y": 468,
     "width": 63,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Edit source willow",
+    "x": 170,
+    "y": 468,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete source willow",
+    "x": 216,
+    "y": 468,
+    "width": 52,
     "height": 19
   },
   {
     "role": "status",
     "text": "willow answers in 1.8 ms · read and write work",
-    "x": 89,
-    "y": 581,
-    "width": 191,
+    "x": 99,
+    "y": 491,
+    "width": 181,
     "height": 34
   },
   {
     "role": "button",
     "text": "Move willow up",
     "x": 288,
-    "y": 528,
+    "y": 425,
     "width": 28,
     "height": 28
   },
@@ -219,71 +339,151 @@
     "role": "button",
     "text": "Move willow down",
     "x": 320,
-    "y": 528,
+    "y": 425,
     "width": 28,
     "height": 28
   },
   {
+    "role": "button",
+    "text": "Reorder maple, position 2 of 2",
+    "x": 42,
+    "y": 639,
+    "width": 20,
+    "height": 23
+  },
+  {
     "role": "text",
     "text": "2",
-    "x": 66,
-    "y": 676,
+    "x": 76,
+    "y": 642,
     "width": 9,
     "height": 17
   },
   {
     "role": "text",
     "text": "maple",
-    "x": 89,
-    "y": 642,
+    "x": 99,
+    "y": 553,
     "width": 41,
     "height": 17
   },
   {
     "role": "text",
     "text": "active",
-    "x": 147,
-    "y": 644,
+    "x": 157,
+    "y": 554,
     "width": 33,
     "height": 13
   },
   {
     "role": "text",
     "text": "2.4 ms",
-    "x": 197,
-    "y": 644,
+    "x": 207,
+    "y": 554,
     "width": 36,
     "height": 13
   },
   {
     "role": "text",
     "text": "192.0.2.21:/tank/media",
-    "x": 89,
-    "y": 668,
+    "x": 99,
+    "y": 578,
     "width": 171,
     "height": 15
   },
   {
     "role": "text",
     "text": "Syncthing with willow",
-    "x": 89,
-    "y": 690,
+    "x": 99,
+    "y": 601,
     "width": 115,
     "height": 13
   },
   {
     "role": "button",
     "text": "Test maple",
-    "x": 89,
-    "y": 710,
+    "x": 99,
+    "y": 620,
     "width": 40,
     "height": 19
   },
   {
     "role": "button",
+    "text": "Use maple now for media on frigg",
+    "x": 99,
+    "y": 647,
+    "width": 63,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Edit source maple",
+    "x": 170,
+    "y": 647,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete source maple",
+    "x": 216,
+    "y": 647,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Use now",
+    "x": 99,
+    "y": 675,
+    "width": 46,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 145,
+    "y": 675,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "maple already serves this mount",
+    "x": 99,
+    "y": 675,
+    "width": 166,
+    "height": 30
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 99,
+    "y": 717,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 133,
+    "y": 717,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It serves the mount now; fail over first",
+    "x": 99,
+    "y": 717,
+    "width": 173,
+    "height": 30
+  },
+  {
+    "role": "button",
     "text": "Move maple up",
     "x": 288,
-    "y": 671,
+    "y": 637,
     "width": 28,
     "height": 28
   },
@@ -291,55 +491,63 @@
     "role": "button",
     "text": "Move maple down",
     "x": 320,
-    "y": 671,
+    "y": 637,
     "width": 28,
     "height": 28
   },
   {
     "role": "text",
+    "text": "Drag a row, or focus its handle and press the up or down arrow.",
+    "x": 29,
+    "y": 772,
+    "width": 301,
+    "height": 30
+  },
+  {
+    "role": "text",
     "text": "Advanced",
     "x": 42,
-    "y": 751,
+    "y": 818,
     "width": 57,
     "height": 15
   },
   {
     "role": "text",
     "text": "hard,timeo=600,retrans=2",
-    "x": 105,
-    "y": 779,
-    "width": 161,
-    "height": 13
+    "x": 100,
+    "y": 836,
+    "width": 151,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Credential",
     "x": 29,
-    "y": 800,
+    "y": 858,
     "width": 59,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Anonymous (NFS host access)",
-    "x": 105,
-    "y": 800,
-    "width": 175,
+    "text": "None: NFS uses host access",
+    "x": 100,
+    "y": 858,
+    "width": 163,
     "height": 15
   },
   {
     "role": "text",
     "text": "Failover",
     "x": 29,
-    "y": 822,
+    "y": 881,
     "width": 44,
     "height": 15
   },
   {
     "role": "text",
     "text": "On, down the ranked sources",
-    "x": 105,
-    "y": 822,
+    "x": 100,
+    "y": 881,
     "width": 168,
     "height": 15
   },
@@ -347,39 +555,39 @@
     "role": "text",
     "text": "Fail back",
     "x": 29,
-    "y": 845,
+    "y": 903,
     "width": 50,
     "height": 15
   },
   {
     "role": "text",
     "text": "To the first source once it is live",
-    "x": 105,
-    "y": 845,
+    "x": 100,
+    "y": 903,
     "width": 182,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Aggression",
+    "text": "Remount",
     "x": 29,
-    "y": 867,
-    "width": 64,
+    "y": 925,
+    "width": 51,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Safe: waits for idle before a remount",
-    "x": 105,
-    "y": 867,
-    "width": 207,
+    "text": "Waits for idle before a remount",
+    "x": 100,
+    "y": 925,
+    "width": 177,
     "height": 15
   },
   {
     "role": "heading",
     "text": "Used by",
     "x": 29,
-    "y": 818,
+    "y": 885,
     "width": 55,
     "height": 21
   },
@@ -387,7 +595,7 @@
     "role": "text",
     "text": "Host",
     "x": 38,
-    "y": 879,
+    "y": 938,
     "width": 26,
     "height": 13
   },
@@ -395,23 +603,23 @@
     "role": "text",
     "text": "frigg",
     "x": 85,
-    "y": 861,
+    "y": 928,
     "width": 32,
     "height": 17
   },
   {
     "role": "text",
-    "text": "mnt-media.mount · 192.0.2.21:/tank/media → /mnt/media",
+    "text": "192.0.2.21:/tank/media → /mnt/media",
     "x": 85,
-    "y": 882,
-    "width": 217,
-    "height": 30
+    "y": 948,
+    "width": 196,
+    "height": 13
   },
   {
     "role": "text",
     "text": "live",
     "x": 333,
-    "y": 879,
+    "y": 938,
     "width": 19,
     "height": 13
   },
@@ -419,7 +627,7 @@
     "role": "text",
     "text": "LXC",
     "x": 38,
-    "y": 951,
+    "y": 1001,
     "width": 22,
     "height": 13
   },
@@ -427,95 +635,47 @@
     "role": "text",
     "text": "jellyfin",
     "x": 81,
-    "y": 941,
+    "y": 991,
     "width": 45,
     "height": 17
   },
   {
     "role": "text",
-    "text": "mp0 /mnt/media → /media",
+    "text": "/mnt/media → /media",
     "x": 81,
-    "y": 962,
-    "width": 143,
+    "y": 1011,
+    "width": 112,
     "height": 13
   },
   {
     "role": "text",
     "text": "live",
     "x": 333,
-    "y": 951,
+    "y": 1001,
     "width": 19,
     "height": 13
   },
   {
-    "role": "heading",
-    "text": "Use in another context",
+    "role": "button",
+    "text": "Edit mount point jellyfin",
     "x": 29,
-    "y": 1005,
-    "width": 332,
-    "height": 18
-  },
-  {
-    "role": "text",
-    "text": "Host",
-    "x": 42,
-    "y": 1041,
-    "width": 25,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "LXC",
-    "x": 92,
-    "y": 1041,
-    "width": 22,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Docker",
-    "x": 139,
-    "y": 1041,
+    "y": 1035,
     "width": 38,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "VM",
-    "x": 202,
-    "y": 1041,
-    "width": 18,
-    "height": 13
-  },
-  {
-    "role": "combobox",
-    "text": "LXC audiobookshelf",
-    "x": 29,
-    "y": 1098,
-    "width": 126,
-    "height": 35
-  },
-  {
-    "role": "textbox",
-    "text": "Path inside",
-    "x": 167,
-    "y": 1096,
-    "width": 184,
-    "height": 36
+    "height": 19
   },
   {
     "role": "button",
-    "text": "Preview",
-    "x": 29,
-    "y": 1145,
-    "width": 71,
-    "height": 33
+    "text": "Delete mount point jellyfin",
+    "x": 75,
+    "y": 1035,
+    "width": 52,
+    "height": 19
   },
   {
     "role": "heading",
     "text": "Timeline",
     "x": 29,
-    "y": 1228,
+    "y": 1112,
     "width": 57,
     "height": 21
   },
@@ -523,7 +683,7 @@
     "role": "text",
     "text": "2h ago",
     "x": 43,
-    "y": 1264,
+    "y": 1148,
     "width": 37,
     "height": 13
   },
@@ -531,7 +691,7 @@
     "role": "text",
     "text": "failback waiting",
     "x": 132,
-    "y": 1264,
+    "y": 1148,
     "width": 85,
     "height": 13
   },
@@ -539,15 +699,15 @@
     "role": "text",
     "text": "Failback to willow waits for idle",
     "x": 123,
-    "y": 1291,
+    "y": 1175,
     "width": 181,
     "height": 15
   },
   {
     "role": "text",
-    "text": "willow answers again; jellyfin holds 3 open files and the policy is safe",
+    "text": "willow answers again; jellyfin holds 3 open files and the remount policy is safe",
     "x": 123,
-    "y": 1313,
+    "y": 1197,
     "width": 226,
     "height": 30
   },
@@ -555,7 +715,7 @@
     "role": "text",
     "text": "3h ago",
     "x": 43,
-    "y": 1361,
+    "y": 1245,
     "width": 37,
     "height": 13
   },
@@ -563,7 +723,7 @@
     "role": "text",
     "text": "failover",
     "x": 132,
-    "y": 1361,
+    "y": 1245,
     "width": 40,
     "height": 13
   },
@@ -571,7 +731,7 @@
     "role": "text",
     "text": "Failed over from willow to maple",
     "x": 123,
-    "y": 1388,
+    "y": 1272,
     "width": 188,
     "height": 15
   },
@@ -579,7 +739,7 @@
     "role": "text",
     "text": "willow stopped answering NFS for 2 checks while it rebooted for an update",
     "x": 123,
-    "y": 1410,
+    "y": 1294,
     "width": 232,
     "height": 30
   },
@@ -587,7 +747,7 @@
     "role": "text",
     "text": "72h ago",
     "x": 43,
-    "y": 1458,
+    "y": 1342,
     "width": 43,
     "height": 13
   },
@@ -595,7 +755,7 @@
     "role": "text",
     "text": "ranked",
     "x": 132,
-    "y": 1458,
+    "y": 1342,
     "width": 37,
     "height": 13
   },
@@ -603,7 +763,7 @@
     "role": "text",
     "text": "Ranked willow first",
     "x": 186,
-    "y": 1457,
+    "y": 1341,
     "width": 110,
     "height": 15
   },
@@ -611,7 +771,7 @@
     "role": "text",
     "text": "operator ranked willow 1 and maple 2 for share media",
     "x": 123,
-    "y": 1481,
+    "y": 1365,
     "width": 217,
     "height": 30
   }

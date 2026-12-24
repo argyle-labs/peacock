@@ -1,40 +1,16 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { call, messageOf } from '$lib/proposed/client';
-  import type { StorageOverview } from '$lib/proposed/storage';
-  import { hrefOf, scopedHref } from '$lib/proposed/targets';
-  import LoadState from '$lib/screens/shared/LoadState.svelte';
-  import StorageOverviewScreen from '$lib/screens/storage/StorageOverviewScreen.svelte';
+  import ScreenFrame from '$lib/screens/shared/ScreenFrame.svelte';
+  import SeeStorageScreen from '$lib/screens/storage/SeeStorageScreen.svelte';
+  import { actionFlow, provideActionFlow } from '$lib/stores/actionFlow.svelte';
+  import { useView } from '$lib/stores/view.svelte';
 
-  let view = $state<StorageOverview | null>(null);
-  let error = $state<string | null>(null);
-
-  const system = $derived(page.url.searchParams.get('system'));
-
-  async function load(scope: string | null) {
-    try {
-      view = await call('storage.overview', { system: scope });
-      error = null;
-    } catch (e) {
-      error = messageOf(e);
-    }
-  }
-
-  function retry() {
-    void load(system);
-  }
-
-  function scopeHref(id: string | null): string {
-    return scopedHref('/storage', id);
-  }
-
-  $effect(() => {
-    void load(system);
-  });
+  const view = useView('storage.overview', () => ({
+    systemId: page.url.searchParams.get('system'),
+  }));
+  const flow = provideActionFlow(actionFlow(view.reload));
 </script>
 
-{#if view}
-  <StorageOverviewScreen {view} {hrefOf} {scopeHref} />
-{:else}
-  <LoadState {error} onRetry={retry} />
-{/if}
+<ScreenFrame data={view.data} error={view.error} {flow} reload={() => void view.reload()}>
+  {#snippet children(data)}<SeeStorageScreen view={data} />{/snippet}
+</ScreenFrame>

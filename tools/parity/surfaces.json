@@ -185,11 +185,11 @@
         },
         "route-owned": {
           "interaction": "submit a record a route owns",
-          "missing": "dns.record.plan refusing route-owned records, orca#1578"
+          "missing": "action.plan (dns.record.create) refusing route-owned records, orca#1578"
         },
         "record-plan": {
           "mutates": true,
-          "missing": "dns.record.plan, orca#1578"
+          "missing": "action.plan (dns.record.create), orca#1578"
         }
       }
     },
@@ -215,11 +215,11 @@
         },
         "staged": {
           "mutates": true,
-          "missing": "network.migration.stage, orca#1578"
+          "missing": "action.plan (network.migration.stage), orca#1578"
         },
         "cutover-plan": {
           "mutates": true,
-          "missing": "network.migration.cutover, orca#1578"
+          "missing": "action.plan (network.migration.cutover), orca#1578"
         },
         "cut-over": {
           "mutates": true,
@@ -227,7 +227,7 @@
         },
         "rolled-back": {
           "mutates": true,
-          "missing": "network.migration.rollback, orca#1578"
+          "missing": "action.plan (network.migration.rollback, typed), orca#1578"
         }
       }
     },
@@ -239,11 +239,11 @@
         },
         "mtu-plan": {
           "mutates": true,
-          "missing": "network.interface.plan with auto-rollback, orca#1578"
+          "missing": "action.plan (network.interface.update) with auto-rollback, orca#1578"
         },
         "gateway-refused": {
           "mutates": true,
-          "missing": "network.interface.plan refusing the gateway bridge, orca#1578 orca#1590"
+          "missing": "action.plan (network.interface.update) refusing the gateway bridge, orca#1578 orca#1590"
         }
       }
     },
@@ -416,6 +416,33 @@
         }
       }
     },
+    "services/manage-a-service": {
+      "screen": "/services",
+      "steps": {
+        "create": {
+          "missing": "service.draft with server defaults, services epic"
+        },
+        "create-plan": {
+          "missing": "service.plan (one composite plan across every seam), services epic orca#1590"
+        },
+        "service": {
+          "mutates": true,
+          "missing": "plan.apply and service.view, services epic"
+        },
+        "users": {
+          "mutates": true,
+          "missing": "action.plan on the plugin app-section schema, services epic"
+        },
+        "fqdn-plan": {
+          "mutates": true,
+          "missing": "service.plan for an edit (proxy, DNS, certificate together), services epic orca#1591"
+        },
+        "share-added": {
+          "mutates": true,
+          "missing": "action.plan (service storage add: export, mount, bind), services epic orca#1586"
+        }
+      }
+    },
     "storage/manage-disks": {
       "screen": "/storage/disks",
       "steps": {
@@ -427,7 +454,7 @@
         },
         "format-plan": {
           "mutates": true,
-          "missing": "storage.disk.plan, orca#1585"
+          "missing": "action.plan (storage.disk.format), orca#1585"
         },
         "mismatch": {
           "mutates": true,
@@ -479,15 +506,15 @@
         },
         "conflicts": {
           "mutates": true,
-          "missing": "storage.replication.conflict.resolve, orca#1588"
+          "missing": "action.plan (storage.replication.conflict.resolve), orca#1588"
         },
         "verified": {
           "mutates": true,
-          "missing": "storage.replication.verify, orca#1588"
+          "missing": "action.plan (storage.replication.verify), orca#1588"
         },
         "promote-plan": {
           "mutates": true,
-          "missing": "storage.replication.promote, orca#1588 orca#1587"
+          "missing": "action.plan (storage.replication.promote), orca#1588 orca#1587"
         },
         "promoted": {
           "mutates": true,

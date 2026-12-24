@@ -17,27 +17,30 @@ body{margin:0}
 </style>
 </helmet>
 <div style="width: 1440px; min-height: 1100px; box-sizing: border-box; padding: 28px 40px; background: #f8faff; font-family: Inter, system-ui, sans-serif; color: #1e1b4b; display: flex; flex-direction: column; gap: 20px">
-<div class="nav"><span>Systems</span><span>Actions</span><span class="on adm">Storage</span><span class="adm">Network</span><span>Releases</span><span style="margin-left: auto">Account ▾ · Privacy mode</span></div>
-<div style="font-size: 13px; color: #64748b">One nav. Dashed items appear for admin and super-admin only. Storage and Network are the fleet view; a system or service shows the same screens scoped with ?system=, and topology overlays them.</div>
-<h1 style="margin: 0; font-size: 28px; font-weight: 800">Storage and Network</h1>
+<div class="nav"><span>Systems</span><span>Actions</span><span class="adm">Services</span><span class="on adm">Storage</span><span class="adm">Network</span><span>Releases</span><span style="margin-left: auto">Account ▾ · Privacy mode</span></div>
+<div style="font-size: 13px; color: #64748b">One nav. Dashed items appear for admin and super-admin only; any other role gets a Needs admin page. The service is the unit: one page manages every seam of it. Storage and Network are the fleet view of the same objects, scoped with ?system=, and topology overlays them.</div>
+<h1 style="margin: 0; font-size: 28px; font-weight: 800">Storage, Network and Services</h1>
 <div class="flow"><span class="node">disk</span><span class="arr">→</span><span class="node">share</span><span class="arr">→</span><span class="node">mount (ranked sources)</span><span class="arr">→</span><span class="node">consumers: host · LXC · Docker · VM</span></div>
 <div class="flow"><span class="node">replication promote</span><span class="arr">→</span><span class="node">share source rank</span><span class="arr">→</span><span class="node">every mount remounts</span><span class="arr">·</span><span class="node">sources are routes (lan_v4 · fqdn)</span><span class="arr">→</span><span class="node">realized in DNS · proxy · router · tailnet</span></div>
 <div style="display: flex; gap: 24px; align-items: flex-start">
+<div class="col"><h2 style="margin: 0; font-size: 20px">Services</h2>
+<div class="card" id="manage-a-service"><h3>Service</h3><span class="path">/services → /services/new → /services/[id]</span><span class="what">One page per service: placement, network, routes, storage, the app's own objects, backups, health, logs, history</span><span class="how">Create and every edit are one composite plan across Proxmox, OPNsense, storage, AdGuard, Caddy, Tailscale and the app plugin</span></div>
+</div>
 <div class="col"><h2 style="margin: 0; font-size: 20px">Storage</h2>
 <div class="card" id="see-storage"><h3>Overview</h3><span class="path">/storage · ?system=</span><span class="what">Health, tiles, needs attention, systems, disk → share → mount → consumer chain</span><span class="how">Tiles open Disks, Mounts, Replication; a system row scopes every tab</span></div>
 <div class="card" id="manage-disks"><h3>Disks</h3><span class="path">/storage/disks · ?system=</span><span class="what">Unraid, Proxmox and Linux in one list; SMART; server-held actions with reasons</span><span class="how">Format: dry-run plan, typed confirmation, server-refused mismatch</span></div>
-<div class="card" id="manage-mounts"><h3>Mounts</h3><span class="path">/storage/mounts → /storage/mount?id=</span><span class="what">Ranked sources (drag), Test, Use now, Used by (host, LXC, Docker, VM), timeline</span><span class="how">Save order re-ranks the share for every placement; Repair permissions</span></div>
-<div class="card" id="replicate-shares"><h3>Replication</h3><span class="path">/storage/replication · ?system=</span><span class="what">willow ↔ maple pairs: state, behind, conflicts, verify</span><span class="how">Promote waits for sync, ranks the standby first, remounts every mount</span></div>
+<div class="card" id="manage-mounts"><h3>Mounts</h3><span class="path">/storage/mounts → /storage/mounts/[id]</span><span class="what">Ranked sources (drag), Test, Use now, Used by (host, LXC, Docker, VM), timeline</span><span class="how">Save order re-ranks the share for every placement; Repair permissions</span></div>
+<div class="card" id="replicate-shares"><h3>Replication</h3><span class="path">/storage/replication · ?system=</span><span class="what">willow ↔ maple pairs: state, behind, conflicts, verify</span><span class="how">Remediation per pair; per-file conflict plans; editor for direction, endpoints, folders, ignores; promote only when caught up</span></div>
 </div>
 <div class="col"><h2 style="margin: 0; font-size: 20px">Network</h2>
-<div class="card" id="see-routes"><h3>Routes</h3><span class="path">/network → /network/entity?id=</span><span class="what">Entities and their routes; matrix of route × internal DNS, public DNS, tailnet DNS, proxy, router</span><span class="how">Repair drift; Edit routes previews every provider change</span></div>
+<div class="card" id="see-routes"><h3>Routes</h3><span class="path">/network → /network/entities/[id]</span><span class="what">Entities and their routes; matrix of route × internal DNS, public DNS, tailnet DNS, proxy, router</span><span class="how">Repair drift; Edit routes previews every provider change</span></div>
 <div class="card" id="see-interfaces"><h3>Interfaces</h3><span class="path">/network/interfaces?system=</span><span class="what">Links, bridges, VLANs, tunnels; the route kinds each carries</span><span class="how">MTU change with auto-rollback; gateway bridge refused remotely</span></div>
 <div class="card" id="manage-router"><h3>Router</h3><span class="path">/network/router?router=</span><span class="what">Same screen for OPNsense, OpenWrt, MikroTik, UniFi; capability badges</span><span class="how">Reservations and forwards link to the owning routes</span></div>
 <div class="card" id="edit-dns"><h3>DNS</h3><span class="path">/network/dns</span><span class="what">Records across AdGuard, Unbound, Cloudflare, Tailscale; resolution checker</span><span class="how">Route-owned records change on the route</span></div>
-<div class="card" id="migrate-provider"><h3>Migrate</h3><span class="path">/network/migrate</span><span class="what">Export → per-item diff and capability report → stage → cut over → roll back</span><span class="how">Router family and internal DNS family</span></div>
+<div class="card" id="migrate-provider"><h3>Migrate</h3><span class="path">/network/migrate → /network/migrate/[id]</span><span class="what">Export → per-item diff and capability report → stage → cut over → roll back</span><span class="how">Router family and internal DNS family</span></div>
 </div>
 </div>
-<div style="font-size: 12px; color: #64748b">Every guarded action renders one server plan: risk, steps per provider, refusals, rollback, and a typed phrase for destructive steps. The live screens are in peacock: npm run dev:mock.</div>
+<div style="font-size: 12px; color: #64748b">Every non-ok state shows its remediation as server actions. Every guarded action renders one server plan: risk, changes grouped by seam and provider, refusals, rollback or what is permanent, expiry, and a typed phrase for destructive steps. The live screens are in peacock: npm run dev:mock.</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>

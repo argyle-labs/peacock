@@ -1,39 +1,42 @@
 <script lang="ts">
-  import { Badge, Button, SegmentedControl } from '@peacock/ui-kit';
-  import type { ContextKind, MountDetail, MountSource, SourceProbe } from '$lib/proposed/storage';
+  import { Badge, Button, Card, RankedList, Timeline, type TimelineItem } from '@peacock/ui-kit';
+  import type { Uuid } from '$lib/proposed/plan';
+  import type { MountDetail, MountEvent, MountSource, SourceProbe } from '$lib/proposed/storage';
+  import { useActionFlow } from '$lib/stores/actionFlow.svelte';
+  import { nameOf, plain } from '$lib/stores/privacy.svelte';
+  import { relTime } from '$lib/utils/format';
+  import Actions from '../shared/Actions.svelte';
   import Addr from '../shared/Addr.svelte';
-  import Card from '../shared/Card.svelte';
-  import PageHead from '../shared/PageHead.svelte';
-  import RankedList from '../shared/RankedList.svelte';
-  import Timeline from '../shared/Timeline.svelte';
-  import { contextKind, mountHealth, sourceState } from './mountLabels';
+  import AttentionList from '../shared/AttentionList.svelte';
+  import Facts from '../shared/Facts.svelte';
+  import ScreenHead from '../shared/ScreenHead.svelte';
+  import Txt from '../shared/Txt.svelte';
+  import { contextKind, mountEvent, mountHealth, sourceState } from './labels';
 
   let {
     view,
     probes,
-    busy,
-    contextError,
     onRank,
     onProbe,
-    onFailover,
-    onContext,
-    onRepair,
   }: {
     view: MountDetail;
-    probes: Record<string, SourceProbe>;
-    busy: boolean;
-    contextError: string | null;
-    onRank: (order: string[]) => void;
+    probes: Record<Uuid, SourceProbe>;
+    onRank: (order: Uuid[]) => void;
     onProbe: (source: MountSource) => void;
-    onFailover: (source: MountSource) => void;
-    onContext: (kind: ContextKind, name: string, path: string) => void;
-    onRepair: () => void;
   } = $props();
 
+  type EventItem = MountEvent & TimelineItem;
+
+  const flow = useActionFlow();
+
+  function sourceName(source: MountSource): string {
+    return nameOf(source.server);
+  }
+
+  function reorder(ids: Uuid[]) {
+    order = ids;
+  }
   let order = $derived(view.sources.map(source => source.id));
-  let kind = $state<ContextKind>('lxc');
-  let contextName = $state('');
-  let contextPath = $state('');
 
   const ranked = $derived(
     order
@@ -41,48 +44,40 @@
       .filter((source): source is MountSource => source !== undefined),
   );
   const reordered = $derived(order.join() !== view.sources.map(source => source.id).join());
-  const kinds = $derived(
-    (['host', 'lxc', 'docker', 'vm'] as const).map(value => ({ label: contextKind[value], value })),
+  const attention = $derived(
+    view.remediation
+      ? [{ ...view.remediation, target: { kind: 'mount' as const, id: view.id } }]
+      : [],
   );
-  const options = $derived(view.contextOptions.filter(option => option.kind === kind));
-
-  $effect(() => {
-    const first = options[0];
-    contextName = first?.name ?? '';
-    contextPath = first?.path ?? view.target;
-  });
-
-  function chooseKind(value: ContextKind) {
-    kind = value;
-  }
-
-  function nameOf(source: MountSource): string {
-    return source.server.name;
-  }
-
-  function reorder(ids: string[]) {
-    order = ids;
-  }
-
-  function submitContext(e: SubmitEvent) {
-    e.preventDefault();
-    onContext(kind, contextName, contextPath);
-  }
+  const events = $derived(
+    view.events.map(event => ({
+      ...event,
+      when: relTime(event.at).text,
+      label: mountEvent[event.kind].label,
+      tone: mountEvent[event.kind].tone,
+    })),
+  );
 </script>
 
-<PageHead
-  title={`${view.name} on ${view.host.name}`}
-  subtitle={`${view.target} · share ${view.share.name} · ${view.protocol === 'nfs4' ? 'NFS 4.2' : 'SMB 3.1.1'}`}
+<ScreenHead
+  title={[{ ref: view.share }, { text: ' on ' }, { ref: view.host }]}
+  subtitle={[
+    { addr: view.target },
+    { text: ` · share ` },
+    { ref: view.share },
+    { text: ` · ${view.protocol.label}` },
+  ]}
   health={view.overall}
   headline={view.headline}
+  attention={attention.length}
 >
   {#snippet actions()}
     <Badge tone={mountHealth[view.health].tone}>{mountHealth[view.health].label}</Badge>
-    {#if view.health === 'write_denied'}
-      <Button variant="primary" disabled={busy} onclick={onRepair}>Repair permissions</Button>
-    {/if}
+    <Actions actions={view.actions} />
   {/snippet}
-</PageHead>
+</ScreenHead>
+
+<AttentionList items={attention} linkTargets={false} />
 
 <div class="sn-grid">
   <Card title="Sources">
@@ -90,143 +85,95 @@
       <Button
         size="sm"
         variant="primary"
-        disabled={!reordered || busy}
+        disabled={!reordered || !view.rank.available || flow.busy}
+        ariaLabel={plain(view.rank.ariaLabel)}
         onclick={() => {
           onRank(order);
         }}
       >
-        Save order
+        <Txt value={view.rank.label} />
       </Button>
     {/snippet}
-    <p class="sn-dim">
-      Drag to rank. orca mounts the first live source and fails over down the list. The order
-      applies to all {view.placements} mounts of share {view.share.name}.
-    </p>
+    <p class="sn-dim"><Txt value={view.rankNote} /></p>
     <RankedList
       items={ranked}
-      label={`Sources of share ${view.share.name}`}
-      {nameOf}
+      label={`Sources of share ${nameOf(view.share)}`}
+      nameOf={sourceName}
+      disabled={!view.rank.available}
       onreorder={reorder}
     >
       {#snippet row(source: MountSource)}
         <div class="source">
           <div class="line">
-            <span class="sn-strong">{source.server.name}</span>
+            <span class="sn-strong">{nameOf(source.server)}</span>
             <Badge tone={sourceState[source.state].tone}>{sourceState[source.state].label}</Badge>
             {#if source.latencyMs !== null}<span class="sn-dim">{source.latencyMs} ms</span>{/if}
           </div>
           <Addr value={`${source.address}:${source.path}`} />
-          {#if source.replication}<span class="sn-dim">{source.replication}</span>{/if}
+          {#if source.replication}<span class="sn-dim"><Txt value={source.replication} /></span
+            >{/if}
           <div class="sn-actions">
             <Button
               size="xs"
               onclick={() => {
                 onProbe(source);
               }}
-              ariaLabel={`Test ${source.server.name}`}
+              ariaLabel={`Test ${nameOf(source.server)}`}
             >
               Test
             </Button>
-            {#if source.state !== 'active'}
-              <Button
-                size="xs"
-                onclick={() => {
-                  onFailover(source);
-                }}
-                ariaLabel={`Use ${source.server.name} now`}
-              >
-                Use now
-              </Button>
-            {/if}
+            <Actions actions={source.actions} size="xs" />
           </div>
           {#if probes[source.id]}
-            <p class="probe" role="status">{probes[source.id]?.detail}</p>
+            <p class="probe" role="status"><Txt value={probes[source.id]?.detail ?? []} /></p>
           {/if}
         </div>
       {/snippet}
     </RankedList>
-    {#each view.suggestions as suggestion (suggestion.server.id)}
+    {#if !view.rank.available && view.rank.reason}
+      <p class="sn-dim"><Txt value={view.rank.reason} /></p>
+    {/if}
+    {#each view.suggestions as suggestion (suggestion.id)}
       <div class="suggestion">
-        <span class="sn-muted">Equivalent source: {suggestion.server.name}</span>
+        <span class="sn-muted">Equivalent source: {nameOf(suggestion.server)}</span>
         <Addr value={`${suggestion.address}:${suggestion.path}`} />
-        <span class="sn-dim">{suggestion.reason}</span>
+        <span class="sn-dim"><Txt value={suggestion.reason} /></span>
+        <Actions actions={suggestion.actions} size="xs" />
       </div>
     {/each}
     <details class="sn-details">
       <summary>Advanced</summary>
-      <dl class="facts">
-        <dt>Options</dt>
-        <dd><Addr value={view.options} /></dd>
-        <dt>Credential</dt>
-        <dd>{view.credentialRef ?? 'Anonymous (NFS host access)'}</dd>
-        <dt>Failover</dt>
-        <dd>
-          {view.policy.failover ? 'On, down the ranked sources' : 'Pinned to the first source'}
-        </dd>
-        <dt>Fail back</dt>
-        <dd>
-          {view.policy.returnToPrimary
-            ? 'To the first source once it is live'
-            : 'Stays on the current source'}
-        </dd>
-        <dt>Aggression</dt>
-        <dd>
-          {view.policy.aggression === 'safe'
-            ? 'Safe: waits for idle before a remount'
-            : 'Force: remounts under load'}
-        </dd>
-      </dl>
+      <Facts facts={view.facts} label="Mount settings" />
     </details>
   </Card>
 
   <Card title="Used by">
     <ul class="sn-list">
-      {#each view.contexts as context (context.kind + context.name)}
+      {#each view.contexts as context (context.id)}
         <li class="sn-row">
           <Badge tone="info">{contextKind[context.kind]}</Badge>
           <div class="sn-grow">
-            <div class="sn-strong">{context.name}</div>
-            <div class="sn-dim"><Addr value={context.effective} /></div>
+            <div class="sn-strong">{nameOf(context.consumer)}</div>
+            <div class="sn-dim"><Txt value={context.effective} /></div>
           </div>
           <Badge tone={context.live ? 'success' : 'warning'}
             >{context.live ? 'live' : 'pending'}</Badge
           >
+          <Actions actions={context.actions} size="xs" />
         </li>
       {/each}
     </ul>
-    <h3 class="sub">Use in another context</h3>
-    <form class="sn-form" onsubmit={submitContext} aria-label="Use in another context">
-      <SegmentedControl items={kinds} value={kind} onchange={chooseKind} ariaLabel="Context kind" />
-      <label class="sn-field">
-        {contextKind[kind]}
-        <select bind:value={contextName} disabled={!options.length}>
-          {#each options as option (option.name)}
-            <option value={option.name}>{option.name}</option>
-          {/each}
-        </select>
-      </label>
-      <label class="sn-field">
-        Path inside
-        <input bind:value={contextPath} />
-      </label>
-      <Button type="submit" disabled={!options.length || busy}>Preview</Button>
-    </form>
-    {#if !options.length}
-      <p class="sn-dim">Every {contextKind[kind]} on {view.host.name} already uses this mount.</p>
-    {/if}
-    {#if contextError}<p class="sn-error" role="alert">{contextError}</p>{/if}
   </Card>
 </div>
 
 <Card title="Timeline">
-  <Timeline events={view.events} />
+  <Timeline items={events}>
+    {#snippet title(event: EventItem)}<Txt value={event.title} />{/snippet}
+    {#snippet body(event: EventItem)}<Txt value={event.reason} />{/snippet}
+  </Timeline>
 </Card>
 
 <style>
-  .sub {
-    margin: var(--space-2) 0 0;
-    font-size: var(--text-sm);
-  }
   .source {
     display: flex;
     flex-direction: column;
@@ -241,7 +188,7 @@
   .probe {
     margin: 0;
     font-size: var(--text-xs);
-    color: var(--color-success);
+    color: var(--color-text-muted);
   }
   .suggestion {
     display: flex;
@@ -250,18 +197,5 @@
     padding: var(--space-2) var(--space-3);
     border: 1px dashed var(--color-border);
     border-radius: var(--radius-md);
-  }
-  .facts {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: var(--space-1) var(--space-3);
-    margin: var(--space-2) 0 0;
-    font-size: var(--text-sm);
-  }
-  dt {
-    color: var(--color-text-muted);
-  }
-  dd {
-    margin: 0;
   }
 </style>

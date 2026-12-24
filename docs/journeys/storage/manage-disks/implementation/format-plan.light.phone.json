@@ -43,7 +43,7 @@
     "role": "link",
     "text": "Overview",
     "x": 12,
-    "y": 103,
+    "y": -35,
     "width": 77,
     "height": 28
   },
@@ -51,7 +51,7 @@
     "role": "link",
     "text": "Disks",
     "x": 89,
-    "y": 103,
+    "y": -35,
     "width": 57,
     "height": 28
   },
@@ -59,7 +59,7 @@
     "role": "link",
     "text": "Mounts",
     "x": 146,
-    "y": 103,
+    "y": -35,
     "width": 67,
     "height": 28
   },
@@ -67,7 +67,7 @@
     "role": "link",
     "text": "Replication",
     "x": 213,
-    "y": 103,
+    "y": -35,
     "width": 87,
     "height": 28
   },
@@ -75,7 +75,7 @@
     "role": "heading",
     "text": "Disks on frigg",
     "x": 12,
-    "y": 147,
+    "y": 9,
     "width": 175,
     "height": 31
   },
@@ -83,7 +83,7 @@
     "role": "text",
     "text": "healthy",
     "x": 21,
-    "y": 189,
+    "y": 51,
     "width": 40,
     "height": 13
   },
@@ -91,7 +91,7 @@
     "role": "text",
     "text": "2 disks · all healthy",
     "x": 78,
-    "y": 189,
+    "y": 51,
     "width": 109,
     "height": 15
   },
@@ -99,7 +99,7 @@
     "role": "link",
     "text": "Fleet",
     "x": 12,
-    "y": 223,
+    "y": 85,
     "width": 52,
     "height": 27
   },
@@ -107,7 +107,7 @@
     "role": "link",
     "text": "willow",
     "x": 68,
-    "y": 223,
+    "y": 85,
     "width": 59,
     "height": 27
   },
@@ -115,7 +115,7 @@
     "role": "link",
     "text": "maple",
     "x": 131,
-    "y": 223,
+    "y": 85,
     "width": 58,
     "height": 27
   },
@@ -123,7 +123,7 @@
     "role": "link",
     "text": "frigg",
     "x": 194,
-    "y": 223,
+    "y": 85,
     "width": 51,
     "height": 27
   },
@@ -131,7 +131,7 @@
     "role": "link",
     "text": "thor",
     "x": 249,
-    "y": 223,
+    "y": 85,
     "width": 48,
     "height": 27
   },
@@ -139,7 +139,7 @@
     "role": "link",
     "text": "baldur",
     "x": 300,
-    "y": 223,
+    "y": 85,
     "width": 60,
     "height": 27
   },
@@ -147,7 +147,7 @@
     "role": "heading",
     "text": "frigg",
     "x": 29,
-    "y": 283,
+    "y": 145,
     "width": 32,
     "height": 21
   },
@@ -155,7 +155,7 @@
     "role": "text",
     "text": "nvme0n1",
     "x": 29,
-    "y": 326,
+    "y": 188,
     "width": 59,
     "height": 16
   },
@@ -163,7 +163,7 @@
     "role": "text",
     "text": "NVMe",
     "x": 122,
-    "y": 327,
+    "y": 189,
     "width": 33,
     "height": 13
   },
@@ -171,7 +171,7 @@
     "role": "text",
     "text": "1.0 TB",
     "x": 176,
-    "y": 326,
+    "y": 188,
     "width": 35,
     "height": 15
   },
@@ -179,23 +179,23 @@
     "role": "text",
     "text": "ZFS rpool (mirror) · healthy",
     "x": 29,
-    "y": 355,
+    "y": 217,
     "width": 175,
     "height": 17
   },
   {
     "role": "text",
-    "text": "WD SN850X 1TB · zfs",
+    "text": "WD SN850X 1TB",
     "x": 29,
-    "y": 375,
-    "width": 116,
+    "y": 237,
+    "width": 90,
     "height": 13
   },
   {
     "role": "text",
     "text": "healthy",
     "x": 312,
-    "y": 365,
+    "y": 227,
     "width": 40,
     "height": 13
   },
@@ -203,7 +203,7 @@
     "role": "button",
     "text": "Details for frigg nvme0n1",
     "x": 29,
-    "y": 399,
+    "y": 261,
     "width": 55,
     "height": 23
   },
@@ -211,7 +211,7 @@
     "role": "text",
     "text": "nvme1n1",
     "x": 29,
-    "y": 449,
+    "y": 311,
     "width": 59,
     "height": 16
   },
@@ -219,7 +219,7 @@
     "role": "text",
     "text": "NVMe",
     "x": 122,
-    "y": 450,
+    "y": 312,
     "width": 33,
     "height": 13
   },
@@ -227,7 +227,7 @@
     "role": "text",
     "text": "2.0 TB",
     "x": 176,
-    "y": 450,
+    "y": 312,
     "width": 37,
     "height": 15
   },
@@ -235,7 +235,7 @@
     "role": "text",
     "text": "Unassigned · new disk, ready to use",
     "x": 29,
-    "y": 478,
+    "y": 340,
     "width": 233,
     "height": 17
   },
@@ -243,7 +243,7 @@
     "role": "text",
     "text": "Samsung 990 PRO 2TB",
     "x": 29,
-    "y": 498,
+    "y": 360,
     "width": 125,
     "height": 13
   },
@@ -251,7 +251,7 @@
     "role": "text",
     "text": "healthy",
     "x": 312,
-    "y": 488,
+    "y": 350,
     "width": 40,
     "height": 13
   },
@@ -259,63 +259,119 @@
     "role": "button",
     "text": "Details for frigg nvme1n1",
     "x": 29,
-    "y": 522,
+    "y": 384,
     "width": 55,
     "height": 23
   },
   {
     "role": "text",
-    "text": "Role",
-    "x": 41,
-    "y": 554,
-    "width": 25,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "Unassigned",
-    "x": 146,
-    "y": 554,
-    "width": 67,
-    "height": 15
-  },
-  {
-    "role": "text",
     "text": "Serial",
     "x": 41,
-    "y": 576,
+    "y": 416,
     "width": 32,
     "height": 15
   },
   {
     "role": "text",
     "text": "S7HENJ0W200417",
-    "x": 146,
-    "y": 578,
-    "width": 94,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "SMART",
-    "x": 41,
-    "y": 599,
-    "width": 42,
+    "x": 121,
+    "y": 416,
+    "width": 109,
     "height": 15
   },
   {
     "role": "text",
-    "text": "Short test passed",
+    "text": "Device path",
+    "x": 41,
+    "y": 438,
+    "width": 68,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "/dev/disk/by-id/nvme-Samsung_990_PRO_2TB_S7HENJ0W200417",
+    "x": 121,
+    "y": 438,
+    "width": 260,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "Role",
+    "x": 41,
+    "y": 479,
+    "width": 25,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Unassigned",
+    "x": 121,
+    "y": 479,
+    "width": 67,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Label",
+    "x": 41,
+    "y": 501,
+    "width": 31,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "nvme1n1",
+    "x": 121,
+    "y": 501,
+    "width": 49,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Filesystem",
+    "x": 41,
+    "y": 524,
+    "width": 61,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "None",
+    "x": 121,
+    "y": 524,
+    "width": 30,
+    "height": 15
+  },
+  {
+    "role": "heading",
+    "text": "SMART",
+    "x": 41,
+    "y": 553,
+    "width": 320,
+    "height": 18
+  },
+  {
+    "role": "text",
+    "text": "Last test",
+    "x": 41,
+    "y": 584,
+    "width": 50,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Short test passed 2 days ago",
     "x": 146,
-    "y": 599,
-    "width": 101,
+    "y": 584,
+    "width": 167,
     "height": 15
   },
   {
     "role": "text",
     "text": "Temperature",
     "x": 41,
-    "y": 622,
+    "y": 606,
     "width": 73,
     "height": 15
   },
@@ -323,7 +379,7 @@
     "role": "text",
     "text": "38 °C",
     "x": 146,
-    "y": 622,
+    "y": 606,
     "width": 33,
     "height": 15
   },
@@ -331,7 +387,7 @@
     "role": "text",
     "text": "Pending sectors",
     "x": 41,
-    "y": 644,
+    "y": 629,
     "width": 93,
     "height": 15
   },
@@ -339,15 +395,31 @@
     "role": "text",
     "text": "0",
     "x": 146,
-    "y": 644,
+    "y": 629,
     "width": 8,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Power-on hours",
+    "x": 41,
+    "y": 651,
+    "width": 91,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "12",
+    "x": 146,
+    "y": 651,
+    "width": 13,
     "height": 15
   },
   {
     "role": "text",
     "text": "Trend",
     "x": 41,
-    "y": 666,
+    "y": 673,
     "width": 33,
     "height": 15
   },
@@ -355,55 +427,47 @@
     "role": "text",
     "text": "Steady",
     "x": 146,
-    "y": 666,
+    "y": 673,
     "width": 40,
     "height": 15
   },
   {
-    "role": "text",
-    "text": "Used by",
-    "x": 41,
-    "y": 688,
-    "width": 47,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "Unassigned",
-    "x": 146,
-    "y": 688,
-    "width": 67,
-    "height": 15
-  },
-  {
     "role": "button",
-    "text": "Run SMART test",
+    "text": "Run SMART test on frigg nvme1n1",
     "x": 41,
-    "y": 718,
+    "y": 703,
     "width": 105,
     "height": 23
   },
   {
     "role": "button",
-    "text": "Identify",
+    "text": "Identify on frigg nvme1n1",
     "x": 154,
-    "y": 718,
+    "y": 703,
     "width": 58,
     "height": 23
   },
   {
     "role": "button",
-    "text": "Add to a pool",
+    "text": "Add frigg nvme1n1 to a pool",
     "x": 220,
-    "y": 718,
+    "y": 703,
     "width": 89,
     "height": 23
   },
   {
     "role": "button",
-    "text": "Format",
+    "text": "Edit disk frigg nvme1n1",
+    "x": 317,
+    "y": 703,
+    "width": 39,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Format frigg nvme1n1",
     "x": 41,
-    "y": 749,
+    "y": 734,
     "width": 56,
     "height": 23
   },
@@ -411,7 +475,7 @@
     "role": "heading",
     "text": "Format nvme1n1 on frigg",
     "x": 41,
-    "y": 99,
+    "y": 96,
     "width": 195,
     "height": 25
   },
@@ -419,7 +483,7 @@
     "role": "button",
     "text": "Close",
     "x": 331,
-    "y": 99,
+    "y": 97,
     "width": 19,
     "height": 24
   },
@@ -427,7 +491,7 @@
     "role": "text",
     "text": "destructive",
     "x": 50,
-    "y": 143,
+    "y": 140,
     "width": 62,
     "height": 13
   },
@@ -435,87 +499,119 @@
     "role": "text",
     "text": "Needs admin",
     "x": 128,
-    "y": 143,
+    "y": 140,
     "width": 70,
     "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Expires in 10 min",
+    "x": 206,
+    "y": 140,
+    "width": 90,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Erases frigg nvme1n1 (Samsung 990 PRO 2TB) and makes it directory storage scratch",
+    "x": 41,
+    "y": 171,
+    "width": 293,
+    "height": 33
   },
   {
     "role": "heading",
     "text": "Plan",
     "x": 41,
-    "y": 173,
+    "y": 219,
     "width": 309,
     "height": 18
   },
   {
     "role": "text",
-    "text": "erase",
+    "text": "remove",
     "x": 63,
-    "y": 215,
-    "width": 30,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "frigg/nvme1n1",
-    "x": 110,
-    "y": 214,
-    "width": 84,
-    "height": 15
-  },
-  {
-    "role": "text",
-    "text": "proxmox",
-    "x": 202,
-    "y": 215,
-    "width": 46,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Erase every partition and signature on nvme1n1 (Samsung 990 PRO 2TB, serial S7HENJ0W200417)",
-    "x": 54,
-    "y": 238,
-    "width": 270,
-    "height": 52
-  },
-  {
-    "role": "text",
-    "text": "Blank disk",
-    "x": 54,
-    "y": 297,
-    "width": 67,
-    "height": 13
-  },
-  {
-    "role": "text",
-    "text": "Erased",
-    "x": 148,
-    "y": 297,
+    "y": 261,
     "width": 40,
     "height": 13
   },
   {
     "role": "text",
+    "text": "frigg nvme1n1",
+    "x": 120,
+    "y": 260,
+    "width": 83,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "proxmox",
+    "x": 211,
+    "y": 261,
+    "width": 46,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "Erase every partition and signature on nvme1n1, serial S7HENJ0W200417",
+    "x": 54,
+    "y": 284,
+    "width": 273,
+    "height": 33
+  },
+  {
+    "role": "text",
+    "text": "Before",
+    "x": 54,
+    "y": 324,
+    "width": 38,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Blank disk",
+    "x": 99,
+    "y": 324,
+    "width": 58,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "After",
+    "x": 54,
+    "y": 343,
+    "width": 28,
+    "height": 15
+  },
+  {
+    "role": "text",
+    "text": "Erased",
+    "x": 99,
+    "y": 343,
+    "width": 39,
+    "height": 15
+  },
+  {
+    "role": "text",
     "text": "add",
     "x": 63,
-    "y": 343,
+    "y": 389,
     "width": 21,
     "height": 13
   },
   {
     "role": "text",
-    "text": "frigg/nvme1n1",
+    "text": "frigg nvme1n1",
     "x": 100,
-    "y": 342,
-    "width": 84,
+    "y": 388,
+    "width": 83,
     "height": 15
   },
   {
     "role": "text",
     "text": "proxmox",
     "x": 192,
-    "y": 343,
+    "y": 389,
     "width": 46,
     "height": 13
   },
@@ -523,47 +619,47 @@
     "role": "text",
     "text": "Write a GPT partition table with one partition",
     "x": 54,
-    "y": 366,
+    "y": 412,
     "width": 255,
     "height": 15
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "After",
     "x": 54,
-    "y": 388,
-    "width": 7,
-    "height": 13
+    "y": 434,
+    "width": 28,
+    "height": 15
   },
   {
     "role": "text",
     "text": "GPT · 1 partition",
-    "x": 87,
-    "y": 388,
-    "width": 114,
-    "height": 13
+    "x": 90,
+    "y": 434,
+    "width": 92,
+    "height": 15
   },
   {
     "role": "text",
     "text": "add",
     "x": 63,
-    "y": 435,
+    "y": 480,
     "width": 21,
     "height": 13
   },
   {
     "role": "text",
-    "text": "frigg/nvme1n1",
+    "text": "frigg nvme1n1",
     "x": 100,
-    "y": 434,
-    "width": 84,
+    "y": 480,
+    "width": 83,
     "height": 15
   },
   {
     "role": "text",
     "text": "proxmox",
     "x": 192,
-    "y": 435,
+    "y": 480,
     "width": 46,
     "height": 13
   },
@@ -571,31 +667,31 @@
     "role": "text",
     "text": "Create an ext4 filesystem labelled scratch",
     "x": 54,
-    "y": 457,
+    "y": 503,
     "width": 240,
     "height": 15
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "After",
     "x": 54,
-    "y": 480,
-    "width": 7,
-    "height": 13
+    "y": 526,
+    "width": 28,
+    "height": 15
   },
   {
     "role": "text",
     "text": "ext4 scratch",
-    "x": 87,
-    "y": 480,
-    "width": 81,
-    "height": 13
+    "x": 90,
+    "y": 526,
+    "width": 71,
+    "height": 15
   },
   {
     "role": "text",
     "text": "add",
     "x": 63,
-    "y": 526,
+    "y": 572,
     "width": 21,
     "height": 13
   },
@@ -603,7 +699,7 @@
     "role": "text",
     "text": "frigg",
     "x": 100,
-    "y": 525,
+    "y": 571,
     "width": 29,
     "height": 15
   },
@@ -611,7 +707,7 @@
     "role": "text",
     "text": "proxmox",
     "x": 137,
-    "y": 526,
+    "y": 572,
     "width": 46,
     "height": 13
   },
@@ -619,39 +715,39 @@
     "role": "text",
     "text": "Add Proxmox directory storage scratch at /mnt/pve/scratch",
     "x": 54,
-    "y": 549,
+    "y": 595,
     "width": 238,
     "height": 33
   },
   {
     "role": "text",
-    "text": "—",
+    "text": "After",
     "x": 54,
-    "y": 589,
-    "width": 7,
-    "height": 13
+    "y": 635,
+    "width": 28,
+    "height": 15
   },
   {
     "role": "text",
     "text": "storage scratch",
-    "x": 87,
-    "y": 589,
-    "width": 101,
-    "height": 13
+    "x": 90,
+    "y": 635,
+    "width": 90,
+    "height": 15
   },
   {
     "role": "text",
-    "text": "Permanent: the erased data is gone for good.",
+    "text": "Permanent: the erased data cannot be recovered.",
     "x": 41,
-    "y": 629,
-    "width": 259,
+    "y": 675,
+    "width": 284,
     "height": 15
   },
   {
     "role": "textbox",
-    "text": "Type frigg/nvme1n1 to confirm",
+    "text": "Type the device path to confirm: /dev/disk/by-id/nvme-Samsung_990_PRO_2TB_S7HENJ0W200417",
     "x": 41,
-    "y": 680,
+    "y": 746,
     "width": 309,
     "height": 33
   },
@@ -659,7 +755,7 @@
     "role": "button",
     "text": "Cancel",
     "x": 204,
-    "y": 725,
+    "y": 791,
     "width": 65,
     "height": 33
   },
@@ -667,7 +763,7 @@
     "role": "button",
     "text": "Confirm",
     "x": 278,
-    "y": 725,
+    "y": 791,
     "width": 72,
     "height": 33
   }

@@ -33,7 +33,7 @@ Exit criteria:
 1. MVP is complete.
 2. Every post-mvp screen (admin depth, high-risk approvals, fleet-wide and diagnostic tools) is built and journey-captured on every platform, with the content compare passing.
 
-Captured: 0/24 Web, 0/24 iOS, 0/24 Android, 0/24 macOS.
+Captured: 9/24 Web, 0/24 iOS, 0/24 Android, 0/24 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -42,19 +42,19 @@ Captured: 0/24 Web, 0/24 iOS, 0/24 Android, 0/24 macOS.
 | [Manage UPS power](stories/fleet/manage-ups-power.md) | Fleet UPS state, where each UPS is monitored from, and shutdown thresholds. | proposed | pending | pending | pending | pending |
 | [Roll out an update](stories/fleet/roll-out-an-update.md) | Fleet-wide bulk update; single-system update is in MVP. | decided | pending | pending | pending | pending |
 | [See the topology](stories/fleet/see-topology.md) | Down-propagation insight beyond the MVP health tree. | decided | pending | pending | pending | pending |
-| [Edit DNS](stories/network/edit-dns.md) | DNS editor and resolution checker from peacock #81. | proposed | built | pending | pending | pending |
-| [Manage the router](stories/network/manage-router.md) | Provider-agnostic router screen from peacock #81. | proposed | built | pending | pending | pending |
-| [Migrate a network provider](stories/network/migrate-provider.md) | Provider migration from peacock #81 and orca #1578. | proposed | built | pending | pending | pending |
-| [See interfaces](stories/network/see-interfaces.md) | Host interfaces from peacock #81. | proposed | built | pending | pending | pending |
-| [See and change routes](stories/network/see-routes.md) | Route-centric network area from peacock #81 and orca #1578. | proposed | built | pending | pending | pending |
+| [Edit DNS](stories/network/edit-dns.md) | DNS editor and resolution checker from peacock #81. | proposed | captured | pending | pending | pending |
+| [Manage the router](stories/network/manage-router.md) | Provider-agnostic router screen from peacock #81. | proposed | captured | pending | pending | pending |
+| [Migrate a network provider](stories/network/migrate-provider.md) | Provider migration from peacock #81 and orca #1578. | proposed | captured | pending | pending | pending |
+| [See interfaces](stories/network/see-interfaces.md) | Host interfaces from peacock #81. | proposed | captured | pending | pending | pending |
+| [See and change routes](stories/network/see-routes.md) | Route-centric network area from peacock #81 and orca #1578. | proposed | captured | pending | pending | pending |
 | [Approve a plan](stories/notifications/approve-a-plan.md) | Super-admin consent for high-risk actions; MVP actions are the safe ones. | decided | pending | pending | pending | pending |
 | [Install a plugin](stories/plugins/install-a-plugin.md) | Installing a plugin with a working check; see-plugins covers the installed list. | proposed | pending | pending | pending | pending |
-| [Manage disks](stories/storage/manage-disks.md) | Disk inventory and guarded actions from peacock #80. | proposed | built | pending | pending | pending |
-| [Manage mounts](stories/storage/manage-mounts.md) | Mounts with ranked sources and contexts from peacock #79. | proposed | built | pending | pending | pending |
-| [Replicate shares](stories/storage/replicate-shares.md) | Replication between storage servers from peacock #80. | proposed | built | pending | pending | pending |
-| [See storage](stories/storage/see-storage.md) | Storage overview from peacock #80, the entry to disks, mounts and replication. | proposed | built | pending | pending | pending |
+| [Manage a service](stories/services/manage-a-service.md) | The service as the unit that composes every seam, from the user's audiobookshelf brief. | proposed | built | pending | pending | pending |
+| [Manage disks](stories/storage/manage-disks.md) | Disk inventory and guarded actions from peacock #80. | proposed | captured | pending | pending | pending |
+| [Manage mounts](stories/storage/manage-mounts.md) | Mounts with ranked sources and contexts from peacock #79. | proposed | captured | pending | pending | pending |
+| [Replicate shares](stories/storage/replicate-shares.md) | Replication between storage servers from peacock #80. | proposed | captured | pending | pending | pending |
+| [See storage](stories/storage/see-storage.md) | Storage overview from peacock #80, the entry to disks, mounts and replication. | proposed | captured | pending | pending | pending |
 | [Back up and restore a system](stories/systems/back-up-and-restore.md) | Admin depth: restore is destructive and needs its own review. | decided | pending | pending | pending | pending |
-| [Check mount health](stories/systems/check-mount-health.md) | Storage diagnostics for power users. | decided | pending | pending | pending | pending |
 | [Check sleep and resume](stories/systems/check-sleep-and-resume.md) | Resume outcome and display restore; extends watch-a-workstation. | proposed | pending | pending | pending | pending |
 | [Reboot to apply updates](stories/systems/reboot-to-apply.md) | Pending-reboot signal and verified reboot; extends change-system-state. | proposed | pending | pending | pending | pending |
 | [Restart the orca daemon](stories/systems/restart-the-orca-daemon.md) | Daemon restart and daemon-down recovery; extends change-system-state. | proposed | pending | pending | pending | pending |

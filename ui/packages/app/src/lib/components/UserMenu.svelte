@@ -2,10 +2,12 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import type { MeOk } from '$lib/client/types.gen';
-  import { privacyOn, setPrivacy } from '$lib/stores/privacy.svelte';
+  import { nameOf, privacyOn, setPrivacy } from '$lib/stores/privacy.svelte';
   import { signOut } from '$lib/stores/session.svelte';
 
   let { user }: { user: MeOk } = $props();
+
+  const shown = $derived(nameOf({ id: user.user_id, kind: 'person', name: user.username }));
 
   let open = $state(false);
   let root: HTMLDivElement | undefined = $state();
@@ -41,7 +43,7 @@
     aria-expanded={open}
     title="Account"
   >
-    {user.username}
+    {shown}
     <span class="role" aria-hidden="true">{user.role}</span>
     <span class="caret" aria-hidden="true">▾</span>
   </button>
@@ -49,7 +51,7 @@
   {#if open}
     <div class="dropdown" role="menu">
       <div class="meta">
-        <div class="username">{user.username}</div>
+        <div class="username">{shown}</div>
         <div class="role-line">{user.role}</div>
       </div>
       <button

@@ -1,89 +1,57 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { call, messageOf } from '$lib/proposed/client';
-  import type { ReplicationDetail, ReplicationList } from '$lib/proposed/storage';
-  import { scopedHref } from '$lib/proposed/targets';
-  import LoadState from '$lib/screens/shared/LoadState.svelte';
-  import PlanView from '$lib/screens/shared/PlanView.svelte';
-  import ReplicationScreen from '$lib/screens/storage/ReplicationScreen.svelte';
-  import { planFlow } from '$lib/stores/planFlow.svelte';
+  import type { ReplicationEditor as Editor, ReplicationSpec } from '$lib/proposed/storage';
+  import PageError from '$lib/screens/shared/PageError.svelte';
+  import ScreenFrame from '$lib/screens/shared/ScreenFrame.svelte';
+  import ReplicateSharesScreen from '$lib/screens/storage/ReplicateSharesScreen.svelte';
+  import ReplicationEditor from '$lib/screens/storage/ReplicationEditor.svelte';
+  import { actionFlow, provideActionFlow } from '$lib/stores/actionFlow.svelte';
+  import { useView } from '$lib/stores/view.svelte';
 
-  let view = $state<ReplicationList | null>(null);
-  let error = $state<string | null>(null);
-  let working = $state(false);
+  const view = useView('storage.replication.summary', () => ({
+    systemId: page.url.searchParams.get('system'),
+  }));
+  const flow = provideActionFlow(actionFlow(view.reload));
 
-  const system = $derived(page.url.searchParams.get('system'));
-
-  async function load(scope: string | null) {
-    try {
-      view = await call('storage.replication.summary', { system: scope });
-      error = null;
-    } catch (e) {
-      error = messageOf(e);
-    }
-  }
-
-  async function act(request: () => Promise<unknown>) {
-    working = true;
-    try {
-      await request();
-      await load(system);
-    } catch (e) {
-      error = messageOf(e);
-    } finally {
-      working = false;
-    }
-  }
-
-  const flow = planFlow(() => load(system));
-
-  function retry() {
-    void load(system);
-  }
-
-  function scopeHref(id: string | null): string {
-    return scopedHref('/storage/replication', id);
-  }
-
-  function onVerify(pair: ReplicationDetail) {
-    void act(() => call('storage.replication.verify', { id: pair.id }));
-  }
-
-  function onPromote(pair: ReplicationDetail) {
-    void flow.preview(() => call('storage.replication.promote', { id: pair.id }));
-  }
-
-  function onResolve(pair: ReplicationDetail, conflictId: string, keep: 'a' | 'b' | 'both') {
-    void act(() => call('storage.replication.conflict.resolve', { id: pair.id, conflictId, keep }));
-  }
-
-  function onConfirm(confirmation: string | null) {
-    void flow.confirm(confirmation);
-  }
+  let editor = $state<Editor | null>(null);
+  let editorError = $state<string | null>(null);
+  let opened: object | null = null;
 
   $effect(() => {
-    void load(system);
+    const open = flow.editor;
+    if (open === opened) return;
+    opened = open;
+    editor = null;
+    editorError = null;
+    if (open?.editor !== 'replication') return;
+    call('storage.replication.editor', { pairId: open.subject }).then(
+      out => {
+        if (flow.editor === open) editor = out;
+      },
+      (e: unknown) => {
+        editorError = messageOf(e);
+      },
+    );
   });
+
+  function onPreview(spec: ReplicationSpec) {
+    void flow.preview(() => call('storage.replication.plan', { spec }));
+  }
 </script>
 
-{#if view}
-  <ReplicationScreen
-    {view}
-    busy={working || flow.busy}
-    {scopeHref}
-    {onVerify}
-    {onPromote}
-    {onResolve}
-  />
-{:else}
-  <LoadState {error} onRetry={retry} />
-{/if}
-
-<PlanView
-  plan={flow.plan}
-  busy={flow.busy}
-  error={flow.error}
-  result={flow.result}
-  {onConfirm}
-  onClose={flow.close}
-/>
+<PageError message={editorError} />
+<ScreenFrame data={view.data} error={view.error} {flow} reload={() => void view.reload()}>
+  {#snippet children(data)}
+    {#if editor}
+      <ReplicationEditor
+        {editor}
+        problem={flow.previewError}
+        busy={flow.busy}
+        {onPreview}
+        onCancel={flow.closeEditor}
+      />
+    {/if}
+    <ReplicateSharesScreen view={data} />
+  {/snippet}
+</ScreenFrame>

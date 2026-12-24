@@ -1,33 +1,13 @@
 <script lang="ts">
-  import { call, messageOf } from '$lib/proposed/client';
-  import type { RouteIndex } from '$lib/proposed/network';
-  import { entityHref, hrefOf } from '$lib/proposed/targets';
-  import RoutesScreen from '$lib/screens/network/RoutesScreen.svelte';
-  import LoadState from '$lib/screens/shared/LoadState.svelte';
+  import SeeRoutesScreen from '$lib/screens/network/SeeRoutesScreen.svelte';
+  import ScreenFrame from '$lib/screens/shared/ScreenFrame.svelte';
+  import { actionFlow, provideActionFlow } from '$lib/stores/actionFlow.svelte';
+  import { useView } from '$lib/stores/view.svelte';
 
-  let view = $state<RouteIndex | null>(null);
-  let error = $state<string | null>(null);
-
-  async function load() {
-    try {
-      view = await call('route.index', {});
-      error = null;
-    } catch (e) {
-      error = messageOf(e);
-    }
-  }
-
-  function retry() {
-    void load();
-  }
-
-  $effect(() => {
-    void load();
-  });
+  const view = useView('route.index', () => ({}));
+  const flow = provideActionFlow(actionFlow(view.reload));
 </script>
 
-{#if view}
-  <RoutesScreen {view} {hrefOf} {entityHref} />
-{:else}
-  <LoadState {error} onRetry={retry} />
-{/if}
+<ScreenFrame data={view.data} error={view.error} {flow} reload={() => void view.reload()}>
+  {#snippet children(data)}<SeeRoutesScreen view={data} />{/snippet}
+</ScreenFrame>

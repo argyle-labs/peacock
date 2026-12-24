@@ -1,14 +1,10 @@
 <script lang="ts">
-  import { masked, privacyOn } from '$lib/stores/privacy.svelte';
+  import { addrOf, privacyOn } from '$lib/stores/privacy.svelte';
 
   let { value }: { value: string } = $props();
-
-  const hidden = $derived(privacyOn());
 </script>
 
-<span class="addr" title={hidden ? 'Masked in privacy mode' : value}
-  >{hidden ? masked(value) : value}</span
->
+<span class="addr" title={privacyOn() ? 'Masked in privacy mode' : value}>{addrOf(value)}</span>
 
 <style>
   .addr {

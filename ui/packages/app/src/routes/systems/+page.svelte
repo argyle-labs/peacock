@@ -1,14 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import {
-    SectionHead,
-    DataTable,
-    Badge,
-    Button,
-    Drawer,
-    Popover,
-    StatusDot,
-  } from '@peacock/ui-kit';
+  import { SectionHead, DataTable, Badge, Button, Drawer, StatusDot } from '@peacock/ui-kit';
   import { systemList, systemHealth, systemInfoDetail } from '$lib/client/sdk.gen';
   import { unwrap, peerHeader } from '$lib/stores/runTool';
   import { toast } from '$lib/stores/notifications';
@@ -37,7 +29,6 @@
   let loading = $state(true);
   let error = $state<string | null>(null);
   let drawerOpen = $state(false);
-  let openRoutePopover = $state<Record<string, boolean>>({});
 
   // Fetched on open only: a full `system.info.detail` probe per row on every
   // poll would fan out requests for data an operator rarely opens.
@@ -154,16 +145,6 @@
     return parts.length === 2 ? (parts[0] ?? addr) : addr;
   }
 
-  const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])(:\d+)?$/;
-
-  // The local row's `origin` is "" (the daemon can't see how the browser
-  // reached it), so the browser's own host stands in.
-  function currentRoute(m: MeshInstance): string {
-    if (m.origin) return normalizeRoute(m.origin);
-    if (m.role === 'local' && typeof window !== 'undefined') return window.location.host;
-    return '';
-  }
-
   function reachableRouteList(m: MeshInstance): { label: string; value: string }[] {
     return m.reachable_addrs
       .map(normalizeRoute)
@@ -173,14 +154,6 @@
         const match = m.addresses.find(a => hostOf(a.value.toLowerCase()) === host);
         return { label: match?.kind_label ?? 'address', value: addr };
       });
-  }
-
-  // A loopback route to the local row is the browser sitting on that machine,
-  // which `reachable_addrs` (LAN only) never lists.
-  function routeConfirmed(m: MeshInstance, current: string, routes: { value: string }[]): boolean {
-    if (!current) return true;
-    if (m.role === 'local' && LOOPBACK.test(current)) return true;
-    return routes.some(x => x.value === current);
   }
 
   function hostnameOf(r: UnifiedRow): string {
@@ -202,7 +175,7 @@
       const out = await unwrap(
         systemInfoDetail({
           body: {},
-          headers: peerHeader(r.m.role === 'local' ? 'local' : memberId(r.m)),
+          headers: peerHeader(memberId(r.m)),
           signal: ctrl.signal,
         }),
       );
@@ -270,8 +243,7 @@
   }
 
   // Stale rows that duplicate a member or each other are dropped (the most
-  // recently seen copy wins). Local system first, otherwise API order, so rows
-  // never jump between polls.
+  // recently seen copy wins). Rows keep API order so they never jump between polls.
   const unifiedRows = $derived.by((): UnifiedRow[] => {
     const memberIds = new Set(members.map(memberId));
     const unmatchedStale = newestPerId(stale.filter(s => !memberIds.has(s.id)));
@@ -286,11 +258,7 @@
       s,
       selfIdentity: s.reason === 'stale self identity',
     }));
-    return [...memberRows, ...staleRows].sort((a, b) => {
-      const aLocal = a.kind === 'member' && a.m.role === 'local';
-      const bLocal = b.kind === 'member' && b.m.role === 'local';
-      return aLocal === bLocal ? 0 : aLocal ? -1 : 1;
-    });
+    return [...memberRows, ...staleRows];
   });
 
   const drawerCount = $derived(candidates.length + inboundOffers.length);
@@ -316,9 +284,6 @@
     >
       {hostnameOf(r)}
     </button>
-    {#if r.m.role === 'local'}
-      <span class="this-system">(this system)</span>
-    {/if}
     {#if r.m.error}
       <br /><span class="dim-error" title={r.m.error}
         ><span aria-hidden="true">⚠</span> {r.m.error}</span
@@ -326,9 +291,6 @@
     {/if}
   {:else}
     <span title="Hardware detail is only available for active members">{hostnameOf(r)}</span>
-    {#if r.selfIdentity}
-      <span class="this-system">(former identity of this system)</span>
-    {/if}
   {/if}
 {/snippet}
 
@@ -336,48 +298,19 @@
   {#if r.kind === 'stale'}
     <span class="mono">{r.s.addr}:{r.s.port}</span>
   {:else}
-    {@const m = r.m}
-    {@const current = currentRoute(m)}
-    {@const routes = reachableRouteList(m)}
-    {@const confirmed = routeConfirmed(m, current, routes)}
-    <Popover
-      align="start"
-      width={260}
-      ariaLabel={`Routes for ${hostnameOf(r)}`}
-      bind:open={() => openRoutePopover[r.key] ?? false, v => (openRoutePopover[r.key] = v)}
-    >
-      {#snippet trigger()}
-        <button
-          type="button"
-          class="route-trigger"
-          aria-haspopup="dialog"
-          aria-expanded={openRoutePopover[r.key] ?? false}
-          onclick={() => (openRoutePopover[r.key] = !openRoutePopover[r.key])}
-        >
-          <span class="mono">{current || '—'}</span>
-          {#if !confirmed}
-            <span
-              class="route-warn"
-              role="img"
-              aria-label="current route not in the reachable set"
-              title="current route not in the reachable set">⚠</span
-            >
-          {/if}
-        </button>
-      {/snippet}
-      <div class="route-list">
-        {#if routes.length === 0}
-          <p class="dim route-note">No LAN addresses reported</p>
-        {:else}
-          {#each routes as route (route.value)}
-            <div class="route-row">
-              <span class="dim">{route.label}</span>
-              <span class="mono">{route.value}</span>
-            </div>
-          {/each}
-        {/if}
-      </div>
-    </Popover>
+    {@const routes = reachableRouteList(r.m)}
+    {#if routes.length === 0}
+      <span class="dim">No routes reported</span>
+    {:else}
+      <ul class="route-list" aria-label={`Routes of ${hostnameOf(r)}`}>
+        {#each routes as route (route.value)}
+          <li class="route-row">
+            <span class="dim">{route.label}</span>
+            <span class="mono">{route.value}</span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
   {/if}
 {/snippet}
 
@@ -402,20 +335,6 @@
       </Badge>
     {:else}
       <Badge tone="neutral">unknown</Badge>
-    {/if}
-  {/if}
-{/snippet}
-
-{#snippet uptimeCell(r: UnifiedRow)}
-  {#if r.kind === 'stale'}
-    <span class="dim">—</span>
-  {:else}
-    {@const hr = healthRowFor(r.m)}
-    <!-- eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- health arrives over the wire unvalidated, so daemon may be absent -->
-    {#if hr?.health?.daemon?.uptime_seconds != null}
-      {fmtUptime(hr.health.daemon.uptime_seconds)}
-    {:else}
-      <span class="dim">—</span>
     {/if}
   {/if}
 {/snippet}
@@ -453,11 +372,10 @@
   <section>
     <DataTable
       columns={tableColumns([
-        { key: 'hostname', label: 'Hostname', cell: hostnameCell },
-        { key: 'route', label: 'Route', cell: routeCell },
+        { key: 'hostname', label: 'Name', cell: hostnameCell },
+        { key: 'route', label: 'Routes', cell: routeCell },
         { key: 'version', label: 'Version', width: '90px', cell: versionCell },
         { key: 'daemon', label: 'Daemon', width: '110px', cell: daemonCell },
-        { key: 'uptime', label: 'Daemon uptime', width: '120px', cell: uptimeCell },
         { key: 'health', label: 'Health', width: '110px', cell: healthCell },
       ] satisfies Column<UnifiedRow>[])}
       rows={unifiedRows}
@@ -683,38 +601,18 @@
     color: var(--color-error);
     font-size: var(--text-xs);
   }
-  .this-system {
-    color: var(--color-text-dim);
-    font-size: var(--text-xs);
-  }
-  .route-trigger {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    color: var(--color-text);
-  }
-  .route-warn {
-    color: var(--color-warning);
-    font-size: var(--text-xs);
-  }
   .route-list {
-    padding: var(--space-2) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
   }
   .route-row {
     display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--space-2);
     font-size: var(--text-xs);
-  }
-  .route-note {
-    margin: 0;
   }
   .health {
     display: inline-flex;

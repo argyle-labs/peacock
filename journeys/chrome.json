@@ -27,6 +27,7 @@
     { "role": "button", "text": "Search ⌘K" },
     { "role": "text", "text": "Fleet" },
     { "role": "link", "text": "🖧 Systems" },
+    { "role": "link", "text": "🧩 Services" },
     { "role": "link", "text": "🗄 Storage" },
     { "role": "link", "text": "🌐 Network" },
     { "role": "text", "text": "Delivery" },

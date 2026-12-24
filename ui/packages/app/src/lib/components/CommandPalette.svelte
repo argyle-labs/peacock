@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import type { RouteId } from '$app/types';
+  import type { StaticRoute } from '$lib/nav';
   import { tick } from 'svelte';
   import { pushOverlay } from '@peacock/ui-kit';
   import { NAV_SECTIONS } from '$lib/nav';
@@ -9,7 +9,7 @@
 
   interface Entry {
     label: string;
-    href: RouteId;
+    href: StaticRoute;
     section: string;
     enabled: boolean;
   }

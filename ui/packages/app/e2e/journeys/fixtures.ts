@@ -28,6 +28,8 @@ export interface Session {
 export const operator: MeOk = { role: 'admin', user_id: 'user-1', username: 'operator' };
 export const operatorPassword = 'correct horse battery staple';
 
+export const viewer: MeOk = { role: 'viewer', user_id: 'user-2', username: 'viewer' };
+
 const signupStatus: SignupStatus = { allowed: false, reason: 'closed' };
 
 const FRIGG_ID = '0193a6f0-0000-7000-8000-000000000001';

@@ -84,7 +84,7 @@
     "text": "Interfaces on frigg",
     "x": 12,
     "y": 147,
-    "width": 195,
+    "width": 249,
     "height": 31
   },
   {
@@ -97,19 +97,27 @@
   },
   {
     "role": "text",
-    "text": "healthy",
+    "text": "needs attention",
     "x": 21,
     "y": 212,
-    "width": 40,
+    "width": 86,
     "height": 13
   },
   {
-    "role": "text",
-    "text": "4 up · 1 without carrier",
-    "x": 78,
-    "y": 211,
-    "width": 129,
-    "height": 15
+    "role": "link",
+    "text": "4 up · 1 needs attention",
+    "x": 124,
+    "y": 210,
+    "width": 137,
+    "height": 18
+  },
+  {
+    "role": "button",
+    "text": "Add a VLAN",
+    "x": 296,
+    "y": 206,
+    "width": 82,
+    "height": 23
   },
   {
     "role": "link",
@@ -136,50 +144,130 @@
     "height": 27
   },
   {
+    "role": "heading",
+    "text": "Needs attention",
+    "x": 29,
+    "y": 305,
+    "width": 108,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "needs attention",
+    "x": 38,
+    "y": 349,
+    "width": 86,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "enp2s0 on frigg has no carrier",
+    "x": 141,
+    "y": 348,
+    "width": 204,
+    "height": 17
+  },
+  {
+    "role": "text",
+    "text": "No link for 2 days and nothing is configured on it",
+    "x": 29,
+    "y": 376,
+    "width": 278,
+    "height": 15
+  },
+  {
+    "role": "button",
+    "text": "Disable enp2s0 on frigg",
+    "x": 29,
+    "y": 402,
+    "width": 58,
+    "height": 23
+  },
+  {
     "role": "text",
     "text": "enp1s0",
     "x": 29,
-    "y": 315,
-    "width": 51,
-    "height": 16
+    "y": 494,
+    "width": 47,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Ethernet",
-    "x": 101,
-    "y": 316,
+    "x": 97,
+    "y": 494,
     "width": 47,
     "height": 13
   },
   {
     "role": "text",
     "text": "up",
-    "x": 178,
-    "y": 316,
+    "x": 173,
+    "y": 494,
     "width": 14,
     "height": 13
   },
   {
     "role": "text",
     "text": "2.5 Gb/s · MTU 1500",
-    "x": 212,
-    "y": 316,
+    "x": 208,
+    "y": 494,
     "width": 110,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on enp1s0",
-    "x": 275,
-    "y": 342,
-    "width": 86,
+    "text": "Edit enp1s0 on frigg",
+    "x": 29,
+    "y": 528,
+    "width": 38,
     "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable enp1s0 on frigg",
+    "x": 75,
+    "y": 528,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface enp1s0",
+    "x": 140,
+    "y": 528,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 204,
+    "y": 530,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 239,
+    "y": 530,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It is a physical port",
+    "x": 245,
+    "y": 530,
+    "width": 101,
+    "height": 13
   },
   {
     "role": "text",
     "text": "MAC",
     "x": 29,
-    "y": 370,
+    "y": 556,
     "width": 28,
     "height": 13
   },
@@ -187,7 +275,7 @@
     "role": "text",
     "text": "bc:24:11:00:01:10",
     "x": 57,
-    "y": 371,
+    "y": 557,
     "width": 106,
     "height": 13
   },
@@ -195,47 +283,63 @@
     "role": "text",
     "text": "vmbr0",
     "x": 29,
-    "y": 417,
-    "width": 42,
-    "height": 16
+    "y": 604,
+    "width": 39,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Bridge",
-    "x": 92,
-    "y": 418,
+    "x": 89,
+    "y": 604,
     "width": 36,
     "height": 13
   },
   {
     "role": "text",
     "text": "up",
-    "x": 158,
-    "y": 418,
+    "x": 155,
+    "y": 604,
     "width": 14,
     "height": 13
   },
   {
     "role": "text",
     "text": "MTU 1500",
-    "x": 193,
-    "y": 418,
+    "x": 189,
+    "y": 604,
     "width": 55,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on vmbr0",
-    "x": 275,
-    "y": 444,
-    "width": 86,
+    "text": "Edit vmbr0 on frigg",
+    "x": 29,
+    "y": 638,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable vmbr0 on frigg",
+    "x": 75,
+    "y": 638,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface vmbr0",
+    "x": 140,
+    "y": 638,
+    "width": 52,
     "height": 19
   },
   {
     "role": "text",
     "text": "192.0.2.10/24",
     "x": 29,
-    "y": 472,
+    "y": 666,
     "width": 87,
     "height": 13
   },
@@ -243,7 +347,7 @@
     "role": "text",
     "text": "2001:db8:10::10/64",
     "x": 128,
-    "y": 472,
+    "y": 666,
     "width": 121,
     "height": 13
   },
@@ -251,7 +355,7 @@
     "role": "text",
     "text": "MAC",
     "x": 29,
-    "y": 493,
+    "y": 687,
     "width": 28,
     "height": 13
   },
@@ -259,23 +363,31 @@
     "role": "text",
     "text": "bc:24:11:00:01:10",
     "x": 57,
-    "y": 494,
+    "y": 688,
     "width": 106,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Members enp1s0",
+    "text": "Members",
     "x": 175,
-    "y": 493,
-    "width": 91,
+    "y": 687,
+    "width": 53,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "enp1s0",
+    "x": 228,
+    "y": 688,
+    "width": 37,
     "height": 13
   },
   {
     "role": "text",
     "text": "Carries LAN IPv4, LAN IPv6",
     "x": 29,
-    "y": 514,
+    "y": 707,
     "width": 147,
     "height": 13
   },
@@ -283,103 +395,167 @@
     "role": "text",
     "text": "vmbr0.20",
     "x": 29,
-    "y": 561,
-    "width": 68,
-    "height": 16
+    "y": 755,
+    "width": 62,
+    "height": 15
   },
   {
     "role": "text",
     "text": "VLAN 20",
-    "x": 118,
-    "y": 562,
+    "x": 112,
+    "y": 755,
     "width": 48,
     "height": 13
   },
   {
     "role": "text",
     "text": "up",
-    "x": 196,
-    "y": 562,
+    "x": 190,
+    "y": 755,
     "width": 14,
     "height": 13
   },
   {
     "role": "text",
     "text": "MTU 1500",
-    "x": 231,
-    "y": 562,
+    "x": 225,
+    "y": 755,
     "width": 55,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on vmbr0.20",
-    "x": 275,
-    "y": 588,
-    "width": 86,
+    "text": "Edit vmbr0.20 on frigg",
+    "x": 29,
+    "y": 789,
+    "width": 38,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable vmbr0.20 on frigg",
+    "x": 75,
+    "y": 789,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface vmbr0.20",
+    "x": 140,
+    "y": 789,
+    "width": 52,
     "height": 19
   },
   {
     "role": "text",
     "text": "198.51.100.10/24",
     "x": 29,
-    "y": 616,
+    "y": 817,
     "width": 108,
     "height": 13
   },
   {
     "role": "text",
-    "text": "Members vmbr0",
+    "text": "Members",
     "x": 149,
-    "y": 616,
-    "width": 87,
+    "y": 817,
+    "width": 53,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "vmbr0",
+    "x": 202,
+    "y": 818,
+    "width": 31,
     "height": 13
   },
   {
     "role": "text",
     "text": "tailscale0",
     "x": 29,
-    "y": 663,
-    "width": 84,
-    "height": 16
+    "y": 865,
+    "width": 78,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Tailscale",
-    "x": 134,
-    "y": 664,
+    "x": 128,
+    "y": 865,
     "width": 47,
     "height": 13
   },
   {
     "role": "text",
     "text": "up",
-    "x": 212,
-    "y": 664,
+    "x": 205,
+    "y": 865,
     "width": 14,
     "height": 13
   },
   {
     "role": "text",
     "text": "MTU 1280",
-    "x": 246,
-    "y": 664,
+    "x": 240,
+    "y": 865,
     "width": 55,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on tailscale0",
-    "x": 275,
-    "y": 690,
-    "width": 86,
+    "text": "Edit tailscale0 on frigg",
+    "x": 29,
+    "y": 899,
+    "width": 38,
     "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable tailscale0 on frigg",
+    "x": 75,
+    "y": 899,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface tailscale0",
+    "x": 140,
+    "y": 899,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 204,
+    "y": 901,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 239,
+    "y": 901,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It is a physical port",
+    "x": 245,
+    "y": 901,
+    "width": 101,
+    "height": 13
   },
   {
     "role": "text",
     "text": "100.64.0.10/32",
     "x": 29,
-    "y": 718,
+    "y": 927,
     "width": 94,
     "height": 13
   },
@@ -387,7 +563,7 @@
     "role": "text",
     "text": "fd7a:115c:a1e0::10/128",
     "x": 135,
-    "y": 718,
+    "y": 927,
     "width": 148,
     "height": 13
   },
@@ -395,7 +571,7 @@
     "role": "text",
     "text": "Carries Tailscale IPv4, Tailscale IPv6, Tailscale FQDN",
     "x": 29,
-    "y": 739,
+    "y": 948,
     "width": 281,
     "height": 13
   },
@@ -403,47 +579,87 @@
     "role": "text",
     "text": "enp2s0",
     "x": 29,
-    "y": 786,
-    "width": 51,
-    "height": 16
+    "y": 996,
+    "width": 47,
+    "height": 15
   },
   {
     "role": "text",
     "text": "Ethernet",
-    "x": 101,
-    "y": 787,
+    "x": 97,
+    "y": 996,
     "width": 47,
     "height": 13
   },
   {
     "role": "text",
     "text": "no carrier",
-    "x": 178,
-    "y": 787,
+    "x": 173,
+    "y": 996,
     "width": 53,
     "height": 13
   },
   {
     "role": "text",
     "text": "MTU 1500",
-    "x": 251,
-    "y": 787,
+    "x": 247,
+    "y": 996,
     "width": 55,
     "height": 13
   },
   {
     "role": "button",
-    "text": "Change MTU on enp2s0",
-    "x": 275,
-    "y": 813,
-    "width": 86,
+    "text": "Edit enp2s0 on frigg",
+    "x": 29,
+    "y": 1030,
+    "width": 38,
     "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Disable enp2s0 on frigg",
+    "x": 75,
+    "y": 1030,
+    "width": 57,
+    "height": 19
+  },
+  {
+    "role": "button",
+    "text": "Delete interface enp2s0",
+    "x": 140,
+    "y": 1030,
+    "width": 52,
+    "height": 19
+  },
+  {
+    "role": "text",
+    "text": "Delete",
+    "x": 204,
+    "y": 1032,
+    "width": 35,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": ":",
+    "x": 239,
+    "y": 1032,
+    "width": 7,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "It is a physical port",
+    "x": 245,
+    "y": 1032,
+    "width": 101,
+    "height": 13
   },
   {
     "role": "text",
     "text": "MAC",
     "x": 29,
-    "y": 841,
+    "y": 1058,
     "width": 28,
     "height": 13
   },
@@ -451,7 +667,7 @@
     "role": "text",
     "text": "bc:24:11:00:02:10",
     "x": 57,
-    "y": 842,
+    "y": 1059,
     "width": 106,
     "height": 13
   }

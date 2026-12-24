@@ -14,7 +14,7 @@ export default defineConfig(
     ],
   }),
   {
-    files: ['**/src/lib/screens/**/*.svelte'],
+    files: ['**/src/lib/screens/**/*.svelte', 'packages/ui-kit/src/primitives/**/*.svelte'],
     rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] },
   },
   storybook.configs['flat/recommended'],

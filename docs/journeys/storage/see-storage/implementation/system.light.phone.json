@@ -76,24 +76,24 @@
     "text": "Storage on willow",
     "x": 12,
     "y": 147,
-    "width": 169,
+    "width": 167,
     "height": 31
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "failing",
     "x": 21,
     "y": 189,
-    "width": 49,
+    "width": 33,
     "height": 13
   },
   {
-    "role": "text",
-    "text": "2 need attention",
-    "x": 87,
-    "y": 189,
-    "width": 94,
-    "height": 15
+    "role": "link",
+    "text": "3 need attention",
+    "x": 71,
+    "y": 188,
+    "width": 96,
+    "height": 18
   },
   {
     "role": "link",
@@ -177,10 +177,10 @@
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "needs attention",
     "x": 221,
     "y": 328,
-    "width": 49,
+    "width": 86,
     "height": 13
   },
   {
@@ -209,97 +209,169 @@
   },
   {
     "role": "link",
-    "text": "3 pairs · 3 conflicts",
+    "text": "3 pairs · 2 need attention",
     "x": 212,
     "y": 401,
-    "width": 129,
-    "height": 21
+    "width": 153,
+    "height": 42
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "failing",
     "x": 221,
-    "y": 429,
-    "width": 49,
+    "y": 450,
+    "width": 33,
     "height": 13
   },
   {
     "role": "heading",
     "text": "Needs attention",
     "x": 29,
-    "y": 493,
+    "y": 514,
     "width": 108,
     "height": 21
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "needs attention",
     "x": 38,
-    "y": 546,
-    "width": 49,
+    "y": 558,
+    "width": 86,
     "height": 13
   },
   {
-    "role": "text",
-    "text": "willow sdf: 8 pending sectors",
-    "x": 108,
-    "y": 536,
-    "width": 198,
-    "height": 17
+    "role": "link",
+    "text": "willow sdf: 8 pending sectors, rising",
+    "x": 29,
+    "y": 584,
+    "width": 244,
+    "height": 21
   },
   {
     "role": "text",
-    "text": "Pending sectors rose from 0 to 8 this week",
-    "x": 108,
-    "y": 556,
-    "width": 246,
-    "height": 15
+    "text": "The extended SMART test found 8 pending sectors; there were none a week ago. The disk may fail.",
+    "x": 29,
+    "y": 614,
+    "width": 330,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Run extended SMART test on willow sdf",
+    "x": 29,
+    "y": 657,
+    "width": 158,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Replace willow sdf",
+    "x": 195,
+    "y": 657,
+    "width": 61,
+    "height": 23
+  },
+  {
+    "role": "text",
+    "text": "failing",
+    "x": 38,
+    "y": 708,
+    "width": 33,
+    "height": 13
   },
   {
     "role": "link",
-    "text": "Replace",
+    "text": "media: maple is 1,204 files (38 GB) behind and stopped receiving 6 hours ago",
     "x": 29,
-    "y": 581,
-    "width": 47,
+    "y": 734,
+    "width": 332,
+    "height": 42
+  },
+  {
+    "role": "text",
+    "text": "Syncthing on maple cannot write 212 files under /tank/media/tv: permission denied (owner root:root)",
+    "x": 29,
+    "y": 785,
+    "width": 295,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Repair permissions on maple",
+    "x": 29,
+    "y": 829,
+    "width": 172,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Restart sync of media",
+    "x": 209,
+    "y": 829,
+    "width": 85,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Rescan media",
+    "x": 301,
+    "y": 829,
+    "width": 57,
+    "height": 23
+  },
+  {
+    "role": "link",
+    "text": "Open the logs of media",
+    "x": 29,
+    "y": 860,
+    "width": 82,
     "height": 18
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "needs attention",
     "x": 38,
-    "y": 637,
-    "width": 49,
+    "y": 906,
+    "width": 86,
     "height": 13
   },
   {
-    "role": "text",
-    "text": "books: 3 conflicts",
-    "x": 108,
-    "y": 626,
-    "width": 120,
-    "height": 17
-  },
-  {
-    "role": "text",
-    "text": "willow ↔ maple",
-    "x": 108,
-    "y": 647,
-    "width": 88,
-    "height": 15
-  },
-  {
     "role": "link",
-    "text": "Resolve",
+    "text": "books: 3 files changed on both willow and maple",
     "x": 29,
-    "y": 672,
-    "width": 46,
-    "height": 18
+    "y": 932,
+    "width": 327,
+    "height": 21
+  },
+  {
+    "role": "text",
+    "text": "Both sides edited the same files between syncs, so Syncthing kept neither change",
+    "x": 29,
+    "y": 962,
+    "width": 292,
+    "height": 33
+  },
+  {
+    "role": "button",
+    "text": "Keep both copies of all 3 conflicting files in books",
+    "x": 29,
+    "y": 1006,
+    "width": 151,
+    "height": 23
+  },
+  {
+    "role": "button",
+    "text": "Resolve all conflicts in books by a rule",
+    "x": 188,
+    "y": 1006,
+    "width": 124,
+    "height": 23
   },
   {
     "role": "heading",
     "text": "Systems",
     "x": 29,
-    "y": 748,
+    "y": 1087,
     "width": 58,
     "height": 21
   },
@@ -307,47 +379,55 @@
     "role": "link",
     "text": "willow",
     "x": 29,
-    "y": 791,
+    "y": 1130,
     "width": 42,
     "height": 17
   },
   {
     "role": "text",
-    "text": "Unraid · 6 disks · 0 mounts",
+    "text": "Unraid ·",
     "x": 29,
-    "y": 811,
-    "width": 143,
+    "y": 1150,
+    "width": 45,
+    "height": 13
+  },
+  {
+    "role": "text",
+    "text": "6 disks · 0 mounts · 3 replications",
+    "x": 74,
+    "y": 1150,
+    "width": 180,
     "height": 13
   },
   {
     "role": "text",
     "text": "46.6 TB of 84.0 TB",
     "x": 29,
-    "y": 845,
+    "y": 1184,
     "width": 101,
     "height": 13
   },
   {
     "role": "text",
-    "text": "attention",
+    "text": "failing",
     "x": 38,
-    "y": 874,
-    "width": 49,
+    "y": 1213,
+    "width": 33,
     "height": 13
   },
   {
     "role": "text",
-    "text": "sdf: Array disk 4 · 8 pending sectors, rising",
-    "x": 100,
-    "y": 873,
-    "width": 247,
+    "text": "willow sdf: 8 pending sectors, rising",
+    "x": 84,
+    "y": 1212,
+    "width": 206,
     "height": 15
   },
   {
     "role": "heading",
     "text": "How storage connects",
     "x": 29,
-    "y": 950,
+    "y": 1289,
     "width": 152,
     "height": 21
   },
@@ -355,23 +435,23 @@
     "role": "text",
     "text": "willow array (5 disks + parity)",
     "x": 38,
-    "y": 989,
+    "y": 1328,
     "width": 168,
     "height": 15
   },
   {
     "role": "text",
-    "text": "media",
+    "text": "share media",
     "x": 252,
-    "y": 989,
-    "width": 35,
+    "y": 1328,
+    "width": 70,
     "height": 15
   },
   {
     "role": "text",
     "text": "frigg /mnt/media",
     "x": 38,
-    "y": 1025,
+    "y": 1364,
     "width": 94,
     "height": 15
   },
@@ -379,7 +459,7 @@
     "role": "text",
     "text": "jellyfin (LXC)",
     "x": 179,
-    "y": 1025,
+    "y": 1364,
     "width": 73,
     "height": 15
   },
@@ -387,63 +467,63 @@
     "role": "text",
     "text": "maple tank (raidz2)",
     "x": 38,
-    "y": 1062,
+    "y": 1400,
     "width": 111,
     "height": 15
   },
   {
     "role": "text",
-    "text": "media (replica)",
+    "text": "share media (replica)",
     "x": 196,
-    "y": 1062,
-    "width": 86,
+    "y": 1400,
+    "width": 121,
     "height": 15
   },
   {
     "role": "text",
     "text": "baldur /mnt/media",
     "x": 38,
-    "y": 1098,
+    "y": 1437,
     "width": 104,
     "height": 15
   },
   {
     "role": "text",
-    "text": "plex (Docker), sonarr (Docker)",
-    "x": 38,
-    "y": 1134,
-    "width": 174,
+    "text": "plex and sonarr (Docker)",
+    "x": 189,
+    "y": 1437,
+    "width": 142,
     "height": 15
   },
   {
     "role": "text",
     "text": "willow array",
     "x": 38,
-    "y": 1170,
+    "y": 1473,
     "width": 67,
     "height": 15
   },
   {
     "role": "text",
-    "text": "books",
+    "text": "share books",
     "x": 152,
-    "y": 1170,
-    "width": 35,
+    "y": 1473,
+    "width": 70,
     "height": 15
   },
   {
     "role": "text",
     "text": "baldur /mnt/books",
-    "x": 233,
-    "y": 1170,
+    "x": 38,
+    "y": 1509,
     "width": 104,
     "height": 15
   },
   {
     "role": "text",
     "text": "calibre-web (Docker)",
-    "x": 59,
-    "y": 1207,
+    "x": 188,
+    "y": 1509,
     "width": 121,
     "height": 15
   },
@@ -451,7 +531,7 @@
     "role": "text",
     "text": "Disks hold shares, hosts mount shares, and mounts feed LXCs, VMs and containers.",
     "x": 29,
-    "y": 1253,
+    "y": 1556,
     "width": 302,
     "height": 30
   }

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { expectRemediations } from './journeys/attention';
 import { captureStep } from './journeys/capture';
-import { mockOrca, operator } from './journeys/mock';
+import { mockOrca, operator, viewer } from './journeys/mock';
 
 const story = 'storage/see-storage';
 
@@ -13,16 +14,20 @@ test.describe('See storage', () => {
 
     await test.step('criterion 1: one health, a headline and tiles that open their screens', async () => {
       await expect(page.getByRole('heading', { name: 'Storage', exact: true })).toBeVisible();
-      await expect(page.getByText('4 need attention')).toBeVisible();
+      await expect(page.getByRole('link', { name: '5 need attention' })).toHaveAttribute(
+        'href',
+        '#attention',
+      );
       await expect(page.getByRole('link', { name: '14 · 1 warning' })).toHaveAttribute(
         'href',
         '/storage/disks',
       );
     });
 
-    await test.step('criterion 2: every flagged item has one action', async () => {
-      await expect(page.getByText('willow sdf: 8 pending sectors')).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Repair permissions' })).toBeVisible();
+    await test.step('criterion 2: every attention item has a remediation that opens a plan', async () => {
+      await expect(page.getByText('willow sdf: 8 pending sectors, rising').first()).toBeVisible();
+      await expect(page.getByText(/permission denied \(owner root:root\)/)).toBeVisible();
+      await expectRemediations(page);
     });
 
     await test.step('criteria 3 and 4: system rows and the storage chain', async () => {
@@ -43,9 +48,24 @@ test.describe('See storage', () => {
         .getByRole('link', { name: 'willow' })
         .click();
       await expect(page.getByRole('heading', { name: 'Storage on willow' })).toBeVisible();
-      await expect(page.getByText('2 need attention')).toBeVisible();
+      await expect(page.getByRole('link', { name: '3 need attention' })).toBeVisible();
     });
 
     await captureStep(page, story, 'system');
+  });
+
+  test('A signed-in user without the admin role sees no Storage, Network or Services and gets a Needs admin page', async ({
+    page,
+  }) => {
+    await mockOrca(page, { user: viewer });
+    await page.goto('/systems');
+    await expect(page.locator('aside a[href="/systems"]')).toBeVisible();
+    for (const href of ['/storage', '/network', '/services'])
+      await expect(page.locator(`aside a[href="${href}"]`)).toHaveCount(0);
+    for (const path of ['/storage', '/network', '/services']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: 'Needs admin' })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Storage' })).toHaveCount(0);
+    }
   });
 });

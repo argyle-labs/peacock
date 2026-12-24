@@ -66,6 +66,9 @@
   .modal-top {
     margin: 80px auto auto;
   }
+  .modal-top .modal-inner {
+    max-height: calc(100vh - 80px - var(--space-6));
+  }
   .modal-inner {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -74,6 +77,14 @@
     padding: var(--space-6);
     width: min(var(--_mw, 600px), 92vw);
     box-shadow: var(--shadow-lg);
+    max-height: calc(100vh - 2 * var(--space-6));
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  .modal-body {
+    min-height: 0;
+    overflow-y: auto;
   }
   .modal-full {
     max-height: 88vh;

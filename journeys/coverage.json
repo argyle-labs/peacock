@@ -442,6 +442,32 @@
       "screen": "PlaceWorkloadsScreen"
     }
   },
+  "services/manage-a-service": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-manage-a-service.spec.ts",
+      "screen": "ServiceScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "manage-a-service.yaml",
+      "screen": "ServiceScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "manage-a-service.yaml",
+      "screen": "ServiceScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "ServiceScreen"
+    }
+  },
   "storage/manage-disks": {
     "status": "in-progress",
     "web": {
@@ -592,30 +618,6 @@
     "macos": {
       "state": "pending",
       "screen": "ChangeSystemStateScreen"
-    }
-  },
-  "systems/check-mount-health": {
-    "status": "in-progress",
-    "web": {
-      "state": "pending",
-      "journey": "ui/packages/app/e2e/journey-check-mount-health.spec.ts",
-      "screen": "CheckMountHealthScreen"
-    },
-    "ios": {
-      "state": "pending",
-      "repo": "argyle-labs/orca-ios",
-      "flow": "check-mount-health.yaml",
-      "screen": "CheckMountHealthScreen"
-    },
-    "android": {
-      "state": "pending",
-      "repo": "argyle-labs/orca-android",
-      "flow": "check-mount-health.yaml",
-      "screen": "CheckMountHealthScreen"
-    },
-    "macos": {
-      "state": "pending",
-      "screen": "CheckMountHealthScreen"
     }
   },
   "systems/check-sleep-and-resume": {

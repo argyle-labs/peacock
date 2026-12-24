@@ -1,104 +1,118 @@
-import type { Health, Ref, Tile } from './plan';
-
-export type RouteKind =
-  'fqdn' | 'public_fqdn' | 'lan_v4' | 'lan_v6' | 'tailscale_fqdn' | 'tailscale_v4' | 'tailscale_v6';
+import type { Route } from '$lib/client/types.gen';
+import type { AllowedAction, Attention, Health, Ref, Remediation, Text, Tile, Uuid } from './plan';
 
 export type RealizationContext = 'internal_dns' | 'public_dns' | 'tailnet_dns' | 'proxy' | 'router';
 
 export type RealizationState = 'realized' | 'drift' | 'pending' | 'failed' | 'unused';
 
 export interface Realization {
+  id: Uuid;
   context: RealizationContext;
-  provider: string;
+  provider: Ref | null;
   state: RealizationState;
-  detail: string;
+  detail: Text;
 }
 
-export interface RouteRow {
-  id: string;
-  kind: RouteKind;
-  value: string;
-  port: number | null;
-  source: string;
-  register: boolean;
+export interface RouteRow extends Route {
+  id: Uuid;
   realizations: Realization[];
 }
 
-export type EntityKind = 'system' | 'service' | 'container' | 'vm' | 'lxc' | 'share';
+export interface RouteInput extends Route {
+  id: Uuid | null;
+}
 
-export interface Entity {
-  id: string;
-  name: string;
-  kind: EntityKind;
+export interface ContextColumn {
+  context: RealizationContext;
+  label: string;
+}
+
+export interface RouteKindOption {
+  kind: Route['kind'];
+  label: string;
+  defaults: RouteInput;
 }
 
 export interface EntityRoutes {
-  entity: Entity;
+  entity: Ref;
+  kindLabel: string;
   parent: Ref | null;
   health: Health;
-  headline: string;
+  headline: Text;
+  attention: Attention[];
+  contexts: ContextColumn[];
   routes: RouteRow[];
+  routeKinds: RouteKindOption[];
+  actions: AllowedAction[];
 }
 
 export interface ProviderHealth {
-  name: string;
+  id: Uuid;
+  provider: Ref;
   role: string;
-  system: Ref;
+  host: Ref;
   health: Health;
-  detail: string;
+  detail: Text;
+  actions: AllowedAction[];
 }
 
 export interface RouteIndexRow {
-  entity: Entity;
+  entity: Ref;
+  kindLabel: string;
   parent: Ref | null;
   health: Health;
-  headline: string;
+  headline: Text;
   primary: string;
   routes: number;
 }
 
 export interface RouteIndex {
   health: Health;
-  headline: string;
+  headline: Text;
   tiles: Tile[];
+  attention: Attention[];
   providers: ProviderHealth[];
   entities: RouteIndexRow[];
 }
 
 export interface EntityArgs {
-  entityId: string;
-}
-
-export interface RouteInput {
-  kind: RouteKind;
-  value: string;
-  port: number | null;
-  register: boolean;
+  entityId: Uuid;
 }
 
 export interface RoutePlanArgs {
-  entityId: string;
+  entityId: Uuid;
   routes: RouteInput[];
 }
 
 export type InterfaceKind = 'ethernet' | 'bridge' | 'vlan' | 'bond' | 'wireguard' | 'tailscale';
 
+export type InterfaceState = 'up' | 'down' | 'no_carrier';
+
 export interface InterfaceAddress {
+  id: Uuid;
   family: 'v4' | 'v6';
   cidr: string;
 }
 
+export interface InterfaceMember {
+  id: Uuid;
+  name: string;
+}
+
 export interface InterfaceView {
+  id: Uuid;
   name: string;
   kind: InterfaceKind;
-  state: 'up' | 'down' | 'no_carrier';
-  speedMbps: number | null;
-  mtu: number;
+  kindLabel: string;
+  state: InterfaceState;
+  health: Health;
+  summary: Text;
   mac: string | null;
   addresses: InterfaceAddress[];
-  members: string[];
-  vlanId: number | null;
-  carries: RouteKind[];
+  members: InterfaceMember[];
+  carries: string[];
+  actions: AllowedAction[];
+  remediation: Remediation | null;
 }
 
 export interface InterfaceList {
@@ -106,102 +120,74 @@ export interface InterfaceList {
   systems: Ref[];
   manager: string;
   health: Health;
-  headline: string;
-  editable: boolean;
+  headline: Text;
+  attention: Attention[];
   interfaces: InterfaceView[];
+  actions: AllowedAction[];
 }
 
 export interface SystemArgs {
-  system: string | null;
-}
-
-export interface InterfacePlanArgs {
-  system: string;
-  name: string;
-  mtu: number;
+  systemId: Uuid | null;
 }
 
 export type RouterProduct = 'opnsense' | 'openwrt' | 'mikrotik' | 'unifi';
 
 export type RouterFeature =
-  'vlans' | 'dhcp' | 'reservations' | 'forwards' | 'firewall' | 'aliases' | 'gateways' | 'vpn';
+  | 'wans'
+  | 'gateways'
+  | 'vlans'
+  | 'dhcp'
+  | 'reservations'
+  | 'forwards'
+  | 'firewall'
+  | 'aliases'
+  | 'vpn';
 
 export interface RouterCapability {
+  id: Uuid;
   feature: RouterFeature;
   label: string;
   supported: boolean;
-  detail: string;
+  detail: Text;
 }
 
-export interface RouterRef {
-  id: string;
-  name: string;
+export interface RouterRef extends Ref {
   product: RouterProduct;
+  productLabel: string;
 }
 
-export interface Wan {
-  name: string;
-  health: Health;
-  latencyMs: number | null;
-  lossPct: number;
-  address: string;
+export interface RouterItem {
+  id: Uuid;
+  name: Text;
+  summary: Text;
+  health: Health | null;
+  owner: Ref | null;
+  actions: AllowedAction[];
 }
 
-export interface Vlan {
-  id: number;
-  name: string;
-  subnet: string;
-  dhcp: boolean;
-}
-
-export interface Reservation {
-  name: string;
-  mac: string;
-  address: string;
-  routeEntity: string | null;
-}
-
-export interface Forward {
-  name: string;
-  protocol: 'tcp' | 'udp';
-  external: string;
-  internal: string;
-  routeEntity: string | null;
-}
-
-export interface FirewallRule {
-  name: string;
-  action: 'pass' | 'block';
-  source: string;
-  destination: string;
-}
-
-export interface Vpn {
-  name: string;
-  kind: string;
-  health: Health;
-  detail: string;
+export interface RouterSection {
+  id: Uuid;
+  feature: RouterFeature;
+  title: string;
+  note: Text | null;
+  items: RouterItem[];
+  actions: AllowedAction[];
 }
 
 export interface RouterView {
   router: RouterRef;
-  system: Ref;
+  host: Ref;
   routers: RouterRef[];
   health: Health;
-  headline: string;
+  headline: Text;
   tiles: Tile[];
+  attention: Attention[];
   capabilities: RouterCapability[];
-  wans: Wan[];
-  vlans: Vlan[];
-  leases: number;
-  reservations: Reservation[];
-  forwards: Forward[];
-  rules: FirewallRule[];
-  vpns: Vpn[];
+  sections: RouterSection[];
 }
 
 export interface RouterArgs {
-  router: string | null;
+  routerId: Uuid | null;
 }
 
 export type DnsContext = 'internal' | 'public' | 'tailnet';
@@ -209,124 +195,130 @@ export type DnsContext = 'internal' | 'public' | 'tailnet';
 export type DnsRecordType = 'A' | 'AAAA' | 'CNAME' | 'TXT' | 'MX' | 'SRV';
 
 export interface DnsRecord {
-  id: string;
+  id: Uuid;
   name: string;
   type: DnsRecordType;
   value: string;
-  provider: string;
+  provider: Ref;
   context: DnsContext;
-  routeEntity: string | null;
-  drift: string | null;
+  contextLabel: string;
+  owner: Ref | null;
+  drift: Text | null;
+  actions: AllowedAction[];
 }
 
-export interface Blocklist {
-  name: string;
-  rules: number;
+export interface DnsListItem {
+  id: Uuid;
+  name: Text;
+  summary: Text;
   enabled: boolean;
+  actions: AllowedAction[];
 }
 
 export interface DnsView {
   health: Health;
-  headline: string;
+  headline: Text;
+  attention: Attention[];
   providers: ProviderHealth[];
   records: DnsRecord[];
-  blocklists: Blocklist[];
-  upstreams: string[];
-}
-
-export interface DnsRecordPlanArgs {
-  provider: string;
-  name: string;
-  type: DnsRecordType;
-  value: string;
+  recordNote: Text;
+  blocklists: DnsListItem[];
+  upstreams: DnsListItem[];
+  actions: AllowedAction[];
+  blocklistActions: AllowedAction[];
+  upstreamActions: AllowedAction[];
 }
 
 export interface ResolveArgs {
   name: string;
 }
 
+export type AnswerState = 'match' | 'drift' | 'nxdomain';
+
 export interface ResolutionAnswer {
+  id: Uuid;
   context: DnsContext;
-  resolver: string;
+  contextLabel: string;
+  resolver: Text;
   values: string[];
   expected: string[];
-  state: 'match' | 'drift' | 'nxdomain';
+  state: AnswerState;
+  note: Text | null;
 }
 
 export interface Resolution {
   name: string;
-  routeEntity: string | null;
+  owner: Ref | null;
   answers: ResolutionAnswer[];
+  remediation: Remediation | null;
 }
 
 export type MigrationFamily = 'router' | 'internal_dns';
 
-export type MigrationItemKind =
-  | 'dhcp_reservation'
-  | 'static_route'
-  | 'port_forward'
-  | 'firewall_rule'
-  | 'vlan'
-  | 'dns_rewrite'
-  | 'blocklist';
-
-export interface MigrationProvider {
-  name: string;
-  product: string;
-}
-
 export interface MigrationOption {
+  id: Uuid;
   family: MigrationFamily;
   label: string;
-  from: MigrationProvider;
-  to: MigrationProvider[];
-  kinds: MigrationItemKind[];
+  from: Ref;
+  fromProduct: string;
+  to: { provider: Ref; product: string }[];
+  kinds: string[];
 }
 
+export type MigrationItemStatus = 'same' | 'mapped' | 'stays_on_source';
+
 export interface MigrationItem {
-  id: string;
-  kind: MigrationItemKind;
-  name: string;
-  source: string;
-  target: string | null;
-  status: 'same' | 'mapped' | 'refused';
-  note: string;
+  id: Uuid;
+  kindLabel: string;
+  name: Text;
+  source: Text;
+  target: Text | null;
+  status: MigrationItemStatus;
+  note: Text | null;
 }
 
 export type StageState = 'done' | 'current' | 'next';
 
 export interface MigrationStage {
-  id: 'export' | 'review' | 'stage' | 'cutover';
+  id: Uuid;
   title: string;
   state: StageState;
-  detail: string;
+  detail: Text;
 }
 
-export interface MigrationView {
-  id: string;
-  family: MigrationFamily;
-  from: MigrationProvider;
-  to: MigrationProvider;
-  headline: string;
-  items: MigrationItem[];
-  same: number;
-  mapped: number;
-  refused: number;
-  stages: MigrationStage[];
-  rollback: string;
-  rolledBack: boolean;
+export interface MigrationSummary {
+  id: Uuid;
+  title: Text;
+  headline: Text;
+  health: Health;
 }
 
 export interface MigrationOptions {
   options: MigrationOption[];
+  active: MigrationSummary[];
+}
+
+export interface MigrationView {
+  id: Uuid;
+  family: MigrationFamily;
+  title: Text;
+  from: Ref;
+  to: Ref;
+  health: Health;
+  headline: Text;
+  attention: Attention[];
+  counts: Text;
+  items: MigrationItem[];
+  stages: MigrationStage[];
+  rollback: Text;
+  actions: AllowedAction[];
 }
 
 export interface MigrationPlanArgs {
-  family: MigrationFamily;
-  from: string;
-  to: string;
+  optionId: Uuid;
+  toId: Uuid;
 }
 
 export interface MigrationIdArgs {
-  id: string;
+  migrationId: Uuid;
 }

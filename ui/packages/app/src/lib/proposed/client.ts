@@ -1,11 +1,9 @@
 import { client } from '$lib/client/client.gen';
 import type {
-  DnsRecordPlanArgs,
   DnsView,
   EntityArgs,
   EntityRoutes,
   InterfaceList,
-  InterfacePlanArgs,
   MigrationIdArgs,
   MigrationOptions,
   MigrationPlanArgs,
@@ -18,20 +16,35 @@ import type {
   RouterView,
   SystemArgs,
 } from './network';
-import type { ApiErrorBody, Plan, PlanApplyArgs, PlanApplyOutput } from './plan';
 import type {
-  ConflictResolveArgs,
+  ActionPlanArgs,
+  ApiErrorBody,
+  ApiErrorCode,
+  LogArgs,
+  LogView,
+  Plan,
+  PlanApplyArgs,
+  PlanApplyOutput,
+} from './plan';
+import type {
+  ServiceDraft,
+  ServiceDraftArgs,
+  ServiceIdArgs,
+  ServiceList,
+  ServicePlanArgs,
+  ServiceView,
+} from './service';
+import type {
   DiskList,
-  DiskPlanArgs,
-  MountContextArgs,
   MountDetail,
   MountIdArgs,
   MountList,
   MountRankArgs,
   MountSourceArgs,
-  ReplicationDetail,
-  ReplicationIdArgs,
+  ReplicationEditor,
+  ReplicationEditorArgs,
   ReplicationList,
+  ReplicationPlanArgs,
   ScopeArgs,
   SourceProbe,
   StorageOverview,
@@ -41,43 +54,37 @@ export type EmptyArgs = Record<string, never>;
 
 export interface Verbs {
   'plan.apply': [PlanApplyArgs, PlanApplyOutput];
+  'action.plan': [ActionPlanArgs, Plan];
+  'log.view': [LogArgs, LogView];
   'storage.overview': [ScopeArgs, StorageOverview];
   'storage.disk.list': [ScopeArgs, DiskList];
-  'storage.disk.plan': [DiskPlanArgs, Plan];
   'storage.mount.summary': [ScopeArgs, MountList];
   'storage.mount.view': [MountIdArgs, MountDetail];
   'storage.mount.rank': [MountRankArgs, Plan];
-  'storage.mount.failover': [MountSourceArgs, Plan];
   'storage.mount.probe': [MountSourceArgs, SourceProbe];
-  'storage.mount.context.plan': [MountContextArgs, Plan];
-  'storage.mount.repair': [MountIdArgs, Plan];
   'storage.replication.summary': [ScopeArgs, ReplicationList];
-  'storage.replication.view': [ReplicationIdArgs, ReplicationDetail];
-  'storage.replication.verify': [ReplicationIdArgs, ReplicationDetail];
-  'storage.replication.promote': [ReplicationIdArgs, Plan];
-  'storage.replication.conflict.resolve': [ConflictResolveArgs, ReplicationDetail];
+  'storage.replication.editor': [ReplicationEditorArgs, ReplicationEditor];
+  'storage.replication.plan': [ReplicationPlanArgs, Plan];
   'route.index': [EmptyArgs, RouteIndex];
   'route.view': [EntityArgs, EntityRoutes];
   'route.plan': [RoutePlanArgs, Plan];
-  'route.repair': [EntityArgs, Plan];
   'network.interface.list': [SystemArgs, InterfaceList];
-  'network.interface.plan': [InterfacePlanArgs, Plan];
   'network.router.view': [RouterArgs, RouterView];
   'dns.view': [EmptyArgs, DnsView];
-  'dns.record.plan': [DnsRecordPlanArgs, Plan];
   'dns.resolve': [ResolveArgs, Resolution];
   'network.migration.options': [EmptyArgs, MigrationOptions];
   'network.migration.plan': [MigrationPlanArgs, MigrationView];
   'network.migration.view': [MigrationIdArgs, MigrationView];
-  'network.migration.stage': [MigrationIdArgs, MigrationView];
-  'network.migration.cutover': [MigrationIdArgs, Plan];
-  'network.migration.rollback': [MigrationIdArgs, MigrationView];
+  'service.list': [EmptyArgs, ServiceList];
+  'service.view': [ServiceIdArgs, ServiceView];
+  'service.draft': [ServiceDraftArgs, ServiceDraft];
+  'service.plan': [ServicePlanArgs, Plan];
 }
 
 export type Verb = keyof Verbs;
 
 export class ApiError extends Error {
-  code: string;
+  code: ApiErrorBody['code'];
   field: string | null;
 
   constructor(body: ApiErrorBody) {
@@ -87,14 +94,28 @@ export class ApiError extends Error {
   }
 }
 
+const CODES: ReadonlySet<string> = new Set<ApiErrorCode>([
+  'not_found',
+  'invalid',
+  'refused',
+  'plan_expired',
+  'plan_refused',
+  'confirmation_mismatch',
+  'forbidden',
+  'unexpected',
+  'empty',
+]);
+
 function isErrorBody(value: unknown): value is ApiErrorBody {
   return (
     typeof value === 'object' &&
     value !== null &&
     'code' in value &&
     typeof value.code === 'string' &&
+    CODES.has(value.code) &&
     'error' in value &&
-    typeof value.error === 'string'
+    typeof value.error === 'string' &&
+    (!('field' in value) || typeof value.field === 'string')
   );
 }
 

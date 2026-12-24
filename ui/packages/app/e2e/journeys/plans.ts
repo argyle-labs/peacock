@@ -1,17 +1,37 @@
 import type { Verbs } from '../../src/lib/proposed/client.ts';
 import type {
+  ActionIntent,
+  ActionKind,
+  ActionPlanArgs,
+  ActionValues,
+  AllowedAction,
   ApiErrorBody,
+  ApiErrorCode,
+  ChangeKind,
+  Confirmation,
+  Created,
+  EditorKind,
+  FieldKind,
+  FieldOption,
+  FieldValue,
+  FormField,
   Plan,
   PlanApplyArgs,
   PlanApplyOutput,
+  PlanRisk,
   Ref,
+  RefKind,
+  Segment,
+  Target,
+  Text,
+  Uuid,
 } from '../../src/lib/proposed/plan.ts';
 
 export interface Failure {
   failure: { status: number; body: ApiErrorBody };
 }
 
-export function fail(status: number, code: string, error: string, field?: string): Failure {
+export function fail(status: number, code: ApiErrorCode, error: string, field?: string): Failure {
   return {
     failure: { status, body: field === undefined ? { code, error } : { code, error, field } },
   };
@@ -21,31 +41,161 @@ export function isFailure(value: unknown): value is Failure {
   return typeof value === 'object' && value !== null && 'failure' in value;
 }
 
-export type PlanDraft = Omit<Plan, 'id' | 'expiresAtMs'>;
+export function uid(name: string): Uuid {
+  let a = 0x811c9dc5;
+  let b = 0x01000193;
+  for (const char of name) {
+    const code = char.charCodeAt(0);
+    a = Math.imul(a ^ code, 0x01000193) >>> 0;
+    b = Math.imul(b ^ code, 0x5bd1e995) >>> 0;
+  }
+  const hex = (n: number) => n.toString(16).padStart(8, '0');
+  const tail = hex(Math.imul(a ^ b, 0x27d4eb2d) >>> 0);
+  return `${hex(a)}-${hex(b).slice(0, 4)}-7${hex(b).slice(5, 8)}-8${tail.slice(1, 4)}-${tail.slice(4)}${hex((a ^ b) >>> 0)}`;
+}
+
+export const ref = (id: Uuid, kind: RefKind, name: string): Ref => ({ id, kind, name });
+
+export interface Addr {
+  addr: string;
+}
+
+export const addr = (value: string): Addr => ({ addr: value });
+
+type Part = Ref | Addr | Text | string | number;
+
+const isRef = (part: Part): part is Ref =>
+  typeof part === 'object' && !Array.isArray(part) && 'kind' in part;
+
+export function t(strings: TemplateStringsArray, ...parts: Part[]): Text {
+  const out: Segment[] = [];
+  const push = (text: string) => {
+    if (!text) return;
+    const last = out.at(-1);
+    if (last && 'text' in last) last.text += text;
+    else out.push({ text });
+  };
+  strings.forEach((chunk, i) => {
+    push(chunk);
+    if (i >= parts.length) return;
+    const part = parts[i];
+    if (part === undefined) return;
+    if (typeof part === 'string') push(part);
+    else if (typeof part === 'number') push(part.toLocaleString('en-US'));
+    else if (Array.isArray(part))
+      for (const segment of part) {
+        if ('text' in segment) push(segment.text);
+        else out.push(segment);
+      }
+    else if (isRef(part)) out.push({ ref: part });
+    else out.push({ addr: part.addr });
+  });
+  return out;
+}
+
+export const txt = (text: string): Text => [{ text }];
+
+export const needAttention = (count: number): string =>
+  `${String(count)} ${count === 1 ? 'needs' : 'need'} attention`;
+
+const asText = (value: Text | string): Text => (typeof value === 'string' ? txt(value) : value);
+
+export const plainOf = (text: Text): string =>
+  text.map(s => ('text' in s ? s.text : 'ref' in s ? s.ref.name : s.addr)).join('');
+
+export interface ChangeDraft {
+  action: ChangeKind;
+  provider: string;
+  group?: string;
+  target: string;
+  subject: Text;
+  summary: Text;
+  before?: Text | null;
+  after?: Text | null;
+}
+
+export interface PlanDraft {
+  tool: string;
+  title: Text;
+  summary: Text;
+  risk: PlanRisk;
+  role: string;
+  changes: ChangeDraft[];
+  refusals?: { subject: Text; reason: Text }[];
+  confirmation?: Confirmation;
+  rollback?: Text | null;
+  permanent?: Text | null;
+}
+
+const riskLabels: Record<PlanRisk, string> = {
+  low: 'low risk',
+  medium: 'medium risk',
+  high: 'high risk',
+  destructive: 'destructive',
+};
+
+export interface Applied {
+  result: Text;
+  created: Created;
+}
+
+type Outcome = Text | Applied;
+
+const isApplied = (outcome: Outcome): outcome is Applied => !Array.isArray(outcome);
 
 export interface PlanRegistry {
-  add: (draft: PlanDraft, apply: () => string) => Plan;
+  add: (draft: PlanDraft, apply: () => Outcome) => Plan;
   apply: (args: PlanApplyArgs) => PlanApplyOutput | Failure;
 }
 
 export function planRegistry(clock: () => Date): PlanRegistry {
-  const pending = new Map<string, { plan: Plan; apply: () => string }>();
+  const pending = new Map<Uuid, { plan: Plan; apply: () => Outcome }>();
   let next = 1;
   let audit = 4100;
   return {
     add(draft, apply) {
-      const plan: Plan = {
-        ...draft,
-        id: `plan-${String(next)}`,
-        expiresAtMs: clock().getTime() + 10 * 60_000,
-      };
+      const id = uid(`plan:${String(next)}`);
       next += 1;
+      const plan: Plan = {
+        id,
+        tool: draft.tool,
+        dryRun: true,
+        detailed: true,
+        title: draft.title,
+        summary: draft.summary,
+        risk: draft.risk,
+        riskLabel: riskLabels[draft.risk],
+        role: draft.role,
+        changes: draft.changes.map((change, i) => ({
+          id: uid(`${id}:change:${String(i)}`),
+          action: change.action,
+          provider: change.provider,
+          group: change.group ?? 'Plan',
+          target: change.target,
+          detail: null,
+          subject: change.subject,
+          summary: change.summary,
+          before: change.before ?? null,
+          after: change.after ?? null,
+        })),
+        refusals: (draft.refusals ?? []).map((refusal, i) => ({
+          id: uid(`${id}:refusal:${String(i)}`),
+          ...refusal,
+        })),
+        confirmation: draft.confirmation ?? { kind: 'click' },
+        rollback: draft.rollback ?? null,
+        permanent: draft.permanent ?? null,
+        expiresAt: clock().getTime() + 10 * 60_000,
+      };
       pending.set(plan.id, { plan, apply });
       return plan;
     },
     apply({ planId, confirmation }) {
       const entry = pending.get(planId);
-      if (!entry) return fail(404, 'plan_expired', 'This plan expired. Preview it again.');
+      if (!entry || clock().getTime() >= entry.plan.expiresAt) {
+        pending.delete(planId);
+        return fail(410, 'plan_expired', 'This plan expired. Preview it again.');
+      }
       const { plan } = entry;
       if (plan.refusals.length)
         return fail(409, 'plan_refused', 'This plan has refused steps and cannot run.');
@@ -53,25 +203,302 @@ export function planRegistry(clock: () => Date): PlanRegistry {
         return fail(
           422,
           'confirmation_mismatch',
-          `Type ${plan.confirmation.phrase} exactly to confirm.`,
+          'The typed phrase does not match the one shown above.',
           'confirmation',
         );
-      const result = entry.apply();
+      const outcome = entry.apply();
       pending.delete(planId);
       audit += 1;
-      return { planId, result, auditId: `audit-${String(audit)}`, appliedAtMs: clock().getTime() };
+      return {
+        planId,
+        result: isApplied(outcome) ? outcome.result : outcome,
+        created: isApplied(outcome) ? outcome.created : null,
+        auditId: uid(`audit:${String(audit)}`),
+        appliedAt: clock().getTime(),
+      };
     },
   };
 }
 
+export interface FieldDraft {
+  id: string;
+  label: string;
+  kind: FieldKind;
+  value: FieldValue;
+  required?: boolean;
+  options?: FieldOption[];
+  help?: Text | null;
+  masked?: boolean;
+}
+
+export const field = (draft: FieldDraft): FormField => ({
+  required: false,
+  options: [],
+  help: null,
+  masked: false,
+  ...draft,
+});
+
+export const option = (value: string, label: Text | string): FieldOption => ({
+  value,
+  label: asText(label),
+});
+
+export interface ActionDef {
+  id: string;
+  kind: ActionKind;
+  label: Text | string;
+  ariaLabel?: Text | string;
+  intent?: ActionIntent;
+  available?: boolean;
+  reason?: Text | string | null;
+  form?: { title: Text | string; fields: FormField[] };
+  editor?: { editor: EditorKind; subject: Uuid | null };
+  link?: Target;
+  plan?: (values: ActionValues) => PlanDraft | Failure;
+  apply?: (values: ActionValues) => Outcome;
+}
+
+export interface ActionRegistry {
+  define: (def: ActionDef) => AllowedAction;
+  plan: (args: ActionPlanArgs) => Plan | Failure;
+}
+
+export function actionRegistry(plans: PlanRegistry): ActionRegistry {
+  const defs = new Map<string, ActionDef>();
+  return {
+    define(def) {
+      defs.set(def.id, def);
+      const label = asText(def.label);
+      return {
+        id: def.id,
+        kind: def.kind,
+        label,
+        ariaLabel: def.ariaLabel === undefined ? label : asText(def.ariaLabel),
+        intent: def.intent ?? 'secondary',
+        available: def.available ?? true,
+        reason: def.reason === undefined || def.reason === null ? null : asText(def.reason),
+        opens: def.link
+          ? { kind: 'link', target: def.link }
+          : def.editor
+            ? { kind: 'editor', editor: def.editor.editor, subject: def.editor.subject }
+            : def.form
+              ? { kind: 'form', title: asText(def.form.title), fields: def.form.fields }
+              : { kind: 'plan' },
+      };
+    },
+    plan({ actionId, values }) {
+      const def = defs.get(actionId);
+      if (!def?.plan) return fail(404, 'not_found', 'This action is no longer offered.');
+      if (def.available === false)
+        return fail(
+          409,
+          'refused',
+          def.reason ? plainOf(asText(def.reason)) : 'This action is not available.',
+        );
+      const draft = def.plan(values);
+      if (isFailure(draft)) return draft;
+      const apply = def.apply;
+      return plans.add(draft, () => (apply ? apply(values) : draft.summary));
+    },
+  };
+}
+
+export const text = (values: ActionValues, id: string): string => {
+  const value = values[id];
+  return typeof value === 'string' ? value.trim() : typeof value === 'number' ? String(value) : '';
+};
+
+export const num = (values: ActionValues, id: string): number | null => {
+  const value = values[id];
+  return typeof value === 'number'
+    ? value
+    : typeof value === 'string' && value !== ''
+      ? Number(value)
+      : null;
+};
+
+export const bool = (values: ActionValues, id: string): boolean => values[id] === true;
+
+export const list = (values: ActionValues, id: string): string[] => {
+  const value = values[id];
+  return Array.isArray(value) ? value.map(v => v.trim()) : [];
+};
+
+export interface EditSpec {
+  id: string;
+  noun: string;
+  name: Text;
+  provider: string;
+  tool: string;
+  fields: FormField[];
+  validate?: (values: ActionValues) => Failure | null;
+  save: (values: ActionValues) => void;
+  risk?: PlanRisk;
+  rollback?: Text;
+}
+
+export function editAction(actions: ActionRegistry, spec: EditSpec): AllowedAction {
+  return actions.define({
+    id: `${spec.id}:edit`,
+    kind: 'edit',
+    label: 'Edit',
+    ariaLabel: t`Edit ${spec.noun} ${spec.name}`,
+    form: { title: t`Edit ${spec.noun} ${spec.name}`, fields: spec.fields },
+    plan(values) {
+      const problem = spec.validate?.(values);
+      if (problem) return problem;
+      const changed = spec.fields.filter(
+        f => JSON.stringify(values[f.id] ?? f.value) !== JSON.stringify(f.value),
+      );
+      if (!changed.length) return fail(422, 'invalid', 'Change at least one value to preview.');
+      const shown = (f: FormField, value: FieldValue | undefined): Text => {
+        const v = value ?? f.value;
+        const raw = Array.isArray(v)
+          ? v.join(', ')
+          : typeof v === 'boolean'
+            ? v
+              ? 'on'
+              : 'off'
+            : String(v);
+        return f.masked ? [{ addr: raw || 'none' }] : txt(raw || 'none');
+      };
+      return {
+        tool: spec.tool,
+        title: t`Change ${spec.noun} ${spec.name}`,
+        summary: t`${changed.length} settings change on ${spec.provider}`,
+        risk: spec.risk ?? 'medium',
+        role: 'admin',
+        changes: changed.map(f => ({
+          action: 'change' as const,
+          provider: spec.provider,
+          target: `${spec.id}/${f.id}`,
+          subject: t`${spec.name} ${f.label.toLowerCase()}`,
+          summary: txt(f.label),
+          before: shown(f, f.value),
+          after: shown(f, values[f.id]),
+        })),
+        rollback:
+          spec.rollback ?? txt('Rollback: the previous values are restored on the provider.'),
+      };
+    },
+    apply(values) {
+      spec.save(values);
+      return t`${spec.name} is updated on ${spec.provider}`;
+    },
+  });
+}
+
+export interface DeleteSpec {
+  id: string;
+  noun: string;
+  name: Text;
+  provider: string;
+  tool: string;
+  available?: boolean;
+  reason?: string | null;
+  remove: () => void;
+  keeps?: Text;
+}
+
+export function deleteAction(actions: ActionRegistry, spec: DeleteSpec): AllowedAction {
+  return actions.define({
+    id: `${spec.id}:delete`,
+    kind: 'delete',
+    label: 'Delete',
+    ariaLabel: t`Delete ${spec.noun} ${spec.name}`,
+    intent: 'destructive',
+    available: spec.available ?? true,
+    reason: spec.reason ?? null,
+    plan: () => ({
+      tool: spec.tool,
+      title: t`Delete ${spec.noun} ${spec.name}`,
+      summary: t`Removes ${spec.name} from ${spec.provider}`,
+      risk: 'high',
+      role: 'admin',
+      changes: [
+        {
+          action: 'remove',
+          provider: spec.provider,
+          target: spec.id,
+          subject: spec.name,
+          summary: spec.keeps ?? t`The ${spec.noun} is removed`,
+        },
+      ],
+      rollback: txt('Rollback: recreate it from the audit record of this change.'),
+    }),
+    apply() {
+      spec.remove();
+      return t`${spec.name} is deleted from ${spec.provider}`;
+    },
+  });
+}
+
+export interface CreateSpec {
+  id: string;
+  noun: string;
+  label: string;
+  provider: string;
+  tool: string;
+  fields: FormField[];
+  available?: boolean;
+  reason?: string | null;
+  validate?: (values: ActionValues) => Failure | null;
+  describe: (values: ActionValues) => Text;
+  create: (values: ActionValues) => void;
+}
+
+export function createAction(actions: ActionRegistry, spec: CreateSpec): AllowedAction {
+  return actions.define({
+    id: `${spec.id}:create`,
+    kind: 'create',
+    label: spec.label,
+    available: spec.available ?? true,
+    reason: spec.reason ?? null,
+    form: { title: spec.label, fields: spec.fields },
+    plan(values) {
+      const problem = spec.validate?.(values);
+      if (problem) return problem;
+      const name = spec.describe(values);
+      return {
+        tool: spec.tool,
+        title: t`Add ${spec.noun} ${name}`,
+        summary: t`Adds ${name} on ${spec.provider}`,
+        risk: 'medium',
+        role: 'admin',
+        changes: [
+          {
+            action: 'add',
+            provider: spec.provider,
+            target: `${spec.id}/new`,
+            subject: name,
+            summary: txt(`New ${spec.noun}`),
+            after: name,
+          },
+        ],
+        rollback: t`Rollback: delete ${name}.`,
+      };
+    },
+    apply(values) {
+      spec.create(values);
+      return t`${spec.describe(values)} is on ${spec.provider}`;
+    },
+  });
+}
+
+const system = (key: string, name: string): Ref =>
+  ref(`0193a6f0-0000-7000-8000-${key}`, 'system', name);
+
 export const SYSTEMS = {
-  frigg: { id: '0193a6f0-0000-7000-8000-000000000001', name: 'frigg' },
-  thor: { id: '0193a6f0-0000-7000-8000-000000000002', name: 'thor' },
-  loki: { id: '0193a6f0-0000-7000-8000-000000000003', name: 'loki' },
-  willow: { id: '0193a6f0-0000-7000-8000-000000000005', name: 'willow' },
-  maple: { id: '0193a6f0-0000-7000-8000-000000000006', name: 'maple' },
-  baldur: { id: '0193a6f0-0000-7000-8000-000000000007', name: 'baldur' },
+  frigg: system('000000000001', 'frigg'),
+  thor: system('000000000002', 'thor'),
+  loki: system('000000000003', 'loki'),
+  willow: system('000000000005', 'willow'),
+  maple: system('000000000006', 'maple'),
+  baldur: system('000000000007', 'baldur'),
 } satisfies Record<string, Ref>;
+
+export const provider = (name: string): Ref => ref(uid(`provider:${name}`), 'provider', name);
 
 export type DesignHandlers = {
   [V in keyof Verbs]?: (args: Verbs[V][0]) => Verbs[V][1] | Failure;

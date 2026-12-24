@@ -18,6 +18,7 @@
     "network/migrate-provider": "ui/packages/app/e2e/journey-migrate-provider.spec.ts",
     "network/see-interfaces": "ui/packages/app/e2e/journey-see-interfaces.spec.ts",
     "network/see-routes": "ui/packages/app/e2e/journey-see-routes.spec.ts",
+    "services/manage-a-service": "ui/packages/app/e2e/journey-manage-a-service.spec.ts",
     "storage/manage-disks": "ui/packages/app/e2e/journey-manage-disks.spec.ts",
     "storage/manage-mounts": "ui/packages/app/e2e/journey-manage-mounts.spec.ts",
     "storage/replicate-shares": "ui/packages/app/e2e/journey-replicate-shares.spec.ts",
