@@ -27,7 +27,7 @@
   });
 
   const expired = $derived(flow.plan !== null && now >= flow.plan.expiresAt);
-  const stale = $derived(expired || flow.applyError?.code === 'plan_expired');
+  const stale = $derived(expired || flow.applyError?.code === 'plan.expired');
   const minutesLeft = $derived(
     flow.plan ? Math.max(1, Math.ceil((flow.plan.expiresAt - now) / 60_000)) : 0,
   );
@@ -124,7 +124,7 @@
       {/if}
       {#if stale}
         <p class="error" role="alert">
-          {flow.applyError?.code === 'plan_expired'
+          {flow.applyError?.code === 'plan.expired'
             ? flow.applyError.message
             : 'This plan expired before it was confirmed.'}
         </p>

@@ -39,7 +39,7 @@
     data={flow.draft}
     error={flow.draft || !flow.previewError
       ? null
-      : { message: flow.previewError.message, forbidden: flow.previewError.code === 'forbidden' }}
+      : { message: flow.previewError.message, forbidden: flow.previewError.kind === 'forbidden' }}
     {flow}
     reload={open}
   >

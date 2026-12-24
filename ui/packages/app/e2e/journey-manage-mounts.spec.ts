@@ -117,7 +117,7 @@ test.describe('Manage mounts', () => {
       {
         '/api/v1/action.plan': () => ({
           status: 503,
-          json: { code: 'unexpected', error: 'orca is restarting; try again in a minute' },
+          json: { kind: 'unavailable', message: 'orca is restarting; try again in a minute' },
         }),
       },
     );

@@ -5,7 +5,7 @@ import type {
   ActionValues,
   AllowedAction,
   ApiErrorBody,
-  ApiErrorCode,
+  ErrorKind,
   Confirmation,
   Created,
   DeclaredSource,
@@ -37,9 +37,35 @@ export interface Failure {
   failure: { status: number; body: ApiErrorBody };
 }
 
-export function fail(status: number, code: ApiErrorCode, error: string, field?: string): Failure {
+export type FailCode =
+  | 'not_found'
+  | 'invalid'
+  | 'refused'
+  | 'plan_expired'
+  | 'plan_refused'
+  | 'confirmation_mismatch'
+  | 'forbidden';
+
+const FAILS: Record<FailCode, { kind: ErrorKind; status: number; code: string }> = {
+  not_found: { kind: 'not_found', status: 404, code: 'view.not_found' },
+  invalid: { kind: 'invalid', status: 400, code: 'view.invalid' },
+  refused: { kind: 'conflict', status: 409, code: 'action.refused' },
+  plan_expired: { kind: 'conflict', status: 409, code: 'plan.expired' },
+  plan_refused: { kind: 'conflict', status: 409, code: 'plan.refused' },
+  confirmation_mismatch: { kind: 'invalid', status: 400, code: 'plan.confirmation' },
+  forbidden: { kind: 'forbidden', status: 403, code: 'auth.forbidden' },
+};
+
+export function fail(_status: number, code: FailCode, message: string, field?: string): Failure {
+  const { kind, status, code: stable } = FAILS[code];
   return {
-    failure: { status, body: field === undefined ? { code, error } : { code, error, field } },
+    failure: {
+      status,
+      body:
+        field === undefined
+          ? { kind, message, code: stable }
+          : { kind, message, code: stable, field },
+    },
   };
 }
 

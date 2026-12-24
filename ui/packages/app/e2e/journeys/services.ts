@@ -1415,7 +1415,7 @@ export function serviceHandlers(
                   const problem = validate(next, null);
                   if (problem)
                     return problem.failure.body.field === 'storage'
-                      ? fail(422, 'invalid', problem.failure.body.error, 'path')
+                      ? fail(422, 'invalid', problem.failure.body.message, 'path')
                       : problem;
                   const changes = compose(next, s);
                   return {

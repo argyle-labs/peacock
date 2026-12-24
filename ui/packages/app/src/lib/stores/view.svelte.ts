@@ -29,7 +29,7 @@ export function useView<V extends Verb>(verb: V, args: () => Verbs[V][0]): View<
       if (mine === latest)
         error = {
           message: messageOf(e),
-          forbidden: e instanceof ApiError && e.code === 'forbidden',
+          forbidden: e instanceof ApiError && e.kind === 'forbidden',
         };
     }
   }

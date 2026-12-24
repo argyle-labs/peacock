@@ -240,20 +240,20 @@ export interface ActionPlanArgs {
   values: ActionValues;
 }
 
-export type ApiErrorCode =
+export type ErrorKind =
   | 'not_found'
   | 'invalid'
-  | 'refused'
-  | 'plan_expired'
-  | 'plan_refused'
-  | 'confirmation_mismatch'
+  | 'unauthorized'
   | 'forbidden'
-  | 'unexpected'
-  | 'empty';
+  | 'conflict'
+  | 'timeout'
+  | 'unavailable'
+  | 'internal';
 
 export interface ApiErrorBody {
-  code: ApiErrorCode;
-  error: string;
+  kind: ErrorKind;
+  message: string;
+  code?: string;
   field?: string;
 }
 

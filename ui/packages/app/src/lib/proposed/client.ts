@@ -28,7 +28,7 @@ import type {
 import type {
   ActionPlanArgs,
   ApiErrorBody,
-  ApiErrorCode,
+  ErrorKind,
   Draft,
   DraftOpenArgs,
   DraftValuesArgs,
@@ -111,38 +111,43 @@ export type SeamVerb = {
 }[Verb];
 
 export class ApiError extends Error {
-  code: ApiErrorBody['code'];
+  kind: ErrorKind;
+  code: string | null;
   field: string | null;
 
   constructor(body: ApiErrorBody) {
-    super(body.error);
-    this.code = body.code;
+    super(body.message);
+    this.kind = body.kind;
+    this.code = body.code ?? null;
     this.field = body.field ?? null;
   }
 }
 
-const CODES: ReadonlySet<string> = new Set<ApiErrorCode>([
+const KINDS: ReadonlySet<string> = new Set<ErrorKind>([
   'not_found',
   'invalid',
-  'refused',
-  'plan_expired',
-  'plan_refused',
-  'confirmation_mismatch',
+  'unauthorized',
   'forbidden',
-  'unexpected',
-  'empty',
+  'conflict',
+  'timeout',
+  'unavailable',
+  'internal',
 ]);
+
+const optionalString = (value: object, key: string) =>
+  !(key in value) || typeof (value as Record<string, unknown>)[key] === 'string';
 
 function isErrorBody(value: unknown): value is ApiErrorBody {
   return (
     typeof value === 'object' &&
     value !== null &&
-    'code' in value &&
-    typeof value.code === 'string' &&
-    CODES.has(value.code) &&
-    'error' in value &&
-    typeof value.error === 'string' &&
-    (!('field' in value) || typeof value.field === 'string')
+    'kind' in value &&
+    typeof value.kind === 'string' &&
+    KINDS.has(value.kind) &&
+    'message' in value &&
+    typeof value.message === 'string' &&
+    optionalString(value, 'code') &&
+    optionalString(value, 'field')
   );
 }
 
@@ -155,11 +160,11 @@ export async function call<V extends Verb>(verb: V, args: Verbs[V][0]): Promise<
   noteMocked(res.response?.headers.get('x-orca-mocked') ?? null);
   if (res.error !== undefined) {
     throw new ApiError(
-      isErrorBody(res.error) ? res.error : { code: 'unexpected', error: `${verb} failed` },
+      isErrorBody(res.error) ? res.error : { kind: 'internal', message: `${verb} failed` },
     );
   }
   if (res.data === undefined)
-    throw new ApiError({ code: 'empty', error: `${verb} answered nothing` });
+    throw new ApiError({ kind: 'internal', message: `${verb} answered nothing` });
   return res.data;
 }
 

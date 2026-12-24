@@ -3,7 +3,7 @@ import { ApiError, call, messageOf } from '$lib/proposed/client';
 import type {
   ActionValues,
   AllowedAction,
-  ApiErrorCode,
+  ErrorKind,
   Draft,
   DraftOpenArgs,
   EditorKind,
@@ -16,7 +16,8 @@ import type {
 
 export interface Problem {
   message: string;
-  code: ApiErrorCode;
+  kind: ErrorKind;
+  code: string | null;
   field: string | null;
 }
 
@@ -58,8 +59,8 @@ export interface ActionFlow {
 
 function problemOf(e: unknown): Problem {
   return e instanceof ApiError
-    ? { message: e.message, code: e.code, field: e.field }
-    : { message: messageOf(e), code: 'unexpected', field: null };
+    ? { message: e.message, kind: e.kind, code: e.code, field: e.field }
+    : { message: messageOf(e), kind: 'internal', code: null, field: null };
 }
 
 export function actionFlow(onApplied: (result: PlanApplyOutput) => Promise<void>): ActionFlow {

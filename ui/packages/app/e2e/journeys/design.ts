@@ -64,7 +64,10 @@ export function designHandlers(clock: () => Date, session: Session): OrcaMock {
       (body: unknown) => {
         const admin = session.user !== null && ADMIN_ROLES.has(session.user.role);
         if (!admin && !READ_FOR_EVERYONE.has(verb))
-          return { status: 403, json: { code: 'forbidden', error: 'Needs admin' } };
+          return {
+            status: 403,
+            json: { kind: 'forbidden', message: 'Needs admin', code: 'auth.forbidden' },
+          };
         const raw: unknown = (handler as (args: unknown) => unknown)(body ?? {});
         const out = admin ? raw : withoutActions(raw);
         const headers = mockedHeader(verb);
