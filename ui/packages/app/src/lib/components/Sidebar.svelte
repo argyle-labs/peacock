@@ -9,17 +9,17 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import { afterNavigate } from '$app/navigation';
-  import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
+  import { hrefOf } from '$lib/proposed/targets';
+  import NavLink from '$lib/screens/shared/NavLink.svelte';
   import { getSidebarOpen, isMobileViewport, closeSidebar } from '$lib/stores/sidebar.svelte';
-  import { navFor } from '$lib/nav';
-  import { sessionSnapshot } from '$lib/stores/session.svelte';
+  import { useView } from '$lib/stores/view.svelte';
 
   const open = $derived(getSidebarOpen());
   const mobile = $derived(isMobileViewport());
   const pathname = $derived($page.url.pathname);
-  const session = $derived(sessionSnapshot());
-  const sections = $derived(navFor(session.kind === 'signed-in' ? session.user.role : null));
+  const nav = useView('nav.view', () => ({}));
+  const sections = $derived(nav.data?.sections ?? []);
 
   let asideEl: HTMLElement | null = $state(null);
 
@@ -49,11 +49,7 @@
     restore();
   });
 
-  function handleNav(item: { href: string; enabled?: boolean }, e: MouseEvent) {
-    if (item.enabled === false) {
-      e.preventDefault();
-      return;
-    }
+  function handleNav() {
     // Capture scroll before SvelteKit takes over the navigation, in case the
     // user clicked without scrolling first (cachedScroll might be stale).
     if (asideEl) cachedScroll = asideEl.scrollTop;
@@ -74,43 +70,22 @@
 
 <aside class="sidebar" aria-hidden={!open} inert={!open} bind:this={asideEl} onscroll={onScroll}>
   <nav>
-    {#each sections as section (section.label)}
+    {#each sections as section (section.id)}
       <div class="section">
         <div class="section-label">{section.label}</div>
         <ul>
-          {#each section.items as item (item.href)}
+          {#each section.items as item (item.id)}
+            {@const href = hrefOf(item.target)}
             <li>
-              {#if item.enabled !== true}
-                <!--
-                  Default: items render as <button disabled>, not <a href>, until
-                  their page is built (`enabled: true`). This matters for two
-                  reasons:
-                    1. No accidental nav to a 404 route, which was scrolling the
-                       sidebar back to top on every "soon" click.
-                    2. An anchor — even with preventDefault — moves focus to
-                       the link, and focusing a tabindex element inside a
-                       scroll container can trigger scrollIntoView snapping.
-                -->
-                <button class="nav-item disabled" type="button" disabled>
-                  <span class="icon">{item.icon}</span>
-                  <span class="label">{item.label}</span>
-                  <span class="badge">soon</span>
-                </button>
-              {:else}
-                <a
-                  class="nav-item"
-                  class:active={pathname === resolve(item.href) ||
-                    (item.href !== '/' && pathname.startsWith(`${resolve(item.href)}/`))}
-                  href={resolve(item.href)}
-                  onclick={e => {
-                    handleNav(item, e);
-                  }}
-                  data-sveltekit-noscroll
-                >
-                  <span class="icon">{item.icon}</span>
-                  <span class="label">{item.label}</span>
-                </a>
-              {/if}
+              <NavLink
+                class="nav-item"
+                target={item.target}
+                active={pathname === href || (href !== '/' && pathname.startsWith(`${href}/`))}
+                onclick={handleNav}
+              >
+                <span class="icon">{item.icon}</span>
+                <span class="label">{item.label}</span>
+              </NavLink>
             </li>
           {/each}
         </ul>
@@ -238,7 +213,7 @@
     margin: 0;
   }
 
-  .nav-item {
+  :global(.nav-item) {
     width: 100%;
     display: flex;
     align-items: center;
@@ -254,24 +229,14 @@
     text-align: left;
     cursor: pointer;
   }
-  .nav-item:hover {
+  :global(.nav-item:hover) {
     background: var(--color-surface-2);
     color: var(--color-text);
   }
-  .nav-item.active {
+  :global(.nav-item.active) {
     background: var(--color-surface-2);
     color: var(--color-text);
     border-left-color: var(--color-accent);
-  }
-  .nav-item.disabled,
-  .nav-item:disabled {
-    opacity: var(--opacity-disabled);
-    cursor: not-allowed;
-  }
-  .nav-item.disabled:hover,
-  .nav-item:disabled:hover {
-    background: transparent;
-    color: var(--color-text-muted);
   }
 
   .icon {
@@ -280,20 +245,10 @@
     color: var(--color-text-dim);
     font-size: 13px;
   }
-  .nav-item.active .icon {
+  :global(.nav-item.active) .icon {
     color: var(--color-accent);
   }
   .label {
     flex: 1;
-  }
-  .badge {
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-dim);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 3px;
-    padding: 1px 5px;
   }
 </style>

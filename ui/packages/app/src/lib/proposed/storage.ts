@@ -1,4 +1,4 @@
-import type { MountHealth } from '$lib/client/types.gen';
+import type { Progress, ScopeOption } from './page';
 import type {
   AllowedAction,
   Attention,
@@ -8,7 +8,7 @@ import type {
   Health,
   Ref,
   Remediation,
-  Scope,
+  Status,
   Text,
   Tile,
   Uuid,
@@ -18,14 +18,10 @@ export interface ScopeArgs {
   systemId: Uuid | null;
 }
 
-export type StoragePlatform = 'unraid' | 'proxmox' | 'linux';
-
 export interface StorageSystemRow {
   system: Ref;
-  platform: StoragePlatform;
   health: Health;
-  usedBytes: number;
-  totalBytes: number;
+  usage: Progress;
   summary: Text;
   headline: Text;
 }
@@ -36,7 +32,8 @@ export interface StorageFlowLink {
 }
 
 export interface StorageOverview {
-  scope: Scope;
+  title: Text;
+  scopes: ScopeOption[];
   health: Health;
   headline: Text;
   tiles: Tile[];
@@ -45,8 +42,6 @@ export interface StorageOverview {
   flows: StorageFlowLink[];
   flowNote: Text;
 }
-
-export type DiskMedia = 'hdd' | 'ssd' | 'nvme';
 
 export type DiskUseKind = 'pool' | 'share' | 'mount' | 'guest';
 
@@ -59,13 +54,10 @@ export interface DiskUse {
 export interface DiskView {
   id: Uuid;
   system: Ref;
-  platform: StoragePlatform;
   device: string;
-  byIdPath: string;
   model: string;
-  serial: string;
-  sizeBytes: number;
-  media: DiskMedia;
+  size: string;
+  mediaLabel: string;
   health: Health;
   headline: Text;
   facts: Fact[];
@@ -75,12 +67,18 @@ export interface DiskView {
   remediation: Remediation | null;
 }
 
+export interface DiskGroup {
+  system: Ref;
+  disks: DiskView[];
+}
+
 export interface DiskList {
-  scope: Scope;
+  title: Text;
+  scopes: ScopeOption[];
   health: Health;
   headline: Text;
   attention: Attention[];
-  disks: DiskView[];
+  groups: DiskGroup[];
 }
 
 export type MountProtocol = 'nfs4' | 'smb3';
@@ -90,25 +88,21 @@ export interface ProtocolView {
   label: string;
 }
 
-export type SourceState = 'active' | 'standby' | 'down' | 'disabled';
-
 export interface MountSource {
   id: Uuid;
   rank: number;
   server: Ref;
   address: string;
   path: string;
-  state: SourceState;
+  status: Status;
   latencyMs: number | null;
   replication: Text | null;
   actions: AllowedAction[];
 }
 
-export type ContextKind = 'host' | 'lxc' | 'docker' | 'vm';
-
 export interface MountContext {
   id: Uuid;
-  kind: ContextKind;
+  kindLabel: string;
   consumer: Ref;
   effective: Text;
   live: boolean;
@@ -116,19 +110,10 @@ export interface MountContext {
   actions: AllowedAction[];
 }
 
-export type MountEventKind =
-  | 'failover'
-  | 'failback'
-  | 'failback_pending'
-  | 'remount'
-  | 'write_denied'
-  | 'repaired'
-  | 'reordered';
-
 export interface MountEvent {
   id: Uuid;
   at: number;
-  kind: MountEventKind;
+  status: Status;
   title: Text;
   reason: Text;
 }
@@ -139,7 +124,7 @@ export interface MountSummary {
   host: Ref;
   target: string;
   protocol: ProtocolView;
-  health: MountHealth;
+  status: Status;
   overall: Health;
   headline: Text;
   sources: MountSource[];
@@ -149,7 +134,8 @@ export interface MountSummary {
 }
 
 export interface MountList {
-  scope: Scope;
+  title: Text;
+  scopes: ScopeOption[];
   health: Health;
   headline: Text;
   attention: Attention[];
@@ -200,9 +186,6 @@ export interface SourceProbe {
 
 export type ReplicationEngine = 'syncthing' | 'zfs_send' | 'rsync' | 'pbs_sync';
 
-export type ReplicationState =
-  'in_sync' | 'syncing' | 'behind' | 'stalled' | 'paused' | 'error' | 'conflicts';
-
 export type EndpointRole = 'active' | 'standby' | 'replica';
 
 export type ReplicationDirection = 'two_way' | 'one_way';
@@ -212,7 +195,7 @@ export type DeletePolicy = 'keep_on_target' | 'mirror';
 export interface ReplicationEndpoint {
   id: Uuid;
   system: Ref;
-  role: EndpointRole;
+  roleLabel: string;
 }
 
 export interface FolderLocationView {
@@ -228,9 +211,8 @@ export interface ReplicationFolderView {
 
 export interface ConflictVersion {
   system: Ref;
-  sizeBytes: number;
+  summary: Text;
   modifiedAt: number;
-  changed: boolean;
 }
 
 export interface ReplicationConflict {
@@ -243,14 +225,12 @@ export interface ReplicationConflict {
 export interface ReplicationPair {
   id: Uuid;
   name: string;
-  engine: ReplicationEngine;
-  engineLabel: string;
-  direction: ReplicationDirection;
-  sourceEndpoint: Uuid | null;
+  title: Text;
+  kindLabel: string;
   endpoints: ReplicationEndpoint[];
   folders: ReplicationFolderView[];
   ignores: string[];
-  state: ReplicationState;
+  status: Status;
   health: Health;
   headline: Text;
   facts: Fact[];
@@ -260,7 +240,8 @@ export interface ReplicationPair {
 }
 
 export interface ReplicationList {
-  scope: Scope;
+  title: Text;
+  scopes: ScopeOption[];
   health: Health;
   headline: Text;
   attention: Attention[];

@@ -25,6 +25,7 @@ test.describe('Manage a service', () => {
         ).toHaveAttribute('aria-current', 'step');
       }
       await expect(form.getByRole('textbox', { name: 'First admin user' })).toHaveValue('admin');
+      await form.getByLabel('Admin password').fill('correct horse battery');
       await form.getByRole('button', { name: 'Next' }).click();
     });
 
@@ -72,7 +73,9 @@ test.describe('Manage a service', () => {
         'Network',
         'Routes',
         'Storage',
-        'Audiobookshelf',
+        'Users',
+        'Libraries',
+        'Settings',
         'Backups',
       ])
         await expect(page.getByRole('region', { name: section, exact: true })).toBeVisible();
@@ -87,7 +90,7 @@ test.describe('Manage a service', () => {
       await page.getByRole('button', { name: 'Add a user' }).click();
       const form = page.getByRole('form', { name: 'Add a user' });
       await form.getByRole('textbox', { name: 'Username' }).fill('maria');
-      await form.getByRole('textbox', { name: 'Password' }).fill('secret:abs.maria');
+      await form.getByLabel('Password').fill('correct horse battery');
       await form.getByRole('button', { name: 'Preview' }).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByRole('heading', { name: 'Add user maria' })).toBeVisible();

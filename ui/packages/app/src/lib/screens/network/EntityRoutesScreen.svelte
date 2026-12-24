@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge, Card } from '@peacock/ui-kit';
+  import { Card } from '@peacock/ui-kit';
   import type { EntityRoutes, RouteRow } from '$lib/proposed/network';
   import { nameOf } from '$lib/stores/privacy.svelte';
   import Actions from '../shared/Actions.svelte';
@@ -7,7 +7,7 @@
   import AttentionList from '../shared/AttentionList.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
-  import { realization } from './labels';
+  import StatusBadge from '../shared/StatusBadge.svelte';
 
   let { view }: { view: EntityRoutes } = $props();
 
@@ -48,7 +48,7 @@
         {#each view.routes as route (route.id)}
           <tr>
             <th scope="row">
-              <div class="kind">{route.kindLabel ?? route.kind}</div>
+              <div class="kind">{route.kindLabel}</div>
               <Addr value={shown(route)} />
               <div class="sn-dim">
                 {route.register ? 'registered' : 'observed'}{route.source
@@ -61,7 +61,7 @@
               <td>
                 {#if r}
                   {#if r.provider}<div class="provider">{nameOf(r.provider)}</div>{/if}
-                  <Badge tone={realization[r.state].tone}>{realization[r.state].label}</Badge>
+                  <StatusBadge status={r.status} />
                   <div class="sn-dim detail"><Txt value={r.detail} /></div>
                 {:else}
                   <span class="sn-dim">not used</span>

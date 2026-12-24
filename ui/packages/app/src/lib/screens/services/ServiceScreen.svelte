@@ -8,6 +8,8 @@
   import AttentionList from '../shared/AttentionList.svelte';
   import Facts from '../shared/Facts.svelte';
   import RemediationItem from '../shared/RemediationItem.svelte';
+  import SourceLine from '../shared/SourceLine.svelte';
+  import StatusBadge from '../shared/StatusBadge.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
 
@@ -23,22 +25,18 @@
       tone: 'neutral' as const,
     })),
   );
-  const fleetView: Record<string, string> = {
-    router: 'Open in Network',
-    entity: 'Open in Network',
-    mounts: 'Open in Storage',
-  };
 </script>
 
 <ScreenHead
   title={[{ ref: view.service }]}
-  subtitle={[{ text: `${view.app.label} on ` }, { ref: view.host }]}
+  subtitle={view.subtitle}
   health={view.health}
   headline={view.headline}
   attention={view.attention.length}
 >
   {#snippet actions()}<Actions actions={view.actions} />{/snippet}
 </ScreenHead>
+<SourceLine source={view.source} />
 <AttentionList items={view.attention} linkTargets={false} />
 
 <div class="sn-grid">
@@ -69,7 +67,7 @@
                     <div class="sn-strong"><Txt value={item.name} /></div>
                     <div class="sn-dim"><Txt value={item.summary} /></div>
                   </div>
-                  {#if item.health}<HealthBadge health={item.health} />{/if}
+                  {#if item.status}<StatusBadge status={item.status} />{/if}
                   <Actions actions={item.actions} size="xs" />
                 </li>
               {/each}
@@ -78,8 +76,7 @@
         {/each}
         <Actions actions={section.actions} />
         {#if section.link}
-          <a class="sn-link" href={hrefOf(section.link)}>{fleetView[section.link.kind] ?? 'Open'}</a
-          >
+          <a class="sn-link" href={hrefOf(section.link.target)}>{section.link.label}</a>
         {/if}
       </Card>
     </section>

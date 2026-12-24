@@ -1,18 +1,12 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
-  import { resolve } from '$app/paths';
-  import type { StaticRoute } from '$lib/nav';
   import { tick } from 'svelte';
   import { pushOverlay } from '@peacock/ui-kit';
-  import { NAV_SECTIONS } from '$lib/nav';
+  import { call } from '$lib/proposed/client';
+  import type { NavResult } from '$lib/proposed/nav';
+  import type { Text } from '$lib/proposed/plan';
+  import NavLink from '$lib/screens/shared/NavLink.svelte';
   import { isCommandPaletteOpen, closeCommandPalette } from '$lib/stores/commandPalette.svelte';
-
-  interface Entry {
-    label: string;
-    href: StaticRoute;
-    section: string;
-    enabled: boolean;
-  }
+  import { plain } from '$lib/stores/privacy.svelte';
 
   const open = $derived(isCommandPaletteOpen());
   const overlayToken = {};
@@ -27,18 +21,9 @@
   let activeIdx = $state(0);
   let inputEl: HTMLInputElement | null = $state(null);
 
-  const navEntries = $derived<Entry[]>(
-    NAV_SECTIONS.flatMap(s =>
-      s.items.map(i => ({
-        label: i.label,
-        href: i.href,
-        section: s.label,
-        enabled: i.enabled !== false,
-      })),
-    ),
-  );
-
-  const filtered = $derived(filterAndRank(navEntries, query));
+  let filtered = $state<NavResult[]>([]);
+  let empty = $state<Text>([]);
+  let asked = 0;
 
   $effect(() => {
     if (open) {
@@ -48,43 +33,24 @@
     }
   });
 
-  function filterAndRank(entries: Entry[], q: string): Entry[] {
-    const term = q.trim().toLowerCase();
-    if (!term) return entries.slice(0, 60);
-    const scored = entries
-      .map(e => ({ e, score: score(e.label.toLowerCase(), term) }))
-      .filter(s => s.score > 0)
-      .sort((a, b) => b.score - a.score);
-    return scored.slice(0, 60).map(s => s.e);
-  }
+  $effect(() => {
+    if (!open) return;
+    const q = query;
+    asked += 1;
+    const mine = asked;
+    call('nav.search', { query: q }).then(
+      out => {
+        if (mine !== asked) return;
+        filtered = out.results;
+        empty = out.empty;
+      },
+      () => {
+        if (mine === asked) filtered = [];
+      },
+    );
+  });
 
-  /** Simple substring + prefix bonus + acronym match. Good enough for v1. */
-  function score(hay: string, needle: string): number {
-    if (hay === needle) return 1000;
-    if (hay.startsWith(needle)) return 500 + needle.length;
-    const idx = hay.indexOf(needle);
-    if (idx >= 0) return 200 - idx;
-    // acronym: first letters of each token
-    const initials = hay
-      .split(/[\s._-]+/)
-      .map(w => w[0])
-      .join('');
-    if (initials.startsWith(needle)) return 150;
-    // fuzzy: chars appear in order
-    let hi = 0;
-    for (const c of needle) {
-      hi = hay.indexOf(c, hi);
-      if (hi === -1) return 0;
-      hi++;
-    }
-    return 50;
-  }
-
-  async function execute(entry: Entry) {
-    closeCommandPalette();
-    if (!entry.enabled) return;
-    await goto(resolve(entry.href));
-  }
+  let resultsEl: HTMLElement | null = $state(null);
 
   function handleKey(e: KeyboardEvent) {
     if (e.key === 'Escape') {
@@ -100,8 +66,7 @@
       scrollActiveIntoView();
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const entry = filtered[activeIdx];
-      if (entry) void execute(entry);
+      resultsEl?.querySelectorAll('a')[activeIdx]?.click();
     }
   }
 
@@ -134,22 +99,22 @@
         spellcheck="false"
       />
 
-      <div class="cmd-results">
+      <div class="cmd-results" bind:this={resultsEl}>
         {#if filtered.length === 0}
-          <div class="cmd-empty">No matching pages</div>
+          <div class="cmd-empty">{plain(empty)}</div>
         {/if}
-        {#each filtered as entry, i (entry.href)}
-          <button
-            class="cmd-result {i === activeIdx ? 'active' : ''}"
-            class:disabled={!entry.enabled}
+        {#each filtered as entry, i (entry.id)}
+          <NavLink
+            class="cmd-result"
+            target={entry.target}
+            active={i === activeIdx}
             onmouseenter={() => (activeIdx = i)}
-            onclick={() => execute(entry)}
-            type="button"
+            onclick={closeCommandPalette}
           >
             <span class="cmd-kind">→</span>
             <span class="cmd-label">{entry.label}</span>
             <span class="cmd-group">{entry.section}</span>
-          </button>
+          </NavLink>
         {/each}
       </div>
 
@@ -210,7 +175,7 @@
     font-size: var(--text-sm);
   }
 
-  .cmd-result {
+  :global(.cmd-result) {
     width: 100%;
     display: flex;
     align-items: center;
@@ -223,13 +188,9 @@
     cursor: pointer;
     font-size: var(--text-sm);
   }
-  .cmd-result.active {
+  :global(.cmd-result.active) {
     background: var(--color-surface-2);
     color: var(--color-text);
-  }
-  .cmd-result.disabled {
-    opacity: var(--opacity-disabled);
-    cursor: not-allowed;
   }
 
   .cmd-kind {

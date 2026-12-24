@@ -29,6 +29,7 @@ import type {
   Remediation,
   Text,
   Uuid,
+  Status,
 } from '../../src/lib/proposed/plan.ts';
 import {
   addr,
@@ -119,14 +120,70 @@ interface EntityState {
   routes: (RouteRow & { drift?: string | null })[];
 }
 
+type RealizationState = 'realized' | 'drift' | 'pending' | 'failed' | 'unused';
+type InterfaceState = 'up' | 'down' | 'no_carrier';
+type AnswerState = 'match' | 'drift' | 'nxdomain';
+type ItemState = 'same' | 'mapped' | 'stays_on_source';
+type StageState = 'done' | 'current' | 'next';
+type MigrationFamily = 'router' | 'internal_dns';
+type RouterFeature =
+  | 'wans'
+  | 'gateways'
+  | 'vlans'
+  | 'dhcp'
+  | 'reservations'
+  | 'forwards'
+  | 'firewall'
+  | 'aliases'
+  | 'vpn';
+
+const REALIZED: Record<RealizationState, Status> = {
+  realized: { label: 'realized', tone: 'success' },
+  drift: { label: 'drift', tone: 'warning' },
+  pending: { label: 'pending', tone: 'info' },
+  failed: { label: 'failed', tone: 'error' },
+  unused: { label: 'not used', tone: 'neutral' },
+};
+const IFACE: Record<InterfaceState, Status> = {
+  up: { label: 'up', tone: 'success' },
+  down: { label: 'down', tone: 'error' },
+  no_carrier: { label: 'no carrier', tone: 'warning' },
+};
+const ANSWER: Record<AnswerState, Status> = {
+  match: { label: 'matches the route', tone: 'success' },
+  drift: { label: 'drift', tone: 'warning' },
+  nxdomain: { label: 'no record', tone: 'neutral' },
+};
+const ITEM: Record<ItemState, Status> = {
+  same: { label: 'same', tone: 'success' },
+  mapped: { label: 'mapped', tone: 'info' },
+  stays_on_source: { label: 'stays on the source', tone: 'warning' },
+};
+const STAGE: Record<StageState, Status> = {
+  done: { label: 'done', tone: 'success' },
+  current: { label: 'current', tone: 'accent' },
+  next: { label: 'next', tone: 'neutral' },
+};
+
+export const isDrift = (r: Realization) => r.status.label === REALIZED.drift.label;
+export const isRealized = (r: Realization) => r.status.label === REALIZED.realized.label;
+
+interface ItemView extends Omit<MigrationItem, 'status'> {
+  state: ItemState;
+}
+
+interface OptionState extends MigrationOption {
+  family: MigrationFamily;
+}
+
 function realize(
   id: string,
   context: RealizationContext,
   p: Ref | null,
-  state: Realization['state'],
+  state: RealizationState,
   detail: Text,
 ): Realization {
-  return { id: uid(`${id}:${context}`), context, provider: p, state, detail };
+  return { id: uid(`${id}:${context}`), context, provider: p, status: REALIZED[state], detail };
 }
 
 function routeRow(
@@ -268,7 +325,7 @@ interface ListState {
 
 interface RouterObject {
   id: Uuid;
-  feature: RouterSection['feature'];
+  feature: RouterFeature;
   name: string;
   values: Record<string, string | number | boolean>;
   owner: Ref | null;
@@ -293,7 +350,7 @@ const ROUTERS: RouterRef[] = [
 ];
 
 const FEATURE_FIELDS: Record<
-  RouterSection['feature'],
+  RouterFeature,
   { title: string; noun: string; fields: [string, string, 'text' | 'number' | 'toggle', boolean][] }
 > = {
   wans: {
@@ -440,7 +497,7 @@ function initialRouterObjects(router: RouterRef): RouterObject[] {
   ];
 }
 
-const MIGRATION_OPTIONS: MigrationOption[] = [
+const MIGRATION_OPTIONS: OptionState[] = [
   {
     id: uid('migration-option:router'),
     family: 'router',
@@ -461,22 +518,22 @@ const MIGRATION_OPTIONS: MigrationOption[] = [
   },
 ];
 
-function migrationItems(family: MigrationView['family']): MigrationItem[] {
+function migrationItems(family: MigrationFamily): ItemView[] {
   const item = (
     n: number,
     kindLabel: string,
     name: Text,
     source: Text,
     target: Text | null,
-    status: MigrationItem['status'],
+    state: ItemState,
     note: Text | null,
-  ): MigrationItem => ({
+  ): ItemView => ({
     id: uid(`migration-item:${family}:${String(n)}`),
     kindLabel,
     name,
     source,
     target,
-    status,
+    state,
     note,
   });
   if (family === 'internal_dns')
@@ -578,12 +635,12 @@ const STAGE_TEXT: Record<StageKey, [string, string]> = {
 
 interface MigrationState {
   id: Uuid;
-  option: MigrationOption;
+  option: OptionState;
   to: Ref;
   toProduct: string;
   at: StageKey | 'finished';
   rolledBack: boolean;
-  items: MigrationItem[];
+  items: ItemView[];
   acknowledged: Set<Uuid>;
 }
 
@@ -743,7 +800,6 @@ export function networkHandlers(
     const lan = lanOf(e);
     return actions.define({
       id: `${e.entity.id}:repair`,
-      kind: 'repair',
       label: 'Repair drift',
       ariaLabel: t`Repair drift of ${e.entity}`,
       intent,
@@ -810,7 +866,6 @@ export function networkHandlers(
       actions: [
         actions.define({
           id: `${e.entity.id}:routes`,
-          kind: 'edit',
           label: 'Edit routes',
           ariaLabel: t`Edit routes of ${e.entity}`,
           editor: { editor: 'routes', subject: e.entity.id },
@@ -819,7 +874,6 @@ export function networkHandlers(
           ? [
               actions.define({
                 id: `${e.entity.id}:service`,
-                kind: 'open',
                 label: 'Open the service',
                 ariaLabel: t`Open the service ${e.entity}`,
                 link: { kind: 'service', id: e.entity.id },
@@ -1010,6 +1064,7 @@ export function networkHandlers(
                 now(),
               )),
             ...input,
+            kindLabel: input.kindLabel ?? KIND_LABELS[input.kind] ?? input.kind,
             id:
               current?.id ??
               uid(`route:${e.entity.name}:${input.kind}:${String(now())}:${input.value}`),
@@ -1097,10 +1152,10 @@ export function networkHandlers(
       name: string,
       kind: InterfaceView['kind'],
       kindLabel: string,
-      state: InterfaceView['state'],
+      state: InterfaceState,
       speed: string | null,
       mac: string | null,
-      addresses: [InterfaceView['addresses'][number]['family'], string][],
+      addresses: ['v4' | 'v6', string][],
       members: string[],
       carries: string[],
     ): InterfaceView => {
@@ -1113,7 +1168,6 @@ export function networkHandlers(
       const health: Health = state === 'no_carrier' && !off ? 'warn' : 'ok';
       const editMtu = actions.define({
         id: `${id}:edit`,
-        kind: 'edit',
         label: 'Edit',
         ariaLabel: t`Edit ${addr(name)} on ${system}`,
         form: {
@@ -1168,7 +1222,6 @@ export function networkHandlers(
       });
       const toggle = actions.define({
         id: `${id}:${off ? 'resume' : 'pause'}`,
-        kind: off ? 'start' : 'stop',
         label: off ? 'Enable' : 'Disable',
         ariaLabel: t`${off ? 'Enable' : 'Disable'} ${addr(name)} on ${system}`,
         intent: health === 'warn' ? 'primary' : 'secondary',
@@ -1218,7 +1271,7 @@ export function networkHandlers(
         name,
         kind,
         kindLabel,
-        state: off ? 'down' : state,
+        status: IFACE[off ? 'down' : state],
         health,
         summary: txt(
           [speed, `MTU ${String(value)}`, off ? 'disabled' : null].filter(Boolean).join(' · '),
@@ -1325,7 +1378,6 @@ export function networkHandlers(
     const down = o.health === 'critical';
     const restart = actions.define({
       id: `${o.id}:restart`,
-      kind: 'restart',
       label: t`Restart ${o.name}`,
       intent: down ? 'primary' : 'secondary',
       plan: () => ({
@@ -1407,7 +1459,7 @@ export function networkHandlers(
           health: 'critical' as const,
           title: t`${o.name} site link is down`,
           cause: t`No handshake for 25 minutes; the peer at ${addr(String(o.values['peer'] ?? ''))} stopped answering`,
-          actions: item.actions.filter(a => a.kind === 'restart' || a.kind === 'edit'),
+          actions: item.actions.filter(a => a.id.endsWith(':restart') || a.id.endsWith(':edit')),
           target: { kind: 'router' as const, id: router.id },
         };
       });
@@ -1425,14 +1477,13 @@ export function networkHandlers(
     const openwrt = router.product === 'openwrt';
     const objects = routerObjects.get(router.id) ?? [];
     const attention = routerAttention(router);
-    const sections: RouterSection[] = (Object.keys(FEATURE_FIELDS) as RouterSection['feature'][])
+    const sections: RouterSection[] = (Object.keys(FEATURE_FIELDS) as RouterFeature[])
       .filter(feature => feature !== 'dhcp')
       .map(feature => {
         const spec = FEATURE_FIELDS[feature];
         const unsupported = openwrt && feature === 'aliases';
         return {
           id: uid(`section:${router.id}:${feature}`),
-          feature,
           title: spec.title,
           note: unsupported
             ? txt('OpenWrt has no aliases; orca expands each alias into its addresses in the rules')
@@ -1544,7 +1595,6 @@ export function networkHandlers(
         ['vpn', 'VPN', true, openwrt ? 'WireGuard only' : 'WireGuard and OpenVPN'],
       ].map(([feature, label, supported, detail]) => ({
         id: uid(`capability:${router.id}:${String(feature)}`),
-        feature: feature as RouterSection['feature'],
         label: String(label),
         supported: supported === true,
         detail: txt(String(detail)),
@@ -1572,7 +1622,6 @@ export function networkHandlers(
             actions: [
               actions.define({
                 id: `${uid('record:1')}:route`,
-                kind: 'open',
                 label: 'Change on the route',
                 ariaLabel: t`Change ${addr('jellyfin.example.net')} on the route`,
                 link: { kind: 'entity', id: j.entity.id },
@@ -1597,7 +1646,6 @@ export function networkHandlers(
           ? [
               actions.define({
                 id: `${r.id}:route`,
-                kind: 'open',
                 label: 'Change on the route',
                 ariaLabel: t`Change ${addr(r.name)} on the route`,
                 link: { kind: 'entity', id: r.owner.id },
@@ -1646,7 +1694,6 @@ export function networkHandlers(
     const dnsProviders = [P.adguard, P.cloudflare, P.tailscale];
     return actions.define({
       id: 'dns:create',
-      kind: 'create',
       label: 'Add a record',
       form: {
         title: 'Add a record',
@@ -1832,12 +1879,13 @@ export function networkHandlers(
       id: uid(`stage:${m.id}:${key}`),
       title: STAGE_TEXT[key][0],
       detail: txt(STAGE_TEXT[key][1]),
-      state: i < at ? 'done' : i === at ? 'current' : 'next',
+      status: STAGE[i < at ? 'done' : i === at ? 'current' : 'next'],
+      current: i === at,
     }));
     const from = m.option.from;
-    const moving = m.items.filter(i => i.status !== 'stays_on_source');
+    const moving = m.items.filter(i => i.state !== 'stays_on_source');
     const attention: Attention[] = m.items
-      .filter(i => i.status === 'stays_on_source' && !m.acknowledged.has(i.id))
+      .filter(i => i.state === 'stays_on_source' && !m.acknowledged.has(i.id))
       .map(i => ({
         id: `${i.id}:remedy`,
         health: 'warn',
@@ -1847,7 +1895,6 @@ export function networkHandlers(
         actions: [
           actions.define({
             id: `${i.id}:keep`,
-            kind: 'skip',
             label: t`Keep it on ${from}`,
             ariaLabel: t`Keep ${i.name} on ${from}`,
             intent: 'primary',
@@ -1876,7 +1923,6 @@ export function networkHandlers(
       }));
     const stage = actions.define({
       id: `${m.id}:stage`,
-      kind: 'stage',
       label: t`Stage on ${m.to}`,
       intent: 'primary',
       plan: () => ({
@@ -1890,7 +1936,7 @@ export function networkHandlers(
           provider: m.to.name,
           target: `${m.id}/${i.id}`,
           subject: i.name,
-          summary: i.status === 'mapped' && i.note ? i.note : txt('Imported as is'),
+          summary: i.state === 'mapped' && i.note ? i.note : txt('Imported as is'),
           before: i.source,
           after: i.target,
         })),
@@ -1903,7 +1949,6 @@ export function networkHandlers(
     });
     const cutover = actions.define({
       id: `${m.id}:cutover`,
-      kind: 'cutover',
       label: t`Cut over to ${m.to}`,
       intent: 'destructive',
       available: attention.length === 0,
@@ -1946,7 +1991,6 @@ export function networkHandlers(
     });
     const rollback = actions.define({
       id: `${m.id}:rollback`,
-      kind: 'rollback',
       label: t`Roll back to ${from}`,
       intent: 'destructive',
       plan: () => ({
@@ -2004,7 +2048,6 @@ export function networkHandlers(
             : t`${m.items.length} items from ${m.option.fromProduct} to ${m.toProduct}`;
     return {
       id: m.id,
-      family: m.option.family,
       title: t`${m.option.fromProduct} → ${m.toProduct}`,
       from,
       to: m.to,
@@ -2012,9 +2055,9 @@ export function networkHandlers(
       headline,
       attention,
       counts: txt(
-        `${String(m.items.filter(i => i.status === 'same').length)} same · ${String(m.items.filter(i => i.status === 'mapped').length)} mapped · ${String(m.items.filter(i => i.status === 'stays_on_source').length)} stay on the source`,
+        `${String(m.items.filter(i => i.state === 'same').length)} same · ${String(m.items.filter(i => i.state === 'mapped').length)} mapped · ${String(m.items.filter(i => i.state === 'stays_on_source').length)} stay on the source`,
       ),
-      items: m.items,
+      items: m.items.map(({ state, ...i }) => ({ ...i, status: ITEM[state] })),
       stages,
       rollback: t`${m.option.fromProduct} keeps its configuration until you finish; rollback restores it as the active provider.`,
       actions: actionsNow,
@@ -2145,7 +2188,7 @@ export function networkHandlers(
             : 'Proxmox network (ifupdown2)',
         health: attention.length ? 'warn' : 'ok',
         headline: txt(
-          `${String(list.filter(i => i.state === 'up').length)} up · ${needAttention(attention.length)}${system.id === SYSTEMS.loki.id ? ' · loki runs the gateway' : ''}`,
+          `${String(list.filter(i => i.status.label === IFACE.up.label).length)} up · ${needAttention(attention.length)}${system.id === SYSTEMS.loki.id ? ' · loki runs the gateway' : ''}`,
         ),
         attention,
         interfaces: list,
@@ -2262,8 +2305,7 @@ export function networkHandlers(
             context === 'internal' ? 'Internal' : context === 'public' ? 'Public' : 'Tailnet',
           resolver,
           values,
-          expected,
-          state,
+          status: ANSWER[state],
           note: state === 'drift' ? t`Route says ${addr(expected.join(', '))}` : null,
         };
       };
@@ -2279,7 +2321,7 @@ export function networkHandlers(
         owner: entity?.entity ?? null,
         answers,
         remediation:
-          entity && answers.some(a => a.state === 'drift')
+          entity && answers.some(a => a.status.label === ANSWER.drift.label)
             ? {
                 id: `${entity.entity.id}:resolve`,
                 health: 'warn',

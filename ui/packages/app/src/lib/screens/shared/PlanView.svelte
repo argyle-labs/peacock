@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Badge, Button, Modal, type Tone } from '@peacock/ui-kit';
-  import type { ChangeKind, Plan, PlanChange, PlanRisk } from '$lib/proposed/plan';
+  import { Badge, Button, Modal } from '@peacock/ui-kit';
   import type { ActionFlow } from '$lib/stores/actionFlow.svelte';
   import { hrefOf } from '$lib/proposed/targets';
   import { nameOf, plain } from '$lib/stores/privacy.svelte';
@@ -27,34 +26,11 @@
     };
   });
 
-  const risks: Record<PlanRisk, Tone> = {
-    low: 'success',
-    medium: 'info',
-    high: 'warning',
-    destructive: 'error',
-  };
-  const changes: Record<ChangeKind, Tone> = {
-    add: 'success',
-    change: 'info',
-    remove: 'error',
-    keep: 'neutral',
-  };
-
   const expired = $derived(flow.plan !== null && now >= flow.plan.expiresAt);
   const stale = $derived(expired || flow.applyError?.code === 'plan_expired');
   const minutesLeft = $derived(
     flow.plan ? Math.max(1, Math.ceil((flow.plan.expiresAt - now) / 60_000)) : 0,
   );
-
-  function groups(plan: Plan): { group: string; changes: PlanChange[] }[] {
-    const out: { group: string; changes: PlanChange[] }[] = [];
-    for (const change of plan.changes) {
-      const last = out.at(-1);
-      if (last?.group === change.group) last.changes.push(change);
-      else out.push({ group: change.group, changes: [change] });
-    }
-    return out;
-  }
 
   function closePlan() {
     if (flow.plan || flow.result) flow.close();
@@ -77,6 +53,7 @@
     <div class="done">
       <p class="result" role="status"><Txt value={flow.result.result} /></p>
       <p class="audit">Audit record {flow.result.auditId}</p>
+      {#if flow.result.config}<p class="audit"><Txt value={flow.result.config} /></p>{/if}
       {#if flow.result.created}
         <a class="open" href={hrefOf(flow.result.created.target)} onclick={flow.close}
           >Open {nameOf(flow.result.created.ref)}</a
@@ -88,18 +65,19 @@
     {@const plan = flow.plan}
     <form class="plan" onsubmit={confirm} aria-label="Plan">
       <div class="meta">
-        <Badge tone={risks[plan.risk]}>{plan.riskLabel}</Badge>
+        <Badge tone={plan.risk.tone}>{plan.risk.label}</Badge>
         <span>Needs {plan.role}</span>
         <span>{stale ? 'Expired' : `Expires in ${String(minutesLeft)} min`}</span>
       </div>
       <p class="summary"><Txt value={plan.summary} /></p>
-      {#each groups(plan) as group (group.group)}
-        <h3>{group.group}</h3>
+      {#if plan.origin}<p class="summary origin"><Txt value={plan.origin} /></p>{/if}
+      {#each plan.groups as group (group.id)}
+        <h3>{group.title}</h3>
         <ol class="steps">
           {#each group.changes as step (step.id)}
             <li>
               <div class="step-head">
-                <Badge tone={changes[step.action]}>{step.action}</Badge>
+                <Badge tone={step.badge.tone}>{step.badge.label}</Badge>
                 <span class="target"><Txt value={step.subject} /></span>
                 <span class="provider">{step.provider}</span>
               </div>
@@ -127,6 +105,7 @@
           {/each}
         </ul>
       {/if}
+      {#if plan.config}<p class="rollback config"><Txt value={plan.config} /></p>{/if}
       {#if plan.rollback}<p class="rollback"><Txt value={plan.rollback} /></p>{/if}
       {#if plan.permanent}<p class="rollback permanent"><Txt value={plan.permanent} /></p>{/if}
       {#if plan.confirmation.kind === 'typed' && !plan.refusals.length}
@@ -161,7 +140,7 @@
         {:else if !plan.refusals.length}
           <Button
             type="submit"
-            variant={plan.risk === 'destructive' || plan.risk === 'high' ? 'danger' : 'primary'}
+            variant={plan.confirmIntent === 'destructive' ? 'danger' : 'primary'}
             disabled={flow.busy || (plan.confirmation.kind === 'typed' && typed === '')}
           >
             Confirm

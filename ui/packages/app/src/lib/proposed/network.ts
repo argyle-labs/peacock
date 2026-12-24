@@ -1,20 +1,29 @@
 import type { Route } from '$lib/client/types.gen';
-import type { AllowedAction, Attention, Health, Ref, Remediation, Text, Tile, Uuid } from './plan';
+import type {
+  AllowedAction,
+  Attention,
+  Health,
+  Ref,
+  Remediation,
+  Status,
+  Text,
+  Tile,
+  Uuid,
+} from './plan';
 
 export type RealizationContext = 'internal_dns' | 'public_dns' | 'tailnet_dns' | 'proxy' | 'router';
-
-export type RealizationState = 'realized' | 'drift' | 'pending' | 'failed' | 'unused';
 
 export interface Realization {
   id: Uuid;
   context: RealizationContext;
   provider: Ref | null;
-  state: RealizationState;
+  status: Status;
   detail: Text;
 }
 
 export interface RouteRow extends Route {
   id: Uuid;
+  kindLabel: string;
   realizations: Realization[];
 }
 
@@ -86,11 +95,8 @@ export interface RoutePlanArgs {
 
 export type InterfaceKind = 'ethernet' | 'bridge' | 'vlan' | 'bond' | 'wireguard' | 'tailscale';
 
-export type InterfaceState = 'up' | 'down' | 'no_carrier';
-
 export interface InterfaceAddress {
   id: Uuid;
-  family: 'v4' | 'v6';
   cidr: string;
 }
 
@@ -104,7 +110,7 @@ export interface InterfaceView {
   name: string;
   kind: InterfaceKind;
   kindLabel: string;
-  state: InterfaceState;
+  status: Status;
   health: Health;
   summary: Text;
   mac: string | null;
@@ -132,20 +138,8 @@ export interface SystemArgs {
 
 export type RouterProduct = 'opnsense' | 'openwrt' | 'mikrotik' | 'unifi';
 
-export type RouterFeature =
-  | 'wans'
-  | 'gateways'
-  | 'vlans'
-  | 'dhcp'
-  | 'reservations'
-  | 'forwards'
-  | 'firewall'
-  | 'aliases'
-  | 'vpn';
-
 export interface RouterCapability {
   id: Uuid;
-  feature: RouterFeature;
   label: string;
   supported: boolean;
   detail: Text;
@@ -167,7 +161,6 @@ export interface RouterItem {
 
 export interface RouterSection {
   id: Uuid;
-  feature: RouterFeature;
   title: string;
   note: Text | null;
   items: RouterItem[];
@@ -233,16 +226,13 @@ export interface ResolveArgs {
   name: string;
 }
 
-export type AnswerState = 'match' | 'drift' | 'nxdomain';
-
 export interface ResolutionAnswer {
   id: Uuid;
   context: DnsContext;
   contextLabel: string;
   resolver: Text;
   values: string[];
-  expected: string[];
-  state: AnswerState;
+  status: Status;
   note: Text | null;
 }
 
@@ -253,11 +243,8 @@ export interface Resolution {
   remediation: Remediation | null;
 }
 
-export type MigrationFamily = 'router' | 'internal_dns';
-
 export interface MigrationOption {
   id: Uuid;
-  family: MigrationFamily;
   label: string;
   from: Ref;
   fromProduct: string;
@@ -265,24 +252,21 @@ export interface MigrationOption {
   kinds: string[];
 }
 
-export type MigrationItemStatus = 'same' | 'mapped' | 'stays_on_source';
-
 export interface MigrationItem {
   id: Uuid;
   kindLabel: string;
   name: Text;
   source: Text;
   target: Text | null;
-  status: MigrationItemStatus;
+  status: Status;
   note: Text | null;
 }
-
-export type StageState = 'done' | 'current' | 'next';
 
 export interface MigrationStage {
   id: Uuid;
   title: string;
-  state: StageState;
+  status: Status;
+  current: boolean;
   detail: Text;
 }
 
@@ -300,7 +284,6 @@ export interface MigrationOptions {
 
 export interface MigrationView {
   id: Uuid;
-  family: MigrationFamily;
   title: Text;
   from: Ref;
   to: Ref;

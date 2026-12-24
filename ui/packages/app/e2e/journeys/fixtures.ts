@@ -18,6 +18,7 @@ export const now = new Date('2026-12-04T12:00:00Z');
 export interface Reply {
   status?: number;
   json: unknown;
+  headers?: Record<string, string>;
 }
 export type OrcaMock = Record<string, (body: unknown) => Reply>;
 
@@ -143,6 +144,6 @@ export function orcaHandlers(session: Session, clock: () => Date = () => now): O
     },
     '/api/v1/system.list': () => ({ json: fleetAt(clock()) }),
     '/api/v1/system.health': () => ({ json: fleetHealthAt(clock()) }),
-    ...designHandlers(clock),
+    ...designHandlers(clock, session),
   };
 }

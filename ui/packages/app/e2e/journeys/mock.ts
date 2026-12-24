@@ -24,7 +24,7 @@ export async function mockOrca(page: Page, session: Session, routes: OrcaMock = 
       await route.fulfill({ status: 404, json: { error: `no journey mock for ${path}` } });
       return;
     }
-    const { status = 200, json } = handler(route.request().postDataJSON());
-    await route.fulfill({ status, json });
+    const { status = 200, json, headers = {} } = handler(route.request().postDataJSON());
+    await route.fulfill({ status, json, headers });
   });
 }

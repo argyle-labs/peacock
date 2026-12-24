@@ -11,28 +11,98 @@
     ],
     "content": {
       "signed-out": {
-        "must": ["orca CLI on odin is waiting for you to sign in", "Username", "Password", "Sign in"]
+        "must": [
+          "orca CLI on odin is waiting for you to sign in",
+          "Username",
+          "Password",
+          "Sign in"
+        ]
       },
       "confirm-code": {
-        "must": ["Does this code match your terminal?", "WDJB-MJHT", "Deny", "Approve"]
+        "must": [
+          "Does this code match your terminal?",
+          "WDJB-MJHT",
+          "Deny",
+          "Approve"
+        ]
       },
       "step-up": {
-        "must": ["Confirm it is you", "Cancel", "Verify"]
+        "must": [
+          "Confirm it is you",
+          "Cancel",
+          "Verify"
+        ]
       },
       "approved": {
-        "must": ["orca CLI on odin is signed in as ana.", "You can close this tab."]
+        "must": [
+          "orca CLI on odin is signed in as ana.",
+          "You can close this tab."
+        ]
       },
       "denied": {
-        "must": ["orca CLI on odin was refused."]
+        "must": [
+          "orca CLI on odin was refused."
+        ]
       },
       "expired": {
-        "must": ["This sign-in link has expired or was already used.", "Run orca auth login again."]
+        "must": [
+          "This sign-in link has expired or was already used.",
+          "Run orca auth login again."
+        ]
+      }
+    }
+  },
+  "accounts/manage-app-users": {
+    "flow": "manage-app-users",
+    "steps": [
+      "people",
+      "access-plan"
+    ],
+    "content": {
+      "people": {
+        "must": [
+          "Users",
+          "People",
+          "maria",
+          "Apps"
+        ]
+      },
+      "access-plan": {
+        "must": [
+          "Change access of maria",
+          "Confirm"
+        ]
+      }
+    }
+  },
+  "accounts/manage-secrets": {
+    "flow": "manage-secrets",
+    "steps": [
+      "secrets"
+    ],
+    "content": {
+      "secrets": {
+        "must": [
+          "Secrets",
+          "rotation due",
+          "Rotate now"
+        ]
       }
     }
   },
   "accounts/sign-in": {
-    "aliases": { "Account, operator": "operator" },
-    "chrome": { "ios": ["Server", "The https address of your orca.", "Home", "Systems", "Computer"] },
+    "aliases": {
+      "Account, operator": "operator"
+    },
+    "chrome": {
+      "ios": [
+        "Server",
+        "The https address of your orca.",
+        "Home",
+        "Systems",
+        "Computer"
+      ]
+    },
     "flow": "sign-in",
     "steps": [
       "empty",
@@ -41,13 +111,25 @@
     ],
     "content": {
       "empty": {
-        "must": ["Username", "Password", "Sign in", "Create one"]
+        "must": [
+          "Username",
+          "Password",
+          "Sign in",
+          "Create one"
+        ]
       },
       "wrong-password": {
-        "must": ["Username", "Password", "Sign in", "invalid username or password"]
+        "must": [
+          "Username",
+          "Password",
+          "Sign in",
+          "invalid username or password"
+        ]
       },
       "signed-in": {
-        "must": ["operator"]
+        "must": [
+          "operator"
+        ]
       }
     }
   },
@@ -62,19 +144,81 @@
     ],
     "content": {
       "form": {
-        "must": ["Create an account", "Invite code", "Username", "Password", "Create account", "Sign in"]
+        "must": [
+          "Create an account",
+          "Invite code",
+          "Username",
+          "Password",
+          "Create account",
+          "Sign in"
+        ]
       },
       "invalid": {
-        "must": ["invite code expired", "Create account"]
+        "must": [
+          "invite code expired",
+          "Create account"
+        ]
       },
       "enroll-mfa": {
-        "must": ["Set up your authenticator", "Code from your app", "Confirm"]
+        "must": [
+          "Set up your authenticator",
+          "Code from your app",
+          "Confirm"
+        ]
       },
       "created": {
-        "must": ["Account created", "Signed in as ana", "Systems"]
+        "must": [
+          "Account created",
+          "Signed in as ana",
+          "Systems"
+        ]
       },
       "closed": {
-        "must": ["Sign-up is closed on this orca.", "Back to sign in"]
+        "must": [
+          "Sign-up is closed on this orca.",
+          "Back to sign in"
+        ]
+      }
+    }
+  },
+  "fleet/browse-topology": {
+    "flow": "browse-topology",
+    "steps": [
+      "tree",
+      "node"
+    ],
+    "content": {
+      "tree": {
+        "must": [
+          "Topology",
+          "Switch",
+          "frigg",
+          "audiobookshelf",
+          "Cloud account"
+        ]
+      },
+      "node": {
+        "must": [
+          "frigg",
+          "Open in Storage",
+          "Show only this"
+        ]
+      }
+    }
+  },
+  "fleet/manage-rollouts": {
+    "flow": "manage-rollouts",
+    "steps": [
+      "rollout"
+    ],
+    "content": {
+      "rollout": {
+        "must": [
+          "Rollouts",
+          "Policy",
+          "Rollout of 0.2.9",
+          "Roll back thor"
+        ]
       }
     }
   },
@@ -91,25 +235,64 @@
     ],
     "content": {
       "fleet-ups": {
-        "must": ["Power", "1 on battery", "1 behind a VM", "officeups", "on battery", "serverups", "online", "behind vidar (vm)", "Move to host"]
+        "must": [
+          "Power",
+          "1 on battery",
+          "1 behind a VM",
+          "officeups",
+          "on battery",
+          "serverups",
+          "online",
+          "behind vidar (vm)",
+          "Move to host"
+        ]
       },
       "ups-detail": {
-        "must": ["serverups", "Shutdown chain", "Move to host", "Thresholds"]
+        "must": [
+          "serverups",
+          "Shutdown chain",
+          "Move to host",
+          "Thresholds"
+        ]
       },
       "move-plan": {
-        "must": ["Monitor serverups from frigg", "Plan", "Shutdown chain after", "Cancel", "Confirm"]
+        "must": [
+          "Monitor serverups from frigg",
+          "Plan",
+          "Shutdown chain after",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "step-up": {
-        "must": ["Confirm it is you", "Cancel", "Verify"]
+        "must": [
+          "Confirm it is you",
+          "Cancel",
+          "Verify"
+        ]
       },
       "moved": {
-        "must": ["serverups is monitored from frigg", "Clients", "Audit record"]
+        "must": [
+          "serverups is monitored from frigg",
+          "Clients",
+          "Audit record"
+        ]
       },
       "thresholds": {
-        "must": ["Shutdown thresholds", "Battery below", "Runtime below", "Cut UPS power after", "Cancel", "Confirm"]
+        "must": [
+          "Shutdown thresholds",
+          "Battery below",
+          "Runtime below",
+          "Cut UPS power after",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "thresholds-saved": {
-        "must": ["Thresholds saved for serverups", "Audit record"]
+        "must": [
+          "Thresholds saved for serverups",
+          "Audit record"
+        ]
       }
     }
   },
@@ -124,19 +307,65 @@
     ],
     "content": {
       "available": {
-        "must": ["orca 0.2.6 and 6 plugin updates", "Update everything"]
+        "must": [
+          "orca 0.2.6 and 6 plugin updates",
+          "Update everything"
+        ]
       },
       "preview": {
-        "must": ["Update everything", "asleep: deferred until wake", "Wake first", "gateway, goes last", "pinned to 0.2.4 by policy", "Cancel", "Confirm"]
+        "must": [
+          "Update everything",
+          "asleep: deferred until wake",
+          "Wake first",
+          "gateway, goes last",
+          "pinned to 0.2.4 by policy",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "step-up": {
-        "must": ["Confirm it is you", "Cancel", "Verify"]
+        "must": [
+          "Confirm it is you",
+          "Cancel",
+          "Verify"
+        ]
       },
       "rolling": {
-        "must": ["Updating 4 systems", "deferred until wake"]
+        "must": [
+          "Updating 4 systems",
+          "deferred until wake"
+        ]
       },
       "done": {
-        "must": ["Updated 2 of 4 systems", "Retry", "runs when it wakes"]
+        "must": [
+          "Updated 2 of 4 systems",
+          "Retry",
+          "runs when it wakes"
+        ]
+      }
+    }
+  },
+  "fleet/sync-config-with-meerkat": {
+    "flow": "sync-config-with-meerkat",
+    "steps": [
+      "changes",
+      "pulled"
+    ],
+    "content": {
+      "changes": {
+        "must": [
+          "Config changes",
+          "Changes from meerkat",
+          "held for approval",
+          "Pull meerkat now"
+        ]
+      },
+      "pulled": {
+        "must": [
+          "Merge 45: jellyfin memory to 4 GB",
+          "Merge 46: new share for photos",
+          "3 errors"
+        ]
       }
     }
   },
@@ -161,7 +390,14 @@
         ]
       },
       "resolve": {
-        "must": ["Internal", "Tailnet", "Public", "Route says 192.0.2.31", "drift", "no record"]
+        "must": [
+          "Internal",
+          "Tailnet",
+          "Public",
+          "Route says 192.0.2.31",
+          "drift",
+          "no record"
+        ]
       },
       "route-owned": {
         "must": [
@@ -171,7 +407,11 @@
         ]
       },
       "record-plan": {
-        "must": ["Add TXT _atproto.example.net on cloudflare", "TXT record", "Confirm"]
+        "must": [
+          "Add TXT _atproto.example.net on cloudflare",
+          "TXT record",
+          "Confirm"
+        ]
       }
     }
   },
@@ -217,7 +457,13 @@
     ],
     "content": {
       "choose": {
-        "must": ["Migrate a provider", "0 in progress", "Choose what to move", "Provider", "Export and compare"]
+        "must": [
+          "Migrate a provider",
+          "0 in progress",
+          "Choose what to move",
+          "Provider",
+          "Export and compare"
+        ]
       },
       "review": {
         "must": [
@@ -248,7 +494,9 @@
         ]
       },
       "rolled-back": {
-        "must": ["Rolled back: opnsense is active again; openwrt-lab keeps the staged copy"]
+        "must": [
+          "Rolled back: opnsense is active again; openwrt-lab keeps the staged copy"
+        ]
       }
     }
   },
@@ -342,10 +590,33 @@
         ]
       },
       "applied": {
-        "must": ["jellyfin routes", "7 routes · all realized", "Edit routes of jellyfin"]
+        "must": [
+          "jellyfin routes",
+          "7 routes · all realized",
+          "Edit routes of jellyfin"
+        ]
       },
       "privacy": {
-        "must": ["Privacy mode: addresses are masked for screenshots.", "Turn off"]
+        "must": [
+          "Privacy mode: addresses are masked for screenshots.",
+          "Turn off"
+        ]
+      }
+    }
+  },
+  "notifications/route-notifications": {
+    "flow": "route-notifications",
+    "steps": [
+      "channels"
+    ],
+    "content": {
+      "channels": {
+        "must": [
+          "Notifications",
+          "Channels",
+          "Rules",
+          "Replace the SMTP password"
+        ]
       }
     }
   },
@@ -361,22 +632,39 @@
     ],
     "content": {
       "open": {
-        "must": ["Notifications", "Resolve"]
+        "must": [
+          "Notifications",
+          "Resolve"
+        ]
       },
       "bulk-select": {
-        "must": ["2 selected", "Clear", "Resolve 2"]
+        "must": [
+          "2 selected",
+          "Clear",
+          "Resolve 2"
+        ]
       },
       "proposed-action": {
-        "must": ["Proposed action", "Resolve", "Approve"]
+        "must": [
+          "Proposed action",
+          "Resolve",
+          "Approve"
+        ]
       },
       "approve-pending": {
-        "must": ["Approval sent. Waiting for confirmation."]
+        "must": [
+          "Approval sent. Waiting for confirmation."
+        ]
       },
       "resolved": {
-        "must": ["Mount /data/media stale on thor"]
+        "must": [
+          "Mount /data/media stale on thor"
+        ]
       },
       "disconnected": {
-        "must": ["Live updates disconnected. Showing data from 6m ago."]
+        "must": [
+          "Live updates disconnected. Showing data from 6m ago."
+        ]
       }
     }
   },
@@ -393,25 +681,55 @@
     ],
     "content": {
       "catalog": {
-        "must": ["penguin", "0.4.1", "Linux workstation care", "signed by argyle-labs", "Install"]
+        "must": [
+          "penguin",
+          "0.4.1",
+          "Linux workstation care",
+          "signed by argyle-labs",
+          "Install"
+        ]
       },
       "choose-system": {
-        "must": ["Install penguin on", "odin", "fits", "No graphical seat", "Next"]
+        "must": [
+          "Install penguin on",
+          "odin",
+          "fits",
+          "No graphical seat",
+          "Next"
+        ]
       },
       "plan": {
-        "must": ["Install penguin 0.4.1 on odin", "Plan", "Cancel", "Confirm"]
+        "must": [
+          "Install penguin 0.4.1 on odin",
+          "Plan",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "step-up": {
-        "must": ["Confirm it is you", "Cancel", "Verify"]
+        "must": [
+          "Confirm it is you",
+          "Cancel",
+          "Verify"
+        ]
       },
       "installing": {
-        "must": ["Installing penguin on odin"]
+        "must": [
+          "Installing penguin on odin"
+        ]
       },
       "working": {
-        "must": ["penguin 0.4.1 on odin: working", "14 of 14 respond", "9 of 9 pass"]
+        "must": [
+          "penguin 0.4.1 on odin: working",
+          "14 of 14 respond",
+          "9 of 9 pass"
+        ]
       },
       "failing": {
-        "must": ["penguin 0.4.1 on odin: loaded, 2 checks failing", "Fix"]
+        "must": [
+          "penguin 0.4.1 on odin: loaded, 2 checks failing",
+          "Fix"
+        ]
       }
     }
   },
@@ -423,10 +741,43 @@
     ],
     "content": {
       "installed": {
-        "must": ["Plugins", "plex", "1.4.2", "loaded", "failed", "update 1.5.0"]
+        "must": [
+          "Plugins",
+          "plex",
+          "1.4.2",
+          "loaded",
+          "failed",
+          "update 1.5.0"
+        ]
       },
       "no-plugins": {
-        "must": ["No plugins installed"]
+        "must": [
+          "No plugins installed"
+        ]
+      }
+    }
+  },
+  "plugins/set-plugin-settings": {
+    "flow": "set-plugin-settings",
+    "steps": [
+      "plugins",
+      "store"
+    ],
+    "content": {
+      "plugins": {
+        "must": [
+          "Plugins",
+          "audiobookshelf",
+          "mylar3"
+        ]
+      },
+      "store": {
+        "must": [
+          "audiobookshelf",
+          "Protected settings",
+          "API key",
+          "Webhook secret"
+        ]
       }
     }
   },
@@ -441,43 +792,190 @@
     ],
     "content": {
       "running": {
-        "must": ["sonarr", "Stop", "Restart"]
+        "must": [
+          "sonarr",
+          "Stop",
+          "Restart"
+        ]
       },
       "confirm-stop": {
-        "must": ["Stop sonarr on frigg?", "Cancel", "Stop"]
+        "must": [
+          "Stop sonarr on frigg?",
+          "Cancel",
+          "Stop"
+        ]
       },
       "busy": {
-        "must": ["stopping"]
+        "must": [
+          "stopping"
+        ]
       },
       "stopped": {
-        "must": ["Start"]
+        "must": [
+          "Start"
+        ]
       },
       "failed": {
-        "must": ["Stop failed: unit busy"]
+        "must": [
+          "Stop failed: unit busy"
+        ]
+      }
+    }
+  },
+  "services/deploy-a-workload": {
+    "flow": "deploy-a-workload",
+    "steps": [
+      "target",
+      "plan"
+    ],
+    "content": {
+      "target": {
+        "must": [
+          "Deploy",
+          "Target",
+          "Cloud account ronin",
+          "Next"
+        ]
+      },
+      "plan": {
+        "must": [
+          "Deploy sonarr to bragi",
+          "Artifact",
+          "Placement · podman",
+          "Confirm"
+        ]
       }
     }
   },
   "services/manage-a-service": {
     "flow": "manage-a-service",
-    "steps": ["create", "create-plan", "service", "users", "fqdn-plan", "share-added"],
+    "steps": [
+      "create",
+      "create-plan",
+      "service",
+      "users",
+      "fqdn-plan",
+      "share-added"
+    ],
     "content": {
       "create": {
-        "must": ["New service", "7. Backups", "Preview plan"]
+        "must": [
+          "New service",
+          "7. Backups",
+          "Preview plan"
+        ]
       },
       "create-plan": {
-        "must": ["Create audiobookshelf", "Placement · proxmox", "Network · opnsense", "Storage · nfs", "Routes · proxy", "App · audiobookshelf", "Confirm"]
+        "must": [
+          "Create audiobookshelf",
+          "Placement · proxmox",
+          "Network · opnsense",
+          "Storage · nfs",
+          "Routes · proxy",
+          "App · audiobookshelf",
+          "Confirm"
+        ]
       },
       "service": {
-        "must": ["audiobookshelf", "Placement", "Network", "Routes", "Storage", "Audiobookshelf", "Backups", "History"]
+        "must": [
+          "audiobookshelf",
+          "Placement",
+          "Network",
+          "Routes",
+          "Storage",
+          "Users",
+          "Libraries",
+          "Settings",
+          "Backups",
+          "History"
+        ]
       },
       "users": {
-        "must": ["Users", "admin", "maria", "Add a user"]
+        "must": [
+          "Users",
+          "admin",
+          "maria",
+          "Add a user"
+        ]
       },
       "fqdn-plan": {
-        "must": ["Change audiobookshelf", "Proxy site moves to the new name", "New certificate; the old one is revoked after the switch", "Confirm"]
+        "must": [
+          "Change audiobookshelf",
+          "Proxy site moves to the new name",
+          "New certificate; the old one is revoked after the switch",
+          "Confirm"
+        ]
       },
       "share-added": {
-        "must": ["Shares", "Add a share to audiobookshelf"]
+        "must": [
+          "Shares",
+          "Add a share to audiobookshelf"
+        ]
+      }
+    }
+  },
+  "services/see-libraries": {
+    "flow": "see-libraries",
+    "steps": [
+      "libraries"
+    ],
+    "content": {
+      "libraries": {
+        "must": [
+          "Libraries",
+          "Audiobooks",
+          "Komga",
+          "Search for the missing books"
+        ]
+      }
+    }
+  },
+  "services/see-workloads": {
+    "flow": "see-workloads",
+    "steps": [
+      "list",
+      "workload",
+      "resize-plan"
+    ],
+    "content": {
+      "list": {
+        "must": [
+          "Workloads",
+          "frigg · Proxmox",
+          "baldur · Docker",
+          "Cloudflare · ronin",
+          "Deploy"
+        ]
+      },
+      "workload": {
+        "must": [
+          "audiobookshelf",
+          "What this runtime offers",
+          "Snapshots",
+          "Live migration"
+        ]
+      },
+      "resize-plan": {
+        "must": [
+          "Resize audiobookshelf",
+          "Confirm"
+        ]
+      }
+    }
+  },
+  "services/watch-downloads": {
+    "flow": "watch-downloads",
+    "steps": [
+      "queue"
+    ],
+    "content": {
+      "queue": {
+        "must": [
+          "Downloads",
+          "Queue",
+          "Dune Messiah",
+          "Download clients"
+        ]
       }
     }
   },
@@ -523,10 +1021,16 @@
         ]
       },
       "mismatch": {
-        "must": ["The typed phrase does not match the one shown above.", "Confirm"]
+        "must": [
+          "The typed phrase does not match the one shown above.",
+          "Confirm"
+        ]
       },
       "formatted": {
-        "must": ["Formatted nvme1n1 on frigg as ext4 and added storage scratch", "Done"]
+        "must": [
+          "Formatted nvme1n1 on frigg as ext4 and added storage scratch",
+          "Done"
+        ]
       }
     }
   },
@@ -564,10 +1068,20 @@
         ]
       },
       "rank-plan": {
-        "must": ["Rank the sources of share media", "maple becomes rank 1", "Cancel", "Confirm"]
+        "must": [
+          "Rank the sources of share media",
+          "maple becomes rank 1",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "ranked": {
-        "must": ["Ranked maple, willow", "Save order for share media", "maple", "willow"]
+        "must": [
+          "Ranked maple, willow",
+          "Save order for share media",
+          "maple",
+          "willow"
+        ]
       },
       "context-plan": {
         "must": [
@@ -577,10 +1091,41 @@
         ]
       },
       "context-added": {
-        "must": ["Used by", "audiobookshelf"]
+        "must": [
+          "Used by",
+          "audiobookshelf"
+        ]
       },
       "repair-plan": {
-        "must": ["Repair permissions on books", "Owner and mode, recursively", "Confirm"]
+        "must": [
+          "Repair permissions on books",
+          "Owner and mode, recursively",
+          "Confirm"
+        ]
+      }
+    }
+  },
+  "storage/protect-with-backups": {
+    "flow": "protect-with-backups",
+    "steps": [
+      "coverage",
+      "restore-plan"
+    ],
+    "content": {
+      "coverage": {
+        "must": [
+          "Backups",
+          "Coverage",
+          "home-assistant",
+          "Datastores"
+        ]
+      },
+      "restore-plan": {
+        "must": [
+          "Restore jellyfin",
+          "Safety",
+          "Confirm"
+        ]
       }
     }
   },
@@ -630,7 +1175,10 @@
         ]
       },
       "promoted": {
-        "must": ["backups: willow → maple", "In sync · willow is active"]
+        "must": [
+          "backups: willow → maple",
+          "In sync · willow is active"
+        ]
       }
     }
   },
@@ -676,19 +1224,35 @@
     ],
     "content": {
       "actions": {
-        "must": ["Reboot", "Sleep"]
+        "must": [
+          "Reboot",
+          "Sleep"
+        ]
       },
       "plan": {
-        "must": ["Plan", "Cancel", "Confirm"]
+        "must": [
+          "Plan",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "step-up": {
-        "must": ["Confirm it is you", "Cancel", "Verify"]
+        "must": [
+          "Confirm it is you",
+          "Cancel",
+          "Verify"
+        ]
       },
       "applying": {
-        "must": ["Rebooting frigg"]
+        "must": [
+          "Rebooting frigg"
+        ]
       },
       "result": {
-        "must": ["Reboot frigg succeeded", "Audit record"]
+        "must": [
+          "Reboot frigg succeeded",
+          "Audit record"
+        ]
       }
     }
   },
@@ -703,19 +1267,40 @@
     ],
     "content": {
       "resume-ok": {
-        "must": ["Last resume", "Refresh", "144 Hz", "HDR"]
+        "must": [
+          "Last resume",
+          "Refresh",
+          "144 Hz",
+          "HDR"
+        ]
       },
       "resume-failed": {
-        "must": ["Resume failed", "Last resume", "Diagnose"]
+        "must": [
+          "Resume failed",
+          "Last resume",
+          "Diagnose"
+        ]
       },
       "display-degraded": {
-        "must": ["Display not restored", "60 Hz", "Repair"]
+        "must": [
+          "Display not restored",
+          "60 Hz",
+          "Repair"
+        ]
       },
       "repair-plan": {
-        "must": ["Restore display on odin", "Remediation", "Cancel", "Confirm"]
+        "must": [
+          "Restore display on odin",
+          "Remediation",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "repaired": {
-        "must": ["Display restored on odin", "Audit record"]
+        "must": [
+          "Display restored on odin",
+          "Audit record"
+        ]
       }
     }
   },
@@ -730,19 +1315,37 @@
     ],
     "content": {
       "overview": {
-        "must": ["Health", "Alerts", "Subscribe"]
+        "must": [
+          "Health",
+          "Alerts",
+          "Subscribe"
+        ]
       },
       "resources": {
-        "must": ["Hardware", "Interfaces", "Workloads"]
+        "must": [
+          "Hardware",
+          "Interfaces",
+          "Workloads"
+        ]
       },
       "disk": {
-        "must": ["Volumes", "Cleanup policy", "Folder locks"]
+        "must": [
+          "Volumes",
+          "Cleanup policy",
+          "Folder locks"
+        ]
       },
       "history-and-logs": {
-        "must": ["History", "Logs"]
+        "must": [
+          "History",
+          "Logs"
+        ]
       },
       "section-error": {
-        "must": ["Health", "Retry"]
+        "must": [
+          "Health",
+          "Retry"
+        ]
       }
     }
   },
@@ -759,25 +1362,54 @@
     ],
     "content": {
       "signal": {
-        "must": ["odin", "Reboot to apply"]
+        "must": [
+          "odin",
+          "Reboot to apply"
+        ]
       },
       "detail": {
-        "must": ["Pending reboot on odin", "Kernel", "NVIDIA", "mismatch", "Reboot to apply"]
+        "must": [
+          "Pending reboot on odin",
+          "Kernel",
+          "NVIDIA",
+          "mismatch",
+          "Reboot to apply"
+        ]
       },
       "plan": {
-        "must": ["Reboot odin", "Plan", "Cancel", "Confirm"]
+        "must": [
+          "Reboot odin",
+          "Plan",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "step-up": {
-        "must": ["Confirm it is you", "Cancel", "Verify"]
+        "must": [
+          "Confirm it is you",
+          "Cancel",
+          "Verify"
+        ]
       },
       "rebooting": {
-        "must": ["Rebooting odin", "Waiting for odin to report up"]
+        "must": [
+          "Rebooting odin",
+          "Waiting for odin to report up"
+        ]
       },
       "verified": {
-        "must": ["Reboot applied on odin", "Kernel 6.12.1 running", "Audit record"]
+        "must": [
+          "Reboot applied on odin",
+          "Kernel 6.12.1 running",
+          "Audit record"
+        ]
       },
       "still-pending": {
-        "must": ["odin is up, reboot still pending", "Reboot to apply", "Diagnose"]
+        "must": [
+          "odin is up, reboot still pending",
+          "Reboot to apply",
+          "Diagnose"
+        ]
       }
     }
   },
@@ -794,38 +1426,79 @@
     ],
     "content": {
       "running": {
-        "must": ["Restart orca", "Reboot"]
+        "must": [
+          "Restart orca",
+          "Reboot"
+        ]
       },
       "confirm": {
-        "must": ["Restart orca on freyr?", "Interrupts", "Cancel", "Confirm"]
+        "must": [
+          "Restart orca on freyr?",
+          "Interrupts",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "restarting": {
-        "must": ["Restarting orca on freyr", "Waiting for the daemon to report up"]
+        "must": [
+          "Restarting orca on freyr",
+          "Waiting for the daemon to report up"
+        ]
       },
       "back-up": {
-        "must": ["orca on freyr is up", "Audit record"]
+        "must": [
+          "orca on freyr is up",
+          "Audit record"
+        ]
       },
       "daemon-down": {
-        "must": ["daemon down", "Restart orca", "Host up, orca daemon down", "container exec on frigg"]
+        "must": [
+          "daemon down",
+          "Restart orca",
+          "Host up, orca daemon down",
+          "container exec on frigg"
+        ]
       },
       "recovering": {
-        "must": ["Restarting orca on freyr via frigg"]
+        "must": [
+          "Restarting orca on freyr via frigg"
+        ]
       },
       "no-route": {
-        "must": ["No route to restart orca on tyr", "Diagnose"]
+        "must": [
+          "No route to restart orca on tyr",
+          "Diagnose"
+        ]
       }
     }
   },
   "systems/see-systems": {
-    "aliases": { "Account, operator": "operator" },
-    "chrome": { "ios": ["Home", "Systems", "Computer"] },
+    "aliases": {
+      "Account, operator": "operator"
+    },
+    "chrome": {
+      "ios": [
+        "Home",
+        "Systems",
+        "Computer"
+      ]
+    },
     "flow": "see-systems",
     "steps": [
       "roster"
     ],
     "content": {
       "roster": {
-        "must": ["frigg", "thor", "loki", "freyr", "0.2.5", "0.2.6-rc.3", "up", "unreachable"]
+        "must": [
+          "frigg",
+          "thor",
+          "loki",
+          "freyr",
+          "0.2.5",
+          "0.2.6-rc.3",
+          "up",
+          "unreachable"
+        ]
       }
     }
   },
@@ -840,19 +1513,50 @@
     ],
     "content": {
       "roster": {
-        "must": ["3 need attention", "thor", "asleep", "Wake", "freyr", "daemon down", "Restart orca", "loki", "gone", "Diagnose"]
+        "must": [
+          "3 need attention",
+          "thor",
+          "asleep",
+          "Wake",
+          "freyr",
+          "daemon down",
+          "Restart orca",
+          "loki",
+          "gone",
+          "Diagnose"
+        ]
       },
       "asleep": {
-        "must": ["thor is asleep", "Went to sleep", "Wake", "Stop treating as asleep"]
+        "must": [
+          "thor is asleep",
+          "Went to sleep",
+          "Wake",
+          "Stop treating as asleep"
+        ]
       },
       "daemon-down": {
-        "must": ["freyr: host up, orca daemon down", "Host reachable", "Route", "Restart orca"]
+        "must": [
+          "freyr: host up, orca daemon down",
+          "Host reachable",
+          "Route",
+          "Restart orca"
+        ]
       },
       "gone": {
-        "must": ["loki is not reachable", "Last seen", "Host reachable", "Diagnose"]
+        "must": [
+          "loki is not reachable",
+          "Last seen",
+          "Host reachable",
+          "Diagnose"
+        ]
       },
       "diagnose": {
-        "must": ["Diagnose loki", "Run from frigg", "No reply to ping", "Run again"]
+        "must": [
+          "Diagnose loki",
+          "Run from frigg",
+          "No reply to ping",
+          "Run again"
+        ]
       }
     }
   },
@@ -869,25 +1573,53 @@
     ],
     "content": {
       "wol-off": {
-        "must": ["Power", "Wake-on-LAN", "off", "Arm wake-on-LAN"]
+        "must": [
+          "Power",
+          "Wake-on-LAN",
+          "off",
+          "Arm wake-on-LAN"
+        ]
       },
       "arm-plan": {
-        "must": ["Arm wake-on-LAN on odin", "Plan", "Cancel", "Confirm"]
+        "must": [
+          "Arm wake-on-LAN on odin",
+          "Plan",
+          "Cancel",
+          "Confirm"
+        ]
       },
       "step-up": {
-        "must": ["Confirm it is you", "Cancel", "Verify"]
+        "must": [
+          "Confirm it is you",
+          "Cancel",
+          "Verify"
+        ]
       },
       "armed": {
-        "must": ["Wake-on-LAN armed on odin", "magic packet only", "Persists"]
+        "must": [
+          "Wake-on-LAN armed on odin",
+          "magic packet only",
+          "Persists"
+        ]
       },
       "asleep": {
-        "must": ["asleep", "Wake now", "Sent from thor on the same LAN"]
+        "must": [
+          "asleep",
+          "Wake now",
+          "Sent from thor on the same LAN"
+        ]
       },
       "waking": {
-        "must": ["Waking odin", "Waiting for odin to report up"]
+        "must": [
+          "Waking odin",
+          "Waiting for odin to report up"
+        ]
       },
       "awake": {
-        "must": ["odin is up", "Wake-on-LAN"]
+        "must": [
+          "odin is up",
+          "Wake-on-LAN"
+        ]
       }
     }
   }

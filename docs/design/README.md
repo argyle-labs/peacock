@@ -46,6 +46,7 @@ Each file below sits in `boards/`. The Stories column is generated from each sto
 | `Journeys.dc.html`, `JourneysDark.dc.html` | Journeys · step by step | none |
 | `SignIn.dc.html`, `SignInDark.dc.html` | Sign in, sign up and CLI sign-in hand-off, desktop and phone | [accounts/hand-off-a-cli-sign-in](../stories/accounts/hand-off-a-cli-sign-in.md), [accounts/sign-in](../stories/accounts/sign-in.md), [accounts/sign-up](../stories/accounts/sign-up.md) |
 | `StorageNetwork.dc.html`, `StorageNetworkDark.dc.html` | Services, Storage and Network: where each screen sits and how they connect | [network/edit-dns](../stories/network/edit-dns.md), [network/manage-router](../stories/network/manage-router.md), [network/migrate-provider](../stories/network/migrate-provider.md), [network/see-interfaces](../stories/network/see-interfaces.md), [network/see-routes](../stories/network/see-routes.md), [services/manage-a-service](../stories/services/manage-a-service.md), [storage/manage-disks](../stories/storage/manage-disks.md), [storage/manage-mounts](../stories/storage/manage-mounts.md), [storage/replicate-shares](../stories/storage/replicate-shares.md), [storage/see-storage](../stories/storage/see-storage.md) |
+| `Product.dc.html`, `ProductDark.dc.html` | The product on generic seams: topology, workloads, deploy, backups, users, libraries, downloads, notifications, secrets, plugins, rollouts and meerkat changes | none |
 
 ### Canvas
 

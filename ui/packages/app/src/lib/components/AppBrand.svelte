@@ -1,15 +1,12 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import type { StaticRoute } from '$lib/nav';
-
   interface Props {
-    href?: StaticRoute;
     label?: string;
   }
-  let { href = '/', label = 'orca' }: Props = $props();
+  let { label = 'orca' }: Props = $props();
 </script>
 
-<a class="brand" href={resolve(href)}>{label}</a>
+<a class="brand" href={resolve('/')}>{label}</a>
 
 <style>
   .brand {

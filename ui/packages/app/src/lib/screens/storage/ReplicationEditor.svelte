@@ -258,7 +258,7 @@
         <FormFields
           fields={engine.settings}
           values={spec.settings}
-          {problem}
+          problems={problem?.field ? [{ field: problem.field, message: problem.message }] : []}
           onchange={(id: string, value: FieldValue) =>
             (spec.settings = { ...spec.settings, [id]: value })}
         />

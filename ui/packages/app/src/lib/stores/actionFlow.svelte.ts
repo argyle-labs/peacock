@@ -4,6 +4,8 @@ import type {
   ActionValues,
   AllowedAction,
   ApiErrorCode,
+  Draft,
+  DraftOpenArgs,
   EditorKind,
   FormField,
   Plan,
@@ -36,6 +38,8 @@ export interface ActionFlow {
   readonly result: PlanApplyOutput | null;
   readonly form: OpenForm | null;
   readonly editor: OpenEditor | null;
+  readonly draft: Draft | null;
+  readonly draftInline: boolean;
   readonly previewError: Problem | null;
   readonly applyError: Problem | null;
   run: (action: AllowedAction) => void;
@@ -45,6 +49,10 @@ export interface ActionFlow {
   again: () => void;
   close: () => void;
   closeEditor: () => void;
+  openDraft: (args: DraftOpenArgs, inline: boolean) => void;
+  updateDraft: (values: ActionValues, step: string) => void;
+  previewDraft: (values: ActionValues) => void;
+  closeDraft: () => void;
   clearError: () => void;
 }
 
@@ -60,6 +68,8 @@ export function actionFlow(onApplied: (result: PlanApplyOutput) => Promise<void>
   let result = $state<PlanApplyOutput | null>(null);
   let form = $state<OpenForm | null>(null);
   let editor = $state<OpenEditor | null>(null);
+  let draft = $state<Draft | null>(null);
+  let draftInline = $state(false);
   let previewError = $state<Problem | null>(null);
   let applyError = $state<Problem | null>(null);
   let last: (() => Promise<Plan>) | null = null;
@@ -90,11 +100,37 @@ export function actionFlow(onApplied: (result: PlanApplyOutput) => Promise<void>
       const applied = await call('plan.apply', { planId: current.id, confirmation });
       result = applied;
       plan = null;
+      draft = null;
       await onApplied(applied);
     } catch (e) {
       applyError = problemOf(e);
     } finally {
       busy = false;
+    }
+  }
+
+  async function openDraft(args: DraftOpenArgs, inline: boolean) {
+    busy = true;
+    previewError = null;
+    try {
+      draft = await call('draft.open', args);
+      draftInline = inline;
+    } catch (e) {
+      previewError = problemOf(e);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function updateDraft(values: ActionValues, step: string) {
+    const current = draft;
+    if (!current) return;
+    previewError = null;
+    try {
+      const next = await call('draft.update', { draftId: current.id, values, step });
+      if (draft?.id === current.id) draft = next;
+    } catch (e) {
+      previewError = problemOf(e);
     }
   }
 
@@ -114,6 +150,12 @@ export function actionFlow(onApplied: (result: PlanApplyOutput) => Promise<void>
     get editor() {
       return editor;
     },
+    get draft() {
+      return draft;
+    },
+    get draftInline() {
+      return draftInline;
+    },
     get previewError() {
       return previewError;
     },
@@ -129,6 +171,8 @@ export function actionFlow(onApplied: (result: PlanApplyOutput) => Promise<void>
       else if (opens.kind === 'form') form = { action, title: opens.title, fields: opens.fields };
       else if (opens.kind === 'editor')
         editor = { editor: opens.editor, subject: opens.subject, action };
+      else if (opens.kind === 'draft')
+        void openDraft({ draft: opens.draft, subjectId: opens.subject, step: opens.step }, false);
     },
     preview,
     submitForm(values) {
@@ -152,6 +196,21 @@ export function actionFlow(onApplied: (result: PlanApplyOutput) => Promise<void>
     },
     closeEditor() {
       editor = null;
+      previewError = null;
+    },
+    openDraft(args, inline) {
+      void openDraft(args, inline);
+    },
+    updateDraft(values, step) {
+      void updateDraft(values, step);
+    },
+    previewDraft(values) {
+      const current = draft;
+      if (!current) return;
+      void preview(() => call('draft.plan', { draftId: current.id, values, step: current.step }));
+    },
+    closeDraft() {
+      draft = null;
       previewError = null;
     },
     clearError() {

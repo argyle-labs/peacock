@@ -1,5 +1,3 @@
-import type { ExecutionPlan, PlannedChange } from '$lib/client/types.gen';
-
 export type Uuid = string;
 
 export type RefKind =
@@ -12,7 +10,16 @@ export type RefKind =
   | 'mount'
   | 'replication'
   | 'provider'
-  | 'router';
+  | 'router'
+  | 'workload'
+  | 'cluster'
+  | 'cloud'
+  | 'device'
+  | 'library'
+  | 'plugin'
+  | 'secret'
+  | 'channel'
+  | 'app';
 
 export interface Ref {
   id: Uuid;
@@ -25,6 +32,13 @@ export type Segment = { text: string } | { ref: Ref } | { addr: string };
 export type Text = Segment[];
 
 export type Health = 'ok' | 'warn' | 'critical' | 'unknown';
+
+export type Tone = 'neutral' | 'success' | 'warning' | 'error' | 'info' | 'accent';
+
+export interface Status {
+  label: string;
+  tone: Tone;
+}
 
 export interface Fact {
   id: string;
@@ -46,7 +60,25 @@ export type TargetKind =
   | 'migrate'
   | 'migration'
   | 'service'
-  | 'logs';
+  | 'logs'
+  | 'topology'
+  | 'workloads'
+  | 'workload'
+  | 'deploy'
+  | 'backups'
+  | 'users'
+  | 'libraries'
+  | 'downloads'
+  | 'notifications'
+  | 'secrets'
+  | 'plugins'
+  | 'plugin'
+  | 'rollouts'
+  | 'changes'
+  | 'service_new'
+  | 'systems'
+  | 'actions'
+  | 'releases';
 
 export interface Target {
   kind: TargetKind;
@@ -61,18 +93,30 @@ export interface Tile {
   target: Target | null;
 }
 
-export interface Scope {
-  system: Ref | null;
-  systems: Ref[];
-}
+export type FieldKind =
+  | 'text'
+  | 'number'
+  | 'select'
+  | 'choice'
+  | 'toggle'
+  | 'list'
+  | 'rows'
+  | 'path'
+  | 'secret_ref'
+  | 'secret';
 
-export type FieldKind = 'text' | 'number' | 'select' | 'toggle' | 'list' | 'path' | 'secret_ref';
+export type FieldCell = string | number | boolean;
 
-export type FieldValue = string | number | boolean | string[];
+export type FieldRow = Record<string, FieldCell>;
+
+export type FieldValue = FieldCell | string[] | FieldRow[];
 
 export interface FieldOption {
   value: string;
   label: Text;
+  summary: Text | null;
+  available: boolean;
+  reason: Text | null;
 }
 
 export interface FormField {
@@ -82,58 +126,27 @@ export interface FormField {
   value: FieldValue;
   required: boolean;
   options: FieldOption[];
+  columns: FormField[];
   help: Text | null;
   masked: boolean;
+  refresh: boolean;
 }
-
-export type ActionKind =
-  | 'create'
-  | 'edit'
-  | 'delete'
-  | 'repair'
-  | 'retry'
-  | 'rescan'
-  | 'restart'
-  | 'start'
-  | 'stop'
-  | 'update'
-  | 'failover'
-  | 'remount'
-  | 'test'
-  | 'replace'
-  | 'resolve'
-  | 'promote'
-  | 'pause'
-  | 'resume'
-  | 'verify'
-  | 'stage'
-  | 'cutover'
-  | 'rollback'
-  | 'free_space'
-  | 'open'
-  | 'open_logs'
-  | 'smart_test'
-  | 'scrub'
-  | 'spin_down'
-  | 'identify'
-  | 'add_to_pool'
-  | 'format'
-  | 'rank'
-  | 'skip';
 
 export type ActionIntent = 'primary' | 'secondary' | 'destructive';
 
-export type EditorKind = 'replication' | 'routes' | 'rank' | 'service';
+export type EditorKind = 'replication' | 'routes' | 'rank';
+
+export type DraftKind = 'service' | 'deploy';
 
 export type ActionOpens =
   | { kind: 'plan' }
   | { kind: 'form'; title: Text; fields: FormField[] }
   | { kind: 'editor'; editor: EditorKind; subject: Uuid | null }
+  | { kind: 'draft'; draft: DraftKind; subject: Uuid | null; step: string | null }
   | { kind: 'link'; target: Target };
 
 export interface AllowedAction {
   id: string;
-  kind: ActionKind;
   label: Text;
   ariaLabel: Text;
   intent: ActionIntent;
@@ -154,15 +167,10 @@ export interface Attention extends Remediation {
   target: Target;
 }
 
-export type PlanRisk = 'low' | 'medium' | 'high' | 'destructive';
-
-export type ChangeKind = 'add' | 'change' | 'remove' | 'keep';
-
-export interface PlanChange extends PlannedChange {
+export interface PlanChange {
   id: Uuid;
-  action: ChangeKind;
+  badge: Status;
   provider: string;
-  group: string;
   subject: Text;
   summary: Text;
   before: Text | null;
@@ -177,21 +185,33 @@ export interface Refusal {
 
 export type Confirmation = { kind: 'click' } | { kind: 'typed'; phrase: string; prompt: Text };
 
-export interface Plan extends Omit<
-  ExecutionPlan,
-  'changes' | 'summary' | 'inputs' | 'howToExecute'
-> {
+export interface DeclaredSource {
+  path: string;
+  commit: string;
+  changedAt: number;
+  drift: Status | null;
+}
+
+export interface PlanGroup {
+  id: Uuid;
+  title: string;
+  changes: PlanChange[];
+}
+
+export interface Plan {
   id: Uuid;
   title: Text;
   summary: Text;
-  risk: PlanRisk;
-  riskLabel: string;
+  risk: Status;
+  confirmIntent: ActionIntent;
   role: string;
-  changes: PlanChange[];
+  groups: PlanGroup[];
   refusals: Refusal[];
   confirmation: Confirmation;
   rollback: Text | null;
   permanent: Text | null;
+  config: Text | null;
+  origin: Text | null;
   expiresAt: number;
 }
 
@@ -209,7 +229,7 @@ export interface PlanApplyOutput {
   planId: Uuid;
   result: Text;
   auditId: Uuid;
-  appliedAt: number;
+  config: Text | null;
   created: Created | null;
 }
 
@@ -254,4 +274,46 @@ export interface LogView {
 
 export interface LogArgs {
   subjectId: Uuid;
+}
+
+export interface FieldProblem {
+  field: string;
+  message: string;
+}
+
+export interface DraftStep {
+  id: string;
+  label: string;
+  reachable: boolean;
+  providers: Ref[];
+  fields: FormField[];
+}
+
+export interface DraftMove {
+  step: string;
+  label: string;
+}
+
+export interface Draft {
+  id: Uuid;
+  title: Text;
+  step: string;
+  steps: DraftStep[];
+  values: ActionValues;
+  problems: FieldProblem[];
+  next: DraftMove | null;
+  back: DraftMove | null;
+  preview: string | null;
+}
+
+export interface DraftOpenArgs {
+  draft: DraftKind;
+  subjectId: Uuid | null;
+  step: string | null;
+}
+
+export interface DraftValuesArgs {
+  draftId: Uuid;
+  values: ActionValues;
+  step: string;
 }

@@ -11,7 +11,7 @@
   import Facts from '../shared/Facts.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
-  import { contextKind, mountEvent, mountHealth, sourceState } from './labels';
+  import StatusBadge from '../shared/StatusBadge.svelte';
 
   let {
     view,
@@ -53,8 +53,8 @@
     view.events.map(event => ({
       ...event,
       when: relTime(event.at).text,
-      label: mountEvent[event.kind].label,
-      tone: mountEvent[event.kind].tone,
+      label: event.status.label,
+      tone: event.status.tone,
     })),
   );
 </script>
@@ -72,7 +72,7 @@
   attention={attention.length}
 >
   {#snippet actions()}
-    <Badge tone={mountHealth[view.health].tone}>{mountHealth[view.health].label}</Badge>
+    <StatusBadge status={view.status} />
     <Actions actions={view.actions} />
   {/snippet}
 </ScreenHead>
@@ -106,7 +106,7 @@
         <div class="source">
           <div class="line">
             <span class="sn-strong">{nameOf(source.server)}</span>
-            <Badge tone={sourceState[source.state].tone}>{sourceState[source.state].label}</Badge>
+            <StatusBadge status={source.status} />
             {#if source.latencyMs !== null}<span class="sn-dim">{source.latencyMs} ms</span>{/if}
           </div>
           <Addr value={`${source.address}:${source.path}`} />
@@ -151,7 +151,7 @@
     <ul class="sn-list">
       {#each view.contexts as context (context.id)}
         <li class="sn-row">
-          <Badge tone="info">{contextKind[context.kind]}</Badge>
+          <Badge tone="info">{context.kindLabel}</Badge>
           <div class="sn-grow">
             <div class="sn-strong">{nameOf(context.consumer)}</div>
             <div class="sn-dim"><Txt value={context.effective} /></div>

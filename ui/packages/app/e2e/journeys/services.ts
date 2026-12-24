@@ -1,23 +1,21 @@
 import type {
+  ActionValues,
   AllowedAction,
   Attention,
+  FieldProblem,
+  FieldRow,
   Health,
   LogView,
   Ref,
   Text,
   Uuid,
 } from '../../src/lib/proposed/plan.ts';
-import type {
-  AppOption,
-  ServiceDraft,
-  ServiceEvent,
-  ServiceSection,
-  ServiceSpec,
-} from '../../src/lib/proposed/service.ts';
-import type { NetworkApi } from './network.ts';
+import type { ServiceEvent, ServiceSection } from '../../src/lib/proposed/service.ts';
+import { isDrift, isRealized, type NetworkApi } from './network.ts';
 import {
   addr,
   createAction,
+  declared,
   deleteAction,
   editAction,
   fail,
@@ -25,14 +23,18 @@ import {
   option,
   provider,
   ref,
+  status,
   SYSTEMS,
   t,
   text,
   txt,
   uid,
+  writes,
   type ActionRegistry,
   type ChangeDraft,
   type DesignHandlers,
+  type DraftRegistry,
+  type DraftShape,
   type Failure,
   type PlanRegistry,
 } from './plans.ts';
@@ -54,6 +56,46 @@ const P = {
   jellyfin: provider('jellyfin'),
   vzdump: provider('vzdump'),
 };
+
+type Runtime = 'lxc' | 'docker' | 'vm';
+
+type AddressMode = 'dhcp_reservation' | 'static' | 'dhcp';
+
+interface AppOption {
+  id: Uuid;
+  plugin: Ref;
+  label: string;
+  summary: Text;
+  versions: string[];
+  runtimes: Runtime[];
+}
+
+interface ServiceMountSpec {
+  id: Uuid | null;
+  shareId: Uuid;
+  path: string;
+  readOnly: boolean;
+}
+
+interface ServiceSpec {
+  id: Uuid | null;
+  name: string;
+  appId: Uuid;
+  placement: {
+    targetId: Uuid;
+    runtime: Runtime;
+    version: string;
+    cpu: number;
+    memoryMb: number;
+    diskGb: number;
+    start: boolean;
+  };
+  network: { mode: AddressMode; address: string; vlanId: Uuid | null };
+  routes: { fqdn: string; tailnet: boolean; tailnetName: string; publicFqdn: string | null };
+  storage: ServiceMountSpec[];
+  app: ActionValues;
+  backup: { enabled: boolean; schedule: string; targetId: Uuid | null };
+}
 
 const AUDIOBOOKSHELF: AppOption = {
   id: uid('app:audiobookshelf'),
@@ -98,6 +140,8 @@ interface ServiceState {
   watch: boolean;
   history: ServiceEvent[];
   lastBackupAt: number | null;
+  commit: string;
+  changedAt: number;
 }
 
 const appOf = (s: ServiceState): AppOption =>
@@ -130,71 +174,60 @@ function defaultSpec(app: AppOption): ServiceSpec {
   };
 }
 
-function validate(spec: ServiceSpec): Failure | null {
+function problemsOf(spec: ServiceSpec, password: string | null): FieldProblem[] {
+  const out: FieldProblem[] = [];
   if (!/^[a-z][a-z0-9-]{1,30}$/.test(spec.name))
-    return fail(
-      422,
-      'invalid',
-      'The name is 2 to 31 lowercase letters, digits or dashes, such as audiobookshelf.',
-      'name',
-    );
+    out.push({
+      message: 'The name is 2 to 31 lowercase letters, digits or dashes, such as audiobookshelf.',
+      field: 'name',
+    });
   if (!APPS.some(a => a.id === spec.appId))
-    return fail(422, 'invalid', 'Choose an app from the catalog.', 'appId');
+    out.push({ message: 'Choose an app from the catalog.', field: 'app' });
   if (![SYSTEMS.frigg.id, SYSTEMS.baldur.id].includes(spec.placement.targetId))
-    return fail(422, 'invalid', 'Choose a system that fits the app.', 'placement.targetId');
+    out.push({ message: 'Choose a system that fits the app.', field: 'placement.targetId' });
   if (spec.placement.cpu < 1 || spec.placement.cpu > 16)
-    return fail(422, 'invalid', 'CPU cores are from 1 to 16.', 'placement.cpu');
+    out.push({ message: 'CPU cores are from 1 to 16.', field: 'placement.cpu' });
   if (spec.placement.memoryMb < 256 || spec.placement.memoryMb > 65_536)
-    return fail(422, 'invalid', 'Memory is from 256 to 65,536 MB.', 'placement.memoryMb');
+    out.push({ message: 'Memory is from 256 to 65,536 MB.', field: 'placement.memoryMb' });
   if (spec.network.mode !== 'dhcp' && !IPV4.test(spec.network.address))
-    return fail(
-      422,
-      'invalid',
-      `${spec.network.address || 'The address'}: an IPv4 address takes four numbers from 0 to 255, such as 192.0.2.50`,
-      'network.address',
-    );
+    out.push({
+      message: `${spec.network.address || 'The address'}: an IPv4 address takes four numbers from 0 to 255, such as 192.0.2.50`,
+      field: 'network.address',
+    });
   if (!FQDN.test(spec.routes.fqdn))
-    return fail(
-      422,
-      'invalid',
-      `${spec.routes.fqdn || 'The name'}: a name is fully qualified, such as audiobookshelf.example.net`,
-      'routes.fqdn',
-    );
+    out.push({
+      message: `${spec.routes.fqdn || 'The name'}: a name is fully qualified, such as audiobookshelf.example.net`,
+      field: 'routes.fqdn',
+    });
   if (spec.routes.tailnet && !/^[a-z0-9-]+$/.test(spec.routes.tailnetName))
-    return fail(
-      422,
-      'invalid',
-      'The tailnet name is lowercase letters, digits or dashes.',
-      'routes.tailnetName',
-    );
+    out.push({
+      message: 'The tailnet name is lowercase letters, digits or dashes.',
+      field: 'routes.tailnetName',
+    });
   if (spec.routes.publicFqdn !== null && !FQDN.test(spec.routes.publicFqdn))
-    return fail(
-      422,
-      'invalid',
-      'The public name is fully qualified, such as books.example.org.',
-      'routes.publicFqdn',
-    );
+    out.push({
+      message: 'The public name is fully qualified, such as books.example.org.',
+      field: 'routes.publicFqdn',
+    });
   for (const [i, m] of spec.storage.entries()) {
     if (!SHARE_LIST.some(x => x.id === m.shareId))
-      return fail(422, 'invalid', 'Choose a share.', `storage.${String(i)}.shareId`);
+      out.push({ message: `Share ${String(i + 1)}: choose a share.`, field: 'storage' });
     if (!m.path.startsWith('/'))
-      return fail(
-        422,
-        'invalid',
-        'The path inside is absolute, such as /audiobooks.',
-        `storage.${String(i)}.path`,
-      );
+      out.push({
+        message: `Share ${String(i + 1)}: the path inside is absolute, such as /audiobooks.`,
+        field: 'storage',
+      });
   }
   if (!text(spec.app, 'adminUser'))
-    return fail(422, 'invalid', 'Name the first admin user.', 'app.adminUser');
-  if (!text(spec.app, 'adminPassword').startsWith('secret:'))
-    return fail(
-      422,
-      'invalid',
-      'The password is a secret reference that starts with secret:',
-      'app.adminPassword',
-    );
-  return null;
+    out.push({ message: 'Name the first admin user.', field: 'app.adminUser' });
+  if (password !== null && password.length < 8)
+    out.push({ message: 'A password has at least 8 characters.', field: 'app.adminPassword' });
+  return out;
+}
+
+function validate(spec: ServiceSpec, password: string | null): Failure | null {
+  const first = problemsOf(spec, password)[0];
+  return first ? fail(422, 'invalid', first.message, first.field) : null;
 }
 
 function compose(spec: ServiceSpec, current: ServiceState | null): ChangeDraft[] {
@@ -310,7 +343,7 @@ function compose(spec: ServiceSpec, current: ServiceState | null): ChangeDraft[]
         group: `App · ${app.plugin.name}`,
         target: `${name}/users/${text(spec.app, 'adminUser')}`,
         subject: txt(text(spec.app, 'adminUser')),
-        summary: t`First admin user, password from ${addr(text(spec.app, 'adminPassword'))}`,
+        summary: txt('First admin user; its password is stored in the orca secret store'),
       },
       ...spec.storage.map(m => ({
         action: 'add' as const,
@@ -519,6 +552,7 @@ export interface ServiceHooks {
 export function serviceHandlers(
   actions: ActionRegistry,
   plans: PlanRegistry,
+  drafts: DraftRegistry,
   clock: () => Date,
   hooks: ServiceHooks,
 ): DesignHandlers {
@@ -562,6 +596,8 @@ export function serviceHandlers(
         },
       ],
       lastBackupAt: now() - 10 * 60 * MINUTE,
+      commit: '4f1c2ab',
+      changedAt: now() - 3 * 24 * 60 * MINUTE,
     },
   ];
 
@@ -578,69 +614,8 @@ export function serviceHandlers(
     ];
   };
 
-  function draftOf(s: ServiceState | null, appId: Uuid | null): ServiceDraft {
-    const app = APPS.find(a => a.id === appId) ?? AUDIOBOOKSHELF;
-    const spec = s ? structuredClone(s.spec) : defaultSpec(app);
-    return {
-      title: s ? t`Edit ${s.ref}` : txt('New service'),
-      spec,
-      apps: APPS,
-      targets: [
-        {
-          system: SYSTEMS.frigg,
-          runtimes: ['lxc', 'vm'],
-          fits: true,
-          note: txt('Proxmox · 18 GB memory free'),
-        },
-        {
-          system: SYSTEMS.baldur,
-          runtimes: ['docker'],
-          fits: true,
-          note: txt('Docker · 6 GB memory free'),
-        },
-        {
-          system: SYSTEMS.thor,
-          runtimes: ['lxc'],
-          fits: false,
-          note: txt('Proxmox · 91% of disk used; free space first'),
-        },
-      ],
-      vlans: [LAN, IOT],
-      shares: SHARE_LIST.map(share => ({
-        share,
-        summary: t`on ${SYSTEMS.willow}, replicated to ${SYSTEMS.maple}`,
-      })),
-      backupTargets: [SYSTEMS.maple, SYSTEMS.willow],
-      appFields: [
-        field({
-          id: 'adminUser',
-          label: 'First admin user',
-          kind: 'text',
-          value: text(spec.app, 'adminUser'),
-          required: true,
-        }),
-        field({
-          id: 'adminPassword',
-          label: 'Admin password',
-          kind: 'secret_ref',
-          value: text(spec.app, 'adminPassword'),
-          required: true,
-          help: txt('A secret reference, such as secret:audiobookshelf.admin'),
-        }),
-      ],
-      providers: {
-        placement: [P.proxmox, P.docker],
-        network: [P.opnsense],
-        routes: [P.caddy, P.adguard, P.tailscale, P.cloudflare],
-        storage: [P.storage],
-        app: [app.plugin],
-        backup: [P.vzdump],
-      },
-    };
-  }
-
-  function plan(spec: ServiceSpec) {
-    const problem = validate(spec);
+  function plan(spec: ServiceSpec, password: string | null) {
+    const problem = validate(spec, password);
     if (problem) return problem;
     const current = services.find(s => s.ref.id === spec.id) ?? null;
     if (!current && services.some(s => s.ref.name === spec.name))
@@ -660,6 +635,7 @@ export function serviceHandlers(
         rollback: txt(
           'Rollback: if any step fails, orca undoes every step already applied, in reverse order.',
         ),
+        config: writes(`services/${spec.name}.toml`),
       },
       () => {
         const host =
@@ -686,6 +662,8 @@ export function serviceHandlers(
               id: m.id ?? uid(`service-mount:${current.ref.name}:${m.shareId}`),
             })),
           };
+          current.commit = 'c3d58e1';
+          current.changedAt = now();
           record(current, t`Changed by plan: ${changes.length} changes`);
           return t`${current.ref} is updated on ${providers.size} providers`;
         }
@@ -716,6 +694,8 @@ export function serviceHandlers(
           watch: true,
           history: [],
           lastBackupAt: null,
+          commit: 'a91e07d',
+          changedAt: now(),
         };
         services.push(created);
         hooks.network.addService?.(
@@ -739,12 +719,416 @@ export function serviceHandlers(
     );
   }
 
+  const TARGETS = [
+    {
+      system: SYSTEMS.frigg,
+      runtimes: ['lxc', 'vm'] as Runtime[],
+      provider: P.proxmox,
+      note: txt('Proxmox · 18 GB memory free'),
+      fits: true,
+    },
+    {
+      system: SYSTEMS.baldur,
+      runtimes: ['docker'] as Runtime[],
+      provider: P.docker,
+      note: txt('Docker · 6 GB memory free'),
+      fits: true,
+    },
+    {
+      system: SYSTEMS.thor,
+      runtimes: ['lxc'] as Runtime[],
+      provider: P.proxmox,
+      note: txt('Proxmox · 91% of disk used; free space first'),
+      fits: false,
+    },
+  ];
+  const RUNTIME_LABELS: Record<Runtime, string> = { lxc: 'LXC', docker: 'Docker', vm: 'VM' };
+  const MODE_LABELS: Record<AddressMode, string> = {
+    dhcp_reservation: 'DHCP reservation',
+    static: 'Static address',
+    dhcp: 'DHCP, no reservation',
+  };
+
+  const valuesOf = (spec: ServiceSpec): ActionValues => ({
+    name: spec.name,
+    app: spec.appId,
+    'placement.targetId': spec.placement.targetId,
+    'placement.runtime': spec.placement.runtime,
+    'placement.version': spec.placement.version,
+    'placement.cpu': spec.placement.cpu,
+    'placement.memoryMb': spec.placement.memoryMb,
+    'placement.diskGb': spec.placement.diskGb,
+    'placement.start': spec.placement.start,
+    'network.mode': spec.network.mode,
+    'network.address': spec.network.address,
+    'network.vlanId': spec.network.vlanId ?? '',
+    'routes.fqdn': spec.routes.fqdn,
+    'routes.tailnet': spec.routes.tailnet,
+    'routes.tailnetName': spec.routes.tailnetName,
+    'routes.public': spec.routes.publicFqdn !== null,
+    'routes.publicFqdn': spec.routes.publicFqdn ?? '',
+    storage: spec.storage.map(m => ({
+      shareId: m.shareId,
+      path: m.path,
+      readOnly: m.readOnly,
+    })),
+    'app.adminUser': text(spec.app, 'adminUser'),
+    'app.adminPassword': '',
+    'backup.enabled': spec.backup.enabled,
+    'backup.schedule': spec.backup.schedule,
+    'backup.targetId': spec.backup.targetId ?? '',
+  });
+
+  const rowsOf = (values: ActionValues, id: string): FieldRow[] => {
+    const value = values[id];
+    return Array.isArray(value) ? value.filter((v): v is FieldRow => typeof v === 'object') : [];
+  };
+  const numOf = (values: ActionValues, id: string, fallback: number) => {
+    const value = values[id];
+    return typeof value === 'number' ? value : Number(value ?? fallback);
+  };
+  const isRuntime = (value: string): value is Runtime =>
+    value === 'lxc' || value === 'docker' || value === 'vm';
+  const isMode = (value: string): value is AddressMode =>
+    value === 'dhcp_reservation' || value === 'static' || value === 'dhcp';
+
+  function specOf(values: ActionValues, current: ServiceState | null): ServiceSpec {
+    const app = APPS.find(a => a.id === text(values, 'app')) ?? AUDIOBOOKSHELF;
+    const base = current ? structuredClone(current.spec) : defaultSpec(app);
+    const runtime = text(values, 'placement.runtime');
+    const mode = text(values, 'network.mode');
+    const name = current ? current.spec.name : text(values, 'name');
+    return {
+      ...base,
+      name,
+      appId: app.id,
+      placement: {
+        targetId: text(values, 'placement.targetId'),
+        runtime: isRuntime(runtime) ? runtime : 'lxc',
+        version: text(values, 'placement.version'),
+        cpu: numOf(values, 'placement.cpu', 2),
+        memoryMb: numOf(values, 'placement.memoryMb', 2048),
+        diskGb: numOf(values, 'placement.diskGb', 8),
+        start: values['placement.start'] === true,
+      },
+      network: {
+        mode: isMode(mode) ? mode : 'dhcp',
+        address: text(values, 'network.address'),
+        vlanId: text(values, 'network.vlanId') || null,
+      },
+      routes: {
+        fqdn: text(values, 'routes.fqdn'),
+        tailnet: values['routes.tailnet'] === true,
+        tailnetName: text(values, 'routes.tailnetName'),
+        publicFqdn: values['routes.public'] === true ? text(values, 'routes.publicFqdn') : null,
+      },
+      storage: rowsOf(values, 'storage').map(row => {
+        const shareId = typeof row['shareId'] === 'string' ? row['shareId'] : '';
+        return {
+          id: base.storage.find(m => m.shareId === shareId)?.id ?? null,
+          shareId,
+          path: typeof row['path'] === 'string' ? row['path'].trim() : '',
+          readOnly: row['readOnly'] === true,
+        };
+      }),
+      app: {
+        adminUser: text(values, 'app.adminUser'),
+        adminPassword: current ? text(current.spec.app, 'adminPassword') : `secret:${name}.admin`,
+      },
+      backup: {
+        enabled: values['backup.enabled'] === true,
+        schedule: text(values, 'backup.schedule'),
+        targetId: text(values, 'backup.targetId') || null,
+      },
+    };
+  }
+
+  function render(input: ActionValues, current: ServiceState | null): DraftShape {
+    const values = { ...input };
+    const app = APPS.find(a => a.id === text(values, 'app')) ?? AUDIOBOOKSHELF;
+    if (!current && APPS.some(a => a.label.toLowerCase() === text(values, 'name')))
+      values['name'] = app.label.toLowerCase();
+    if (!app.versions.includes(text(values, 'placement.version')))
+      values['placement.version'] = app.versions[0] ?? '';
+    const target =
+      TARGETS.find(x => x.system.id === text(values, 'placement.targetId')) ?? TARGETS[0];
+    const runtimes = (target?.runtimes ?? []).filter(r => app.runtimes.includes(r) || r === 'vm');
+    if (!runtimes.some(r => r === text(values, 'placement.runtime')))
+      values['placement.runtime'] = runtimes[0] ?? 'lxc';
+    const creating = current === null;
+    const mode = text(values, 'network.mode');
+    return {
+      title: current ? t`Edit ${current.ref}` : txt('New service'),
+      sequential: creating,
+      values,
+      steps: [
+        {
+          id: 'app',
+          label: 'App',
+          providers: [],
+          fields: [
+            field({
+              id: 'app',
+              label: 'App',
+              kind: 'choice',
+              value: app.id,
+              required: true,
+              refresh: true,
+              options: APPS.map(a =>
+                option(a.id, a.label, { summary: a.summary, available: creating }),
+              ),
+            }),
+            ...(creating
+              ? [field({ id: 'name', label: 'Name', kind: 'text', value: '', required: true })]
+              : []),
+          ],
+        },
+        {
+          id: 'placement',
+          label: 'Target',
+          providers: target ? [target.provider] : [],
+          fields: [
+            field({
+              id: 'placement.targetId',
+              label: 'System',
+              kind: 'select',
+              value: '',
+              required: true,
+              refresh: true,
+              options: TARGETS.map(x =>
+                option(x.system.id, t`${x.system}`, {
+                  summary: x.note,
+                  available: x.fits,
+                }),
+              ),
+            }),
+            field({
+              id: 'placement.runtime',
+              label: 'Runs as',
+              kind: 'select',
+              value: '',
+              required: true,
+              options: runtimes.map(r => option(r, RUNTIME_LABELS[r])),
+            }),
+            field({
+              id: 'placement.version',
+              label: 'Version',
+              kind: 'select',
+              value: '',
+              required: true,
+              options: app.versions.map(v => option(v, v)),
+            }),
+            field({ id: 'placement.cpu', label: 'CPU cores', kind: 'number', value: 2 }),
+            field({ id: 'placement.memoryMb', label: 'Memory in MB', kind: 'number', value: 2048 }),
+            field({ id: 'placement.diskGb', label: 'Disk in GB', kind: 'number', value: 8 }),
+            field({
+              id: 'placement.start',
+              label: 'Start once created',
+              kind: 'toggle',
+              value: true,
+            }),
+          ],
+        },
+        {
+          id: 'network',
+          label: 'Network',
+          providers: [P.opnsense],
+          fields: [
+            field({
+              id: 'network.mode',
+              label: 'Address',
+              kind: 'select',
+              value: '',
+              required: true,
+              refresh: true,
+              options: Object.entries(MODE_LABELS).map(([v, l]) => option(v, l)),
+            }),
+            ...(mode === 'dhcp'
+              ? []
+              : [
+                  field({
+                    id: 'network.address',
+                    label: 'IPv4 address',
+                    kind: 'text',
+                    value: '',
+                    masked: true,
+                  }),
+                ]),
+            field({
+              id: 'network.vlanId',
+              label: 'VLAN',
+              kind: 'select',
+              value: '',
+              required: true,
+              options: [LAN, IOT].map(v => option(v.id, v.label)),
+            }),
+          ],
+        },
+        {
+          id: 'routes',
+          label: 'Routes',
+          providers: [P.caddy, P.adguard, P.tailscale, P.cloudflare],
+          fields: [
+            field({ id: 'routes.fqdn', label: 'FQDN', kind: 'text', value: '', masked: true }),
+            field({
+              id: 'routes.tailnet',
+              label: 'On the tailnet',
+              kind: 'toggle',
+              value: true,
+              refresh: true,
+            }),
+            ...(values['routes.tailnet'] === true
+              ? [
+                  field({
+                    id: 'routes.tailnetName',
+                    label: 'Tailnet name',
+                    kind: 'text',
+                    value: '',
+                  }),
+                ]
+              : []),
+            field({
+              id: 'routes.public',
+              label: 'Public on the internet',
+              kind: 'toggle',
+              value: false,
+              refresh: true,
+            }),
+            ...(values['routes.public'] === true
+              ? [
+                  field({
+                    id: 'routes.publicFqdn',
+                    label: 'Public FQDN',
+                    kind: 'text',
+                    value: '',
+                    masked: true,
+                  }),
+                ]
+              : []),
+          ],
+        },
+        {
+          id: 'storage',
+          label: 'Storage',
+          providers: [P.storage],
+          fields: [
+            field({
+              id: 'storage',
+              label: 'Share',
+              kind: 'rows',
+              value: [],
+              columns: [
+                field({
+                  id: 'shareId',
+                  label: 'Share',
+                  kind: 'select',
+                  value: SHARE_LIST[0]?.id ?? '',
+                  required: true,
+                  options: SHARE_LIST.map(x =>
+                    option(x.id, t`${x}`, {
+                      summary: t`on ${SYSTEMS.willow}, replicated to ${SYSTEMS.maple}`,
+                    }),
+                  ),
+                }),
+                field({ id: 'path', label: 'Path inside', kind: 'text', value: '', masked: true }),
+                field({ id: 'readOnly', label: 'Read-only', kind: 'toggle', value: false }),
+              ],
+            }),
+          ],
+        },
+        {
+          id: 'users',
+          label: 'Users',
+          providers: [app.plugin],
+          fields: [
+            field({
+              id: 'app.adminUser',
+              label: 'First admin user',
+              kind: 'text',
+              value: 'admin',
+              required: true,
+            }),
+            ...(creating
+              ? [
+                  field({
+                    id: 'app.adminPassword',
+                    label: 'Admin password',
+                    kind: 'secret',
+                    value: '',
+                    required: true,
+                    help: txt('Stored in the orca secret store; the app reads it from there.'),
+                  }),
+                ]
+              : []),
+          ],
+        },
+        {
+          id: 'backup',
+          label: 'Backups',
+          providers: [P.vzdump],
+          fields: [
+            field({
+              id: 'backup.enabled',
+              label: 'Back up',
+              kind: 'toggle',
+              value: true,
+              refresh: true,
+            }),
+            ...(values['backup.enabled'] === true
+              ? [
+                  field({
+                    id: 'backup.schedule',
+                    label: 'Schedule (cron)',
+                    kind: 'text',
+                    value: '',
+                  }),
+                  field({
+                    id: 'backup.targetId',
+                    label: 'To',
+                    kind: 'select',
+                    value: '',
+                    required: true,
+                    options: [SYSTEMS.maple, SYSTEMS.willow].map(x => option(x.id, t`${x}`)),
+                  }),
+                ]
+              : []),
+          ],
+        },
+      ],
+    };
+  }
+
+  const serviceById = (id: Uuid | null) =>
+    id === null ? null : (services.find(x => x.ref.id === id) ?? null);
+
+  drafts.register('service', {
+    open: subjectId => {
+      if (subjectId === null) return valuesOf(defaultSpec(AUDIOBOOKSHELF));
+      const s = serviceById(subjectId);
+      return s ? valuesOf(s.spec) : fail(404, 'not_found', 'This service is not in this fleet');
+    },
+    render: (values, subjectId) => render(values, serviceById(subjectId)),
+    check: (values, subjectId) => {
+      const current = serviceById(subjectId);
+      return problemsOf(
+        specOf(values, current),
+        current === null ? text(values, 'app.adminPassword') : null,
+      );
+    },
+    plan: (values, subjectId) => {
+      const current = serviceById(subjectId);
+      return plan(
+        specOf(values, current),
+        current === null ? text(values, 'app.adminPassword') : null,
+      );
+    },
+  });
+
   function lifecycle(s: ServiceState, kind: 'start' | 'stop' | 'restart'): AllowedAction {
     const label = kind === 'start' ? 'Start' : kind === 'stop' ? 'Stop' : 'Restart';
     const available = kind === 'start' ? !s.running : s.running;
     return actions.define({
       id: `${s.ref.id}:${kind}`,
-      kind,
       label,
       ariaLabel: t`${label} ${s.ref}`,
       intent: kind === 'stop' ? 'destructive' : 'secondary',
@@ -782,10 +1166,15 @@ export function serviceHandlers(
   const editService = (s: ServiceState, label = 'Edit'): AllowedAction =>
     actions.define({
       id: `${s.ref.id}:edit:${label}`,
-      kind: 'edit',
       label,
       ariaLabel: t`${label} ${s.ref}`,
-      editor: { editor: 'service', subject: s.ref.id },
+      draft: {
+        draft: 'service',
+        subject: s.ref.id,
+        ...(label === 'Edit'
+          ? {}
+          : { step: label.replace('Edit ', '').replace('backups', 'backup') }),
+      },
     });
 
   function sections(s: ServiceState): ServiceSection[] {
@@ -831,10 +1220,10 @@ export function serviceHandlers(
         field({
           id: 'password',
           label: 'Password',
-          kind: 'secret_ref',
+          kind: 'secret',
           value: '',
           required: true,
-          help: txt('A secret reference, such as secret:abs.maria'),
+          help: txt('Stored in the orca secret store; the app reads it from there.'),
         }),
       ],
       validate: values => {
@@ -848,14 +1237,9 @@ export function serviceHandlers(
           );
         if (s.users.some(u => u.name === name))
           return fail(422, 'invalid', `${name} already exists.`, 'username');
-        return text(values, 'password').startsWith('secret:')
+        return text(values, 'password').length >= 8
           ? null
-          : fail(
-              422,
-              'invalid',
-              'The password is a secret reference that starts with secret:',
-              'password',
-            );
+          : fail(422, 'invalid', 'A password has at least 8 characters.', 'password');
       },
       describe: values => txt(text(values, 'username')),
       create: values => {
@@ -921,7 +1305,7 @@ export function serviceHandlers(
           },
         ],
         actions: [editService(s, 'Edit network')],
-        link: { kind: 'router', id: null },
+        link: { label: 'Open in Network', target: { kind: 'router', id: null } },
       }),
       section(
         'routes',
@@ -936,27 +1320,27 @@ export function serviceHandlers(
               title: 'Routes',
               items: routes.map(r => ({
                 id: r.id,
-                name: txt(r.kindLabel ?? r.kind),
+                name: txt(r.kindLabel),
                 summary: [
                   { addr: r.value },
                   {
                     text: ` · ${
                       r.realizations
-                        .filter(x => x.state === 'realized')
+                        .filter(isRealized)
                         .map(x => x.provider?.name ?? '')
                         .filter(Boolean)
                         .join(', ') || 'recorded'
                     }`,
                   },
                 ],
-                health: r.realizations.some(x => x.state === 'drift') ? 'warn' : null,
+                status: r.realizations.some(isDrift) ? status('drift', 'warning') : null,
                 actions: [],
               })),
               actions: [],
             },
           ],
           actions: [editService(s, 'Edit routes')],
-          link: { kind: 'entity', id: s.ref.id },
+          link: { label: 'Open in Network', target: { kind: 'entity', id: s.ref.id } },
         },
       ),
       section('storage', 'Storage', [P.storage], {
@@ -971,15 +1355,14 @@ export function serviceHandlers(
                 id: m.id ?? uid(`service-mount:${s.ref.name}:${m.shareId}`),
                 name: t`share ${share} → ${addr(m.path)}`,
                 summary: mount
-                  ? t`${mount.protocol.label} from ${mount.sources.find(x => x.state === 'active')?.server ?? SYSTEMS.willow} · ranked ${mount.sources.map(x => x.server.name).join(', ')}`
+                  ? t`${mount.protocol.label} from ${mount.sources.find(x => x.status.label === 'active')?.server ?? SYSTEMS.willow} · ranked ${mount.sources.map(x => x.server.name).join(', ')}`
                   : txt('Not mounted'),
-                health: mount && mount.overall !== 'ok' ? mount.overall : null,
+                status: mount && mount.overall !== 'ok' ? status(mount.overall, 'warning') : null,
                 actions: [
                   ...(mount
                     ? [
                         actions.define({
                           id: `${m.id ?? share.id}:mount`,
-                          kind: 'open',
                           label: 'Open the mount',
                           ariaLabel: t`Open the mount of ${share}`,
                           link: { kind: 'mount', id: mount.id },
@@ -992,7 +1375,6 @@ export function serviceHandlers(
             actions: [
               actions.define({
                 id: `${s.ref.id}:add-share`,
-                kind: 'create',
                 label: 'Add a share',
                 ariaLabel: t`Add a share to ${s.ref}`,
                 form: {
@@ -1030,9 +1412,9 @@ export function serviceHandlers(
                       { id: null, shareId, path: text(values, 'path'), readOnly: false },
                     ],
                   };
-                  const problem = validate(next);
+                  const problem = validate(next, null);
                   if (problem)
-                    return problem.failure.body.field?.startsWith('storage.')
+                    return problem.failure.body.field === 'storage'
                       ? fail(422, 'invalid', problem.failure.body.error, 'path')
                       : problem;
                   const changes = compose(next, s);
@@ -1070,16 +1452,9 @@ export function serviceHandlers(
             ],
           },
         ],
-        link: { kind: 'mounts', id: host.id },
+        link: { label: 'Open in Storage', target: { kind: 'mounts', id: host.id } },
       }),
-      section('app', app.label, [app.plugin], {
-        facts: [
-          {
-            id: 'watch',
-            label: 'Scanner',
-            value: txt(s.watch ? 'Watches the libraries for new files' : 'Scans on a schedule'),
-          },
-        ],
+      section('account', 'Users', [app.plugin], {
         collections: [
           {
             id: uid(`collection:${s.ref.id}:users`),
@@ -1088,7 +1463,7 @@ export function serviceHandlers(
               id: u.id,
               name: txt(u.name),
               summary: txt(u.role),
-              health: null,
+              status: null,
               actions: [
                 editAction(actions, {
                   id: u.id,
@@ -1137,6 +1512,11 @@ export function serviceHandlers(
             })),
             actions: [users],
           },
+        ],
+        link: { label: 'Open in Users', target: { kind: 'users', id: null } },
+      }),
+      section('library', 'Libraries', [app.plugin], {
+        collections: [
           {
             id: uid(`collection:${s.ref.id}:libraries`),
             title: 'Libraries',
@@ -1144,11 +1524,42 @@ export function serviceHandlers(
               id: l.id,
               name: txt(l.name),
               summary: [{ addr: l.path }],
-              health: null,
+              status: null,
               actions: [],
             })),
             actions: [],
           },
+        ],
+        link: { label: 'Open in Libraries', target: { kind: 'libraries', id: null } },
+      }),
+      section('settings', 'Settings', [app.plugin], {
+        facts: [
+          {
+            id: 'watch',
+            label: 'Scanner',
+            value: txt(s.watch ? 'Watches the libraries for new files' : 'Scans on a schedule'),
+          },
+        ],
+        actions: [
+          editAction(actions, {
+            id: `${s.ref.id}:settings`,
+            noun: 'settings of',
+            name: t`${s.ref}`,
+            provider: app.plugin.name,
+            tool: `${app.plugin.name}.settings.apply`,
+            fields: [
+              field({
+                id: 'watch',
+                label: 'Watch the libraries for new files',
+                kind: 'toggle',
+                value: s.watch,
+              }),
+            ],
+            save: values => {
+              s.watch = values['watch'] === true;
+            },
+            risk: 'low',
+          }),
         ],
       }),
       section('backup', 'Backups', [P.vzdump], {
@@ -1179,7 +1590,6 @@ export function serviceHandlers(
         actions: [
           actions.define({
             id: `${s.ref.id}:backup-now`,
-            kind: 'create',
             label: 'Back up now',
             ariaLabel: t`Back up ${s.ref} now`,
             plan: () => ({
@@ -1239,7 +1649,7 @@ export function serviceHandlers(
   };
 
   return {
-    'service.list'() {
+    'service.overview'() {
       const attention = services.flatMap(attentionOf);
       return {
         health: attention.length ? 'warn' : 'ok',
@@ -1251,21 +1661,26 @@ export function serviceHandlers(
         attention,
         services: services.map(s => ({
           service: s.ref,
-          appLabel: appOf(s).label,
-          host: hostOf(s),
+          summary: t`${appOf(s).label} on ${hostOf(s)}`,
           health: healthOf(s),
           headline: txt(s.running ? `${s.spec.routes.fqdn} · running` : 'stopped'),
         })),
+        actions: [
+          actions.define({
+            id: 'services:new',
+            label: 'New service',
+            link: { kind: 'service_new', id: null },
+          }),
+        ],
       };
     },
     'service.view'({ serviceId }) {
       const s = services.find(x => x.ref.id === serviceId);
       if (!s) return fail(404, 'not_found', 'This service is not in this fleet');
-      const app = appOf(s);
       return {
         service: s.ref,
-        app,
-        host: hostOf(s),
+        subtitle: t`${appOf(s).label} on ${hostOf(s)}`,
+        source: declared(`services/${s.ref.name}.toml`, s.commit, s.changedAt),
         health: healthOf(s),
         headline: txt(
           attentionOf(s).length
@@ -1280,7 +1695,6 @@ export function serviceHandlers(
         actions: [
           actions.define({
             id: `${s.ref.id}:logs`,
-            kind: 'open_logs',
             label: 'Logs',
             ariaLabel: t`Logs of ${s.ref}`,
             link: { kind: 'logs', id: s.ref.id },
@@ -1301,14 +1715,6 @@ export function serviceHandlers(
           }),
         ],
       };
-    },
-    'service.draft'({ serviceId, appId }) {
-      if (serviceId === null) return draftOf(null, appId);
-      const s = services.find(x => x.ref.id === serviceId);
-      return s ? draftOf(s, null) : fail(404, 'not_found', 'This service is not in this fleet');
-    },
-    'service.plan'({ spec }) {
-      return plan(spec);
     },
   };
 }

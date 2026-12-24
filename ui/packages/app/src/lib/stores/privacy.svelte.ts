@@ -36,6 +36,15 @@ const prefixes: Record<RefKind, string | null> = {
   replication: 'pair-',
   router: 'router-',
   provider: null,
+  workload: 'workload-',
+  cluster: 'cluster-',
+  cloud: 'cloud-',
+  device: 'device-',
+  library: null,
+  plugin: null,
+  secret: 'secret-',
+  channel: 'channel-',
+  app: null,
 };
 
 export function privacyOn(): boolean {

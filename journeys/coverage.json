@@ -23,6 +23,58 @@
       "screen": "HandOffACliSignInScreen"
     }
   },
+  "accounts/manage-app-users": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-manage-app-users.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "manage-app-users.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "manage-app-users.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
+    }
+  },
+  "accounts/manage-secrets": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-manage-secrets.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "manage-secrets.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "manage-secrets.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
+    }
+  },
   "accounts/sign-in": {
     "status": "in-progress",
     "web": {
@@ -70,6 +122,58 @@
     "macos": {
       "state": "pending",
       "screen": "SignUpScreen"
+    }
+  },
+  "fleet/browse-topology": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-browse-topology.spec.ts",
+      "screen": "TopologyScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "browse-topology.yaml",
+      "screen": "TopologyScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "browse-topology.yaml",
+      "screen": "TopologyScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "TopologyScreen"
+    }
+  },
+  "fleet/manage-rollouts": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-manage-rollouts.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "manage-rollouts.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "manage-rollouts.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
     }
   },
   "fleet/manage-ups-power": {
@@ -142,6 +246,32 @@
     "macos": {
       "state": "pending",
       "screen": "SeeTopologyScreen"
+    }
+  },
+  "fleet/sync-config-with-meerkat": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-sync-config-with-meerkat.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "sync-config-with-meerkat.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "sync-config-with-meerkat.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
     }
   },
   "network/edit-dns": {
@@ -298,6 +428,32 @@
       "screen": "ApproveAPlanScreen"
     }
   },
+  "notifications/route-notifications": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-route-notifications.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "route-notifications.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "route-notifications.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
+    }
+  },
   "notifications/work-the-inbox": {
     "status": "in-progress",
     "web": {
@@ -370,6 +526,32 @@
       "screen": "SeePluginsScreen"
     }
   },
+  "plugins/set-plugin-settings": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-set-plugin-settings.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "set-plugin-settings.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "set-plugin-settings.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
+    }
+  },
   "services/adopt-a-service": {
     "status": "in-progress",
     "web": {
@@ -418,28 +600,30 @@
       "screen": "ControlAServiceScreen"
     }
   },
-  "services/place-workloads": {
+  "services/deploy-a-workload": {
     "status": "in-progress",
     "web": {
-      "state": "pending",
-      "journey": "ui/packages/app/e2e/journey-place-workloads.spec.ts",
-      "screen": "PlaceWorkloadsScreen"
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-deploy-a-workload.spec.ts",
+      "screen": "DraftEditor"
     },
     "ios": {
       "state": "pending",
       "repo": "argyle-labs/orca-ios",
-      "flow": "place-workloads.yaml",
-      "screen": "PlaceWorkloadsScreen"
+      "flow": "deploy-a-workload.yaml",
+      "screen": "DraftEditor",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
     },
     "android": {
       "state": "pending",
       "repo": "argyle-labs/orca-android",
-      "flow": "place-workloads.yaml",
-      "screen": "PlaceWorkloadsScreen"
+      "flow": "deploy-a-workload.yaml",
+      "screen": "DraftEditor",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
     },
     "macos": {
       "state": "pending",
-      "screen": "PlaceWorkloadsScreen"
+      "screen": "DraftEditor"
     }
   },
   "services/manage-a-service": {
@@ -466,6 +650,108 @@
     "macos": {
       "state": "pending",
       "screen": "ServiceScreen"
+    }
+  },
+  "services/place-workloads": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-place-workloads.spec.ts",
+      "screen": "PlaceWorkloadsScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "place-workloads.yaml",
+      "screen": "PlaceWorkloadsScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "place-workloads.yaml",
+      "screen": "PlaceWorkloadsScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "PlaceWorkloadsScreen"
+    }
+  },
+  "services/see-libraries": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-see-libraries.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "see-libraries.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "see-libraries.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
+    }
+  },
+  "services/see-workloads": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-see-workloads.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "see-workloads.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "see-workloads.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
+    }
+  },
+  "services/watch-downloads": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-watch-downloads.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "watch-downloads.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "watch-downloads.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
     }
   },
   "storage/manage-disks": {
@@ -518,6 +804,32 @@
     "macos": {
       "state": "pending",
       "screen": "ManageMountsScreen"
+    }
+  },
+  "storage/protect-with-backups": {
+    "status": "in-progress",
+    "web": {
+      "state": "spec",
+      "journey": "ui/packages/app/e2e/journey-protect-with-backups.spec.ts",
+      "screen": "SeamPageScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "protect-with-backups.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "protect-with-backups.yaml",
+      "screen": "SeamPageScreen",
+      "exception": "https://gitea.scottkey.me/argyle-labs/peacock/issues/81"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "SeamPageScreen"
     }
   },
   "storage/replicate-shares": {

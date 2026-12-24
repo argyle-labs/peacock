@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Card, HealthBadge } from '@peacock/ui-kit';
-  import { resolve } from '$app/paths';
   import type { ServiceList } from '$lib/proposed/service';
   import { serviceHref } from '$lib/proposed/targets';
   import { nameOf } from '$lib/stores/privacy.svelte';
+  import Actions from '../shared/Actions.svelte';
   import AttentionList from '../shared/AttentionList.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
@@ -17,7 +17,7 @@
   headline={view.headline}
   attention={view.attention.length}
 >
-  {#snippet actions()}<a class="sn-link" href={resolve('/services/new')}>New service</a>{/snippet}
+  {#snippet actions()}<Actions actions={view.actions} />{/snippet}
 </ScreenHead>
 <AttentionList items={view.attention} />
 
@@ -27,7 +27,7 @@
       <li class="sn-row">
         <div class="sn-grow">
           <a class="sn-strong" href={serviceHref(row.service.id)}>{nameOf(row.service)}</a>
-          <div class="sn-dim">{row.appLabel} on {nameOf(row.host)}</div>
+          <div class="sn-dim"><Txt value={row.summary} /></div>
         </div>
         <span class="sn-muted"><Txt value={row.headline} /></span>
         <HealthBadge health={row.health} />

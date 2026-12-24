@@ -1,15 +1,20 @@
 import { untrack } from 'svelte';
-import { call, messageOf, type Verb, type Verbs } from '$lib/proposed/client';
+import { ApiError, call, messageOf, type Verb, type Verbs } from '$lib/proposed/client';
+
+export interface ViewError {
+  message: string;
+  forbidden: boolean;
+}
 
 export interface View<V extends Verb> {
   readonly data: Verbs[V][1] | null;
-  readonly error: string | null;
+  readonly error: ViewError | null;
   reload: () => Promise<void>;
 }
 
 export function useView<V extends Verb>(verb: V, args: () => Verbs[V][0]): View<V> {
   let data = $state<Verbs[V][1] | null>(null);
-  let error = $state<string | null>(null);
+  let error = $state<ViewError | null>(null);
   let latest = 0;
 
   async function load(input: Verbs[V][0]) {
@@ -21,7 +26,11 @@ export function useView<V extends Verb>(verb: V, args: () => Verbs[V][0]): View<
       data = out;
       error = null;
     } catch (e) {
-      if (mine === latest) error = messageOf(e);
+      if (mine === latest)
+        error = {
+          message: messageOf(e),
+          forbidden: e instanceof ApiError && e.code === 'forbidden',
+        };
     }
   }
 

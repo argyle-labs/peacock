@@ -5,11 +5,9 @@
   import type { StorageOverview } from '$lib/proposed/storage';
   import { hrefOf, scopedHref } from '$lib/proposed/targets';
   import { nameOf } from '$lib/stores/privacy.svelte';
-  import { fmtBytes } from '$lib/utils/format';
   import AttentionList from '../shared/AttentionList.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
-  import { platforms } from './labels';
   import ScopeChips from './ScopeChips.svelte';
 
   type TileView = Tile & { href: string | null };
@@ -23,14 +21,12 @@
 </script>
 
 <ScreenHead
-  title={view.scope.system
-    ? [{ text: 'Storage on ' }, { ref: view.scope.system }]
-    : [{ text: 'Storage' }]}
+  title={view.title}
   health={view.health}
   headline={view.headline}
   attention={view.attention.length}
 />
-<ScopeChips scope={view.scope} {scopeHref} />
+<ScopeChips scopes={view.scopes} {scopeHref} />
 <Tiles {tiles}>
   {#snippet value(tile: TileView)}<Txt value={tile.value} />{/snippet}
 </Tiles>
@@ -43,11 +39,11 @@
       <li class="sn-row">
         <div class="sn-grow">
           <a class="sn-strong" href={scopeHref(row.system.id)}>{nameOf(row.system)}</a>
-          <div class="sn-dim">{platforms[row.platform]} · <Txt value={row.summary} /></div>
+          <div class="sn-dim"><Txt value={row.summary} /></div>
         </div>
         <div class="capacity">
-          <ProgressBar value={row.totalBytes ? (row.usedBytes / row.totalBytes) * 100 : 0} />
-          <span class="sn-dim">{fmtBytes(row.usedBytes)} of {fmtBytes(row.totalBytes)}</span>
+          <ProgressBar value={row.usage.percent} warn={100} crit={100} />
+          <span class="sn-dim"><Txt value={row.usage.label} /></span>
         </div>
         <div class="sn-grow">
           <HealthBadge health={row.health} />

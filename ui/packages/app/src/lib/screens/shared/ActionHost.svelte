@@ -3,6 +3,7 @@
   import type { ActionValues, FieldValue, FormField } from '$lib/proposed/plan';
   import type { ActionFlow } from '$lib/stores/actionFlow.svelte';
   import { plain } from '$lib/stores/privacy.svelte';
+  import DraftEditor from './DraftEditor.svelte';
   import FormFields from './FormFields.svelte';
   import PlanView from './PlanView.svelte';
 
@@ -44,7 +45,9 @@
       <FormFields
         fields={flow.form.fields}
         {values}
-        problem={flow.previewError}
+        problems={flow.previewError?.field
+          ? [{ field: flow.previewError.field, message: flow.previewError.message }]
+          : []}
         onchange={(id: string, value: FieldValue) => {
           values = { ...values, [id]: value };
         }}
@@ -56,6 +59,14 @@
       </div>
     </form>
   {/if}
+</Modal>
+
+<Modal
+  open={flow.draft !== null && !flow.draftInline && flow.plan === null && flow.result === null}
+  title={flow.draft ? plain(flow.draft.title) : ''}
+  onclose={flow.closeDraft}
+>
+  {#if flow.draft && !flow.draftInline}<DraftEditor draft={flow.draft} />{/if}
 </Modal>
 
 <PlanView {flow} />

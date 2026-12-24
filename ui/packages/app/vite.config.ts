@@ -3,12 +3,11 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { journeys } from './src/dev/journeys';
 
-const mock = process.env['PEACOCK_MOCK'] === '1';
+const orca = process.env['ORCA_URL'] ?? 'http://127.0.0.1:12000';
 
 export default defineConfig({
   plugins: [
     journeys(path.resolve(import.meta.dirname, '../../../site-dist')),
-    ...(mock ? [(await import('./src/dev/mockOrca.ts')).mockOrca()] : []),
     sveltekit(),
   ],
   server: {
@@ -28,12 +27,12 @@ export default defineConfig({
     //
     // Matches DEV_UPSTREAM in src/main.rs. /storybook proxies to Storybook's
     // own dev server (`npm run storybook`) and /journeys serves the built docs
-    // site; neither ships in a release binary. PEACOCK_MOCK=1 answers /api from
-    // the journey fixtures instead of a daemon (`npm run dev:mock`).
+    // site; neither ships in a release binary. ORCA_URL points /api at another
+    // daemon, such as one built from a branch.
     proxy: {
-      ...(mock ? {} : { '/api': { target: 'http://127.0.0.1:12000', changeOrigin: false, ws: true } }),
+      '/api': { target: orca, changeOrigin: false, ws: true },
       // orca's API reference page, linked from the journey docs nav.
-      '^/docs(/|$)': { target: 'http://127.0.0.1:12000', changeOrigin: false },
+      '^/docs(/|$)': { target: orca, changeOrigin: false },
       '^/storybook(/|$)': {
         target: 'http://127.0.0.1:6006',
         ws: true,

@@ -5,7 +5,7 @@
   import AttentionList from '../shared/AttentionList.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
-  import { itemStatus, stageTone } from './labels';
+  import StatusBadge from '../shared/StatusBadge.svelte';
 
   let { view }: { view: MigrationView } = $props();
 </script>
@@ -19,8 +19,8 @@
 
 <ol class="stages" aria-label="Migration stages">
   {#each view.stages as stage (stage.id)}
-    <li aria-current={stage.state === 'current' ? 'step' : undefined}>
-      <Badge tone={stageTone[stage.state]}>{stage.title}</Badge>
+    <li aria-current={stage.current ? 'step' : undefined}>
+      <Badge tone={stage.status.tone}>{stage.title}</Badge>
       <span class="sn-dim"><Txt value={stage.detail} /></span>
     </li>
   {/each}
@@ -44,7 +44,7 @@
           </div>
           {#if item.note}<div class="sn-muted"><Txt value={item.note} /></div>{/if}
         </div>
-        <Badge tone={itemStatus[item.status].tone}>{itemStatus[item.status].label}</Badge>
+        <StatusBadge status={item.status} />
       </li>
     {/each}
   </ul>

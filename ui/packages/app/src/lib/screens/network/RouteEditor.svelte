@@ -32,8 +32,7 @@
   );
   let addKind = $state('');
 
-  const labelOf = (route: RouteInput) =>
-    route.kindLabel ?? view.routeKinds.find(k => k.kind === route.kind)?.label ?? route.kind;
+  const labelOf = (route: RouteInput) => route.kindLabel ?? '';
   const errorAt = (i: number) =>
     problem?.field === `routes.${String(i)}` ? problem.message : null;
 

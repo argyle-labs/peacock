@@ -1,59 +1,46 @@
 <script lang="ts">
   import { Badge, Card } from '@peacock/ui-kit';
   import type { Uuid } from '$lib/proposed/plan';
-  import type { ReplicationList, ReplicationPair } from '$lib/proposed/storage';
+  import type { ReplicationList } from '$lib/proposed/storage';
   import { scopedHref } from '$lib/proposed/targets';
-  import { nameOf } from '$lib/stores/privacy.svelte';
-  import { fmtBytes, relTime } from '$lib/utils/format';
+  import { nameOf, plain } from '$lib/stores/privacy.svelte';
+  import { relTime } from '$lib/utils/format';
   import Actions from '../shared/Actions.svelte';
   import Addr from '../shared/Addr.svelte';
   import AttentionList from '../shared/AttentionList.svelte';
   import Facts from '../shared/Facts.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
-  import { replicationState } from './labels';
+  import StatusBadge from '../shared/StatusBadge.svelte';
   import ScopeChips from './ScopeChips.svelte';
 
   let { view }: { view: ReplicationList } = $props();
 
   const scopeHref = (id: Uuid | null) => scopedHref('/storage/replication', id);
-
-  function titleOf(pair: ReplicationPair): string {
-    const ordered =
-      pair.direction === 'one_way'
-        ? [...pair.endpoints].sort((a, b) =>
-            a.id === pair.sourceEndpoint ? -1 : b.id === pair.sourceEndpoint ? 1 : 0,
-          )
-        : pair.endpoints;
-    const arrow = pair.direction === 'two_way' ? ' ↔ ' : ' → ';
-    return `${pair.name}: ${ordered.map(endpoint => nameOf(endpoint.system)).join(arrow)}`;
-  }
 </script>
 
 <ScreenHead
-  title={view.scope.system
-    ? [{ text: 'Replication on ' }, { ref: view.scope.system }]
-    : [{ text: 'Replication' }]}
+  title={view.title}
   health={view.health}
   headline={view.headline}
   attention={view.attention.length}
 >
   {#snippet actions()}<Actions actions={view.actions} />{/snippet}
 </ScreenHead>
-<ScopeChips scope={view.scope} {scopeHref} />
+<ScopeChips scopes={view.scopes} {scopeHref} />
 <AttentionList items={view.attention} />
 
 {#each view.pairs as pair (pair.id)}
   <div id={`pair-${pair.id}`} class="pair">
-    <Card title={titleOf(pair)}>
+    <Card title={plain(pair.title)}>
       {#snippet trailing()}
-        <Badge>{pair.engineLabel} · {pair.direction === 'two_way' ? 'two-way' : 'one-way'}</Badge>
-        <Badge tone={replicationState[pair.state].tone}>{replicationState[pair.state].label}</Badge>
+        <Badge>{pair.kindLabel}</Badge>
+        <StatusBadge status={pair.status} />
       {/snippet}
       <p class="sn-strong headline"><Txt value={pair.headline} /></p>
       <dl class="roles" aria-label={`Endpoints of ${pair.name}`}>
         {#each pair.endpoints as endpoint (endpoint.id)}
-          <dt>{endpoint.role}</dt>
+          <dt>{endpoint.roleLabel}</dt>
           <dd>{nameOf(endpoint.system)}</dd>
         {/each}
       </dl>
@@ -84,9 +71,7 @@
                 <div class="sn-strong path"><Addr value={conflict.path} /></div>
                 {#each conflict.versions as version (version.system.id)}
                   <div class="sn-dim">
-                    {nameOf(version.system)}: {fmtBytes(version.sizeBytes)}, modified {relTime(
-                      version.modifiedAt,
-                    ).text}{version.changed ? ' · changed here' : ''}
+                    <Txt value={version.summary} /> · {relTime(version.modifiedAt).text}
                   </div>
                 {/each}
               </div>

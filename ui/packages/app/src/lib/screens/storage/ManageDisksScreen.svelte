@@ -1,10 +1,9 @@
 <script lang="ts">
   import { Badge, Button, Card, HealthBadge } from '@peacock/ui-kit';
   import type { Uuid } from '$lib/proposed/plan';
-  import type { DiskList, DiskMedia } from '$lib/proposed/storage';
+  import type { DiskList } from '$lib/proposed/storage';
   import { scopedHref } from '$lib/proposed/targets';
   import { nameOf } from '$lib/stores/privacy.svelte';
-  import { fmtBytes } from '$lib/utils/format';
   import Actions from '../shared/Actions.svelte';
   import AttentionList from '../shared/AttentionList.svelte';
   import Facts from '../shared/Facts.svelte';
@@ -17,34 +16,26 @@
   let open = $state<Uuid | null>(null);
 
   const scopeHref = (id: Uuid | null) => scopedHref('/storage/disks', id);
-  const media: Record<DiskMedia, string> = { hdd: 'HDD', ssd: 'SSD', nvme: 'NVMe' };
-  const groups = $derived(
-    view.scope.systems
-      .map(system => ({ system, disks: view.disks.filter(d => d.system.id === system.id) }))
-      .filter(group => group.disks.length),
-  );
 </script>
 
 <ScreenHead
-  title={view.scope.system
-    ? [{ text: 'Disks on ' }, { ref: view.scope.system }]
-    : [{ text: 'Disks' }]}
+  title={view.title}
   health={view.health}
   headline={view.headline}
   attention={view.attention.length}
 />
-<ScopeChips scope={view.scope} {scopeHref} />
+<ScopeChips scopes={view.scopes} {scopeHref} />
 <AttentionList items={view.attention} />
 
-{#each groups as group (group.system.id)}
+{#each view.groups as group (group.system.id)}
   <Card title={nameOf(group.system)}>
     <ul class="sn-list">
       {#each group.disks as disk (disk.id)}
         <li class="disk" id={`disk-${disk.id}`}>
           <div class="sn-row summary">
             <span class="sn-strong device">{disk.device}</span>
-            <Badge>{media[disk.media]}</Badge>
-            <span class="sn-muted">{fmtBytes(disk.sizeBytes)}</span>
+            <Badge>{disk.mediaLabel}</Badge>
+            <span class="sn-muted">{disk.size}</span>
             <div class="sn-grow">
               <div><Txt value={disk.headline} /></div>
               <div class="sn-dim">{disk.model}</div>
@@ -62,14 +53,7 @@
           </div>
           {#if open === disk.id}
             <div class="detail">
-              <Facts
-                label={`Facts for ${disk.device}`}
-                facts={[
-                  { id: 'serial', label: 'Serial', value: [{ addr: disk.serial }] },
-                  { id: 'by-id', label: 'Device path', value: [{ addr: disk.byIdPath }] },
-                  ...disk.facts,
-                ]}
-              />
+              <Facts label={`Facts for ${disk.device}`} facts={disk.facts} />
               <h3 class="sub">SMART</h3>
               <Facts label={`SMART for ${disk.device}`} facts={disk.smart} />
               {#if disk.uses.length}

@@ -24,6 +24,10 @@ export const serviceHref = (id: Uuid) => resolve('/services/[id]', { id });
 
 export const logsHref = (id: Uuid) => resolve('/logs/[id]', { id });
 
+export const workloadHref = (id: Uuid) => resolve('/workloads/[id]', { id });
+
+export const pluginHref = (id: Uuid) => resolve('/plugins/[id]', { id });
+
 export const routerHref = (id: Uuid) => {
   const base = resolve('/network/router');
   return `${base}?router=${encodeURIComponent(id)}`;
@@ -60,5 +64,43 @@ export function hrefOf(target: Target): string {
       return id ? serviceHref(id) : resolve('/services');
     case 'logs':
       return id ? logsHref(id) : resolve('/');
+    case 'topology':
+      return id ? `${resolve('/topology')}?filter=${encodeURIComponent(id)}` : resolve('/topology');
+    case 'workloads':
+      return id
+        ? `${resolve('/workloads')}?system=${encodeURIComponent(id)}`
+        : resolve('/workloads');
+    case 'workload':
+      return id ? workloadHref(id) : resolve('/workloads');
+    case 'deploy':
+      return resolve('/deploy');
+    case 'backups':
+      return resolve('/backups');
+    case 'users':
+      return resolve('/users');
+    case 'libraries':
+      return resolve('/libraries');
+    case 'downloads':
+      return resolve('/downloads');
+    case 'notifications':
+      return resolve('/notifications');
+    case 'secrets':
+      return resolve('/secrets');
+    case 'plugins':
+      return resolve('/plugins');
+    case 'plugin':
+      return id ? pluginHref(id) : resolve('/plugins');
+    case 'rollouts':
+      return resolve('/rollouts');
+    case 'changes':
+      return resolve('/changes');
+    case 'service_new':
+      return resolve('/services/new');
+    case 'systems':
+      return resolve('/systems');
+    case 'actions':
+      return resolve('/actions');
+    case 'releases':
+      return resolve('/releases');
   }
 }

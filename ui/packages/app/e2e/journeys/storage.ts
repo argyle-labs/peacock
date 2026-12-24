@@ -7,20 +7,17 @@ import type {
   LogView,
   Ref,
   Remediation,
-  Scope,
   Target,
   Text,
   Uuid,
+  Status,
 } from '../../src/lib/proposed/plan.ts';
 import type {
-  ContextKind,
   DeletePolicy,
-  DiskMedia,
   DiskView,
   EngineCapability,
   MountDetail,
   MountEvent,
-  MountSource,
   MountSummary,
   PathRoot,
   ReplicationConflict,
@@ -29,11 +26,10 @@ import type {
   ReplicationEngine,
   ReplicationPair,
   ReplicationSpec,
-  ReplicationState,
-  StoragePlatform,
   StorageSystemRow,
 } from '../../src/lib/proposed/storage.ts';
 import {
+  display,
   addr,
   bool,
   createAction,
@@ -66,6 +62,85 @@ const storageSystems: Ref[] = [
   SYSTEMS.thor,
   SYSTEMS.baldur,
 ];
+
+type StoragePlatform = 'unraid' | 'proxmox' | 'linux';
+type DiskMedia = 'hdd' | 'ssd' | 'nvme';
+type ContextKind = 'host' | 'lxc' | 'docker' | 'vm';
+type SourceKind = 'active' | 'standby' | 'down' | 'disabled';
+type ReplicationState =
+  'in_sync' | 'syncing' | 'behind' | 'stalled' | 'paused' | 'error' | 'conflicts';
+type EventKind =
+  | 'failover'
+  | 'failback'
+  | 'failback_pending'
+  | 'remount'
+  | 'write_denied'
+  | 'repaired'
+  | 'reordered';
+
+interface EventState extends Omit<MountEvent, 'status'> {
+  kind: EventKind;
+}
+
+const PLATFORMS: Record<StoragePlatform, string> = {
+  unraid: 'Unraid',
+  proxmox: 'Proxmox',
+  linux: 'Linux',
+};
+const MEDIA: Record<DiskMedia, string> = { hdd: 'HDD', ssd: 'SSD', nvme: 'NVMe' };
+const CONTEXTS: Record<ContextKind, string> = {
+  host: 'Host',
+  lxc: 'LXC',
+  docker: 'Docker',
+  vm: 'VM',
+};
+const SOURCES: Record<SourceKind, Status> = {
+  active: { label: 'active', tone: 'success' },
+  standby: { label: 'standby', tone: 'neutral' },
+  down: { label: 'down', tone: 'error' },
+  disabled: { label: 'disabled', tone: 'neutral' },
+};
+const MOUNT_HEALTH: Record<MountHealth, Status> = {
+  ok: { label: 'mounted', tone: 'success' },
+  stale: { label: 'stale', tone: 'error' },
+  missing: { label: 'missing', tone: 'error' },
+  timeout: { label: 'timed out', tone: 'warning' },
+  error: { label: 'error', tone: 'error' },
+  write_denied: { label: 'writes denied', tone: 'warning' },
+  unknown: { label: 'unknown', tone: 'neutral' },
+};
+const REPLICATION: Record<ReplicationState, Status> = {
+  in_sync: { label: 'in sync', tone: 'success' },
+  syncing: { label: 'syncing', tone: 'info' },
+  behind: { label: 'behind', tone: 'warning' },
+  stalled: { label: 'stalled', tone: 'error' },
+  paused: { label: 'paused', tone: 'neutral' },
+  error: { label: 'error', tone: 'error' },
+  conflicts: { label: 'conflicts', tone: 'warning' },
+};
+const EVENTS: Record<EventKind, Status> = {
+  failover: { label: 'failover', tone: 'warning' },
+  failback: { label: 'failback', tone: 'success' },
+  failback_pending: { label: 'failback waiting', tone: 'info' },
+  remount: { label: 'remount', tone: 'info' },
+  write_denied: { label: 'writes denied', tone: 'warning' },
+  repaired: { label: 'repaired', tone: 'success' },
+  reordered: { label: 'ranked', tone: 'accent' },
+};
+const ROLES = { active: 'active', standby: 'standby', replica: 'replica' } as const;
+
+const bytes = (n: number): string => {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+  let value = n;
+  let unit = 0;
+  while (value >= 1000 && unit < units.length - 1) {
+    value /= 1000;
+    unit += 1;
+  }
+  return `${value >= 100 || unit === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[unit] ?? 'B'}`;
+};
+
+const eventView = ({ kind, ...e }: EventState): MountEvent => ({ ...e, status: EVENTS[kind] });
 
 const platformOf: Record<Uuid, StoragePlatform> = {
   [SYSTEMS.willow.id]: 'unraid',
@@ -320,7 +395,7 @@ interface SourceState {
   server: Ref;
   address: string;
   path: string;
-  state: MountSource['state'];
+  state: SourceKind;
   latencyMs: number | null;
   replication: Text | null;
 }
@@ -348,7 +423,7 @@ interface MountState {
   failover: boolean;
   returnToPrimary: boolean;
   aggression: 'safe' | 'force';
-  events: MountEvent[];
+  events: EventState[];
   suggestions: { server: Ref; address: string; path: string; reason: Text }[];
   candidates: { kind: ContextKind; consumer: Ref; path: string }[];
   writeCause: Text | null;
@@ -381,10 +456,10 @@ function initialMounts(now: number): MountState[] {
   const event = (
     key: string,
     ago: number,
-    kind: MountEvent['kind'],
+    kind: EventKind,
     title: Text,
     reason: Text,
-  ): MountEvent => ({
+  ): EventState => ({
     id: uid(`event:${key}`),
     at: now - ago * MINUTE,
     kind,
@@ -854,10 +929,39 @@ export function storageHandlers(
   const pairs = initialPairs(now());
   const missing = (what: string) => fail(404, 'not_found', `${what} is not in this fleet`);
 
-  const scopeOf = (system: Uuid | null): Scope => ({
-    system: storageSystems.find(s => s.id === system) ?? null,
-    systems: storageSystems,
-  });
+  const framing = (word: string, system: Uuid | null) => {
+    const current = storageSystems.find(x => x.id === system) ?? null;
+    return {
+      title: current ? t`${word} on ${current}` : txt(word),
+      scopes: [
+        { id: null, label: txt('Fleet'), current: current === null },
+        ...storageSystems.map(x => ({ id: x.id, label: t`${x}`, current: x.id === current?.id })),
+      ],
+    };
+  };
+
+  const usageOf = (ds: DiskState[]) => {
+    const used = ds.reduce((sum, d) => sum + (d.usedBytes ?? 0), 0);
+    const total = ds.reduce((sum, d) => sum + d.sizeBytes, 0);
+    return {
+      percent: total ? Math.round((used / total) * 100) : 0,
+      label: txt(`${bytes(used)} of ${bytes(total)}`),
+    };
+  };
+
+  const pairTitle = (p: PairState): Text => {
+    const ordered =
+      p.direction === 'one_way'
+        ? [...p.endpoints].sort((a, b) => (a.id === p.source ? -1 : b.id === p.source ? 1 : 0))
+        : p.endpoints;
+    const arrow = p.direction === 'two_way' ? ' ↔ ' : ' → ';
+    const out: Text = [{ text: `${p.name}: ` }];
+    ordered.forEach((e, i) => {
+      if (i) out.push({ text: arrow });
+      out.push({ ref: e.system });
+    });
+    return out;
+  };
 
   const diskHealth = (d: DiskState): Health => (d.pending > 0 ? 'warn' : 'ok');
 
@@ -903,7 +1007,6 @@ export function storageHandlers(
     ) =>
       actions.define({
         id: `${d.id}:${kind}`,
-        kind,
         label,
         ariaLabel: t`${label} on ${d.system} ${d.device}`,
         available,
@@ -944,7 +1047,6 @@ export function storageHandlers(
       list.push(
         actions.define({
           id: `${d.id}:add_to_pool`,
-          kind: 'add_to_pool',
           label: 'Add to a pool',
           ariaLabel: t`Add ${d.system} ${d.device} to a pool`,
           form: {
@@ -1002,7 +1104,6 @@ export function storageHandlers(
       list.push(
         actions.define({
           id: `${d.id}:replace`,
-          kind: 'replace',
           label: 'Replace',
           ariaLabel: t`Replace ${d.system} ${d.device}`,
           plan: () => ({
@@ -1048,7 +1149,6 @@ export function storageHandlers(
     list.push(
       actions.define({
         id: `${d.id}:format`,
-        kind: 'format',
         label: 'Format',
         ariaLabel: t`Format ${d.system} ${d.device}`,
         intent: 'destructive',
@@ -1128,8 +1228,8 @@ export function storageHandlers(
         'The extended SMART test found 8 pending sectors; there were none a week ago. The disk may fail.',
       ),
       actions: all
-        .filter(a => a.kind === 'smart_test' || a.kind === 'replace')
-        .map(a => (a.kind === 'smart_test' ? { ...a, intent: 'primary' as const } : a)),
+        .filter(a => a.id.endsWith(':smart_test') || a.id.endsWith(':replace'))
+        .map(a => (a.id.endsWith(':smart_test') ? { ...a, intent: 'primary' as const } : a)),
     };
   }
 
@@ -1137,16 +1237,15 @@ export function storageHandlers(
     return {
       id: d.id,
       system: d.system,
-      platform: platformOf[d.system.id] ?? 'linux',
       device: d.device,
-      byIdPath: d.byIdPath,
       model: d.model,
-      serial: d.serial,
-      sizeBytes: d.sizeBytes,
-      media: d.media,
+      size: bytes(d.sizeBytes),
+      mediaLabel: MEDIA[d.media],
       health: diskHealth(d),
       headline: txt(d.headline),
       facts: [
+        fact('serial', 'Serial', [{ addr: d.serial }]),
+        fact('by-id', 'Device path', [{ addr: d.byIdPath }]),
         fact('role', 'Role', txt(d.role)),
         fact('label', 'Label', txt(d.label)),
         fact('filesystem', 'Filesystem', txt(d.filesystem ?? 'None')),
@@ -1175,7 +1274,7 @@ export function storageHandlers(
     };
   }
 
-  function addEvent(m: MountState, kind: MountEvent['kind'], title: Text, reason: Text) {
+  function addEvent(m: MountState, kind: EventKind, title: Text, reason: Text) {
     m.events = [
       {
         id: uid(`event:${m.id}:${String(m.events.length)}:${String(now())}`),
@@ -1199,7 +1298,6 @@ export function storageHandlers(
     const rank = m.sources.indexOf(s) + 1;
     return actions.define({
       id: `${m.id}:${s.id}:failover`,
-      kind: 'failover',
       label,
       ariaLabel: t`Use ${s.server} now for ${m.share} on ${m.host}`,
       intent,
@@ -1250,7 +1348,6 @@ export function storageHandlers(
     const server = activeSource(m)?.server ?? SYSTEMS.willow;
     return actions.define({
       id: `${m.id}:repair`,
-      kind: 'repair',
       label: 'Repair permissions',
       ariaLabel: t`Repair permissions on ${m.share}`,
       intent,
@@ -1292,7 +1389,6 @@ export function storageHandlers(
   function remountAction(m: MountState): AllowedAction {
     return actions.define({
       id: `${m.id}:remount`,
-      kind: 'remount',
       label: 'Remount',
       ariaLabel: t`Remount ${m.share} on ${m.host}`,
       plan: () => ({
@@ -1462,7 +1558,6 @@ export function storageHandlers(
   function mountActions(m: MountState): AllowedAction[] {
     const useIn = actions.define({
       id: `${m.id}:context`,
-      kind: 'create',
       label: 'Use in another context',
       ariaLabel: t`Use ${m.share} on ${m.host} in another context`,
       available: m.candidates.length > 0,
@@ -1653,13 +1748,18 @@ export function storageHandlers(
       host: m.host,
       target: m.target,
       protocol: { kind: m.protocol, label: protocolLabel[m.protocol] },
-      health: m.health,
+      status: MOUNT_HEALTH[m.health],
       overall: mountOverall(m),
       headline: mountHeadline(m),
-      sources: m.sources.map((s, i) => ({ ...s, rank: i + 1, actions: sourceActions(m, s) })),
+      sources: m.sources.map(({ state, ...s }, i) => ({
+        ...s,
+        status: SOURCES[state],
+        rank: i + 1,
+        actions: sourceActions(m, { state, ...s }),
+      })),
       contexts: m.contexts.map(c => ({
         id: c.id,
-        kind: c.kind,
+        kindLabel: CONTEXTS[c.kind],
         consumer: c.consumer,
         effective:
           c.kind === 'host'
@@ -1669,7 +1769,7 @@ export function storageHandlers(
         detail: c.detail,
         actions: contextActions(m, c),
       })),
-      lastEvent: m.events[0] ?? null,
+      lastEvent: m.events[0] ? eventView(m.events[0]) : null,
       remediation: mountRemediation(m),
     };
   }
@@ -1681,7 +1781,6 @@ export function storageHandlers(
       rankNote: t`orca mounts the first live source and fails over down the list. The order applies to all ${placements} mounts of share ${m.share}.`,
       rank: actions.define({
         id: `${m.id}:rank`,
-        kind: 'rank',
         label: 'Save order',
         ariaLabel: t`Save order for share ${m.share}`,
         intent: 'primary',
@@ -1723,7 +1822,7 @@ export function storageHandlers(
           txt(m.aggression === 'safe' ? 'Waits for idle before a remount' : 'Remounts under load'),
         ),
       ],
-      events: m.events,
+      events: m.events.map(eventView),
       suggestions: m.suggestions.map(s => {
         const id = uid(`suggestion:${m.share.name}:${s.server.name}`);
         return {
@@ -1735,7 +1834,6 @@ export function storageHandlers(
           actions: [
             actions.define({
               id: `${id}:add`,
-              kind: 'create',
               label: 'Add as a source',
               ariaLabel: t`Add ${s.server} as a source of ${m.share}`,
               plan: () => ({
@@ -1790,7 +1888,6 @@ export function storageHandlers(
       const other = side === 'both' ? null : p.endpoints[side === 0 ? 1 : 0];
       return actions.define({
         id: `${c.id}:keep:${String(side)}`,
-        kind: 'resolve',
         label: endpoint ? t`Keep ${endpoint.system}'s` : 'Keep both',
         ariaLabel: endpoint
           ? t`Keep ${endpoint.system} copy of ${file}`
@@ -1846,9 +1943,8 @@ export function storageHandlers(
         .filter((e): e is EndpointState => e !== undefined)
         .map((e, i) => ({
           system: e.system,
-          sizeBytes: c.sizes[i] ?? 0,
+          summary: t`${e.system}: ${bytes(c.sizes[i] ?? 0)}, changed here`,
           modifiedAt: c.modified[i] ?? 0,
-          changed: true,
         })),
       actions: [keep('both'), keep(0), keep(1)],
     };
@@ -1857,7 +1953,6 @@ export function storageHandlers(
   function editReplicationAction(p: PairState | null): AllowedAction {
     return actions.define({
       id: `${p?.id ?? 'replication'}:edit`,
-      kind: p ? 'edit' : 'create',
       label: p ? 'Edit' : 'Add replication',
       ariaLabel: p ? `Edit replication ${p.name}` : 'Add replication',
       editor: { editor: 'replication', subject: p?.id ?? null },
@@ -1877,7 +1972,6 @@ export function storageHandlers(
     const list: AllowedAction[] = [
       actions.define({
         id: `${p.id}:verify`,
-        kind: 'verify',
         label: 'Verify',
         ariaLabel: `Verify ${p.name}`,
         plan: () => ({
@@ -1904,7 +1998,6 @@ export function storageHandlers(
       editReplicationAction(p),
       actions.define({
         id: `${p.id}:${p.paused ? 'resume' : 'pause'}`,
-        kind: p.paused ? 'resume' : 'pause',
         label: p.paused ? 'Resume' : 'Pause',
         ariaLabel: `${p.paused ? 'Resume' : 'Pause'} ${p.name}`,
         plan: () => ({
@@ -1937,7 +2030,6 @@ export function storageHandlers(
       list.push(
         actions.define({
           id: `${p.id}:promote`,
-          kind: 'promote',
           label: t`Promote ${standby.system}`,
           ariaLabel: t`Promote ${standby.system} for ${p.name}`,
           available: promoteReason === null,
@@ -2017,7 +2109,6 @@ export function storageHandlers(
     if (state === 'conflicts') {
       const keepAll = actions.define({
         id: `${p.id}:keep-all`,
-        kind: 'resolve',
         label: t`Keep both copies of all ${p.conflicts.length}`,
         ariaLabel: t`Keep both copies of all ${p.conflicts.length} conflicting files in ${p.name}`,
         intent: 'primary',
@@ -2044,7 +2135,6 @@ export function storageHandlers(
       });
       const byPolicy = actions.define({
         id: `${p.id}:resolve-policy`,
-        kind: 'resolve',
         label: 'Resolve all by a rule',
         ariaLabel: t`Resolve all conflicts in ${p.name} by a rule`,
         intent: 'destructive',
@@ -2119,7 +2209,6 @@ export function storageHandlers(
         actions: [
           actions.define({
             id: `${p.id}:rescan`,
-            kind: 'rescan',
             label: 'Rescan',
             ariaLabel: t`Rescan ${p.name}`,
             plan: () => ({
@@ -2140,7 +2229,6 @@ export function storageHandlers(
           }),
           actions.define({
             id: `${p.id}:logs`,
-            kind: 'open_logs',
             label: 'Open the logs',
             ariaLabel: t`Open the logs of ${p.name}`,
             link: { kind: 'logs', id: p.id },
@@ -2156,7 +2244,6 @@ export function storageHandlers(
         actions: [
           actions.define({
             id: `${p.id}:repair`,
-            kind: 'repair',
             label: t`Repair permissions on ${standby}`,
             intent: 'primary',
             plan: () => ({
@@ -2186,7 +2273,6 @@ export function storageHandlers(
           }),
           actions.define({
             id: `${p.id}:restart`,
-            kind: 'restart',
             label: 'Restart sync',
             ariaLabel: t`Restart sync of ${p.name}`,
             plan: () => ({
@@ -2209,7 +2295,6 @@ export function storageHandlers(
           }),
           actions.define({
             id: `${p.id}:rescan`,
-            kind: 'rescan',
             label: 'Rescan',
             ariaLabel: t`Rescan ${p.name}`,
             plan: () => ({
@@ -2230,7 +2315,6 @@ export function storageHandlers(
           }),
           actions.define({
             id: `${p.id}:logs`,
-            kind: 'open_logs',
             label: 'Open the logs',
             ariaLabel: t`Open the logs of ${p.name}`,
             link: { kind: 'logs', id: p.id },
@@ -2257,11 +2341,9 @@ export function storageHandlers(
     return {
       id: p.id,
       name: p.name,
-      engine: p.engine,
-      engineLabel: ENGINES.find(e => e.engine === p.engine)?.label ?? p.engine,
-      direction: p.direction,
-      sourceEndpoint: p.source,
-      endpoints: p.endpoints,
+      title: pairTitle(p),
+      kindLabel: `${ENGINES.find(e => e.engine === p.engine)?.label ?? p.engine} · ${p.direction === 'two_way' ? 'two-way' : 'one-way'}`,
+      endpoints: p.endpoints.map(e => ({ id: e.id, system: e.system, roleLabel: ROLES[e.role] })),
       folders: p.folders.map(f => ({
         id: f.id,
         label: f.label,
@@ -2271,7 +2353,7 @@ export function storageHandlers(
         })),
       })),
       ignores: p.ignores,
-      state,
+      status: REPLICATION[state],
       health: pairHealth(p),
       headline,
       facts: [
@@ -2532,8 +2614,8 @@ export function storageHandlers(
                 ?.label ?? key,
             ),
             summary: txt('Provider setting'),
-            before: txt(String(before.settings[key] ?? 'unset')),
-            after: txt(String(value)),
+            before: txt(display(before.settings[key] ?? 'unset')),
+            after: txt(display(value)),
           });
       if (before.paused !== spec.paused)
         changes.push({
@@ -2696,12 +2778,10 @@ export function storageHandlers(
     const attention = attentionFor(system.id);
     return {
       system,
-      platform: platformOf[system.id] ?? 'linux',
       health: worst([...ds.map(diskHealth), ...ms.map(mountOverall), ...ps.map(pairHealth)]),
-      usedBytes: ds.reduce((sum, d) => sum + (d.usedBytes ?? 0), 0),
-      totalBytes: ds.reduce((sum, d) => sum + d.sizeBytes, 0),
+      usage: usageOf(ds),
       summary: txt(
-        `${String(ds.length)} disks · ${String(ms.length)} mounts · ${String(ps.length)} replications`,
+        `${PLATFORMS[platformOf[system.id] ?? 'linux']} · ${String(ds.length)} disks · ${String(ms.length)} mounts · ${String(ps.length)} replications`,
       ),
       headline: attention[0]?.title ?? txt('Healthy'),
     };
@@ -2772,17 +2852,14 @@ export function storageHandlers(
       const ms = mounts.filter(m => inScope(systemId, m.host.id));
       const ps = pairs.filter(p => inScope(systemId, ...p.endpoints.map(e => e.system.id)));
       const attention = attentionFor(systemId);
-      const used = rows.reduce((sum, r) => sum + r.usedBytes, 0);
-      const total = rows.reduce((sum, r) => sum + r.totalBytes, 0);
+      const used = ds.reduce((sum, d) => sum + (d.usedBytes ?? 0), 0);
+      const total = ds.reduce((sum, d) => sum + d.sizeBytes, 0);
       const fmt = (bytes: number) => `${(bytes / TB).toFixed(1)} TB`;
       const warnDisks = ds.filter(d => diskHealth(d) !== 'ok').length;
       const warnMounts = ms.filter(m => mountOverall(m) !== 'ok').length;
       const warnPairs = ps.filter(p => pairHealth(p) !== 'ok').length;
       return {
-        scope: {
-          system: storageSystems.find(s => s.id === systemId) ?? null,
-          systems: storageSystems,
-        },
+        ...framing('Storage', systemId),
         health: worst(attention.map(a => a.health)),
         headline: attentionHeadline(attention.length, 'All storage is healthy'),
         tiles: [
@@ -2859,7 +2936,7 @@ export function storageHandlers(
       const warn = ds.filter(d => diskHealth(d) !== 'ok').length;
       const attention = attentionFor(systemId).filter(a => a.target.kind === 'disks');
       return {
-        scope: scopeOf(systemId),
+        ...framing('Disks', systemId),
         health: worst(ds.map(diskHealth)),
         headline: txt(
           warn
@@ -2867,14 +2944,19 @@ export function storageHandlers(
             : `${String(ds.length)} disks · all healthy`,
         ),
         attention,
-        disks: ds.map(diskView),
+        groups: storageSystems
+          .map(system => ({
+            system,
+            disks: ds.filter(d => d.system.id === system.id).map(diskView),
+          }))
+          .filter(group => group.disks.length),
       };
     },
     'storage.mount.summary'({ systemId }) {
       const ms = mounts.filter(m => inScope(systemId, m.host.id));
       const attention = attentionFor(systemId).filter(a => a.target.kind === 'mount');
       return {
-        scope: scopeOf(systemId),
+        ...framing('Mounts', systemId),
         health: worst(ms.map(mountOverall)),
         headline: txt(
           attention.length
@@ -3040,7 +3122,7 @@ export function storageHandlers(
       const ps = pairs.filter(p => inScope(systemId, ...p.endpoints.map(e => e.system.id)));
       const attention = attentionFor(systemId).filter(a => a.target.kind === 'replication');
       return {
-        scope: scopeOf(systemId),
+        ...framing('Replication', systemId),
         health: worst(ps.map(pairHealth)),
         headline: txt(
           attention.length

@@ -4,23 +4,51 @@
   "label": "Web",
   "repo": "argyle-labs/peacock",
   "inputs": "worktree",
-  "themes": ["light", "dark"],
-  "viewports": ["desktop", "tablet", "foldable", "phone"],
-  "designViewports": ["desktop", "phone"],
-  "heights": { "desktop": 180, "tablet": 260, "foldable": 230, "phone": 240 },
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "viewports": [
+    "desktop",
+    "tablet",
+    "foldable",
+    "phone"
+  ],
+  "designViewports": [
+    "desktop",
+    "phone"
+  ],
+  "heights": {
+    "desktop": 180,
+    "tablet": 260,
+    "foldable": 230,
+    "phone": 240
+  },
   "primaryViewport": "phone",
   "contentTheme": "light",
   "done": [],
   "journeys": {
+    "accounts/manage-app-users": "ui/packages/app/e2e/journey-manage-app-users.spec.ts",
+    "accounts/manage-secrets": "ui/packages/app/e2e/journey-manage-secrets.spec.ts",
     "accounts/sign-in": "ui/packages/app/e2e/journey-sign-in.spec.ts",
+    "fleet/browse-topology": "ui/packages/app/e2e/journey-browse-topology.spec.ts",
+    "fleet/manage-rollouts": "ui/packages/app/e2e/journey-manage-rollouts.spec.ts",
+    "fleet/sync-config-with-meerkat": "ui/packages/app/e2e/journey-sync-config-with-meerkat.spec.ts",
     "network/edit-dns": "ui/packages/app/e2e/journey-edit-dns.spec.ts",
     "network/manage-router": "ui/packages/app/e2e/journey-manage-router.spec.ts",
     "network/migrate-provider": "ui/packages/app/e2e/journey-migrate-provider.spec.ts",
     "network/see-interfaces": "ui/packages/app/e2e/journey-see-interfaces.spec.ts",
     "network/see-routes": "ui/packages/app/e2e/journey-see-routes.spec.ts",
+    "notifications/route-notifications": "ui/packages/app/e2e/journey-route-notifications.spec.ts",
+    "plugins/set-plugin-settings": "ui/packages/app/e2e/journey-set-plugin-settings.spec.ts",
+    "services/deploy-a-workload": "ui/packages/app/e2e/journey-deploy-a-workload.spec.ts",
     "services/manage-a-service": "ui/packages/app/e2e/journey-manage-a-service.spec.ts",
+    "services/see-libraries": "ui/packages/app/e2e/journey-see-libraries.spec.ts",
+    "services/see-workloads": "ui/packages/app/e2e/journey-see-workloads.spec.ts",
+    "services/watch-downloads": "ui/packages/app/e2e/journey-watch-downloads.spec.ts",
     "storage/manage-disks": "ui/packages/app/e2e/journey-manage-disks.spec.ts",
     "storage/manage-mounts": "ui/packages/app/e2e/journey-manage-mounts.spec.ts",
+    "storage/protect-with-backups": "ui/packages/app/e2e/journey-protect-with-backups.spec.ts",
     "storage/replicate-shares": "ui/packages/app/e2e/journey-replicate-shares.spec.ts",
     "storage/see-storage": "ui/packages/app/e2e/journey-see-storage.spec.ts",
     "systems/see-systems": "ui/packages/app/e2e/journey-see-systems.spec.ts"

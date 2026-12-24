@@ -8,7 +8,7 @@
   import AttentionList from '../shared/AttentionList.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
-  import { interfaceState } from './labels';
+  import StatusBadge from '../shared/StatusBadge.svelte';
 
   let { view }: { view: InterfaceList } = $props();
 
@@ -40,7 +40,7 @@
         <div class="sn-row head">
           <span class="sn-strong name"><Addr value={iface.name} /></span>
           <Badge>{iface.kindLabel}</Badge>
-          <Badge tone={interfaceState[iface.state].tone}>{interfaceState[iface.state].label}</Badge>
+          <StatusBadge status={iface.status} />
           <span class="sn-dim"><Txt value={iface.summary} /></span>
           <div class="sn-grow"></div>
           <Actions actions={iface.actions} size="xs" />

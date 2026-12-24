@@ -10,7 +10,7 @@
   import RemediationItem from '../shared/RemediationItem.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
-  import { answerState } from './labels';
+  import StatusBadge from '../shared/StatusBadge.svelte';
 
   let {
     view,
@@ -78,7 +78,7 @@
             {#each answer.values as value (value)}<Addr {value} />{/each}
             {#if answer.note}<div class="sn-dim"><Txt value={answer.note} /></div>{/if}
           </div>
-          <Badge tone={answerState[answer.state].tone}>{answerState[answer.state].label}</Badge>
+          <StatusBadge status={answer.status} />
         </li>
       {/each}
     </ul>

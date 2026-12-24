@@ -10,7 +10,7 @@
   import AttentionList from '../shared/AttentionList.svelte';
   import ScreenHead from '../shared/ScreenHead.svelte';
   import Txt from '../shared/Txt.svelte';
-  import { contextKind, mountHealth, sourceState } from './labels';
+  import StatusBadge from '../shared/StatusBadge.svelte';
   import ScopeChips from './ScopeChips.svelte';
 
   let { view }: { view: MountList } = $props();
@@ -19,16 +19,14 @@
 </script>
 
 <ScreenHead
-  title={view.scope.system
-    ? [{ text: 'Mounts on ' }, { ref: view.scope.system }]
-    : [{ text: 'Mounts' }]}
+  title={view.title}
   health={view.health}
   headline={view.headline}
   attention={view.attention.length}
 >
   {#snippet actions()}<Actions actions={view.actions} />{/snippet}
 </ScreenHead>
-<ScopeChips scope={view.scope} {scopeHref} />
+<ScopeChips scopes={view.scopes} {scopeHref} />
 <AttentionList items={view.attention} />
 
 <div class="sn-grid">
@@ -41,7 +39,7 @@
           >
           <div class="sn-dim"><Addr value={mount.target} /> · {mount.protocol.label}</div>
         </div>
-        <Badge tone={mountHealth[mount.health].tone}>{mountHealth[mount.health].label}</Badge>
+        <StatusBadge status={mount.status} />
       </div>
       <p class="sn-muted"><Txt value={mount.headline} /></p>
       <ol
@@ -53,7 +51,7 @@
             <span class="rank">{source.rank}</span>
             <span class="sn-strong">{nameOf(source.server)}</span>
             <Addr value={`${source.address}:${source.path}`} />
-            <Badge tone={sourceState[source.state].tone}>{sourceState[source.state].label}</Badge>
+            <StatusBadge status={source.status} />
             {#if source.latencyMs !== null}<span class="sn-dim">{source.latencyMs} ms</span>{/if}
           </li>
         {/each}
@@ -65,7 +63,7 @@
         {#each mount.contexts as context (context.id)}
           <li>
             <Badge tone={context.live ? 'info' : 'neutral'}
-              >{contextKind[context.kind]} {nameOf(context.consumer)}</Badge
+              >{context.kindLabel} {nameOf(context.consumer)}</Badge
             >
           </li>
         {/each}

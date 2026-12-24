@@ -1,15 +1,20 @@
 import type { Verbs } from '../../src/lib/proposed/client.ts';
 import type {
   ActionIntent,
-  ActionKind,
   ActionPlanArgs,
   ActionValues,
   AllowedAction,
   ApiErrorBody,
   ApiErrorCode,
-  ChangeKind,
   Confirmation,
   Created,
+  DeclaredSource,
+  Draft,
+  DraftKind,
+  DraftOpenArgs,
+  DraftStep,
+  FieldProblem,
+  DraftValuesArgs,
   EditorKind,
   FieldKind,
   FieldOption,
@@ -18,10 +23,11 @@ import type {
   Plan,
   PlanApplyArgs,
   PlanApplyOutput,
-  PlanRisk,
+  PlanGroup,
   Ref,
   RefKind,
   Segment,
+  Status,
   Target,
   Text,
   Uuid,
@@ -103,6 +109,24 @@ const asText = (value: Text | string): Text => (typeof value === 'string' ? txt(
 export const plainOf = (text: Text): string =>
   text.map(s => ('text' in s ? s.text : 'ref' in s ? s.ref.name : s.addr)).join('');
 
+export type ChangeKind = 'add' | 'change' | 'remove' | 'keep';
+
+export type PlanRisk = 'low' | 'medium' | 'high' | 'destructive';
+
+const CHANGE_BADGES: Record<ChangeKind, Status> = {
+  add: { label: 'add', tone: 'success' },
+  change: { label: 'change', tone: 'info' },
+  remove: { label: 'remove', tone: 'error' },
+  keep: { label: 'keep', tone: 'neutral' },
+};
+
+const RISKS: Record<PlanRisk, Status> = {
+  low: { label: 'low risk', tone: 'success' },
+  medium: { label: 'medium risk', tone: 'info' },
+  high: { label: 'high risk', tone: 'warning' },
+  destructive: { label: 'destructive', tone: 'error' },
+};
+
 export interface ChangeDraft {
   action: ChangeKind;
   provider: string;
@@ -125,14 +149,9 @@ export interface PlanDraft {
   confirmation?: Confirmation;
   rollback?: Text | null;
   permanent?: Text | null;
+  config?: Text | null;
+  origin?: Text | null;
 }
-
-const riskLabels: Record<PlanRisk, string> = {
-  low: 'low risk',
-  medium: 'medium risk',
-  high: 'high risk',
-  destructive: 'destructive',
-};
 
 export interface Applied {
   result: Text;
@@ -142,6 +161,26 @@ export interface Applied {
 type Outcome = Text | Applied;
 
 const isApplied = (outcome: Outcome): outcome is Applied => !Array.isArray(outcome);
+
+function groupsOf(planId: Uuid, changes: ChangeDraft[]): PlanGroup[] {
+  const out: PlanGroup[] = [];
+  changes.forEach((change, i) => {
+    const title = change.group ?? 'Plan';
+    const item = {
+      id: uid(`${planId}:change:${String(i)}`),
+      badge: CHANGE_BADGES[change.action],
+      provider: change.provider,
+      subject: change.subject,
+      summary: change.summary,
+      before: change.before ?? null,
+      after: change.after ?? null,
+    };
+    const last = out.at(-1);
+    if (last?.title === title) last.changes.push(item);
+    else out.push({ id: uid(`${planId}:group:${String(out.length)}`), title, changes: [item] });
+  });
+  return out;
+}
 
 export interface PlanRegistry {
   add: (draft: PlanDraft, apply: () => Outcome) => Plan;
@@ -158,26 +197,13 @@ export function planRegistry(clock: () => Date): PlanRegistry {
       next += 1;
       const plan: Plan = {
         id,
-        tool: draft.tool,
-        dryRun: true,
-        detailed: true,
         title: draft.title,
         summary: draft.summary,
-        risk: draft.risk,
-        riskLabel: riskLabels[draft.risk],
+        risk: RISKS[draft.risk],
+        confirmIntent:
+          draft.risk === 'high' || draft.risk === 'destructive' ? 'destructive' : 'primary',
         role: draft.role,
-        changes: draft.changes.map((change, i) => ({
-          id: uid(`${id}:change:${String(i)}`),
-          action: change.action,
-          provider: change.provider,
-          group: change.group ?? 'Plan',
-          target: change.target,
-          detail: null,
-          subject: change.subject,
-          summary: change.summary,
-          before: change.before ?? null,
-          after: change.after ?? null,
-        })),
+        groups: groupsOf(id, draft.changes),
         refusals: (draft.refusals ?? []).map((refusal, i) => ({
           id: uid(`${id}:refusal:${String(i)}`),
           ...refusal,
@@ -185,6 +211,8 @@ export function planRegistry(clock: () => Date): PlanRegistry {
         confirmation: draft.confirmation ?? { kind: 'click' },
         rollback: draft.rollback ?? null,
         permanent: draft.permanent ?? null,
+        config: draft.config ?? null,
+        origin: draft.origin ?? null,
         expiresAt: clock().getTime() + 10 * 60_000,
       };
       pending.set(plan.id, { plan, apply });
@@ -214,7 +242,9 @@ export function planRegistry(clock: () => Date): PlanRegistry {
         result: isApplied(outcome) ? outcome.result : outcome,
         created: isApplied(outcome) ? outcome.created : null,
         auditId: uid(`audit:${String(audit)}`),
-        appliedAt: clock().getTime(),
+        config: plan.config
+          ? t`meerkat commit ${uid(`commit:${String(audit)}`).slice(0, 7)} on main`
+          : null,
       };
     },
   };
@@ -227,26 +257,53 @@ export interface FieldDraft {
   value: FieldValue;
   required?: boolean;
   options?: FieldOption[];
+  columns?: FormField[];
   help?: Text | null;
   masked?: boolean;
+  refresh?: boolean;
 }
 
 export const field = (draft: FieldDraft): FormField => ({
   required: false,
   options: [],
+  columns: [],
   help: null,
   masked: false,
+  refresh: false,
   ...draft,
 });
 
-export const option = (value: string, label: Text | string): FieldOption => ({
+export interface OptionExtra {
+  summary?: Text | string | null;
+  available?: boolean;
+  reason?: Text | string | null;
+}
+
+export const option = (
+  value: string,
+  label: Text | string,
+  extra: OptionExtra = {},
+): FieldOption => ({
   value,
   label: asText(label),
+  summary: extra.summary === undefined || extra.summary === null ? null : asText(extra.summary),
+  available: extra.available ?? true,
+  reason: extra.reason === undefined || extra.reason === null ? null : asText(extra.reason),
 });
+
+export const status = (label: string, tone: Status['tone']): Status => ({ label, tone });
+
+export const declared = (
+  path: string,
+  commit: string,
+  changedAt: number,
+  drift: Status | null = null,
+): DeclaredSource => ({ path, commit, changedAt, drift });
+
+export const writes = (path: string): Text => t`Writes ${addr(path)} in meerkat as a commit`;
 
 export interface ActionDef {
   id: string;
-  kind: ActionKind;
   label: Text | string;
   ariaLabel?: Text | string;
   intent?: ActionIntent;
@@ -254,6 +311,7 @@ export interface ActionDef {
   reason?: Text | string | null;
   form?: { title: Text | string; fields: FormField[] };
   editor?: { editor: EditorKind; subject: Uuid | null };
+  draft?: { draft: DraftKind; subject: Uuid | null; step?: string };
   link?: Target;
   plan?: (values: ActionValues) => PlanDraft | Failure;
   apply?: (values: ActionValues) => Outcome;
@@ -272,7 +330,6 @@ export function actionRegistry(plans: PlanRegistry): ActionRegistry {
       const label = asText(def.label);
       return {
         id: def.id,
-        kind: def.kind,
         label,
         ariaLabel: def.ariaLabel === undefined ? label : asText(def.ariaLabel),
         intent: def.intent ?? 'secondary',
@@ -280,11 +337,18 @@ export function actionRegistry(plans: PlanRegistry): ActionRegistry {
         reason: def.reason === undefined || def.reason === null ? null : asText(def.reason),
         opens: def.link
           ? { kind: 'link', target: def.link }
-          : def.editor
-            ? { kind: 'editor', editor: def.editor.editor, subject: def.editor.subject }
-            : def.form
-              ? { kind: 'form', title: asText(def.form.title), fields: def.form.fields }
-              : { kind: 'plan' },
+          : def.draft
+            ? {
+                kind: 'draft',
+                draft: def.draft.draft,
+                subject: def.draft.subject,
+                step: def.draft.step ?? null,
+              }
+            : def.editor
+              ? { kind: 'editor', editor: def.editor.editor, subject: def.editor.subject }
+              : def.form
+                ? { kind: 'form', title: asText(def.form.title), fields: def.form.fields }
+                : { kind: 'plan' },
       };
     },
     plan({ actionId, values }) {
@@ -304,6 +368,11 @@ export function actionRegistry(plans: PlanRegistry): ActionRegistry {
   };
 }
 
+export const display = (value: FieldValue): string =>
+  Array.isArray(value)
+    ? value.map(x => (typeof x === 'string' ? x : Object.values(x).join(' '))).join(', ')
+    : String(value);
+
 export const text = (values: ActionValues, id: string): string => {
   const value = values[id];
   return typeof value === 'string' ? value.trim() : typeof value === 'number' ? String(value) : '';
@@ -322,7 +391,7 @@ export const bool = (values: ActionValues, id: string): boolean => values[id] ==
 
 export const list = (values: ActionValues, id: string): string[] => {
   const value = values[id];
-  return Array.isArray(value) ? value.map(v => v.trim()) : [];
+  return Array.isArray(value) ? value.flatMap(v => (typeof v === 'string' ? [v.trim()] : [])) : [];
 };
 
 export interface EditSpec {
@@ -341,7 +410,6 @@ export interface EditSpec {
 export function editAction(actions: ActionRegistry, spec: EditSpec): AllowedAction {
   return actions.define({
     id: `${spec.id}:edit`,
-    kind: 'edit',
     label: 'Edit',
     ariaLabel: t`Edit ${spec.noun} ${spec.name}`,
     form: { title: t`Edit ${spec.noun} ${spec.name}`, fields: spec.fields },
@@ -355,7 +423,7 @@ export function editAction(actions: ActionRegistry, spec: EditSpec): AllowedActi
       const shown = (f: FormField, value: FieldValue | undefined): Text => {
         const v = value ?? f.value;
         const raw = Array.isArray(v)
-          ? v.join(', ')
+          ? v.map(x => (typeof x === 'string' ? x : Object.values(x).join(' '))).join(', ')
           : typeof v === 'boolean'
             ? v
               ? 'on'
@@ -404,7 +472,6 @@ export interface DeleteSpec {
 export function deleteAction(actions: ActionRegistry, spec: DeleteSpec): AllowedAction {
   return actions.define({
     id: `${spec.id}:delete`,
-    kind: 'delete',
     label: 'Delete',
     ariaLabel: t`Delete ${spec.noun} ${spec.name}`,
     intent: 'destructive',
@@ -451,7 +518,6 @@ export interface CreateSpec {
 export function createAction(actions: ActionRegistry, spec: CreateSpec): AllowedAction {
   return actions.define({
     id: `${spec.id}:create`,
-    kind: 'create',
     label: spec.label,
     available: spec.available ?? true,
     reason: spec.reason ?? null,
@@ -503,3 +569,116 @@ export const provider = (name: string): Ref => ref(uid(`provider:${name}`), 'pro
 export type DesignHandlers = {
   [V in keyof Verbs]?: (args: Verbs[V][0]) => Verbs[V][1] | Failure;
 };
+
+export interface DraftShape {
+  title: Text;
+  sequential: boolean;
+  steps: Omit<DraftStep, 'reachable'>[];
+  values: ActionValues;
+}
+
+export interface DraftSource {
+  open: (subjectId: Uuid | null) => ActionValues | Failure;
+  render: (values: ActionValues, subjectId: Uuid | null) => DraftShape;
+  check: (values: ActionValues, subjectId: Uuid | null) => FieldProblem[];
+  plan: (values: ActionValues, subjectId: Uuid | null) => Plan | Failure;
+}
+
+export interface DraftRegistry {
+  register: (kind: DraftKind, source: DraftSource) => void;
+  open: (args: DraftOpenArgs) => Draft | Failure;
+  update: (args: DraftValuesArgs) => Draft | Failure;
+  plan: (args: DraftValuesArgs) => Plan | Failure;
+}
+
+interface OpenDraft {
+  kind: DraftKind;
+  subjectId: Uuid | null;
+  step: string;
+  furthest: number;
+}
+
+export function draftRegistry(): DraftRegistry {
+  const sources = new Map<DraftKind, DraftSource>();
+  const open = new Map<Uuid, OpenDraft>();
+  let next = 1;
+  const entryOf = (draftId: Uuid) => {
+    const entry = open.get(draftId);
+    const source = entry ? sources.get(entry.kind) : undefined;
+    return entry && source ? { entry, source } : null;
+  };
+  const build = (
+    id: Uuid,
+    entry: OpenDraft,
+    shape: DraftShape,
+    problems: FieldProblem[],
+  ): Draft => {
+    const index = Math.max(
+      0,
+      shape.steps.findIndex(s => s.id === entry.step),
+    );
+    const after = shape.steps[index + 1];
+    const before = shape.steps[index - 1];
+    return {
+      id,
+      title: shape.title,
+      step: shape.steps[index]?.id ?? '',
+      steps: shape.steps.map((s, i) => ({
+        ...s,
+        reachable: !shape.sequential || i <= entry.furthest,
+      })),
+      values: shape.values,
+      problems,
+      next: shape.sequential && after ? { step: after.id, label: 'Next' } : null,
+      back: shape.sequential && before ? { step: before.id, label: 'Back' } : null,
+      preview: shape.sequential && after ? null : 'Preview plan',
+    };
+  };
+  return {
+    register(kind, source) {
+      sources.set(kind, source);
+    },
+    open({ draft, subjectId, step }) {
+      const source = sources.get(draft);
+      if (!source) return fail(404, 'not_found', 'This editor is not offered.');
+      const values = source.open(subjectId);
+      if (isFailure(values)) return values;
+      const id = uid(`draft:${String(next)}`);
+      next += 1;
+      const shape = source.render(values, subjectId);
+      const entry: OpenDraft = {
+        kind: draft,
+        subjectId,
+        step: step ?? shape.steps[0]?.id ?? '',
+        furthest: shape.sequential ? 0 : shape.steps.length,
+      };
+      open.set(id, entry);
+      return build(id, entry, shape, []);
+    },
+    update({ draftId, values, step }) {
+      const found = entryOf(draftId);
+      if (!found) return fail(410, 'plan_expired', 'This editor expired. Open it again.');
+      const { entry, source } = found;
+      const shape = source.render(values, entry.subjectId);
+      const from = shape.steps.findIndex(s => s.id === entry.step);
+      const to = shape.steps.findIndex(s => s.id === step);
+      if (to > from) {
+        const fields = new Set(shape.steps[from]?.fields.map(f => f.id) ?? []);
+        const problems = source
+          .check(shape.values, entry.subjectId)
+          .filter(p => fields.has(p.field));
+        if (problems.length) return build(draftId, entry, shape, problems);
+      }
+      if (to >= 0 && (!shape.sequential || to <= entry.furthest + 1)) {
+        entry.step = step;
+        entry.furthest = Math.max(entry.furthest, to);
+      }
+      return build(draftId, entry, shape, []);
+    },
+    plan({ draftId, values }) {
+      const found = entryOf(draftId);
+      if (!found) return fail(410, 'plan_expired', 'This editor expired. Open it again.');
+      return found.source.plan(values, found.entry.subjectId);
+    },
+  };
+}

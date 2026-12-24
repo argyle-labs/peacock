@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends object">
   import type { Snippet } from 'svelte';
   import type { ActionFlow } from '$lib/stores/actionFlow.svelte';
+  import type { ViewError } from '$lib/stores/view.svelte';
   import ActionHost from './ActionHost.svelte';
   import LoadState from './LoadState.svelte';
   import PageError from './PageError.svelte';
@@ -13,7 +14,7 @@
     children,
   }: {
     data: T | null;
-    error: string | null;
+    error: ViewError | null;
     flow: ActionFlow;
     reload: () => void;
     children: Snippet<[T]>;
@@ -25,7 +26,7 @@
 </script>
 
 {#if data !== null}
-  <PageError message={error} onRetry={reload} />
+  <PageError message={error?.message ?? null} onRetry={reload} />
   <PageError message={actionError} />
   {@render children(data)}
 {:else}
