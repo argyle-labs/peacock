@@ -17,9 +17,11 @@ import type {
   SystemArgs,
 } from './network';
 import type {
+  CredentialArgs,
   FilterArgs,
   NodeArgs,
   PluginIdArgs,
+  RevealedCredential,
   SeamPage,
   TopologyView,
   WorkloadIdArgs,
@@ -58,6 +60,9 @@ import type {
 export type EmptyArgs = Record<string, never>;
 
 export interface Verbs {
+  'home.view': [EmptyArgs, SeamPage];
+  'account.credentials': [EmptyArgs, SeamPage];
+  'account.credential.reveal': [CredentialArgs, RevealedCredential];
   'nav.view': [EmptyArgs, NavView];
   'nav.search': [NavSearchArgs, NavResults];
   'plan.apply': [PlanApplyArgs, PlanApplyOutput];

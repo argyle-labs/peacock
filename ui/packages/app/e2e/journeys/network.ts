@@ -232,15 +232,7 @@ function initialEntities(now: number): EntityState[] {
       routeRow(key, 'lan_v6', `2001:db8:10::${String(octet)}`, port, false, 'autodetect', now),
       routeRow(key, 'tailscale_fqdn', `${key}.tail0000.ts.net`, port, true, 'tailscale', now),
       routeRow(key, 'tailscale_v4', `100.64.0.${String(octet)}`, port, false, 'tailscale', now),
-      routeRow(
-        key,
-        'tailscale_v6',
-        `fd00:0:0::${String(octet)}`,
-        port,
-        false,
-        'tailscale',
-        now,
-      ),
+      routeRow(key, 'tailscale_v6', `fd00:0:0::${String(octet)}`, port, false, 'tailscale', now),
     ];
     return { entity, kindLabel, parent, routes };
   };

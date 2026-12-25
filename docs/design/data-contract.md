@@ -8,6 +8,8 @@ Every view model is a real orca verb at `POST /api/v1/<verb>`, in orca's OpenAPI
 
 | Screen | Verbs | State | Source of the data |
 | --- | --- | --- | --- |
+| Home | `home.view` | Real | one home for everyone: the person's apps; admins also get what waits for approval (`action.list`, the held config plan) and the fleet as charts |
+| Your apps | `account.credentials`, `account.credential.reveal`, `account.credential.rotate` | Real | the app accounts owned by the signed-in person (`account.credential.list`), sign-in steps per app, and every path ranked FQDN, then Tailscale name, then IP. Reveal and rotate are owner-only in core and audited; rotate is a plan through `action.plan` and `plan.apply` |
 | Nav and search | `nav.view`, `nav.search` | Real | orca's own nav definition, role-filtered |
 | Topology | `topology.view`, `topology.node` | Real | `system.topology`: clusters, systems, and every reported VM, LXC, container and stack |
 | Workloads | `workload.overview`, `workload.view` | Real | the same claims, grouped by the system that runs them. Runtime capabilities wait on the workload seam ([orca#1618](https://gitea.scottkey.me/argyle-labs/orca/issues/1618)) |
@@ -25,15 +27,17 @@ Every view model is a real orca verb at `POST /api/v1/<verb>`, in orca's OpenAPI
 | Logs | `log.view` | Real for systems | `system.logs` on the system it names; other subjects come with their seams |
 | Plans | `plan.apply` | Real | `dispatch::plan_store` (#1631) |
 | Deploy, New service | `draft.open`, `draft.update`, `draft.plan` | Not built | needs ServiceSpec composition ([orca#1602](https://gitea.scottkey.me/argyle-labs/orca/issues/1602)) and DeployProvider matching ([orca#1618](https://gitea.scottkey.me/argyle-labs/orca/issues/1618)) |
-| Actions | `action.plan` | Not built | views offer no actions yet. Each action will name a real verb and plan it with that verb's dry run ([orca#1590](https://gitea.scottkey.me/argyle-labs/orca/issues/1590)) |
+| Actions | `action.plan` | Real | plans an action a view offered with that verb's own dry run; `plan.apply` runs exactly that plan |
 | Disks | `storage.disk.list` | Not built | no provider reports a disk inventory ([orca#1585](https://gitea.scottkey.me/argyle-labs/orca/issues/1585)) |
 | Mount ranking and probes | `storage.mount.rank`, `storage.mount.probe` | Not built | not verbs on the storage seam ([orca#1587](https://gitea.scottkey.me/argyle-labs/orca/issues/1587)) |
-| Replication | `storage.replication.summary`, `.editor`, `.plan` | Not built | the replication verbs report no sync state ([orca#1588](https://gitea.scottkey.me/argyle-labs/orca/issues/1588)) |
-| Routes | `route.index`, `route.view`, `route.plan` | Not built | no realizer reports realization state ([orca#1591](https://gitea.scottkey.me/argyle-labs/orca/issues/1591)) |
+| Replication | `storage.replication.summary` | Real | `storage.replication.list`: engine, members and folder. Sync state shows as not reported until an engine adapter reports it |
+| Replication editing | `storage.replication.editor`, `.plan` | Not built | no engine adapter declares its capabilities or applies an edited spec ([orca#1588](https://gitea.scottkey.me/argyle-labs/orca/issues/1588)) |
+| Routes | `route.index`, `route.view` | Real | `service.instance.list` routes, with the realizers registered for each kind |
+| Route editing | `route.plan` | Not built | no verb writes an entity's routes with a dry run ([orca#1591](https://gitea.scottkey.me/argyle-labs/orca/issues/1591)) |
 | Interfaces, router, DNS, migration | `network.*`, `dns.*` | Not built | the network and dns seams ([orca#1627](https://gitea.scottkey.me/argyle-labs/orca/issues/1627)) |
 | Downloads | `acquire.overview` | Not built | the acquire and download seams ([orca#1623](https://gitea.scottkey.me/argyle-labs/orca/issues/1623)) |
 
-The real views carry no actions yet. Every action, and the remediation actions on findings, waits on `action.plan` ([orca#1590](https://gitea.scottkey.me/argyle-labs/orca/issues/1590)), so the site is read-only.
+Every non-ok state carries its cause and remedies. A remedy is a link to where it is fixed, or a plan when the fixing verb has a dry run (`backup.run`, `account.credential.rotate`); a plan opens through `action.plan` and runs through `plan.apply`. Dashboards get `breakdown` blocks (proportions) and `series` blocks (usage over time) to chart.
 
 Run it locally: see [Running it](#running-it).
 

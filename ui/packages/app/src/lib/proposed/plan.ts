@@ -78,7 +78,9 @@ export type DestinationKind =
   | 'service_new'
   | 'systems'
   | 'actions'
-  | 'releases';
+  | 'releases'
+  | 'home'
+  | 'apps';
 
 export interface Target {
   kind: DestinationKind;
@@ -144,7 +146,8 @@ export type ActionOpens =
   | { kind: 'form'; title: Text; fields: FormField[] }
   | { kind: 'editor'; editor: EditorKind; subject: Uuid | null }
   | { kind: 'draft'; draft: DraftKind; subject: Uuid | null; step: string | null }
-  | { kind: 'link'; target: Target };
+  | { kind: 'link'; target: Target }
+  | { kind: 'reveal'; account: Uuid };
 
 export interface AllowedAction {
   id: string;

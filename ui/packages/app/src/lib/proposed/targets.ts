@@ -102,5 +102,9 @@ export function hrefOf(target: Target): string {
       return resolve('/actions');
     case 'releases':
       return resolve('/releases');
+    case 'home':
+      return resolve('/');
+    case 'apps':
+      return resolve('/apps');
   }
 }

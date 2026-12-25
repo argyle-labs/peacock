@@ -2920,6 +2920,14 @@ export function storageHandlers(
                 },
               ]
             : [],
+        usage: rows.map(r => ({
+          id: r.system.id,
+          label: [{ ref: r.system }],
+          value: r.usage.percent,
+          tone: r.usage.percent >= 90 ? ('error' as const) : ('success' as const),
+          target: { kind: 'storage' as const, id: r.system.id },
+        })),
+        history: [],
         flowNote: txt(
           'Disks hold shares, hosts mount shares, and mounts feed LXCs, VMs and containers.',
         ),

@@ -11,6 +11,7 @@ export type Account = {
   kind: AccountKind;
   managed: boolean;
   name: string;
+  ownerUserId?: string | null;
   provider: string;
   roles: Array<string>;
   secretRef: string;
@@ -40,6 +41,8 @@ export type AcpiWakeup = {
   sysfs?: string | null;
 };
 
+export type ActionIntent = 'primary' | 'secondary' | 'destructive';
+
 /**
  * A persisted [`ManualSteps`] the operator still has to carry out.
  */
@@ -66,6 +69,35 @@ export type ActionItem = {
   tool: string;
   updatedAt: number;
 };
+
+export type ActionOpens =
+  | {
+      kind: 'plan';
+    }
+  | {
+      fields: Array<FormField>;
+      kind: 'form';
+      title: Array<Segment>;
+    }
+  | {
+      editor: EditorKind;
+      kind: 'editor';
+      subject?: string | null;
+    }
+  | {
+      draft: DraftKind;
+      kind: 'draft';
+      step?: string | null;
+      subject?: string | null;
+    }
+  | {
+      kind: 'link';
+      target: Target;
+    }
+  | {
+      account: string;
+      kind: 'reveal';
+    };
 
 export type ActionState = 'pending' | 'completed' | 'dismissed' | 'running';
 
@@ -107,6 +139,16 @@ export type AgentEntry = {
   name: string;
 };
 
+export type AllowedAction = {
+  ariaLabel: Array<Segment>;
+  available: boolean;
+  id: string;
+  intent: ActionIntent;
+  label: Array<Segment>;
+  opens: ActionOpens;
+  reason?: Array<Segment> | null;
+};
+
 export type AnnounceResult = {
   error?: string | null;
   id: string;
@@ -128,6 +170,15 @@ export type ApiTokenSummary = {
   role: string;
 };
 
+/**
+ * An orca user a signed commit or an operator maps to.
+ */
+export type Approver = {
+  role: string;
+  userId: string;
+  username: string;
+};
+
 export type ArmReport = {
   /**
    * The mode now in effect, read back from the kernel; null when unreadable.
@@ -147,12 +198,78 @@ export type ArmReport = {
   readError?: string | null;
 };
 
+/**
+ * What a release ships: the orca daemon, or one registry plugin.
+ */
+export type Artifact =
+  | {
+      kind: 'orca';
+    }
+  | {
+      kind: 'plugin';
+      name: string;
+    };
+
 export type AsleepSystem = {
   hostname: string;
   id: string;
   sinceUnix?: number | null;
   wakeMacs: Array<string>;
 };
+
+/**
+ * The sha256 a release asset was verified with before it was rolled out. A pinned apply refuses any downloaded bytes that match none of the pinned digests.
+ */
+export type AssetDigest = {
+  asset: string;
+  sha256: string;
+};
+
+export type Attention = {
+  actions: Array<AllowedAction>;
+  cause?: Array<Segment> | null;
+  health: HealthLevel;
+  id: string;
+  target: Target;
+  title: Array<Segment>;
+};
+
+/**
+ * What one audited rollout step was.
+ */
+export type AuditAction =
+  | 'planned'
+  | 'apply'
+  | 'health_gate'
+  | 'rollback'
+  | 'halted'
+  | 'completed'
+  | 'paused'
+  | 'resumed'
+  | 'skipped'
+  | 'forced';
+
+/**
+ * One audited rollout step: the release, the policy revision, who it acted as, and the result for one system.
+ */
+export type AuditEntry = {
+  action: AuditAction;
+  /**
+   * The operator whose authority the step ran with.
+   */
+  actor: string;
+  artifact: Artifact;
+  at: string;
+  detail?: string | null;
+  host?: string | null;
+  outcome: AuditOutcome;
+  planId: string;
+  policyRevision: string;
+  systemId?: string | null;
+  version: string;
+};
+
+export type AuditOutcome = 'ok' | 'failed';
 
 export type AuthErrorResponse = {
   error: string;
@@ -341,6 +458,52 @@ export type BinaryStatus = {
   path: string;
 };
 
+export type Block =
+  | {
+      actions: Array<AllowedAction>;
+      empty: Array<Segment>;
+      id: string;
+      kind: 'rows';
+      rows: Array<Row>;
+      title: string;
+    }
+  | {
+      actions: Array<AllowedAction>;
+      facts: Array<Fact>;
+      id: string;
+      kind: 'facts';
+      title: string;
+    }
+  | {
+      capabilities: Array<CapabilityLine>;
+      id: string;
+      kind: 'capabilities';
+      title: string;
+    }
+  | {
+      actions: Array<AllowedAction>;
+      id: string;
+      kind: 'stages';
+      stages: Array<Stage>;
+      title: string;
+    }
+  | {
+      id: string;
+      kind: 'breakdown';
+      slices: Array<ChartSlice>;
+      title: string;
+      total: number;
+      unit: ChartUnit;
+    }
+  | {
+      id: string;
+      kind: 'series';
+      max?: number | null;
+      series: Array<Series>;
+      title: string;
+      unit: ChartUnit;
+    };
+
 /**
  * Outcome of a bridge reconcile pass.
  */
@@ -370,6 +533,15 @@ export type BuildCachePrune = {
   runtime?: string | null;
 };
 
+/**
+ * The canary ring: rolled first, before any named ring.
+ */
+export type CanaryPolicy = {
+  soakMinutes?: number | null;
+  systems: Array<string>;
+  window?: string | null;
+};
+
 export type Capability =
   | {
       state: 'available';
@@ -381,6 +553,13 @@ export type Capability =
   | {
       state: 'unsupported';
     };
+
+export type CapabilityLine = {
+  detail: Array<Segment>;
+  id: string;
+  label: string;
+  status: Status;
+};
 
 /**
  * Read shape for `system.detail{view=capabilities}`: every provider this host has ever probed or had set by an operator. Empty before the first daemon startup probe runs.
@@ -431,6 +610,8 @@ export type CertInfo = {
   issuedAt: number;
 };
 
+export type ChangeAction = 'create' | 'update' | 'delete' | 'adopt';
+
 export type ChangePasswordOk = {
   ok: boolean;
 };
@@ -439,6 +620,8 @@ export type ChangePasswordRequest = {
   current_password: string;
   new_password: string;
 };
+
+export type Channel = 'stable' | 'beta';
 
 export type ChartPoint = {
   x: number;
@@ -467,6 +650,16 @@ export type ChartSeries = {
    */
   xAxisLabels: Array<string>;
 };
+
+export type ChartSlice = {
+  id: string;
+  label: Array<Segment>;
+  target?: Target | null;
+  tone: Tone;
+  value: number;
+};
+
+export type ChartUnit = 'count' | 'percent' | 'bytes';
 
 /**
  * A network endpoint a claimed workload listens on. Enables service-identity correlation: a runtime [`crate::service_identity::ServiceRegistration`] keyed by `(host, port)` joins to the claim whose `endpoints` contain that port on a matching host.
@@ -585,6 +778,11 @@ export type ClaudeMdStatus = {
   path: string;
 };
 
+/**
+ * A time of day in UTC, 24-hour `HH:MM`.
+ */
+export type ClockTime = string;
+
 export type ClusterEntry = {
   /**
    * Logical endpoint name (e.g. the proxmox endpoint the cluster was fetched from). Multiple endpoints can report the same cluster.
@@ -627,6 +825,27 @@ export type CollisionInfo = {
 };
 
 /**
+ * Who a commit maps to in orca, and how much it can authorize.
+ */
+export type CommitIdentity = {
+  authorEmail: string;
+  /**
+   * The highest authority this commit carries on its own; absent when it carries none.
+   */
+  authorizes?: RequiredAuthority | null;
+  commit: string;
+  signature: SignatureState;
+  /**
+   * The verified signing principal.
+   */
+  signer?: string | null;
+  /**
+   * The orca user the verified signer is bound to.
+   */
+  user?: Approver | null;
+};
+
+/**
  * What finishes the action: values to pass back, a read that proves the steps took effect, and the call orca retries once they have.
  */
 export type Completion = {
@@ -649,6 +868,52 @@ export type CompletionInput = {
   secret?: boolean;
 };
 
+/**
+ * The git repository that declares this fleet's configuration. orca watches it, validates and plans every new commit, and applies it or holds it for an approver.
+ */
+export type ConfigRepo = {
+  /**
+   * Absolute path, outside the checkout, of the git `allowedSignersFile` that verifies SSH-signed commits. Each verified principal maps to an orca user through `config.source.signer`.
+   */
+  allowedSigners: string;
+  /**
+   * The branch orca applies.
+   */
+  branch: string;
+  /**
+   * Absolute path of orca's working checkout. orca clones into it when it is absent.
+   */
+  checkout: string;
+  /**
+   * Secret holding an `https://` access token. git receives it through a credential helper, never in a URL or argument.
+   */
+  credential?: SecretRef | null;
+  /**
+   * Username sent with `credential`.
+   */
+  credentialUsername: string;
+  /**
+   * Seconds between polls, 30 to 86400.
+   */
+  pollIntervalSecs: number;
+  /**
+   * When true, every change needs a commit signed by a bound signer. When false, an unsigned commit authorizes `admin` changes only; elevated and billable changes always need a signed commit or an approver.
+   */
+  requireSigned: boolean;
+  /**
+   * Absolute path, outside the checkout, of the git `gpg.ssh.revocationFile` listing retired signing keys.
+   */
+  revocationFile?: string | null;
+  /**
+   * Clone URL: `https://`, `ssh://`, `git@host:path` or `file://`. It never carries a password or token.
+   */
+  url: string;
+  /**
+   * Secret holding the push webhook's HMAC key. Without it the webhook refuses every delivery and orca relies on polling.
+   */
+  webhookSecret?: SecretRef | null;
+};
+
 export type ConfigRowOut = {
   hostOwner: string;
   id: string;
@@ -658,6 +923,24 @@ export type ConfigRowOut = {
   noun: string;
   updatedAt: string;
   updatedBy: string;
+};
+
+/**
+ * What the operator must do before `plan.apply` runs the plan.
+ */
+export type Confirmation =
+  | {
+      kind: 'click';
+    }
+  | {
+      kind: 'typed';
+      phrase: string;
+    };
+
+export type ConflictVersion = {
+  modifiedAt: number;
+  summary: Array<Segment>;
+  system: Ref;
 };
 
 /**
@@ -810,6 +1093,18 @@ export type ContainersUnwedgeOutput = {
   runtime: string;
 };
 
+export type ContextColumn = {
+  context: RealizationContext;
+  label: string;
+};
+
+/**
+ * An operator control on a roll plan.
+ */
+export type ControlAction = 'pause' | 'resume' | 'skip' | 'force';
+
+export type ControlOutcome = 'applied' | 'previewed' | 'needs_confirmation';
+
 /**
  * A single control pathway to a synthesized entity: the provider (and which instance of it) through which the entity can be observed and acted on.
  */
@@ -923,10 +1218,40 @@ export type DbSweepReport = {
   table: string;
 };
 
+export type DbTls =
+  | {
+      mode: 'verify';
+    }
+  | {
+      ca: DbTlsCa;
+      mode: 'ca_pem';
+    }
+  | {
+      mode: 'disabled';
+    };
+
+export type DbTlsCa = {
+  file: string;
+};
+
 /**
  * The `db.update` action.
  */
 export type DbUpdateAction = 'migrate' | 'up' | 'down' | 'sweep' | 'compact';
+
+export type DeclaredSource = {
+  changedAt: number;
+  commit: string;
+  drift?: Status | null;
+  path: string;
+};
+
+export type DeletePolicy = 'keep_on_target' | 'mirror';
+
+export type DeletePolicyOption = {
+  label: Array<Segment>;
+  value: DeletePolicy;
+};
 
 export type Delivery = {
   sendTo: SendTo;
@@ -979,6 +1304,42 @@ export type DeployTargetRow = {
   runtime: Runtime;
 };
 
+export type DestinationKind =
+  | 'storage'
+  | 'disks'
+  | 'mounts'
+  | 'mount'
+  | 'replication'
+  | 'routes'
+  | 'entity'
+  | 'interfaces'
+  | 'router'
+  | 'dns'
+  | 'migrate'
+  | 'migration'
+  | 'service'
+  | 'logs'
+  | 'topology'
+  | 'workloads'
+  | 'workload'
+  | 'deploy'
+  | 'backups'
+  | 'users'
+  | 'libraries'
+  | 'downloads'
+  | 'notifications'
+  | 'secrets'
+  | 'plugins'
+  | 'plugin'
+  | 'rollouts'
+  | 'changes'
+  | 'service_new'
+  | 'systems'
+  | 'actions'
+  | 'releases'
+  | 'home'
+  | 'apps';
+
 /**
  * Device access the invitee is meant to get through the `network.access` seam. Stored only: nothing is provisioned until that seam exists.
  */
@@ -997,6 +1358,11 @@ export type DeviceWakeup = {
   device: string;
   driver?: string | null;
   enabled: boolean;
+};
+
+export type DiskGroup = {
+  disks: Array<DiskView>;
+  system: Ref;
 };
 
 /**
@@ -1039,10 +1405,74 @@ export type DiskUsageEntry = {
   path: string;
 };
 
+export type DiskUse = {
+  id: string;
+  kind: DiskUseKind;
+  name: Array<Segment>;
+};
+
+export type DiskUseKind = 'pool' | 'share' | 'mount' | 'guest';
+
+export type DiskView = {
+  actions: Array<AllowedAction>;
+  device: string;
+  facts: Array<Fact>;
+  headline: Array<Segment>;
+  health: HealthLevel;
+  id: string;
+  mediaLabel: string;
+  model: string;
+  remediation?: RemediationView | null;
+  size: string;
+  smart: Array<Fact>;
+  system: Ref;
+  uses: Array<DiskUse>;
+};
+
+export type DnsContext = 'internal' | 'public' | 'tailnet';
+
+export type DnsListItem = {
+  actions: Array<AllowedAction>;
+  enabled: boolean;
+  id: string;
+  name: Array<Segment>;
+  summary: Array<Segment>;
+};
+
+export type DnsRecord = {
+  actions: Array<AllowedAction>;
+  context: DnsContext;
+  contextLabel: string;
+  drift?: Array<Segment> | null;
+  id: string;
+  name: string;
+  owner?: Ref | null;
+  provider: Ref;
+  type: DnsRecordType;
+  value: string;
+};
+
+export type DnsRecordType = 'A' | 'AAAA' | 'CNAME' | 'TXT' | 'MX' | 'SRV';
+
 export type DoctorEntry = {
   category: string;
   message: string;
   status: string;
+};
+
+export type DraftKind = 'service' | 'deploy';
+
+export type DraftMove = {
+  label: string;
+  step: string;
+};
+
+export type DraftStep = {
+  fields: Array<FormField>;
+  id: string;
+  label: string;
+  providers: Array<Ref>;
+  reachable: boolean;
 };
 
 /**
@@ -1064,6 +1494,8 @@ export type Drain = {
  * How a coordinated drain releases every client placement of a source.
  */
 export type DrainMode = 'lazy' | 'force';
+
+export type EditorKind = 'replication' | 'routes' | 'rank';
 
 export type Endpoint = {
   id: string;
@@ -1109,6 +1541,29 @@ export type EndpointArgs = {
   token?: string;
 };
 
+export type EngineCapability = {
+  engine: ReplicationEngine;
+  features: Array<EngineFeature>;
+  label: string;
+  settings: Array<FormField>;
+};
+
+export type EngineFeature = 'two_way' | 'multi_endpoint' | 'ignores';
+
+/**
+ * Stable classification of a failure mode. Drives HTTP status / CLI exit code / MCP error envelope. ADD new variants here — do NOT introduce parallel taxonomies elsewhere.
+ */
+export type ErrorKind =
+  | 'not_found'
+  | 'invalid'
+  | 'unauthorized'
+  | 'forbidden'
+  | 'conflict'
+  | 'unprocessable'
+  | 'timeout'
+  | 'unavailable'
+  | 'internal';
+
 export type Eviction = {
   bytes: number;
   class: PathClass;
@@ -1133,6 +1588,7 @@ export type ExecutionPlan = {
    * The changes this verb would make. **Empty means "this verb has not implemented plan detail yet"**, NOT "nothing would change" — those are very different claims and a UI must not present the first as the second. `detailed` disambiguates them.
    */
   changes?: Array<PlannedChange>;
+  confirmation?: Confirmation & unknown;
   /**
    * Whether `changes` is a real enumeration. False = the generic gate response; the verb refused nothing, it simply cannot yet describe itself.
    */
@@ -1142,10 +1598,24 @@ export type ExecutionPlan = {
    */
   dryRun: boolean;
   /**
+   * Unix milliseconds after which `plan.apply` answers `plan_expired`.
+   */
+  expiresAtMs?: number | null;
+  /**
    * How to actually apply it.
    */
   howToExecute: string;
   inputs: JsonAny & unknown;
+  /**
+   * Pass to `plan.apply` to run exactly this plan. Absent when the plan was not recorded, e.g. on a nested call.
+   */
+  planId?: string | null;
+  /**
+   * The api-surface ops applying the plan may call.
+   */
+  reaches?: Array<string>;
+  refusals?: Array<PlanRefusal>;
+  risk?: Risk & unknown;
   /**
    * One-line human summary of the intent.
    */
@@ -1178,6 +1648,12 @@ export type ExternalId = {
   source: string;
 };
 
+export type Fact = {
+  id: string;
+  label: string;
+  value: Array<Segment>;
+};
+
 /**
  * Fail-over / fail-back policy between a mount's ordered sources.
  */
@@ -1196,6 +1672,42 @@ export type Failover = {
    */
   return_to_primary?: boolean;
 };
+
+export type FieldBehavior = 'masked' | 'refresh';
+
+export type FieldCell = string | number | boolean;
+
+export type FieldKind =
+  | 'text'
+  | 'number'
+  | 'select'
+  | 'choice'
+  | 'toggle'
+  | 'list'
+  | 'rows'
+  | 'path'
+  | 'secret_ref'
+  | 'secret';
+
+export type FieldOption = {
+  available: boolean;
+  label: Array<Segment>;
+  reason?: Array<Segment> | null;
+  summary?: Array<Segment> | null;
+  value: string;
+};
+
+export type FieldProblem = {
+  field: string;
+  message: string;
+};
+
+export type FieldValue =
+  | FieldCell
+  | Array<string>
+  | Array<{
+      [key: string]: FieldCell;
+    }>;
 
 /**
  * One finding as a scanner reports it for a unit. `id` is a CVE or check id; `package`/`file` name what it was found in.
@@ -1225,6 +1737,39 @@ export type FixView = {
   unit?: string | null;
   url?: string | null;
 };
+
+/**
+ * Fleet-wide defaults every named system inherits unless it overrides them.
+ */
+export type FleetDefaults = {
+  channel?: Channel & unknown;
+  /**
+   * Minutes a finished ring must stay healthy before the next ring starts, unless the ring sets its own.
+   */
+  soakMinutes?: number;
+  update?: UpdateMode & unknown;
+  /**
+   * The window for systems whose ring and entry name none, including the `fleet` ring.
+   */
+  window?: string | null;
+};
+
+export type FleetDocumentCheck = {
+  /**
+   * Every validation error, in document order. Empty unless `invalid`.
+   */
+  errors: Array<string>;
+  /**
+   * File name under `config/_fleet/`.
+   */
+  file: string;
+  status: FleetDocumentStatus;
+};
+
+/**
+ * Outcome of validating one fleet-wide document under `config/_fleet/`.
+ */
+export type FleetDocumentStatus = 'valid' | 'invalid' | 'absent';
 
 /**
  * Modifiers for an update of every system.
@@ -1289,6 +1834,27 @@ export type FleetSystemResult = {
   target?: string | null;
 };
 
+/**
+ * One text frame on `/api/subscribe/fleet-update`: a fleet roll's progress as it lands.
+ */
+export type FleetUpdateFrame =
+  | {
+      text: string;
+      type: 'note';
+    }
+  | {
+      system: FleetSystemResult;
+      type: 'system';
+    }
+  | {
+      text: string;
+      type: 'error';
+    }
+  | {
+      dropped: number;
+      type: 'gap';
+    };
+
 export type FleetUpdateOutput = {
   /**
    * True when nothing was applied (a `dryRun`/`--dry-run` preview).
@@ -1322,9 +1888,47 @@ export type FloorShortfall = {
   volume: string;
 };
 
+export type FolderLocationSpec = {
+  rootId: string;
+  subpath: string;
+  systemId: string;
+};
+
+export type FolderLocationView = {
+  path: string;
+  system: Ref;
+};
+
 export type FollowUpCall = {
   args: JsonAny;
   tool: string;
+};
+
+export type FormField = {
+  behaviors: Array<FieldBehavior>;
+  columns: Array<FormField>;
+  help?: Array<Segment> | null;
+  id: string;
+  kind: FieldKind;
+  label: string;
+  options: Array<FieldOption>;
+  required: boolean;
+  value: FieldValue;
+};
+
+/**
+ * One problem found in the config repo. Every problem is reported; nothing applies while any remain.
+ */
+export type FormatProblem = {
+  message: string;
+  /**
+   * The object the problem is about, when it is about one.
+   */
+  object?: ObjectKey | null;
+  /**
+   * Repo-relative path of the file.
+   */
+  path: string;
 };
 
 export type Freshness = 'current' | 'stale';
@@ -1465,11 +2069,21 @@ export type GraphqlProxyResult = {
   status: number;
 };
 
+export type HandoverOutcome = 'retired' | 'not_held' | 'kept' | 'unreachable';
+
+export type HandoverResult = {
+  detail?: string | null;
+  host: string;
+  outcome: HandoverOutcome;
+};
+
 /**
  * Operational health of a thing (container, service, host, …). Populated per the layered precedence rule documented on this module.
  */
 export type Health =
   'healthy' | 'starting' | 'degraded' | 'unhealthy' | 'unknown' | 'not_applicable';
+
+export type HealthLevel = 'ok' | 'warn' | 'critical' | 'unknown';
 
 /**
  * Lean host liveness/health probe returned by `system.health`. Cheap enough to answer at memory speed on any host, and peer-dispatchable so a controller can probe a remote host's health over the mesh (`orca --peer <host> system health`). This is the reframed replacement for the retired user-facing `mesh ping` ("ping applies to a host, not the mesh"); the same daemon liveness + identity/version signals the wire probe reported, surfaced as a first-class typed host-health verb.
@@ -1497,9 +2111,32 @@ export type HealthReport = {
    */
   machineId: string;
   /**
+   * What on this system needs attention, and the fixes.
+   */
+  remedies?: Array<Remedy>;
+  /**
    * Orca version from `utils::build_info::version()`.
    */
   version: string;
+};
+
+/**
+ * A planned commit waiting for an approver with the authority it needs.
+ */
+export type HeldPlan = {
+  heldAtMs: number;
+  /**
+   * Who each commit that introduced a change maps to.
+   */
+  identities: Array<CommitIdentity>;
+  plan: SourcePlan;
+};
+
+export type HeldSystem = {
+  detail?: string | null;
+  host?: string | null;
+  reason: PlanHold;
+  systemId: string;
 };
 
 export type HolderRole = 'owner' | 'consumer';
@@ -1546,6 +2183,34 @@ export type InstallReport = {
   done: Array<string>;
   errors: Array<string>;
   skipped: Array<string>;
+};
+
+export type InterfaceAddress = {
+  cidr: string;
+  id: string;
+};
+
+export type InterfaceKind = 'ethernet' | 'bridge' | 'vlan' | 'bond' | 'wireguard' | 'tailscale';
+
+export type InterfaceMember = {
+  id: string;
+  name: string;
+};
+
+export type InterfaceView = {
+  actions: Array<AllowedAction>;
+  addresses: Array<InterfaceAddress>;
+  carries: Array<string>;
+  health: HealthLevel;
+  id: string;
+  kind: InterfaceKind;
+  kindLabel: string;
+  mac?: string | null;
+  members: Array<InterfaceMember>;
+  name: string;
+  remediation?: RemediationView | null;
+  status: Status;
+  summary: Array<Segment>;
 };
 
 export type InventoryCluster = {
@@ -1662,6 +2327,15 @@ export type Location = {
   storageBackend?: string | null;
 };
 
+export type LogEntry = {
+  at: number;
+  id: string;
+  level: LogLevel;
+  text: Array<Segment>;
+};
+
+export type LogLevel = 'info' | 'warn' | 'error';
+
 export type LogLine = {
   /**
    * Best-effort parsed severity (`error`|`warn`|`info`|`debug`|`trace`), or `None` for lines with no recognizable level token.
@@ -1707,6 +2381,16 @@ export type LoopbackUpstream = {
   routeKind: string;
   routePort?: number | null;
   routeValue: string;
+};
+
+/**
+ * A recurring window, in UTC, in which updates may apply. `end` earlier than `start` wraps past midnight into the next day.
+ */
+export type MaintenanceWindow = {
+  days: Array<Weekday>;
+  end: ClockTime;
+  name: string;
+  start: ClockTime;
 };
 
 /**
@@ -1793,7 +2477,7 @@ export type MediaCredentials = {
   /**
    * Reference to the password secret (resolved via the secrets domain), if the backend uses a password. Never a plaintext value on the wire.
    */
-  passwordRef?: string | null;
+  passwordRef?: SecretRef | null;
   url: MediaUrl & unknown;
   /**
    * The username orca manages for this user on this backend.
@@ -1979,6 +2663,10 @@ export type MeshHealthRow = {
    * The system's id (the local row carries this host's machine id). Empty only on the row reporting a roster read failure, which names no system.
    */
   id: string;
+  /**
+   * The fixes for `error`, when orca knows them.
+   */
+  remedies?: Array<Remedy>;
 };
 
 export type MeshInboundOffer = {
@@ -2338,6 +3026,45 @@ export type MeshUpdateAction =
   | 'rejoin'
   | 'require_bound';
 
+export type MigrationItem = {
+  id: string;
+  kindLabel: string;
+  name: Array<Segment>;
+  note?: Array<Segment> | null;
+  source: Array<Segment>;
+  status: Status;
+  target?: Array<Segment> | null;
+};
+
+export type MigrationOption = {
+  from: Ref;
+  fromProduct: string;
+  id: string;
+  kinds: Array<string>;
+  label: string;
+  to: Array<MigrationOptionTo>;
+};
+
+export type MigrationOptionTo = {
+  product: string;
+  provider: Ref;
+};
+
+export type MigrationStage = {
+  current: boolean;
+  detail: Array<Segment>;
+  id: string;
+  status: Status;
+  title: string;
+};
+
+export type MigrationSummary = {
+  headline: Array<Segment>;
+  health: HealthLevel;
+  id: string;
+  title: Array<Segment>;
+};
+
 /**
  * The access the blocked call lacked.
  */
@@ -2369,6 +3096,24 @@ export type ModelRow = {
   provider: string;
 };
 
+export type MountContext = {
+  actions: Array<AllowedAction>;
+  consumer: Ref;
+  detail: Array<Segment>;
+  effective: Array<Segment>;
+  id: string;
+  kindLabel: string;
+  live: boolean;
+};
+
+export type MountEvent = {
+  at: number;
+  id: string;
+  reason: Array<Segment>;
+  status: Status;
+  title: Array<Segment>;
+};
+
 /**
  * Liveness classification for a mountpoint. Shared so the nfs/smb dashboards speak one language.
  */
@@ -2384,6 +3129,8 @@ export type MountOutcome = {
   recovered?: boolean;
   target: string;
 };
+
+export type MountProtocol = 'nfs4' | 'smb3';
 
 /**
  * A reference to another table's row — a field that points at `<table>.id` carries the id nested under the table's name, never a bare `shareId`/`hostId` ([[no-top-level-urls-use-addresses-array]] sibling: reference-object rule).
@@ -2405,6 +3152,33 @@ export type MountRoute = {
   path?: string | null;
   port?: number | null;
   value: string;
+};
+
+export type MountSource = {
+  actions: Array<AllowedAction>;
+  address: string;
+  id: string;
+  latencyMs?: number | null;
+  path: string;
+  rank: number;
+  replication?: Array<Segment> | null;
+  server: Ref;
+  status: Status;
+};
+
+export type MountSummary = {
+  contexts: Array<MountContext>;
+  headline: Array<Segment>;
+  host: Ref;
+  id: string;
+  lastEvent?: MountEvent | null;
+  overall: HealthLevel;
+  protocol: ProtocolView;
+  remediation?: RemediationView | null;
+  share: Ref;
+  sources: Array<MountSource>;
+  status: Status;
+  target: string;
 };
 
 /**
@@ -2442,6 +3216,29 @@ export type NamespaceSummary = {
   isActive: boolean;
   name: string;
   ownerUserId: string;
+};
+
+export type NavItem = {
+  children: Array<NavItem>;
+  icon: string;
+  id: string;
+  label: string;
+  target: Target;
+};
+
+export type NavResult = {
+  children: Array<NavItem>;
+  icon: string;
+  id: string;
+  label: string;
+  section: string;
+  target: Target;
+};
+
+export type NavSection = {
+  id: string;
+  items: Array<NavItem>;
+  label: string;
 };
 
 export type NetIfaceDto = {
@@ -2565,6 +3362,92 @@ export type NotifySendOutput = {
 export type NotifyUpdateAction = 'dismiss' | 'suppress' | 'sync_diagnostics';
 
 /**
+ * One change the commit makes to this system's live configuration.
+ */
+export type ObjectChange = {
+  action: ChangeAction;
+  authority: RequiredAuthority;
+  authorized: boolean;
+  /**
+   * Id of the owning system.
+   */
+  hostOwner: string;
+  /**
+   * The commit on the branch that introduced the change. Its signer's authority, or an approval of that exact commit, is what authorizes it.
+   */
+  introducedBy: string;
+  name: string;
+  noun: string;
+  /**
+   * The file that declares it; for a delete, the file that last declared it.
+   */
+  path: string;
+};
+
+/**
+ * The identity of one declared object: the system that owns it, its noun and its name.
+ */
+export type ObjectKey = {
+  /**
+   * Id of the owning system.
+   */
+  hostOwner: string;
+  name: string;
+  noun: string;
+};
+
+/**
+ * Where a live object was declared: the file and the commit that applied it.
+ */
+export type ObjectSource = {
+  appliedAtMs: number;
+  commit: string;
+  /**
+   * Id of the owning system.
+   */
+  hostOwner: string;
+  name: string;
+  noun: string;
+  path: string;
+};
+
+/**
+ * The body of every failed `/api/v1` call. `kind` is the broad bucket and sets the HTTP status; `code` is the stable reason a client branches on.
+ */
+export type OrcaError = {
+  /**
+   * Stable error code for client matching (e.g. `"secrets.backend_missing"`).
+   * `kind` is the broad bucket; `code` is the specific reason.
+   */
+  code?: string | null;
+  /**
+   * Caller-correlatable context (request id, tool name) — populated by
+   * the surface layer (axum middleware / cli wrapper / mcp handler).
+   */
+  context?: string | null;
+  /**
+   * The argument the failure is about, as a dotted path into the request body, when there is one.
+   */
+  field?: string | null;
+  kind: ErrorKind;
+  message: string;
+  /**
+   * How to unblock the failure, when the tool knows. Carried intact
+   * through REST, MCP, and plugin transport rather than flattened to text.
+   */
+  remediation?: Remediation | null;
+};
+
+export type OwnedCredential = {
+  accountId: string;
+  enabled: boolean;
+  managed: boolean;
+  provider: string;
+  unitId: string;
+  username: string;
+};
+
+/**
  * A candidate OWNER inferred from reference peers — "N comparable shares are owned by this uid:gid". Presented the same way as [`PermCandidate`] and, like it, never applied automatically.
  *
  * Ownership needs its own candidate type because it drifts INDEPENDENTLY of mode, and drifting alone is enough to break writes: on 2026-09-25 a PBS datastore had correct modes throughout and one directory owned by 99:100 instead of 34:34, so every prune unlink failed with `Permission denied` while mode-only detection reported nothing wrong (#620).
@@ -2602,6 +3485,13 @@ export type PackageFormat = 'deb' | 'rpm' | 'apk' | 'pkgbuild' | 'pkg' | 'homebr
 export type PathChange = 'replaced' | 'renamed' | 'deleted' | 'added';
 
 export type PathClass = 'cargo-target' | 'ci-cache' | 'sccache' | 'tmp' | 'vm-disk';
+
+export type PathRoot = {
+  id: string;
+  label: string;
+  path: string;
+  system: Ref;
+};
 
 /**
  * Per-peer outcome of a single sync (push or pull). `orca system mesh update --action sync` returns these directly so operators see exactly what happened.
@@ -2660,6 +3550,11 @@ export type PermInfo = {
   uid: number;
 };
 
+/**
+ * One step of the config repo pipeline.
+ */
+export type PipelineStep = 'webhook' | 'pull' | 'reject' | 'plan' | 'hold' | 'apply' | 'fail';
+
 export type PkiCertEntry = {
   certPath: string;
   pluginId: string;
@@ -2686,6 +3581,109 @@ export type Placement = {
    * Opaque placement labels, plugin-assigned (e.g. `"proxmox"`). Core does not interpret them; a target's `fits()` checks for the labels it understands.
    */
   labels?: Array<string>;
+};
+
+export type PlanChange = {
+  after?: Array<Segment> | null;
+  badge: Status;
+  before?: Array<Segment> | null;
+  id: string;
+  provider: string;
+  subject: Array<Segment>;
+  summary: Array<Segment>;
+};
+
+export type PlanConfirmation =
+  | {
+      kind: 'click';
+    }
+  | {
+      kind: 'typed';
+      phrase: string;
+      prompt: Array<Segment>;
+    };
+
+export type PlanGroup = {
+  changes: Array<PlanChange>;
+  id: string;
+  title: string;
+};
+
+/**
+ * Why a system in scope is not rolled automatically by this plan.
+ */
+export type PlanHold =
+  | 'manual'
+  | 'protected'
+  | 'already_current'
+  | 'not_in_fleet'
+  | 'unreachable'
+  | 'incompatible'
+  | 'unsigned';
+
+/**
+ * Why part of a plan cannot be applied. A plan with refusals can be shown but `plan.apply` refuses it.
+ */
+export type PlanRefusal = {
+  /**
+   * The target the refusal is about.
+   */
+  item: string;
+  reason: string;
+};
+
+export type PlanRing = {
+  name: string;
+  /**
+   * Minutes this ring must stay healthy before the next ring starts.
+   */
+  soakMinutes: number;
+  targets: Array<PlanTarget>;
+};
+
+/**
+ * Which plans to list.
+ */
+export type PlanScope = 'active' | 'history' | 'all';
+
+/**
+ * Where a roll plan is in its life.
+ */
+export type PlanState =
+  'scheduled' | 'rolling' | 'paused' | 'halted' | 'completed' | 'skipped' | 'superseded';
+
+export type PlanSummary = {
+  artifact: Artifact;
+  channel: Channel;
+  createdAt: string;
+  /**
+   * The ring rolling or next to roll; absent once every ring is done.
+   */
+  currentRing?: string | null;
+  /**
+   * Targets that failed, rolled back, or failed to roll back.
+   */
+  failed: number;
+  healthy: number;
+  held: number;
+  id: string;
+  state: PlanState;
+  targets: number;
+  updatedAt: string;
+  version: string;
+};
+
+export type PlanTarget = {
+  /**
+   * The version it ran when planned, and the rollback target. Absent for a plugin the system does not have yet.
+   */
+  from?: string | null;
+  host: string;
+  reason?: string | null;
+  status: RollTargetStatus;
+  systemId: string;
+  updatedAt?: string | null;
+  window: MaintenanceWindow & unknown;
 };
 
 /**
@@ -2795,6 +3793,16 @@ export type PluginListRow = {
  */
 export type PluginLoadStatus = 'loaded' | 'notInstalled' | 'installedNotLoaded';
 
+/**
+ * A plugin from the registry, the systems it is installed on, and how it follows releases. It rolls with the same rings and windows as the systems it runs on.
+ */
+export type PluginPolicy = {
+  channel?: Channel | null;
+  name: string;
+  systems: Array<string>;
+  update?: UpdateMode | null;
+};
+
 export type PluginRow = {
   /**
    * Stored credential keys (values never returned).
@@ -2815,6 +3823,62 @@ export type PluginRow = {
 export type PluginToolRef = {
   id?: string | null;
   name: string;
+};
+
+export type PolicyApplyOutcome = 'validated' | 'applied' | 'unchanged';
+
+/**
+ * One difference between the applied policy and the document being applied.
+ */
+export type PolicyChange = {
+  change: PolicyChangeKind;
+  /**
+   * The window, ring or plugin name, or the system id; empty for a single section.
+   */
+  item: string;
+  /**
+   * `controller`, `defaults`, `canary`, `window`, `ring`, `system` or `plugin`.
+   */
+  section: string;
+};
+
+export type PolicyChangeKind = 'added' | 'removed' | 'changed';
+
+/**
+ * The fleet update policy, as written in meerkat at `config/_fleet/rollout.toml`. Systems are named by id; a system the policy does not name is never updated automatically.
+ */
+export type PolicyDocument = {
+  canary?: CanaryPolicy | null;
+  /**
+   * The system that watches releases and drives every roll.
+   */
+  controller: string;
+  defaults?: FleetDefaults & unknown;
+  plugin?: Array<PluginPolicy>;
+  ring?: Array<RingPolicy>;
+  system?: Array<SystemPolicy>;
+  window?: Array<MaintenanceWindow>;
+};
+
+export type PolicyView = {
+  appliedAt: string;
+  /**
+   * The operator who applied it. Automatic rolls act with their authority.
+   */
+  appliedBy: string;
+  document: PolicyDocument;
+  /**
+   * Where the document was applied from.
+   */
+  origin: string;
+  /**
+   * sha256 of the applied document; every plan and audit entry records it.
+   */
+  revision: string;
+  /**
+   * What the policy means for every system in the fleet roster and every system it names, in roll order.
+   */
+  systems: Array<SystemPolicyView>;
 };
 
 export type PowerConfig = {
@@ -2902,6 +3966,11 @@ export type PrivilegeRule = {
   system: string;
 };
 
+export type Progress = {
+  label: Array<Segment>;
+  percent: number;
+};
+
 /**
  * Single-use promotion grant signed by the mesh CA over `<target>:<issued_at>:<expires_at>:<nonce>`.
  */
@@ -2910,6 +3979,21 @@ export type PromotionGrant = {
   issuedAt: number;
   nonce: string;
   signature: string;
+};
+
+export type ProtocolView = {
+  kind: MountProtocol;
+  label: string;
+};
+
+export type ProviderHealth = {
+  actions: Array<AllowedAction>;
+  detail: Array<Segment>;
+  health: HealthLevel;
+  host: Ref;
+  id: string;
+  provider: Ref;
+  role: string;
 };
 
 export type ProviderInfo = {
@@ -3002,6 +4086,16 @@ export type QuotaConfig = {
   pruneDanglingImages?: boolean | null;
 };
 
+export type Realization = {
+  context: RealizationContext;
+  detail: Array<Segment>;
+  id: string;
+  provider?: Ref | null;
+  status: Status;
+};
+
+export type RealizationContext = 'internal_dns' | 'public_dns' | 'tailnet_dns' | 'proxy' | 'router';
+
 /**
  * Closed enum of actions the reconciler can take per container. The reconciler stamps exactly one of these per candidate row; opaque blob variants are deliberately absent ([[feedback-no-serde-json-value]]).
  */
@@ -3089,6 +4183,39 @@ export type Redemption = {
   username: string;
 };
 
+export type Ref = {
+  id: string;
+  kind: RefKind;
+  name: string;
+};
+
+export type RefKind =
+  | 'system'
+  | 'guest'
+  | 'service'
+  | 'person'
+  | 'share'
+  | 'disk'
+  | 'mount'
+  | 'replication'
+  | 'provider'
+  | 'router'
+  | 'workload'
+  | 'cluster'
+  | 'cloud'
+  | 'device'
+  | 'library'
+  | 'plugin'
+  | 'secret'
+  | 'channel'
+  | 'app';
+
+export type Refusal = {
+  id: string;
+  reason: Array<Segment>;
+  subject: Array<Segment>;
+};
+
 export type RefusedRoot = {
   path: string;
   reason: string;
@@ -3103,12 +4230,63 @@ export type RegisterSpecResult = {
   url?: string | null;
 };
 
+export type ReleaseWatch = {
+  artifact: Artifact;
+  channel: Channel;
+  checkedAt: string;
+  /**
+   * Why the last check or verification failed, when it did.
+   */
+  error?: string | null;
+  /**
+   * Newest release seen on this channel.
+   */
+  latest?: string | null;
+};
+
+/**
+ * The way out of a blocked state.
+ */
+export type Remediation =
+  | {
+      args: JsonAny;
+      tool: string;
+      type: 'automatic';
+    }
+  | (ManualSteps & {
+      type: 'manual';
+    });
+
 /**
  * Whether orca's self-healing controllers may act automatically on this host.
  *
  * Variants order from most to least autonomous. `Default` is `Notify` (via `#[default]`, so the derived impl satisfies the workspace `derivable_impls` lint rather than a hand-written `impl Default`).
  */
 export type RemediationPolicy = 'auto_fix' | 'auto_fix_notify' | 'notify' | 'disabled';
+
+export type RemediationView = {
+  actions: Array<AllowedAction>;
+  cause?: Array<Segment> | null;
+  health: HealthLevel;
+  id: string;
+  title: Array<Segment>;
+};
+
+/**
+ * A state that needs attention, with what orca knows about why and the ways out, best first.
+ */
+export type Remedy = {
+  /**
+   * The fixes, best first. An `automatic` one runs `tool` with `args`: call it with `dryRun: true` for a plan, then `plan.apply`.
+   */
+  actions: Array<Remediation>;
+  cause?: string | null;
+  /**
+   * Stable code for the state, e.g. `system.asleep`.
+   */
+  id: string;
+  title: string;
+};
 
 /**
  * How aggressively a re-election is allowed to disrupt an *actively-held* mount when failing (back) to the elected source.
@@ -3124,6 +4302,73 @@ export type RemountPolicy = {
   aggression?: RemountAggression & unknown;
   drain?: Drain & unknown;
   failover?: Failover & unknown;
+};
+
+export type ReplicationConflict = {
+  actions: Array<AllowedAction>;
+  id: string;
+  path: string;
+  versions: Array<ConflictVersion>;
+};
+
+export type ReplicationDirection = 'two_way' | 'one_way';
+
+export type ReplicationEndpoint = {
+  id: string;
+  roleLabel: string;
+  system: Ref;
+};
+
+export type ReplicationEndpointSpec = {
+  id?: string | null;
+  systemId: string;
+};
+
+export type ReplicationEngine = 'syncthing' | 'zfs_send' | 'rsync' | 'pbs_sync';
+
+export type ReplicationFolderSpec = {
+  id?: string | null;
+  label: string;
+  locations: Array<FolderLocationSpec>;
+};
+
+export type ReplicationFolderView = {
+  id: string;
+  label: string;
+  locations: Array<FolderLocationView>;
+};
+
+export type ReplicationPair = {
+  actions: Array<AllowedAction>;
+  conflicts: Array<ReplicationConflict>;
+  endpoints: Array<ReplicationEndpoint>;
+  facts: Array<Fact>;
+  folders: Array<ReplicationFolderView>;
+  headline: Array<Segment>;
+  health: HealthLevel;
+  id: string;
+  ignores: Array<string>;
+  kindLabel: string;
+  name: string;
+  remediation?: RemediationView | null;
+  status: Status;
+  title: Array<Segment>;
+};
+
+export type ReplicationSpec = {
+  deletes: DeletePolicy;
+  direction: ReplicationDirection;
+  endpoints: Array<ReplicationEndpointSpec>;
+  engine: ReplicationEngine;
+  folders: Array<ReplicationFolderSpec>;
+  id?: string | null;
+  ignores: Array<string>;
+  name: string;
+  paused: boolean;
+  settings: {
+    [key: string]: FieldValue;
+  };
+  sourceSystemId?: string | null;
 };
 
 /**
@@ -3147,6 +4392,11 @@ export type ReplicationStatus = {
    */
   provider: string;
 };
+
+/**
+ * The authority a change to a declared object needs. A noun declares it in its registered schema under `x-orca-authority`; a noun that declares none, or an unknown value, needs `elevated`.
+ */
+export type RequiredAuthority = 'admin' | 'elevated' | 'billable';
 
 /**
  * Per-backend result of one path-invalidation fan-out. A backend that refused or was unreachable is a row here, not a failed call.
@@ -3191,6 +4441,16 @@ export type RescanTarget = {
    * Human-readable title, for logs and for backends that can only fuzzy-match. Never a locator on its own.
    */
   title?: string | null;
+};
+
+export type ResolutionAnswer = {
+  context: DnsContext;
+  contextLabel: string;
+  id: string;
+  note?: Array<Segment> | null;
+  resolver: Array<Segment>;
+  status: Status;
+  values: Array<string>;
 };
 
 export type ResolvedPolicy = {
@@ -3245,6 +4505,52 @@ export type RetentionView = {
    * Instance-global: `session_events` retention window in days. Populated only on the global (peerId=null) view; `None` for per-peer rows.
    */
   sessionEventsDays?: number | null;
+};
+
+/**
+ * One rollout ring. Rings roll in the order written, after the canary; each must finish healthy and soak before the next starts.
+ */
+export type RingPolicy = {
+  name: string;
+  soakMinutes?: number | null;
+  systems: Array<string>;
+  window?: string | null;
+};
+
+/**
+ * Ordered `Low < Medium < High`. Only `High` is ever declared explicitly; derivation never produces it.
+ */
+export type Risk = 'low' | 'medium' | 'high';
+
+export type RollTargetStatus =
+  'pending' | 'applying' | 'healthy' | 'withdrawn' | 'failed' | 'rolled_back' | 'rollback_failed';
+
+/**
+ * A recorded roll of one verified release to the systems that follow its channel, ring by ring.
+ */
+export type RolloutPlan = {
+  artifact: Artifact;
+  channel: Channel;
+  createdAt: string;
+  /**
+   * Set by a confirmed `force`: the current ring ignores maintenance windows and soak time.
+   */
+  forced?: boolean;
+  haltReason?: string | null;
+  held: Array<HeldSystem>;
+  id: string;
+  /**
+   * Revision of the policy the plan was computed from.
+   */
+  policyRevision: string;
+  /**
+   * Rings in roll order: the canary first, then named rings, `fleet`, and `controller` last.
+   */
+  rings: Array<PlanRing>;
+  state: PlanState;
+  updatedAt: string;
+  verification: Verification;
+  version: string;
 };
 
 export type RotateFailure = {
@@ -3328,6 +4634,85 @@ export type Route = {
   value: string;
 };
 
+export type RouteIndexRow = {
+  entity: Ref;
+  headline: Array<Segment>;
+  health: HealthLevel;
+  kindLabel: string;
+  parent?: Ref | null;
+  primary: string;
+  routes: number;
+};
+
+export type RouteInput = {
+  enabled?: boolean;
+  id?: string | null;
+  kind: string;
+  kindLabel?: string | null;
+  lastSeenAt?: number | null;
+  path?: string | null;
+  port?: number | null;
+  register?: boolean;
+  scheme?: string | null;
+  source?: string | null;
+  value: string;
+};
+
+export type RouteKindOption = {
+  defaults: RouteInput;
+  kind: string;
+  label: string;
+};
+
+export type RouteRow = {
+  enabled?: boolean;
+  id: string;
+  kind: string;
+  kindLabel: string;
+  lastSeenAt?: number | null;
+  path?: string | null;
+  port?: number | null;
+  realizations: Array<Realization>;
+  register?: boolean;
+  scheme?: string | null;
+  source?: string | null;
+  value: string;
+};
+
+export type RouterCapability = {
+  detail: Array<Segment>;
+  id: string;
+  label: string;
+  supported: boolean;
+};
+
+export type RouterItem = {
+  actions: Array<AllowedAction>;
+  health?: HealthLevel | null;
+  id: string;
+  name: Array<Segment>;
+  owner?: Ref | null;
+  summary: Array<Segment>;
+};
+
+export type RouterProduct = 'opnsense' | 'openwrt' | 'mikrotik' | 'unifi';
+
+export type RouterRef = {
+  id: string;
+  kind: RefKind;
+  name: string;
+  product: RouterProduct;
+  productLabel: string;
+};
+
+export type RouterSection = {
+  actions: Array<AllowedAction>;
+  id: string;
+  items: Array<RouterItem>;
+  note?: Array<Segment> | null;
+  title: string;
+};
+
 /**
  * An ordered, priority-ranked set of reachability [`Route`]s for one addressable thing.
  *
@@ -3337,10 +4722,32 @@ export type Route = {
  */
 export type Routes = Array<Route>;
 
-export type RowRef = {
-  hostOwner: string;
-  name: string;
-  noun: string;
+export type Row = {
+  actions: Array<AllowedAction>;
+  badges: Array<Status>;
+  id: string;
+  link?: Target | null;
+  name: Array<Segment>;
+  progress?: Progress | null;
+  remediation?: RemediationView | null;
+  source?: DeclaredSource | null;
+  status?: Status | null;
+  summary: Array<Segment>;
+};
+
+export type RunOutcome = 'applied' | 'up_to_date' | 'planned' | 'held' | 'rejected';
+
+export type RunReport = {
+  /**
+   * The operator who approved the held commit.
+   */
+  approver?: Approver | null;
+  /**
+   * Who each commit that introduced a change maps to.
+   */
+  identities: Array<CommitIdentity>;
+  outcome: RunOutcome;
+  plan: SourcePlan;
 };
 
 /**
@@ -3436,6 +4843,7 @@ export type SchemaDbEntry = {
   host?: string | null;
   name: string;
   port?: number | null;
+  tls: DbTls;
   user: string;
 };
 
@@ -3458,16 +4866,6 @@ export type SchemaForeignKey = {
   table: string;
 };
 
-export type SchemaInvalid = {
-  /**
-   * One human-readable message per schema violation.
-   */
-  errors: Array<string>;
-  hostOwner: string;
-  name: string;
-  noun: string;
-};
-
 export type SchemaTab = {
   columns: {
     [key: string]: Array<SchemaColumn>;
@@ -3485,6 +4883,15 @@ export type SchemaTableInfo = {
   comment: string;
   name: string;
 };
+
+export type ScopeOption = {
+  current: boolean;
+  id?: string | null;
+  label: Array<Segment>;
+};
+
+export type SeamKind =
+  'placement' | 'network' | 'routes' | 'storage' | 'account' | 'library' | 'settings' | 'backup';
 
 /**
  * State of a seam this slice records but cannot act on yet.
@@ -3517,6 +4924,22 @@ export type SecretGrantEntry = {
   secretName: string;
 };
 
+export type SecretRef = string;
+
+export type Segment = SegmentText | SegmentRef | SegmentAddr;
+
+export type SegmentAddr = {
+  addr: string;
+};
+
+export type SegmentRef = {
+  ref: Ref;
+};
+
+export type SegmentText = {
+  text: string;
+};
+
 export type SendTo =
   | {
       address: string;
@@ -3526,6 +4949,17 @@ export type SendTo =
       kind: 'phone';
       number: string;
     };
+
+export type Series = {
+  id: string;
+  label: Array<Segment>;
+  points: Array<SeriesPoint>;
+};
+
+export type SeriesPoint = {
+  at: number;
+  value: number;
+};
 
 /**
  * A series/sequence position, tying a unit to the cross-format reading-order convergence (e.g. Stormlight #1). Kept generic across media types.
@@ -3559,6 +4993,13 @@ export type ServedByEntry = {
  */
 export type ServiceCapability = 'deploy' | 'backup' | 'restore' | 'configure' | 'status';
 
+export type ServiceCollection = {
+  actions: Array<AllowedAction>;
+  id: string;
+  items: Array<ServiceItem>;
+  title: string;
+};
+
 /**
  * The `service.create` action.
  */
@@ -3568,6 +5009,14 @@ export type ServiceCreateAction = 'deploy' | 'backup';
  * Which facet `service.detail` reports. `status` (health/diagnostics) is the first; more views fold in here as the enum grows.
  */
 export type ServiceDetailView = 'status';
+
+export type ServiceEvent = {
+  actor: Ref;
+  at: number;
+  auditId: string;
+  id: string;
+  title: Array<Segment>;
+};
 
 /**
  * One backend's projected health in the fleet aggregate.
@@ -3580,6 +5029,10 @@ export type ServiceHealthRow = {
    */
   instance?: string | null;
   provider: string;
+  /**
+   * What this row needs, and the fixes.
+   */
+  remedies?: Array<Remedy>;
 };
 
 /**
@@ -3607,6 +5060,14 @@ export type ServiceInstanceView = {
   name: string;
   routes: Routes;
   runtime: string;
+};
+
+export type ServiceItem = {
+  actions: Array<AllowedAction>;
+  id: string;
+  name: Array<Segment>;
+  status?: Status | null;
+  summary: Array<Segment>;
 };
 
 /**
@@ -3670,6 +5131,31 @@ export type ServiceRegistration = {
   version?: string | null;
 };
 
+export type ServiceRow = {
+  headline: Array<Segment>;
+  health: HealthLevel;
+  service: Ref;
+  summary: Array<Segment>;
+};
+
+export type ServiceSection = {
+  actions: Array<AllowedAction>;
+  collections: Array<ServiceCollection>;
+  facts: Array<Fact>;
+  health: HealthLevel;
+  id: string;
+  link?: ServiceSectionLink | null;
+  providers: Array<Ref>;
+  remediation?: RemediationView | null;
+  seam: SeamKind;
+  title: string;
+};
+
+export type ServiceSectionLink = {
+  label: string;
+  target: Target;
+};
+
 /**
  * The `service.update` action.
  */
@@ -3698,6 +5184,33 @@ export type ShareRow = {
   provider: string;
   source: string;
   target?: string | null;
+};
+
+export type SignatureCheck = 'verified' | 'not_published';
+
+export type SignatureState = 'unsigned' | 'verified' | 'unverified';
+
+/**
+ * Binds a signing principal from the allowed-signers file to the orca user whose authority its signed commits carry. Kept on this system only; it never replicates.
+ */
+export type SignerBinding = {
+  boundAtMs: number;
+  /**
+   * The operator who made the binding.
+   */
+  boundBy: string;
+  /**
+   * UUIDv7.
+   */
+  id: string;
+  /**
+   * The principal git reports for a verified signature.
+   */
+  principal: string;
+  /**
+   * Id of the orca user, a UUIDv7.
+   */
+  userId: string;
 };
 
 export type SigninRequest = {
@@ -3766,6 +5279,24 @@ export type SourceDismissResult = {
 };
 
 /**
+ * One audited step of the config repo pipeline.
+ */
+export type SourceEvent = {
+  /**
+   * Who the step acted for: an orca username, `config.source` for the watcher, or `webhook`.
+   */
+  actor: string;
+  atMs: number;
+  commit: string;
+  detail: string;
+  /**
+   * UUIDv7.
+   */
+  id: string;
+  step: PipelineStep;
+};
+
+/**
  * Per-source ingestion outcome.
  */
 export type SourceIngestReport = {
@@ -3790,9 +5321,42 @@ export type SourceIngestReport = {
 export type SourceKind = 'app_stream' | 'file_share';
 
 /**
+ * What a config repo commit does to this system. Nothing in it has been applied.
+ */
+export type SourcePlan = {
+  changes: Array<ObjectChange>;
+  commit: string;
+  /**
+   * The highest authority a change that is not yet authorized needs; absent when everything is authorized.
+   */
+  needs?: RequiredAuthority | null;
+  /**
+   * Objects declared for other systems; each system applies its own.
+   */
+  otherSystems: number;
+  /**
+   * Every problem in the commit. Any problem rejects the whole commit.
+   */
+  problems: Array<FormatProblem>;
+  /**
+   * Live objects on this system the repo does not declare and never declared. They are left alone.
+   */
+  unmanaged: Array<ObjectKey>;
+};
+
+/**
  * Which transport-liveness probe a source election runs against a candidate source. [`Auto`](Self::Auto) resolves to [`Nfs`](Self::Nfs) for NFS filesystem types (an RPC NULL that a *hung* nfsd will not answer even when TCP is up) and [`Tcp`](Self::Tcp) otherwise (a bare TCP connect).
  */
 export type SourceProbe = 'tcp' | 'nfs' | 'auto';
+
+export type SourceSuggestion = {
+  actions: Array<AllowedAction>;
+  address: string;
+  id: string;
+  path: string;
+  reason: Array<Segment>;
+  server: Ref;
+};
 
 /**
  * Which spec surface `spec.detail` reports. `openapi` (default) dumps orca's own OpenAPI JSON; `graphql` parses a registered `<repo>.graphql` SDL.
@@ -3837,6 +5401,13 @@ export type SpecMetaRow = {
  */
 export type SpecUpdateAction = 'refresh' | 'sync_mcp';
 
+export type Stage = {
+  detail: Array<Segment>;
+  id: string;
+  status: Status;
+  title: Array<Segment>;
+};
+
 /**
  * A `.start()` call that the adapter rejected. The row that triggered the call is still in [`ReconcileOutput::rows`] with action [`ReconcileAction::Started`] because the reconciler's *decision* was to start it; the failure to actually start is recorded separately so consumers can pair the two.
  */
@@ -3866,6 +5437,11 @@ export type StartupOrdering = {
   upDelaySecs?: number | null;
 };
 
+export type Status = {
+  label: string;
+  tone: Tone;
+};
+
 export type StorageBackendError = {
   error: string;
   provider: string;
@@ -3889,6 +5465,11 @@ export type StorageCapability =
  * The facet of a storage resource `storage.detail` reports. `usage` (capacity) is the first; more views (e.g. `health`) fold in here as the enum grows.
  */
 export type StorageDetailView = 'usage';
+
+export type StorageFlowLink = {
+  id: string;
+  nodes: Array<Array<Segment>>;
+};
 
 /**
  * The flavour of storage a backend provides. Deliberately coarse — consumers branch on capability, not kind. Kind exists for display + topology grouping.
@@ -4054,6 +5635,14 @@ export type StorageSharesOutput = {
    */
   errors: Array<StorageBackendError>;
   shares: Array<ShareRow>;
+};
+
+export type StorageSystemRow = {
+  headline: Array<Segment>;
+  health: HealthLevel;
+  summary: Array<Segment>;
+  system: Ref;
+  usage: Progress;
 };
 
 export type SudoersRepairOutcome = 'planned' | 'executed';
@@ -4282,6 +5871,34 @@ export type SystemKillOutput = {
 };
 
 /**
+ * Per-system overrides of the fleet defaults and its ring's window.
+ */
+export type SystemPolicy = {
+  channel?: Channel | null;
+  id: string;
+  update?: UpdateMode | null;
+  window?: string | null;
+};
+
+export type SystemPolicyView = {
+  channel: Channel;
+  /**
+   * The system's hostname from the fleet roster; absent when the policy names a system the roster does not know.
+   */
+  host?: string | null;
+  id: string;
+  /**
+   * The ring it rolls in: `canary`, a named ring, `fleet` for systems in no ring, or `controller` for the controller, which always rolls last on its own.
+   */
+  ring: string;
+  update: UpdateMode;
+  /**
+   * The UTC maintenance window that gates it; absent means it never updates automatically.
+   */
+  window?: string | null;
+};
+
+/**
  * Liveness of a roster row as orca sees it. `up`: answering. `asleep`: announced it is suspending, so nothing dials it. `busy`: a wake is in flight. `unreachable`: the last probe failed. `stale`: no fresh observation; `last_seen_at` says when it was last seen.
  */
 export type SystemState = 'up' | 'asleep' | 'busy' | 'unreachable' | 'stale';
@@ -4420,10 +6037,28 @@ export type SystemUpdateOutput = {
   versions_total?: number;
 };
 
+/**
+ * One text frame on `/api/subscribe/systems`, sent whenever the roster the caller may see changes.
+ */
+export type SystemsFrame =
+  | (MeshInstancesOutput & {
+      type: 'roster';
+    })
+  | {
+      code: string;
+      message: string;
+      type: 'error';
+    };
+
 export type TableStatRow = {
   bytes: number;
   name: string;
   rows: number;
+};
+
+export type Target = {
+  id?: string | null;
+  kind: DestinationKind;
 };
 
 export type TargetInfo = {
@@ -4513,6 +6148,16 @@ export type TelemetrySnapshotRow = {
    */
   systemId: string;
 };
+
+export type Tile = {
+  health: HealthLevel;
+  id: string;
+  label: string;
+  target?: Target | null;
+  value: Array<Segment>;
+};
+
+export type Tone = 'neutral' | 'success' | 'warning' | 'error' | 'info' | 'accent';
 
 /**
  * One process in the host's top-N-by-CPU snapshot. Names are basenames (e.g. `plex-media-server`), not full argv. Memory is RSS in MiB.
@@ -4639,6 +6284,15 @@ export type TopologyFacts = {
   virtualization?: string | null;
 };
 
+export type TopologyNode = {
+  children: Array<TopologyNode>;
+  id: string;
+  kindLabel: string;
+  ref: Ref;
+  status: Status;
+  summary: Array<Segment>;
+};
+
 /**
  * One track (video / audio / subtitle) of a variant.
  */
@@ -4694,6 +6348,11 @@ export type UnraidPersistence = {
 export type Unsigned = 'refuse' | 'allow';
 
 /**
+ * Whether orca applies a release to a system by itself. `manual` plans and notifies but never applies. `protected` is for systems whose loss cuts the management path (gateway, DNS, mesh anchor): orca never applies anything to them, not even on `force`.
+ */
+export type UpdateMode = 'manual' | 'auto' | 'protected';
+
+/**
  * Outcome of one fleet-update row, daemon or plugin.
  */
 export type UpdateRowStatus =
@@ -4729,6 +6388,22 @@ export type Variant = {
 export type VaultStatus = {
   exists: boolean;
   path: string;
+};
+
+/**
+ * What was checked about a release, for every target build, before any plan was made.
+ */
+export type Verification = {
+  /**
+   * The sha256 of every binary in the release. Each system's update is pinned to these and refuses other bytes.
+   */
+  digests: Array<AssetDigest>;
+  signature: SignatureCheck;
+  /**
+   * For a plugin: the plugin-toolkit version it was built against, from its Cargo.lock at the release tag.
+   */
+  toolkit?: string | null;
+  verifiedAt: string;
 };
 
 export type VerifyTarget = {
@@ -4774,6 +6449,18 @@ export type WebRouteStatus = {
    */
   path: string;
 };
+
+/**
+ * Day of the week, evaluated in UTC.
+ */
+export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+export type FieldValueWritable =
+  | FieldCell
+  | Array<string>
+  | Array<{
+      [key: string]: FieldCell;
+    }>;
 
 export type MeshListOutputWritable = {
   members: Array<MeshMemberWritable>;
@@ -5097,6 +6784,58 @@ export type AuthInviteStatusResponses = {
 
 export type AuthInviteStatusResponse = AuthInviteStatusResponses[keyof AuthInviteStatusResponses];
 
+export type SubscribeFleetUpdateData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/subscribe/fleet-update';
+};
+
+export type SubscribeFleetUpdateErrors = {
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type SubscribeFleetUpdateError =
+  SubscribeFleetUpdateErrors[keyof SubscribeFleetUpdateErrors];
+
+export type SubscribeFleetUpdateResponses = {
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type SubscribeFleetUpdateResponse =
+  SubscribeFleetUpdateResponses[keyof SubscribeFleetUpdateResponses];
+
+export type SubscribeSystemsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/subscribe/systems';
+};
+
+export type SubscribeSystemsErrors = {
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type SubscribeSystemsError = SubscribeSystemsErrors[keyof SubscribeSystemsErrors];
+
+export type SubscribeSystemsResponses = {
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type SubscribeSystemsResponse = SubscribeSystemsResponses[keyof SubscribeSystemsResponses];
+
 export type AccountCreateData = {
   /**
    * AccountCreateArgs
@@ -5105,6 +6844,10 @@ export type AccountCreateData = {
     kind: AccountKind;
     managed?: boolean;
     name: string;
+    /**
+     * The orca user this credential belongs to. Only that user may reveal or rotate it through `account.credential.*`.
+     */
+    ownerUserId?: string | null;
     provider: string;
     roles?: Array<string>;
     secretRef: string;
@@ -5125,43 +6868,241 @@ export type AccountCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountCreateError = AccountCreateErrors[keyof AccountCreateErrors];
 
 export type AccountCreateResponses = {
   /**
-   * Account
+   * Tool result
+   */
+  200:
+    | {
+        createdAt: number;
+        enabled: boolean;
+        id: string;
+        kind: AccountKind;
+        managed: boolean;
+        name: string;
+        ownerUserId?: string | null;
+        provider: string;
+        roles: Array<string>;
+        secretRef: string;
+        state: AccountState;
+        tags: Array<string>;
+        unitId: string;
+        updatedAt: number;
+      }
+    | ExecutionPlan;
+};
+
+export type AccountCreateResponse = AccountCreateResponses[keyof AccountCreateResponses];
+
+export type AccountCredentialListData = {
+  /**
+   * NoCredentialArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/account.credential.list';
+};
+
+export type AccountCredentialListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type AccountCredentialListError =
+  AccountCredentialListErrors[keyof AccountCredentialListErrors];
+
+export type AccountCredentialListResponses = {
+  /**
+   * OwnedCredentialList
    *
    * Tool result
    */
   200: {
-    createdAt: number;
-    enabled: boolean;
-    id: string;
-    kind: AccountKind;
-    managed: boolean;
-    name: string;
-    provider: string;
-    roles: Array<string>;
-    secretRef: string;
-    state: AccountState;
-    tags: Array<string>;
-    unitId: string;
-    updatedAt: number;
+    credentials: Array<OwnedCredential>;
   };
 };
 
-export type AccountCreateResponse = AccountCreateResponses[keyof AccountCreateResponses];
+export type AccountCredentialListResponse =
+  AccountCredentialListResponses[keyof AccountCredentialListResponses];
+
+export type AccountCredentialRevealData = {
+  /**
+   * AccountCredentialArgs
+   */
+  body: {
+    accountId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/account.credential.reveal';
+};
+
+export type AccountCredentialRevealErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type AccountCredentialRevealError =
+  AccountCredentialRevealErrors[keyof AccountCredentialRevealErrors];
+
+export type AccountCredentialRevealResponses = {
+  /**
+   * RevealedCredential
+   *
+   * Tool result
+   */
+  200: {
+    accountId: string;
+    username: string;
+    value: string;
+  };
+};
+
+export type AccountCredentialRevealResponse =
+  AccountCredentialRevealResponses[keyof AccountCredentialRevealResponses];
+
+export type AccountCredentialRotateData = {
+  /**
+   * AccountCredentialArgs
+   */
+  body: {
+    accountId: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/account.credential.rotate';
+};
+
+export type AccountCredentialRotateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type AccountCredentialRotateError =
+  AccountCredentialRotateErrors[keyof AccountCredentialRotateErrors];
+
+export type AccountCredentialRotateResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        accountId: string;
+        failure?: RotateFailure | null;
+        name: string;
+        rollbackErrors?: Array<string>;
+        rotationId?: string | null;
+        secretRef: string;
+        status: RotateStatus;
+        targets: Array<RotateTarget>;
+        vaultRestored?: boolean | null;
+      }
+    | ExecutionPlan;
+};
+
+export type AccountCredentialRotateResponse =
+  AccountCredentialRotateResponses[keyof AccountCredentialRotateResponses];
+
+export type AccountCredentialsData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/account.credentials';
+};
+
+export type AccountCredentialsErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type AccountCredentialsError = AccountCredentialsErrors[keyof AccountCredentialsErrors];
+
+export type AccountCredentialsResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type AccountCredentialsResponse =
+  AccountCredentialsResponses[keyof AccountCredentialsResponses];
 
 export type AccountDeleteData = {
   /**
@@ -5184,30 +7125,30 @@ export type AccountDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountDeleteError = AccountDeleteErrors[keyof AccountDeleteErrors];
 
 export type AccountDeleteResponses = {
   /**
-   * AccountDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    deleted: boolean;
-    secretExists: boolean;
-    secretRef: string;
-  };
+  200:
+    | {
+        deleted: boolean;
+        secretExists: boolean;
+        secretRef: string;
+      }
+    | ExecutionPlan;
 };
 
 export type AccountDeleteResponse = AccountDeleteResponses[keyof AccountDeleteResponses];
@@ -5228,15 +7169,15 @@ export type AccountDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountDetailError = AccountDetailErrors[keyof AccountDetailErrors];
@@ -5254,6 +7195,7 @@ export type AccountDetailResponses = {
     kind: AccountKind;
     managed: boolean;
     name: string;
+    ownerUserId?: string | null;
     provider: string;
     roles: Array<string>;
     secretRef: string;
@@ -5290,32 +7232,32 @@ export type AccountHolderCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountHolderCreateError = AccountHolderCreateErrors[keyof AccountHolderCreateErrors];
 
 export type AccountHolderCreateResponses = {
   /**
-   * AccountHolder
-   *
    * Tool result
    */
-  200: {
-    accountId: string;
-    consumerUnitId: string;
-    createdAt: number;
-    provider: string;
-    setting: string;
-  };
+  200:
+    | {
+        accountId: string;
+        consumerUnitId: string;
+        createdAt: number;
+        provider: string;
+        setting: string;
+      }
+    | ExecutionPlan;
 };
 
 export type AccountHolderCreateResponse =
@@ -5345,28 +7287,28 @@ export type AccountHolderDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountHolderDeleteError = AccountHolderDeleteErrors[keyof AccountHolderDeleteErrors];
 
 export type AccountHolderDeleteResponses = {
   /**
-   * AccountHolderDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    deleted: boolean;
-  };
+  200:
+    | {
+        deleted: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type AccountHolderDeleteResponse =
@@ -5388,15 +7330,15 @@ export type AccountHolderListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountHolderListError = AccountHolderListErrors[keyof AccountHolderListErrors];
@@ -5435,15 +7377,15 @@ export type AccountListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountListError = AccountListErrors[keyof AccountListErrors];
@@ -5462,6 +7404,55 @@ export type AccountListResponses = {
 };
 
 export type AccountListResponse = AccountListResponses[keyof AccountListResponses];
+
+export type AccountOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/account.overview';
+};
+
+export type AccountOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type AccountOverviewError = AccountOverviewErrors[keyof AccountOverviewErrors];
+
+export type AccountOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type AccountOverviewResponse = AccountOverviewResponses[keyof AccountOverviewResponses];
 
 export type AccountRecoverData = {
   /**
@@ -5484,36 +7475,36 @@ export type AccountRecoverErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountRecoverError = AccountRecoverErrors[keyof AccountRecoverErrors];
 
 export type AccountRecoverResponses = {
   /**
-   * AccountRotateReport
-   *
    * Tool result
    */
-  200: {
-    accountId: string;
-    failure?: RotateFailure | null;
-    name: string;
-    rollbackErrors?: Array<string>;
-    rotationId?: string | null;
-    secretRef: string;
-    status: RotateStatus;
-    targets: Array<RotateTarget>;
-    vaultRestored?: boolean | null;
-  };
+  200:
+    | {
+        accountId: string;
+        failure?: RotateFailure | null;
+        name: string;
+        rollbackErrors?: Array<string>;
+        rotationId?: string | null;
+        secretRef: string;
+        status: RotateStatus;
+        targets: Array<RotateTarget>;
+        vaultRestored?: boolean | null;
+      }
+    | ExecutionPlan;
 };
 
 export type AccountRecoverResponse = AccountRecoverResponses[keyof AccountRecoverResponses];
@@ -5540,15 +7531,15 @@ export type AccountRotateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountRotateError = AccountRotateErrors[keyof AccountRotateErrors];
@@ -5590,15 +7581,15 @@ export type AccountRotationListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountRotationListError = AccountRotationListErrors[keyof AccountRotationListErrors];
@@ -5624,6 +7615,10 @@ export type AccountUpdateData = {
   body: {
     enabled?: boolean | null;
     id: string;
+    /**
+     * Hand the credential to this orca user.
+     */
+    ownerUserId?: string | null;
     roles?: Array<string> | null;
     tags?: Array<string> | null;
   };
@@ -5641,40 +7636,41 @@ export type AccountUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountUpdateError = AccountUpdateErrors[keyof AccountUpdateErrors];
 
 export type AccountUpdateResponses = {
   /**
-   * Account
-   *
    * Tool result
    */
-  200: {
-    createdAt: number;
-    enabled: boolean;
-    id: string;
-    kind: AccountKind;
-    managed: boolean;
-    name: string;
-    provider: string;
-    roles: Array<string>;
-    secretRef: string;
-    state: AccountState;
-    tags: Array<string>;
-    unitId: string;
-    updatedAt: number;
-  };
+  200:
+    | {
+        createdAt: number;
+        enabled: boolean;
+        id: string;
+        kind: AccountKind;
+        managed: boolean;
+        name: string;
+        ownerUserId?: string | null;
+        provider: string;
+        roles: Array<string>;
+        secretRef: string;
+        state: AccountState;
+        tags: Array<string>;
+        unitId: string;
+        updatedAt: number;
+      }
+    | ExecutionPlan;
 };
 
 export type AccountUpdateResponse = AccountUpdateResponses[keyof AccountUpdateResponses];
@@ -5700,35 +7696,84 @@ export type AccountVerifyErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AccountVerifyError = AccountVerifyErrors[keyof AccountVerifyErrors];
 
 export type AccountVerifyResponses = {
   /**
-   * AccountVerifyReport
+   * Tool result
+   */
+  200:
+    | {
+        accountId: string;
+        inSync: boolean;
+        name: string;
+        secretRef: string;
+        targets: Array<VerifyTarget>;
+      }
+    | ExecutionPlan;
+};
+
+export type AccountVerifyResponse = AccountVerifyResponses[keyof AccountVerifyResponses];
+
+export type AcquireOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/acquire.overview';
+};
+
+export type AcquireOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type AcquireOverviewError = AcquireOverviewErrors[keyof AcquireOverviewErrors];
+
+export type AcquireOverviewResponses = {
+  /**
+   * SeamPage
    *
    * Tool result
    */
   200: {
-    accountId: string;
-    inSync: boolean;
-    name: string;
-    secretRef: string;
-    targets: Array<VerifyTarget>;
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
   };
 };
 
-export type AccountVerifyResponse = AccountVerifyResponses[keyof AccountVerifyResponses];
+export type AcquireOverviewResponse = AcquireOverviewResponses[keyof AcquireOverviewResponses];
 
 export type ActionCompleteData = {
   /**
@@ -5762,32 +7807,32 @@ export type ActionCompleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ActionCompleteError = ActionCompleteErrors[keyof ActionCompleteErrors];
 
 export type ActionCompleteResponses = {
   /**
-   * ActionCompleteOutput
-   *
    * Tool result
    */
-  200: {
-    item: ActionItem;
-    /**
-     * Output of the retried call, when the item retries one.
-     */
-    retried?: JsonAny | null;
-  };
+  200:
+    | {
+        item: ActionItem;
+        /**
+         * Output of the retried call, when the item retries one.
+         */
+        retried?: JsonAny | null;
+      }
+    | ExecutionPlan;
 };
 
 export type ActionCompleteResponse = ActionCompleteResponses[keyof ActionCompleteResponses];
@@ -5813,28 +7858,28 @@ export type ActionDismissErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ActionDismissError = ActionDismissErrors[keyof ActionDismissErrors];
 
 export type ActionDismissResponses = {
   /**
-   * ActionDismissOutput
-   *
    * Tool result
    */
-  200: {
-    dismissed: boolean;
-  };
+  200:
+    | {
+        dismissed: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type ActionDismissResponse = ActionDismissResponses[keyof ActionDismissResponses];
@@ -5858,15 +7903,15 @@ export type ActionListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ActionListError = ActionListErrors[keyof ActionListErrors];
@@ -5884,6 +7929,70 @@ export type ActionListResponses = {
 
 export type ActionListResponse = ActionListResponses[keyof ActionListResponses];
 
+export type ActionPlanData = {
+  /**
+   * ActionPlanArgs
+   */
+  body: {
+    /**
+     * The action the view offered.
+     */
+    actionId: string;
+    /**
+     * The values entered so far, by field id.
+     */
+    values: {
+      [key: string]: FieldValueWritable;
+    };
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/action.plan';
+};
+
+export type ActionPlanErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ActionPlanError = ActionPlanErrors[keyof ActionPlanErrors];
+
+export type ActionPlanResponses = {
+  /**
+   * Plan
+   *
+   * Tool result
+   */
+  200: {
+    config?: Array<Segment> | null;
+    confirmIntent: ActionIntent;
+    confirmation: PlanConfirmation;
+    expiresAt: number;
+    groups: Array<PlanGroup>;
+    id: string;
+    origin?: Array<Segment> | null;
+    permanent?: Array<Segment> | null;
+    refusals: Array<Refusal>;
+    risk: Status;
+    role: string;
+    rollback?: Array<Segment> | null;
+    summary: Array<Segment>;
+    title: Array<Segment>;
+  };
+};
+
+export type ActionPlanResponse = ActionPlanResponses[keyof ActionPlanResponses];
+
 export type AgentDetailData = {
   /**
    * GetAgentArgs
@@ -5900,15 +8009,15 @@ export type AgentDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AgentDetailError = AgentDetailErrors[keyof AgentDetailErrors];
@@ -5950,15 +8059,15 @@ export type AgentListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AgentListError = AgentListErrors[keyof AgentListErrors];
@@ -6012,30 +8121,30 @@ export type AgentHookApproveErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AgentHookApproveError = AgentHookApproveErrors[keyof AgentHookApproveErrors];
 
 export type AgentHookApproveResponses = {
   /**
-   * ApproveHookOutput
-   *
    * Tool result
    */
-  200: {
-    command: string;
-    hash: string;
-    origin: string;
-  };
+  200:
+    | {
+        command: string;
+        hash: string;
+        origin: string;
+      }
+    | ExecutionPlan;
 };
 
 export type AgentHookApproveResponse = AgentHookApproveResponses[keyof AgentHookApproveResponses];
@@ -6056,15 +8165,15 @@ export type AgentHookListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AgentHookListError = AgentHookListErrors[keyof AgentHookListErrors];
@@ -6130,40 +8239,40 @@ export type AuthInviteCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthInviteCreateError = AuthInviteCreateErrors[keyof AuthInviteCreateErrors];
 
 export type AuthInviteCreateResponses = {
   /**
-   * InviteCreateOutput
-   *
    * Tool result
    */
-  200: {
-    delivery?: Delivery | null;
-    deviceAccess?: DeviceAccessPreview | null;
-    expiresAt: string;
-    /**
-     * Exactly what the invitee will be able to do.
-     */
-    grants: Array<GrantPreview>;
-    id: string;
-    /**
-     * `<web.public_url>/signup#invite=<token>`, returned exactly once. The token rides in the fragment so it never reaches a server log. A bare path when `web.public_url` is unset.
-     */
-    link: string;
-    maxUses: number;
-  };
+  200:
+    | {
+        delivery?: Delivery | null;
+        deviceAccess?: DeviceAccessPreview | null;
+        expiresAt: string;
+        /**
+         * Exactly what the invitee will be able to do.
+         */
+        grants: Array<GrantPreview>;
+        id: string;
+        /**
+         * `<web.public_url>/signup#invite=<token>`, returned exactly once. The token rides in the fragment so it never reaches a server log. A bare path when `web.public_url` is unset.
+         */
+        link: string;
+        maxUses: number;
+      }
+    | ExecutionPlan;
 };
 
 export type AuthInviteCreateResponse = AuthInviteCreateResponses[keyof AuthInviteCreateResponses];
@@ -6189,28 +8298,28 @@ export type AuthInviteDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthInviteDeleteError = AuthInviteDeleteErrors[keyof AuthInviteDeleteErrors];
 
 export type AuthInviteDeleteResponses = {
   /**
-   * InviteDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    revoked: boolean;
-  };
+  200:
+    | {
+        revoked: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type AuthInviteDeleteResponse = AuthInviteDeleteResponses[keyof AuthInviteDeleteResponses];
@@ -6238,15 +8347,15 @@ export type AuthInviteListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthInviteListError = AuthInviteListErrors[keyof AuthInviteListErrors];
@@ -6274,7 +8383,12 @@ export type AuthLoginData = {
     /**
      * Password. Omit alongside `username` for the browser flow. When supplied directly, prefer stdin to keep credentials out of shell history.
      */
-    password?: string | null;
+    password?:
+      | string
+      | null
+      | {
+          secretRef: string;
+        };
     /**
      * Operator username (matches the web `users` table). Omit both `username` and `password` to launch the browser flow: the CLI opens `/signin`, you sign in, and the resulting session is mirrored back to `$ORCA_HOME/session` automatically.
      */
@@ -6289,15 +8403,15 @@ export type AuthLoginErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthLoginError = AuthLoginErrors[keyof AuthLoginErrors];
@@ -6340,15 +8454,15 @@ export type AuthLogoutErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthLogoutError = AuthLogoutErrors[keyof AuthLogoutErrors];
@@ -6374,7 +8488,12 @@ export type AuthSessionCreateData = {
     /**
      * Required for `provider="anthropic"`. Ignored for OAuth providers.
      */
-    key?: string | null;
+    key?:
+      | string
+      | null
+      | {
+          secretRef: string;
+        };
     /**
      * "anthropic" | "github" | "atlassian"
      */
@@ -6394,30 +8513,30 @@ export type AuthSessionCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthSessionCreateError = AuthSessionCreateErrors[keyof AuthSessionCreateErrors];
 
 export type AuthSessionCreateResponses = {
   /**
-   * AuthLoginOutput
-   *
    * Tool result
    */
-  200: {
-    identity?: string | null;
-    provider: string;
-    stored: boolean;
-  };
+  200:
+    | {
+        identity?: string | null;
+        provider: string;
+        stored: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type AuthSessionCreateResponse =
@@ -6447,29 +8566,29 @@ export type AuthSessionDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthSessionDeleteError = AuthSessionDeleteErrors[keyof AuthSessionDeleteErrors];
 
 export type AuthSessionDeleteResponses = {
   /**
-   * AuthLogoutOutput
-   *
    * Tool result
    */
-  200: {
-    provider: string;
-    removed: boolean;
-  };
+  200:
+    | {
+        provider: string;
+        removed: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type AuthSessionDeleteResponse =
@@ -6491,15 +8610,15 @@ export type AuthSessionDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthSessionDetailError = AuthSessionDetailErrors[keyof AuthSessionDetailErrors];
@@ -6554,33 +8673,33 @@ export type AuthTokenCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthTokenCreateError = AuthTokenCreateErrors[keyof AuthTokenCreateErrors];
 
 export type AuthTokenCreateResponses = {
   /**
-   * TokenCreateOutput
-   *
    * Tool result
    */
-  200: {
-    id: string;
-    name: string;
-    /**
-     * Plaintext bearer token — returned exactly once. Store it now; it is unrecoverable from the DB.
-     */
-    token: string;
-  };
+  200:
+    | {
+        id: string;
+        name: string;
+        /**
+         * Plaintext bearer token — returned exactly once. Store it now; it is unrecoverable from the DB.
+         */
+        token: string;
+      }
+    | ExecutionPlan;
 };
 
 export type AuthTokenCreateResponse = AuthTokenCreateResponses[keyof AuthTokenCreateResponses];
@@ -6606,28 +8725,28 @@ export type AuthTokenDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthTokenDeleteError = AuthTokenDeleteErrors[keyof AuthTokenDeleteErrors];
 
 export type AuthTokenDeleteResponses = {
   /**
-   * TokenRevokeOutput
-   *
    * Tool result
    */
-  200: {
-    revoked: boolean;
-  };
+  200:
+    | {
+        revoked: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type AuthTokenDeleteResponse = AuthTokenDeleteResponses[keyof AuthTokenDeleteResponses];
@@ -6655,15 +8774,15 @@ export type AuthTokenListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthTokenListError = AuthTokenListErrors[keyof AuthTokenListErrors];
@@ -6705,15 +8824,15 @@ export type AuthTrustedProxiesDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthTrustedProxiesDetailError =
@@ -6761,15 +8880,15 @@ export type AuthTrustedProxiesUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type AuthTrustedProxiesUpdateError =
@@ -6777,13 +8896,13 @@ export type AuthTrustedProxiesUpdateError =
 
 export type AuthTrustedProxiesUpdateResponses = {
   /**
-   * TrustedProxiesReport
-   *
    * Tool result
    */
-  200: {
-    value: string;
-  };
+  200:
+    | {
+        value: string;
+      }
+    | ExecutionPlan;
 };
 
 export type AuthTrustedProxiesUpdateResponse =
@@ -6810,31 +8929,31 @@ export type BackupCheckErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type BackupCheckError = BackupCheckErrors[keyof BackupCheckErrors];
 
 export type BackupCheckResponses = {
   /**
-   * BackupCheckOutput
-   *
    * Tool result
    */
-  200: {
-    /**
-     * Fleet-wide same-folder collisions detected (empty = all clear).
-     */
-    collisions: Array<CollisionInfo>;
-  };
+  200:
+    | {
+        /**
+         * Fleet-wide same-folder collisions detected (empty = all clear).
+         */
+        collisions: Array<CollisionInfo>;
+      }
+    | ExecutionPlan;
 };
 
 export type BackupCheckResponse = BackupCheckResponses[keyof BackupCheckResponses];
@@ -6863,15 +8982,15 @@ export type BackupDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type BackupDetailError = BackupDetailErrors[keyof BackupDetailErrors];
@@ -6922,15 +9041,15 @@ export type BackupListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type BackupListError = BackupListErrors[keyof BackupListErrors];
@@ -6962,6 +9081,55 @@ export type BackupListResponses = {
 };
 
 export type BackupListResponse = BackupListResponses[keyof BackupListResponses];
+
+export type BackupOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/backup.overview';
+};
+
+export type BackupOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type BackupOverviewError = BackupOverviewErrors[keyof BackupOverviewErrors];
+
+export type BackupOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type BackupOverviewResponse = BackupOverviewResponses[keyof BackupOverviewResponses];
 
 export type BackupRestoreData = {
   /**
@@ -7003,24 +9171,22 @@ export type BackupRestoreErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type BackupRestoreError = BackupRestoreErrors[keyof BackupRestoreErrors];
 
 export type BackupRestoreResponses = {
   /**
-   * BackupRestoreOutput
-   *
-   * The outcome of a restore call: either it ran, or it refused pending a selection and returned the choices.
+   * Tool result
    */
   200:
     | {
@@ -7031,7 +9197,8 @@ export type BackupRestoreResponses = {
     | {
         record: BackupRecord;
         status: 'restored';
-      };
+      }
+    | ExecutionPlan;
 };
 
 export type BackupRestoreResponse = BackupRestoreResponses[keyof BackupRestoreResponses];
@@ -7072,47 +9239,47 @@ export type BackupRunErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type BackupRunError = BackupRunErrors[keyof BackupRunErrors];
 
 export type BackupRunResponses = {
   /**
-   * BackupRunOutput
-   *
    * Tool result
    */
-  200: {
-    /**
-     * Per-(target,kind,instance) failures — the run does not abort on one.
-     */
-    errors: Array<BackupError>;
-    /**
-     * Records produced this run (across every target fanned out to).
-     */
-    produced: Array<BackupRecord>;
-    /**
-     * Systems that could not be asked to run. Distinct from `errors`: those are backups that were ATTEMPTED and failed, these were never started at all, and an operator must be able to tell those apart.
-     */
-    systemErrors?: Array<string>;
-    /**
-     * Targets this run wrote to (`<kind>/<name>`).
-     */
-    targets: Array<string>;
-    /**
-     * Backups the kind skipped because nothing changed since the latest one.
-     */
-    unchanged?: Array<UnchangedBackup>;
-  };
+  200:
+    | {
+        /**
+         * Per-(target,kind,instance) failures — the run does not abort on one.
+         */
+        errors: Array<BackupError>;
+        /**
+         * Records produced this run (across every target fanned out to).
+         */
+        produced: Array<BackupRecord>;
+        /**
+         * Systems that could not be asked to run. Distinct from `errors`: those are backups that were ATTEMPTED and failed, these were never started at all, and an operator must be able to tell those apart.
+         */
+        systemErrors?: Array<string>;
+        /**
+         * Targets this run wrote to (`<kind>/<name>`).
+         */
+        targets: Array<string>;
+        /**
+         * Backups the kind skipped because nothing changed since the latest one.
+         */
+        unchanged?: Array<UnchangedBackup>;
+      }
+    | ExecutionPlan;
 };
 
 export type BackupRunResponse = BackupRunResponses[keyof BackupRunResponses];
@@ -7145,40 +9312,89 @@ export type BackupSyncErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type BackupSyncError = BackupSyncErrors[keyof BackupSyncErrors];
 
 export type BackupSyncResponses = {
   /**
-   * BackupSyncOutput
+   * Tool result
+   */
+  200:
+    | {
+        /**
+         * Failures not tied to one instance: enumeration, target refresh/open/sync.
+         */
+        errors?: Array<string>;
+        instances: Array<SyncInstanceOutcome>;
+        kind: string;
+        /**
+         * Targets bound to the kind that were synced (`<kind>/<name>`).
+         */
+        targets: Array<string>;
+      }
+    | ExecutionPlan;
+};
+
+export type BackupSyncResponse = BackupSyncResponses[keyof BackupSyncResponses];
+
+export type ChangeOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/change.overview';
+};
+
+export type ChangeOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ChangeOverviewError = ChangeOverviewErrors[keyof ChangeOverviewErrors];
+
+export type ChangeOverviewResponses = {
+  /**
+   * SeamPage
    *
    * Tool result
    */
   200: {
-    /**
-     * Failures not tied to one instance: enumeration, target refresh/open/sync.
-     */
-    errors?: Array<string>;
-    instances: Array<SyncInstanceOutcome>;
-    kind: string;
-    /**
-     * Targets bound to the kind that were synced (`<kind>/<name>`).
-     */
-    targets: Array<string>;
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
   };
 };
 
-export type BackupSyncResponse = BackupSyncResponses[keyof BackupSyncResponses];
+export type ChangeOverviewResponse = ChangeOverviewResponses[keyof ChangeOverviewResponses];
 
 export type ConfigDeleteData = {
   /**
@@ -7206,28 +9422,28 @@ export type ConfigDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigDeleteError = ConfigDeleteErrors[keyof ConfigDeleteErrors];
 
 export type ConfigDeleteResponses = {
   /**
-   * ConfigDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    removed: boolean;
-  };
+  200:
+    | {
+        removed: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type ConfigDeleteResponse = ConfigDeleteResponses[keyof ConfigDeleteResponses];
@@ -7255,15 +9471,15 @@ export type ConfigDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigDetailError = ConfigDetailErrors[keyof ConfigDetailErrors];
@@ -7314,15 +9530,15 @@ export type ConfigListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigListError = ConfigListErrors[keyof ConfigListErrors];
@@ -7350,10 +9566,13 @@ export type ConfigListResponse = ConfigListResponses[keyof ConfigListResponses];
 
 export type ConfigSourceApplyData = {
   /**
-   * NotImplementedArgs
+   * ApplyArgs
    */
   body: {
-    [key: string]: unknown;
+    /**
+     * The commit that was reviewed. Refused unless the checkout is at exactly this commit.
+     */
+    commit?: string | null;
   };
   path?: never;
   query?: {
@@ -7369,28 +9588,36 @@ export type ConfigSourceApplyErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigSourceApplyError = ConfigSourceApplyErrors[keyof ConfigSourceApplyErrors];
 
 export type ConfigSourceApplyResponses = {
   /**
-   * NotImplementedOutput
+   * RunReport
    *
-   * Output shape for the not-yet-implemented verbs. These verbs always error; the typed struct keeps the OpenAPI surface free of opaque JSON.
+   * Tool result
    */
   200: {
-    detail: string;
-    implemented: boolean;
+    /**
+     * The operator who approved the held commit.
+     */
+    approver?: Approver | null;
+    /**
+     * Who each commit that introduced a change maps to.
+     */
+    identities: Array<CommitIdentity>;
+    outcome: RunOutcome;
+    plan: SourcePlan;
   };
 };
 
@@ -7399,17 +9626,10 @@ export type ConfigSourceApplyResponse =
 
 export type ConfigSourceDiffData = {
   /**
-   * DiffArgs
+   * SourceArgs
    */
   body: {
-    /**
-     * Limit the diff to a single host_owner (`config/<host>/`).
-     */
-    host?: string | null;
-    /**
-     * Path to the meerkat checkout root (the dir containing `config/`).
-     */
-    repo?: string | null;
+    [key: string]: unknown;
   };
   path?: never;
   query?: never;
@@ -7420,15 +9640,15 @@ export type ConfigSourceDiffErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigSourceDiffError = ConfigSourceDiffErrors[keyof ConfigSourceDiffErrors];
@@ -7437,45 +9657,116 @@ export type ConfigSourceDiffResponses = {
   /**
    * DiffOutput
    *
-   * The read-only reconcile plan. Nothing here is executed tonight.
+   * Tool result
    */
   200: {
     /**
-     * host_owners considered (directory names under `config/`).
+     * Every fleet-wide document under `config/_fleet/`, validated against its typed schema.
      */
-    hosts: Array<string>;
-    /**
-     * Rows read from the live config store.
-     */
-    liveConfigRows: number;
-    /**
-     * Rows parsed from the checkout.
-     */
-    repoRows: number;
-    /**
-     * Repo rows that failed schema validation → excluded from add/change.
-     */
-    schemaInvalid: Array<SchemaInvalid>;
-    /**
-     * In repo, absent from the live store → would be created.
-     */
-    toAdd: Array<RowRef>;
-    /**
-     * In both, JSON differs → would be replaced.
-     */
-    toChange: Array<RowRef>;
-    /**
-     * Live authoritative rows (owned, non-replica) with no repo counterpart → REPORTED as removable. Never executed in this slice.
-     */
-    toDelete: Array<RowRef>;
+    fleetDocuments: Array<FleetDocumentCheck>;
+    report: RunReport & unknown;
   };
 };
 
 export type ConfigSourceDiffResponse = ConfigSourceDiffResponses[keyof ConfigSourceDiffResponses];
 
+export type ConfigSourceEventListData = {
+  /**
+   * EventListArgs
+   */
+  body: {
+    /**
+     * Most events to return, newest first. Default 100, max 1000.
+     */
+    limit?: number | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/config.source.event.list';
+};
+
+export type ConfigSourceEventListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ConfigSourceEventListError =
+  ConfigSourceEventListErrors[keyof ConfigSourceEventListErrors];
+
+export type ConfigSourceEventListResponses = {
+  /**
+   * EventListOutput
+   *
+   * Tool result
+   */
+  200: {
+    events: Array<SourceEvent>;
+  };
+};
+
+export type ConfigSourceEventListResponse =
+  ConfigSourceEventListResponses[keyof ConfigSourceEventListResponses];
+
+export type ConfigSourceObjectListData = {
+  /**
+   * SourceArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/config.source.object.list';
+};
+
+export type ConfigSourceObjectListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ConfigSourceObjectListError =
+  ConfigSourceObjectListErrors[keyof ConfigSourceObjectListErrors];
+
+export type ConfigSourceObjectListResponses = {
+  /**
+   * ObjectListOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * Every live object the config repo declares, with the file and commit that applied it.
+     */
+    objects: Array<ObjectSource>;
+  };
+};
+
+export type ConfigSourceObjectListResponse =
+  ConfigSourceObjectListResponses[keyof ConfigSourceObjectListResponses];
+
 export type ConfigSourcePullData = {
   /**
-   * NotImplementedArgs
+   * SourceArgs
    */
   body: {
     [key: string]: unknown;
@@ -7494,39 +9785,122 @@ export type ConfigSourcePullErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigSourcePullError = ConfigSourcePullErrors[keyof ConfigSourcePullErrors];
 
 export type ConfigSourcePullResponses = {
   /**
-   * NotImplementedOutput
-   *
-   * Output shape for the not-yet-implemented verbs. These verbs always error; the typed struct keeps the OpenAPI surface free of opaque JSON.
+   * Tool result
    */
-  200: {
-    detail: string;
-    implemented: boolean;
-  };
+  200:
+    | {
+        head: string;
+        previous?: string | null;
+      }
+    | ExecutionPlan;
 };
 
 export type ConfigSourcePullResponse = ConfigSourcePullResponses[keyof ConfigSourcePullResponses];
 
-export type ConfigSourcePushData = {
+export type ConfigSourceRepoDetailData = {
   /**
-   * NotImplementedArgs
+   * SourceArgs
    */
   body: {
     [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/config.source.repo.detail';
+};
+
+export type ConfigSourceRepoDetailErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ConfigSourceRepoDetailError =
+  ConfigSourceRepoDetailErrors[keyof ConfigSourceRepoDetailErrors];
+
+export type ConfigSourceRepoDetailResponses = {
+  /**
+   * RepoDetailOutput
+   *
+   * Tool result
+   */
+  200: {
+    repo?: ConfigRepo | null;
+  };
+};
+
+export type ConfigSourceRepoDetailResponse =
+  ConfigSourceRepoDetailResponses[keyof ConfigSourceRepoDetailResponses];
+
+export type ConfigSourceRepoUpsertData = {
+  /**
+   * ConfigRepoUpsertArgs
+   */
+  body: {
+    /**
+     * Let an unsigned commit authorize `admin` changes. Elevated and billable changes always need a signed commit or an approver. Default false.
+     */
+    allowUnsigned?: boolean | null;
+    /**
+     * Absolute path, outside the checkout, of the git `allowedSignersFile` for SSH-signed commits.
+     */
+    allowedSigners: string;
+    /**
+     * The branch orca applies. Default `main`.
+     */
+    branch?: string | null;
+    /**
+     * Absolute path of orca's working checkout.
+     */
+    checkout: string;
+    /**
+     * Name of the secret holding an `https://` access token.
+     */
+    credential?: string | null;
+    /**
+     * Username sent with the access token. Default `git`.
+     */
+    credentialUsername?: string | null;
+    /**
+     * Seconds between polls, 30 to 86400. Default 300.
+     */
+    pollIntervalSecs?: number | null;
+    /**
+     * Absolute path, outside the checkout, of the git `gpg.ssh.revocationFile`.
+     */
+    revocationFile?: string | null;
+    /**
+     * Clone URL: `https://`, `ssh://`, `git@host:path` or `file://`, without a password or token.
+     */
+    url: string;
+    /**
+     * Name of the secret holding the push webhook's HMAC key.
+     */
+    webhookSecret?: string | null;
   };
   path?: never;
   query?: {
@@ -7535,49 +9909,215 @@ export type ConfigSourcePushData = {
      */
     dryRun?: boolean;
   };
-  url: '/api/v1/config.source.push';
+  url: '/api/v1/config.source.repo.upsert';
 };
 
-export type ConfigSourcePushErrors = {
+export type ConfigSourceRepoUpsertErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
-};
-
-export type ConfigSourcePushError = ConfigSourcePushErrors[keyof ConfigSourcePushErrors];
-
-export type ConfigSourcePushResponses = {
+  500: OrcaError;
   /**
-   * NotImplementedOutput
-   *
-   * Output shape for the not-yet-implemented verbs. These verbs always error; the typed struct keeps the OpenAPI surface free of opaque JSON.
+   * The call failed; `kind` sets the status
    */
-  200: {
-    detail: string;
-    implemented: boolean;
-  };
+  default: OrcaError;
 };
 
-export type ConfigSourcePushResponse = ConfigSourcePushResponses[keyof ConfigSourcePushResponses];
+export type ConfigSourceRepoUpsertError =
+  ConfigSourceRepoUpsertErrors[keyof ConfigSourceRepoUpsertErrors];
 
-export type ConfigSourceStatusData = {
+export type ConfigSourceRepoUpsertResponses = {
   /**
-   * StatusArgs
+   * Tool result
+   */
+  200:
+    | {
+        repo: ConfigRepo;
+      }
+    | ExecutionPlan;
+};
+
+export type ConfigSourceRepoUpsertResponse =
+  ConfigSourceRepoUpsertResponses[keyof ConfigSourceRepoUpsertResponses];
+
+export type ConfigSourceSignerDeleteData = {
+  /**
+   * SignerDeleteArgs
    */
   body: {
     /**
-     * Path to the meerkat checkout root (the dir containing `config/`).
+     * The principal to unbind.
      */
-    repo?: string | null;
+    principal: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/config.source.signer.delete';
+};
+
+export type ConfigSourceSignerDeleteErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ConfigSourceSignerDeleteError =
+  ConfigSourceSignerDeleteErrors[keyof ConfigSourceSignerDeleteErrors];
+
+export type ConfigSourceSignerDeleteResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        removed: boolean;
+      }
+    | ExecutionPlan;
+};
+
+export type ConfigSourceSignerDeleteResponse =
+  ConfigSourceSignerDeleteResponses[keyof ConfigSourceSignerDeleteResponses];
+
+export type ConfigSourceSignerListData = {
+  /**
+   * SourceArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/config.source.signer.list';
+};
+
+export type ConfigSourceSignerListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ConfigSourceSignerListError =
+  ConfigSourceSignerListErrors[keyof ConfigSourceSignerListErrors];
+
+export type ConfigSourceSignerListResponses = {
+  /**
+   * SignerListOutput
+   *
+   * Tool result
+   */
+  200: {
+    signers: Array<SignerBinding>;
+  };
+};
+
+export type ConfigSourceSignerListResponse =
+  ConfigSourceSignerListResponses[keyof ConfigSourceSignerListResponses];
+
+export type ConfigSourceSignerUpsertData = {
+  /**
+   * SignerUpsertArgs
+   */
+  body: {
+    /**
+     * The principal git reports for a verified signature, as listed in the allowed-signers file.
+     */
+    principal: string;
+    /**
+     * Id of the orca user, a UUIDv7.
+     */
+    userId: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/config.source.signer.upsert';
+};
+
+export type ConfigSourceSignerUpsertErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ConfigSourceSignerUpsertError =
+  ConfigSourceSignerUpsertErrors[keyof ConfigSourceSignerUpsertErrors];
+
+export type ConfigSourceSignerUpsertResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        boundAtMs: number;
+        /**
+         * The operator who made the binding.
+         */
+        boundBy: string;
+        /**
+         * UUIDv7.
+         */
+        id: string;
+        /**
+         * The principal git reports for a verified signature.
+         */
+        principal: string;
+        /**
+         * Id of the orca user, a UUIDv7.
+         */
+        userId: string;
+      }
+    | ExecutionPlan;
+};
+
+export type ConfigSourceSignerUpsertResponse =
+  ConfigSourceSignerUpsertResponses[keyof ConfigSourceSignerUpsertResponses];
+
+export type ConfigSourceStatusData = {
+  /**
+   * SourceArgs
+   */
+  body: {
+    [key: string]: unknown;
   };
   path?: never;
   query?: never;
@@ -7588,15 +10128,15 @@ export type ConfigSourceStatusErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigSourceStatusError = ConfigSourceStatusErrors[keyof ConfigSourceStatusErrors];
@@ -7609,36 +10149,29 @@ export type ConfigSourceStatusResponses = {
    */
   200: {
     /**
-     * Whether the daemon is live enough to reconcile (schema registry present).
+     * The last commit this system applied.
+     */
+    appliedCommit?: string | null;
+    checkoutPresent: boolean;
+    /**
+     * Whether the daemon is live enough to validate (config schemas registered).
      */
     daemonLive: boolean;
     /**
-     * Rows currently in the live config store.
+     * The commit the checkout is at.
      */
+    head?: string | null;
+    /**
+     * A commit waiting for an approver with the authority it needs.
+     */
+    held?: HeldPlan | null;
     liveConfigRows: number;
-    /**
-     * Live plugin-driven unit ops (reflects loaded providers).
-     */
     liveUnitOps: number;
-    /**
-     * Human-readable liveness verdict.
-     */
     liveness: string;
     /**
-     * Resolved checkout root, if one was given.
+     * The configured config repo; absent until one is set.
      */
-    repoPath?: string | null;
-    /**
-     * Whether `<repo>/config/` exists.
-     */
-    repoPresent: boolean;
-    /**
-     * Rows parsed out of the checkout (0 when absent).
-     */
-    repoRows: number;
-    /**
-     * Nouns with a registered schema in the live daemon.
-     */
+    repo?: ConfigRepo | null;
     schemasRegistered: number;
   };
 };
@@ -7648,7 +10181,7 @@ export type ConfigSourceStatusResponse =
 
 export type ConfigSourceSyncData = {
   /**
-   * NotImplementedArgs
+   * SourceArgs
    */
   body: {
     [key: string]: unknown;
@@ -7667,29 +10200,36 @@ export type ConfigSourceSyncErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigSourceSyncError = ConfigSourceSyncErrors[keyof ConfigSourceSyncErrors];
 
 export type ConfigSourceSyncResponses = {
   /**
-   * NotImplementedOutput
-   *
-   * Output shape for the not-yet-implemented verbs. These verbs always error; the typed struct keeps the OpenAPI surface free of opaque JSON.
+   * Tool result
    */
-  200: {
-    detail: string;
-    implemented: boolean;
-  };
+  200:
+    | {
+        head: string;
+        /**
+         * The commit this system had applied before the sync.
+         */
+        previous?: string | null;
+        /**
+         * What the new commit did. Absent when the head was already applied, is held, or was already rejected.
+         */
+        run?: RunReport | null;
+      }
+    | ExecutionPlan;
 };
 
 export type ConfigSourceSyncResponse = ConfigSourceSyncResponses[keyof ConfigSourceSyncResponses];
@@ -7724,29 +10264,29 @@ export type ConfigUpsertErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ConfigUpsertError = ConfigUpsertErrors[keyof ConfigUpsertErrors];
 
 export type ConfigUpsertResponses = {
   /**
-   * ConfigSetOutput
-   *
    * Tool result
    */
-  200: {
-    created: boolean;
-    row: ConfigRowOut;
-  };
+  200:
+    | {
+        created: boolean;
+        row: ConfigRowOut;
+      }
+    | ExecutionPlan;
 };
 
 export type ConfigUpsertResponse = ConfigUpsertResponses[keyof ConfigUpsertResponses];
@@ -7793,33 +10333,33 @@ export type ContainerCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ContainerCreateError = ContainerCreateErrors[keyof ContainerCreateErrors];
 
 export type ContainerCreateResponses = {
   /**
-   * ContainerExecOutput
-   *
-   * Result of a one-shot [`RuntimeAdapter::exec`]: the captured streams plus the command's exit status. `stdout`/`stderr` are best-effort UTF-8 (lossy); `exit_code` is `None` only when the runtime couldn't report one (e.g. the process was still attached when the stream closed).
+   * Tool result
    */
-  200: {
-    /**
-     * Process exit code, when the runtime reported it.
-     */
-    exitCode?: number | null;
-    stderr: string;
-    stdout: string;
-  };
+  200:
+    | {
+        /**
+         * Process exit code, when the runtime reported it.
+         */
+        exitCode?: number | null;
+        stderr: string;
+        stdout: string;
+      }
+    | ExecutionPlan;
 };
 
 export type ContainerCreateResponse = ContainerCreateResponses[keyof ContainerCreateResponses];
@@ -7860,15 +10400,15 @@ export type ContainerDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ContainerDetailError = ContainerDetailErrors[keyof ContainerDetailErrors];
@@ -7936,15 +10476,15 @@ export type ContainerListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ContainerListError = ContainerListErrors[keyof ContainerListErrors];
@@ -8012,15 +10552,15 @@ export type ContainerPublishAuditErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ContainerPublishAuditError =
@@ -8110,26 +10650,24 @@ export type ContainerUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ContainerUpdateError = ContainerUpdateErrors[keyof ContainerUpdateErrors];
 
 export type ContainerUpdateResponses = {
   /**
-   * ContainerUpdateOutput
-   *
-   * Untagged so each variant serializes as its bare payload.
+   * Tool result
    */
-  200: ReconcileOutput | ContainersUnholdOutput | ContainersUnwedgeOutput;
+  200: ReconcileOutput | ContainersUnholdOutput | ContainersUnwedgeOutput | ExecutionPlan;
 };
 
 export type ContainerUpdateResponse = ContainerUpdateResponses[keyof ContainerUpdateResponses];
@@ -8150,15 +10688,15 @@ export type DbDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type DbDetailError = DbDetailErrors[keyof DbDetailErrors];
@@ -8211,26 +10749,24 @@ export type DbUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type DbUpdateError = DbUpdateErrors[keyof DbUpdateErrors];
 
 export type DbUpdateResponses = {
   /**
-   * DbUpdateOutput
-   *
-   * `db.update` payload — one variant per `action`.
+   * Tool result
    */
-  200: DbMigrateReport | DbSweepReport | DbCompactReport;
+  200: DbMigrateReport | DbSweepReport | DbCompactReport | ExecutionPlan;
 };
 
 export type DbUpdateResponse = DbUpdateResponses[keyof DbUpdateResponses];
@@ -8251,15 +10787,15 @@ export type DeployListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type DeployListError = DeployListErrors[keyof DeployListErrors];
@@ -8276,6 +10812,299 @@ export type DeployListResponses = {
 };
 
 export type DeployListResponse = DeployListResponses[keyof DeployListResponses];
+
+export type DnsResolveData = {
+  /**
+   * ResolveArgs
+   */
+  body: {
+    /**
+     * The name to resolve.
+     */
+    name: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/dns.resolve';
+};
+
+export type DnsResolveErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type DnsResolveError = DnsResolveErrors[keyof DnsResolveErrors];
+
+export type DnsResolveResponses = {
+  /**
+   * Resolution
+   *
+   * Tool result
+   */
+  200: {
+    answers: Array<ResolutionAnswer>;
+    name: string;
+    owner?: Ref | null;
+    remediation?: RemediationView | null;
+  };
+};
+
+export type DnsResolveResponse = DnsResolveResponses[keyof DnsResolveResponses];
+
+export type DnsViewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/dns.view';
+};
+
+export type DnsViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type DnsViewError = DnsViewErrors[keyof DnsViewErrors];
+
+export type DnsViewResponses = {
+  /**
+   * DnsView
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocklistActions: Array<AllowedAction>;
+    blocklists: Array<DnsListItem>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    providers: Array<ProviderHealth>;
+    recordNote: Array<Segment>;
+    records: Array<DnsRecord>;
+    upstreamActions: Array<AllowedAction>;
+    upstreams: Array<DnsListItem>;
+  };
+};
+
+export type DnsViewResponse = DnsViewResponses[keyof DnsViewResponses];
+
+export type DraftOpenData = {
+  /**
+   * DraftOpenArgs
+   */
+  body: {
+    draft: DraftKind & unknown;
+    /**
+     * The step to show.
+     */
+    step?: string | null;
+    /**
+     * The object it is about.
+     */
+    subjectId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/draft.open';
+};
+
+export type DraftOpenErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type DraftOpenError = DraftOpenErrors[keyof DraftOpenErrors];
+
+export type DraftOpenResponses = {
+  /**
+   * Draft
+   *
+   * Tool result
+   */
+  200: {
+    back?: DraftMove | null;
+    id: string;
+    next?: DraftMove | null;
+    preview?: string | null;
+    problems: Array<FieldProblem>;
+    step: string;
+    steps: Array<DraftStep>;
+    title: Array<Segment>;
+    values: {
+      [key: string]: FieldValue;
+    };
+  };
+};
+
+export type DraftOpenResponse = DraftOpenResponses[keyof DraftOpenResponses];
+
+export type DraftPlanData = {
+  /**
+   * DraftValuesArgs
+   */
+  body: {
+    /**
+     * The draft the editor answered with.
+     */
+    draftId: string;
+    /**
+     * The step to show.
+     */
+    step: string;
+    /**
+     * The values entered so far, by field id.
+     */
+    values: {
+      [key: string]: FieldValueWritable;
+    };
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/draft.plan';
+};
+
+export type DraftPlanErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type DraftPlanError = DraftPlanErrors[keyof DraftPlanErrors];
+
+export type DraftPlanResponses = {
+  /**
+   * Plan
+   *
+   * Tool result
+   */
+  200: {
+    config?: Array<Segment> | null;
+    confirmIntent: ActionIntent;
+    confirmation: PlanConfirmation;
+    expiresAt: number;
+    groups: Array<PlanGroup>;
+    id: string;
+    origin?: Array<Segment> | null;
+    permanent?: Array<Segment> | null;
+    refusals: Array<Refusal>;
+    risk: Status;
+    role: string;
+    rollback?: Array<Segment> | null;
+    summary: Array<Segment>;
+    title: Array<Segment>;
+  };
+};
+
+export type DraftPlanResponse = DraftPlanResponses[keyof DraftPlanResponses];
+
+export type DraftUpdateData = {
+  /**
+   * DraftValuesArgs
+   */
+  body: {
+    /**
+     * The draft the editor answered with.
+     */
+    draftId: string;
+    /**
+     * The step to show.
+     */
+    step: string;
+    /**
+     * The values entered so far, by field id.
+     */
+    values: {
+      [key: string]: FieldValueWritable;
+    };
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/draft.update';
+};
+
+export type DraftUpdateErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type DraftUpdateError = DraftUpdateErrors[keyof DraftUpdateErrors];
+
+export type DraftUpdateResponses = {
+  /**
+   * Draft
+   *
+   * Tool result
+   */
+  200: {
+    back?: DraftMove | null;
+    id: string;
+    next?: DraftMove | null;
+    preview?: string | null;
+    problems: Array<FieldProblem>;
+    step: string;
+    steps: Array<DraftStep>;
+    title: Array<Segment>;
+    values: {
+      [key: string]: FieldValue;
+    };
+  };
+};
+
+export type DraftUpdateResponse = DraftUpdateResponses[keyof DraftUpdateResponses];
 
 export type FilesDeleteData = {
   /**
@@ -8309,28 +11138,28 @@ export type FilesDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type FilesDeleteError = FilesDeleteErrors[keyof FilesDeleteErrors];
 
 export type FilesDeleteResponses = {
   /**
-   * FsDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    applied?: Array<string>;
-  };
+  200:
+    | {
+        applied?: Array<string>;
+      }
+    | ExecutionPlan;
 };
 
 export type FilesDeleteResponse = FilesDeleteResponses[keyof FilesDeleteResponses];
@@ -8366,15 +11195,15 @@ export type FilesListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type FilesListError = FilesListErrors[keyof FilesListErrors];
@@ -8438,15 +11267,15 @@ export type FilesReadErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type FilesReadError = FilesReadErrors[keyof FilesReadErrors];
@@ -8489,15 +11318,15 @@ export type FilesSearchErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type FilesSearchError = FilesSearchErrors[keyof FilesSearchErrors];
@@ -8533,15 +11362,15 @@ export type FilesStatErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type FilesStatError = FilesStatErrors[keyof FilesStatErrors];
@@ -8590,15 +11419,15 @@ export type FilesTreeErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type FilesTreeError = FilesTreeErrors[keyof FilesTreeErrors];
@@ -8655,28 +11484,28 @@ export type FilesUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type FilesUpdateError = FilesUpdateErrors[keyof FilesUpdateErrors];
 
 export type FilesUpdateResponses = {
   /**
-   * FsUpdateOutput
-   *
    * Tool result
    */
-  200: {
-    applied?: Array<string>;
-  };
+  200:
+    | {
+        applied?: Array<string>;
+      }
+    | ExecutionPlan;
 };
 
 export type FilesUpdateResponse = FilesUpdateResponses[keyof FilesUpdateResponses];
@@ -8721,55 +11550,55 @@ export type GuestExecErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type GuestExecError = GuestExecErrors[keyof GuestExecErrors];
 
 export type GuestExecResponses = {
   /**
-   * ExecOutput
-   *
-   * The result of a [`GuestExec::exec`] — blocking from the caller's view.
+   * Tool result
    */
-  200: {
-    /**
-     * Process exit code, when it terminated normally. `None` if it was killed by a signal (see [`signal`](ExecOutput::signal)) or timed out before exiting.
-     */
-    exitCode?: number | null;
-    /**
-     * Signal/exception number, when the process was abnormally terminated.
-     */
-    signal?: number | null;
-    /**
-     * Captured stderr (UTF-8 lossy), up to the request's output cap.
-     */
-    stderr: string;
-    /**
-     * stderr was truncated (by the guest agent or by the output cap).
-     */
-    stderrTruncated?: boolean;
-    /**
-     * Captured stdout (UTF-8 lossy), up to the request's output cap.
-     */
-    stdout: string;
-    /**
-     * stdout was truncated (by the guest agent or by the output cap).
-     */
-    stdoutTruncated?: boolean;
-    /**
-     * The deadline elapsed before the process exited; output is whatever was captured up to that point and `exit_code` is `None`.
-     */
-    timedOut?: boolean;
-  };
+  200:
+    | {
+        /**
+         * Process exit code, when it terminated normally. `None` if it was killed by a signal (see [`signal`](ExecOutput::signal)) or timed out before exiting.
+         */
+        exitCode?: number | null;
+        /**
+         * Signal/exception number, when the process was abnormally terminated.
+         */
+        signal?: number | null;
+        /**
+         * Captured stderr (UTF-8 lossy), up to the request's output cap.
+         */
+        stderr: string;
+        /**
+         * stderr was truncated (by the guest agent or by the output cap).
+         */
+        stderrTruncated?: boolean;
+        /**
+         * Captured stdout (UTF-8 lossy), up to the request's output cap.
+         */
+        stdout: string;
+        /**
+         * stdout was truncated (by the guest agent or by the output cap).
+         */
+        stdoutTruncated?: boolean;
+        /**
+         * The deadline elapsed before the process exited; output is whatever was captured up to that point and `exit_code` is `None`.
+         */
+        timedOut?: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type GuestExecResponse = GuestExecResponses[keyof GuestExecResponses];
@@ -8801,15 +11630,15 @@ export type GuestReadPackagesErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type GuestReadPackagesError = GuestReadPackagesErrors[keyof GuestReadPackagesErrors];
@@ -8884,29 +11713,76 @@ export type GuestWriteFileErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type GuestWriteFileError = GuestWriteFileErrors[keyof GuestWriteFileErrors];
 
 export type GuestWriteFileResponses = {
   /**
-   * null
-   *
    * Tool result
    */
-  200: null;
+  200: null | ExecutionPlan;
 };
 
 export type GuestWriteFileResponse = GuestWriteFileResponses[keyof GuestWriteFileResponses];
+
+export type HomeViewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/home.view';
+};
+
+export type HomeViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type HomeViewError = HomeViewErrors[keyof HomeViewErrors];
+
+export type HomeViewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type HomeViewResponse = HomeViewResponses[keyof HomeViewResponses];
 
 export type IdentityPrivilegeAuditData = {
   /**
@@ -8927,15 +11803,15 @@ export type IdentityPrivilegeAuditErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type IdentityPrivilegeAuditError =
@@ -8992,15 +11868,15 @@ export type IdentityPrivilegeRepairErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type IdentityPrivilegeRepairError =
@@ -9027,6 +11903,102 @@ export type IdentityPrivilegeRepairResponses = {
 
 export type IdentityPrivilegeRepairResponse =
   IdentityPrivilegeRepairResponses[keyof IdentityPrivilegeRepairResponses];
+
+export type LibraryOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/library.overview';
+};
+
+export type LibraryOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type LibraryOverviewError = LibraryOverviewErrors[keyof LibraryOverviewErrors];
+
+export type LibraryOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type LibraryOverviewResponse = LibraryOverviewResponses[keyof LibraryOverviewResponses];
+
+export type LogViewData = {
+  /**
+   * LogArgs
+   */
+  body: {
+    /**
+     * The object it is about.
+     */
+    subjectId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/log.view';
+};
+
+export type LogViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type LogViewError = LogViewErrors[keyof LogViewErrors];
+
+export type LogViewResponses = {
+  /**
+   * LogView
+   *
+   * Tool result
+   */
+  200: {
+    lines: Array<LogEntry>;
+    subject: Ref;
+    title: Array<Segment>;
+  };
+};
+
+export type LogViewResponse = LogViewResponses[keyof LogViewResponses];
 
 export type LxcDevPassthroughData = {
   /**
@@ -9056,26 +12028,24 @@ export type LxcDevPassthroughErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type LxcDevPassthroughError = LxcDevPassthroughErrors[keyof LxcDevPassthroughErrors];
 
 export type LxcDevPassthroughResponses = {
   /**
-   * null
-   *
    * Tool result
    */
-  200: null;
+  200: null | ExecutionPlan;
 };
 
 export type LxcDevPassthroughResponse =
@@ -9104,15 +12074,15 @@ export type MediaDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type MediaDetailError = MediaDetailErrors[keyof MediaDetailErrors];
@@ -9169,15 +12139,15 @@ export type MediaListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type MediaListError = MediaListErrors[keyof MediaListErrors];
@@ -9220,15 +12190,15 @@ export type MediaUnitDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type MediaUnitDetailError = MediaUnitDetailErrors[keyof MediaUnitDetailErrors];
@@ -9277,15 +12247,15 @@ export type MediaUnitListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type MediaUnitListError = MediaUnitListErrors[keyof MediaUnitListErrors];
@@ -9356,33 +12326,33 @@ export type MediaUnitRescanErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type MediaUnitRescanError = MediaUnitRescanErrors[keyof MediaUnitRescanErrors];
 
 export type MediaUnitRescanResponses = {
   /**
-   * MediaUnitRescanOutput
-   *
    * Tool result
    */
-  200: {
-    mediaType: string;
-    /**
-     * One row per server that was asked, successes and failures alike. Empty is a legitimate answer: no registered server for this type advertises `rescan` yet.
-     */
-    results: Array<RescanOutcome>;
-    target: RescanTarget & unknown;
-  };
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per server that was asked, successes and failures alike. Empty is a legitimate answer: no registered server for this type advertises `rescan` yet.
+         */
+        results: Array<RescanOutcome>;
+        target: RescanTarget & unknown;
+      }
+    | ExecutionPlan;
 };
 
 export type MediaUnitRescanResponse = MediaUnitRescanResponses[keyof MediaUnitRescanResponses];
@@ -9403,15 +12373,15 @@ export type ModelBackendsCheckErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ModelBackendsCheckError = ModelBackendsCheckErrors[keyof ModelBackendsCheckErrors];
@@ -9445,7 +12415,12 @@ export type ModelCreateData = {
     /**
      * API key stored in the encrypted orca DB. Only meaningful for `anthropic`; ignored for local providers and claude-code.
      */
-    apiKey?: string | null;
+    apiKey?:
+      | string
+      | null
+      | {
+          secretRef: string;
+        };
     /**
      * Required for lmstudio/ollama; rejected for anthropic/claude-code. A URL, or `member://<system-id>:<port>[/<path>]` for a server on a mesh member, which is woken for the request when its `wakeFor` policy allows `model`.
      */
@@ -9481,28 +12456,28 @@ export type ModelCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ModelCreateError = ModelCreateErrors[keyof ModelCreateErrors];
 
 export type ModelCreateResponses = {
   /**
-   * ModelCreateOutput
-   *
    * Tool result
    */
-  200: {
-    id: string;
-  };
+  200:
+    | {
+        id: string;
+      }
+    | ExecutionPlan;
 };
 
 export type ModelCreateResponse = ModelCreateResponses[keyof ModelCreateResponses];
@@ -9528,29 +12503,29 @@ export type ModelDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ModelDeleteError = ModelDeleteErrors[keyof ModelDeleteErrors];
 
 export type ModelDeleteResponses = {
   /**
-   * ModelDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    deleted: boolean;
-    id: string;
-  };
+  200:
+    | {
+        deleted: boolean;
+        id: string;
+      }
+    | ExecutionPlan;
 };
 
 export type ModelDeleteResponse = ModelDeleteResponses[keyof ModelDeleteResponses];
@@ -9571,15 +12546,15 @@ export type ModelDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ModelDetailError = ModelDetailErrors[keyof ModelDetailErrors];
@@ -9638,15 +12613,15 @@ export type ModelListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ModelListError = ModelListErrors[keyof ModelListErrors];
@@ -9680,7 +12655,12 @@ export type ModelUpdateData = {
     /**
      * Replace the stored API key.
      */
-    apiKey?: string | null;
+    apiKey?:
+      | string
+      | null
+      | {
+          secretRef: string;
+        };
     /**
      * Drop the stored API key.
      */
@@ -9706,38 +12686,38 @@ export type ModelUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ModelUpdateError = ModelUpdateErrors[keyof ModelUpdateErrors];
 
 export type ModelUpdateResponses = {
   /**
-   * ModelRow
-   *
    * Tool result
    */
-  200: {
-    /**
-     * Masked form of the stored API key; absent when no key is stored. The key value itself is never returned.
-     */
-    apiKeyMasked?: string | null;
-    createdAt: string;
-    enabled: boolean;
-    endpoint?: string | null;
-    id: string;
-    isDefault: boolean;
-    modelName: string;
-    provider: string;
-  };
+  200:
+    | {
+        /**
+         * Masked form of the stored API key; absent when no key is stored. The key value itself is never returned.
+         */
+        apiKeyMasked?: string | null;
+        createdAt: string;
+        enabled: boolean;
+        endpoint?: string | null;
+        id: string;
+        isDefault: boolean;
+        modelName: string;
+        provider: string;
+      }
+    | ExecutionPlan;
 };
 
 export type ModelUpdateResponse = ModelUpdateResponses[keyof ModelUpdateResponses];
@@ -9768,15 +12748,15 @@ export type NamespaceAccessCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NamespaceAccessCreateError =
@@ -9784,15 +12764,15 @@ export type NamespaceAccessCreateError =
 
 export type NamespaceAccessCreateResponses = {
   /**
-   * NamespaceMutationResult
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    id: string;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        id: string;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type NamespaceAccessCreateResponse =
@@ -9820,15 +12800,15 @@ export type NamespaceAccessDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NamespaceAccessDeleteError =
@@ -9836,15 +12816,15 @@ export type NamespaceAccessDeleteError =
 
 export type NamespaceAccessDeleteResponses = {
   /**
-   * NamespaceMutationResult
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    id: string;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        id: string;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type NamespaceAccessDeleteResponse =
@@ -9877,15 +12857,15 @@ export type NamespaceAccessListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NamespaceAccessListError = NamespaceAccessListErrors[keyof NamespaceAccessListErrors];
@@ -9935,36 +12915,36 @@ export type NamespaceCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NamespaceCreateError = NamespaceCreateErrors[keyof NamespaceCreateErrors];
 
 export type NamespaceCreateResponses = {
   /**
-   * NamespaceDetail
-   *
    * Tool result
    */
-  200: {
-    /**
-     * `owner` | `collaborator` | `viewer`
-     */
-    access: string;
-    description?: string | null;
-    id: string;
-    name: string;
-    ownerUserId: string;
-    root: string;
-  };
+  200:
+    | {
+        /**
+         * `owner` | `collaborator` | `viewer`
+         */
+        access: string;
+        description?: string | null;
+        id: string;
+        name: string;
+        ownerUserId: string;
+        root: string;
+      }
+    | ExecutionPlan;
 };
 
 export type NamespaceCreateResponse = NamespaceCreateResponses[keyof NamespaceCreateResponses];
@@ -9993,30 +12973,30 @@ export type NamespaceDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NamespaceDeleteError = NamespaceDeleteErrors[keyof NamespaceDeleteErrors];
 
 export type NamespaceDeleteResponses = {
   /**
-   * NamespaceMutationResult
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    id: string;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        id: string;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type NamespaceDeleteResponse = NamespaceDeleteResponses[keyof NamespaceDeleteResponses];
@@ -10040,15 +13020,15 @@ export type NamespaceDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NamespaceDetailError = NamespaceDetailErrors[keyof NamespaceDetailErrors];
@@ -10097,15 +13077,15 @@ export type NamespaceListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NamespaceListError = NamespaceListErrors[keyof NamespaceListErrors];
@@ -10155,33 +13135,394 @@ export type NamespaceUseErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NamespaceUseError = NamespaceUseErrors[keyof NamespaceUseErrors];
 
 export type NamespaceUseResponses = {
   /**
-   * NamespaceMutationResult
+   * Tool result
+   */
+  200:
+    | {
+        changed: boolean;
+        id: string;
+        name: string;
+      }
+    | ExecutionPlan;
+};
+
+export type NamespaceUseResponse = NamespaceUseResponses[keyof NamespaceUseResponses];
+
+export type NavSearchData = {
+  /**
+   * NavSearchArgs
+   */
+  body: {
+    /**
+     * What the operator typed.
+     */
+    query: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/nav.search';
+};
+
+export type NavSearchErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type NavSearchError = NavSearchErrors[keyof NavSearchErrors];
+
+export type NavSearchResponses = {
+  /**
+   * NavResults
    *
    * Tool result
    */
   200: {
-    changed: boolean;
-    id: string;
-    name: string;
+    empty: Array<Segment>;
+    results: Array<NavResult>;
   };
 };
 
-export type NamespaceUseResponse = NamespaceUseResponses[keyof NamespaceUseResponses];
+export type NavSearchResponse = NavSearchResponses[keyof NavSearchResponses];
+
+export type NavViewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/nav.view';
+};
+
+export type NavViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type NavViewError = NavViewErrors[keyof NavViewErrors];
+
+export type NavViewResponses = {
+  /**
+   * NavView
+   *
+   * Tool result
+   */
+  200: {
+    sections: Array<NavSection>;
+  };
+};
+
+export type NavViewResponse = NavViewResponses[keyof NavViewResponses];
+
+export type NetworkInterfaceListData = {
+  /**
+   * SystemArgs
+   */
+  body: {
+    /**
+     * The system to scope to, or none for the fleet.
+     */
+    scopeId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/network.interface.list';
+};
+
+export type NetworkInterfaceListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type NetworkInterfaceListError =
+  NetworkInterfaceListErrors[keyof NetworkInterfaceListErrors];
+
+export type NetworkInterfaceListResponses = {
+  /**
+   * InterfaceList
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    interfaces: Array<InterfaceView>;
+    manager: string;
+    system: Ref;
+    systems: Array<Ref>;
+  };
+};
+
+export type NetworkInterfaceListResponse =
+  NetworkInterfaceListResponses[keyof NetworkInterfaceListResponses];
+
+export type NetworkMigrationOptionsData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/network.migration.options';
+};
+
+export type NetworkMigrationOptionsErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type NetworkMigrationOptionsError =
+  NetworkMigrationOptionsErrors[keyof NetworkMigrationOptionsErrors];
+
+export type NetworkMigrationOptionsResponses = {
+  /**
+   * MigrationOptions
+   *
+   * Tool result
+   */
+  200: {
+    active: Array<MigrationSummary>;
+    options: Array<MigrationOption>;
+  };
+};
+
+export type NetworkMigrationOptionsResponse =
+  NetworkMigrationOptionsResponses[keyof NetworkMigrationOptionsResponses];
+
+export type NetworkMigrationPlanData = {
+  /**
+   * MigrationPlanArgs
+   */
+  body: {
+    /**
+     * The migration option.
+     */
+    optionId: string;
+    /**
+     * The provider to migrate to.
+     */
+    toId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/network.migration.plan';
+};
+
+export type NetworkMigrationPlanErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type NetworkMigrationPlanError =
+  NetworkMigrationPlanErrors[keyof NetworkMigrationPlanErrors];
+
+export type NetworkMigrationPlanResponses = {
+  /**
+   * MigrationView
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    counts: Array<Segment>;
+    from: Ref;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    id: string;
+    items: Array<MigrationItem>;
+    rollback: Array<Segment>;
+    stages: Array<MigrationStage>;
+    title: Array<Segment>;
+    to: Ref;
+  };
+};
+
+export type NetworkMigrationPlanResponse =
+  NetworkMigrationPlanResponses[keyof NetworkMigrationPlanResponses];
+
+export type NetworkMigrationViewData = {
+  /**
+   * MigrationIdArgs
+   */
+  body: {
+    /**
+     * The migration.
+     */
+    migrationId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/network.migration.view';
+};
+
+export type NetworkMigrationViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type NetworkMigrationViewError =
+  NetworkMigrationViewErrors[keyof NetworkMigrationViewErrors];
+
+export type NetworkMigrationViewResponses = {
+  /**
+   * MigrationView
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    counts: Array<Segment>;
+    from: Ref;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    id: string;
+    items: Array<MigrationItem>;
+    rollback: Array<Segment>;
+    stages: Array<MigrationStage>;
+    title: Array<Segment>;
+    to: Ref;
+  };
+};
+
+export type NetworkMigrationViewResponse =
+  NetworkMigrationViewResponses[keyof NetworkMigrationViewResponses];
+
+export type NetworkRouterViewData = {
+  /**
+   * RouterArgs
+   */
+  body: {
+    /**
+     * The router, or none for the first.
+     */
+    routerId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/network.router.view';
+};
+
+export type NetworkRouterViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type NetworkRouterViewError = NetworkRouterViewErrors[keyof NetworkRouterViewErrors];
+
+export type NetworkRouterViewResponses = {
+  /**
+   * RouterView
+   *
+   * Tool result
+   */
+  200: {
+    attention: Array<Attention>;
+    capabilities: Array<RouterCapability>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    host: Ref;
+    router: RouterRef;
+    routers: Array<RouterRef>;
+    sections: Array<RouterSection>;
+    tiles: Array<Tile>;
+  };
+};
+
+export type NetworkRouterViewResponse =
+  NetworkRouterViewResponses[keyof NetworkRouterViewResponses];
 
 export type NotifyCreateData = {
   /**
@@ -10255,26 +13596,24 @@ export type NotifyCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NotifyCreateError = NotifyCreateErrors[keyof NotifyCreateErrors];
 
 export type NotifyCreateResponses = {
   /**
-   * NotifyCreateOutput
-   *
-   * `notify.create` payload — one variant per `action`.
+   * Tool result
    */
-  200: NotificationView | IngestReport | NotifySendOutput;
+  200: NotificationView | IngestReport | NotifySendOutput | ExecutionPlan;
 };
 
 export type NotifyCreateResponse = NotifyCreateResponses[keyof NotifyCreateResponses];
@@ -10310,15 +13649,15 @@ export type NotifyListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NotifyListError = NotifyListErrors[keyof NotifyListErrors];
@@ -10343,6 +13682,55 @@ export type NotifyListResponses = {
 };
 
 export type NotifyListResponse = NotifyListResponses[keyof NotifyListResponses];
+
+export type NotifyOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/notify.overview';
+};
+
+export type NotifyOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type NotifyOverviewError = NotifyOverviewErrors[keyof NotifyOverviewErrors];
+
+export type NotifyOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type NotifyOverviewResponse = NotifyOverviewResponses[keyof NotifyOverviewResponses];
 
 export type NotifyUpdateData = {
   /**
@@ -10372,26 +13760,24 @@ export type NotifyUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type NotifyUpdateError = NotifyUpdateErrors[keyof NotifyUpdateErrors];
 
 export type NotifyUpdateResponses = {
   /**
-   * NotifyUpdateOutput
-   *
-   * `notify.update` payload — one variant per `action`.
+   * Tool result
    */
-  200: NotifyMutateOutput | BridgeReport;
+  200: NotifyMutateOutput | BridgeReport | ExecutionPlan;
 };
 
 export type NotifyUpdateResponse = NotifyUpdateResponses[keyof NotifyUpdateResponses];
@@ -10425,37 +13811,37 @@ export type PkiCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PkiCreateError = PkiCreateErrors[keyof PkiCreateErrors];
 
 export type PkiCreateResponses = {
   /**
-   * PkiCreateOutput
-   *
    * Tool result
    */
-  200: {
-    caPath?: string;
-    capability?: string;
-    certPath?: string;
-    /**
-     * Did this call create new material (false when the CA already existed).
-     */
-    created?: boolean;
-    keyPath?: string;
-    pluginId?: string;
-    serverCertPath?: string;
-  };
+  200:
+    | {
+        caPath?: string;
+        capability?: string;
+        certPath?: string;
+        /**
+         * Did this call create new material (false when the CA already existed).
+         */
+        created?: boolean;
+        keyPath?: string;
+        pluginId?: string;
+        serverCertPath?: string;
+      }
+    | ExecutionPlan;
 };
 
 export type PkiCreateResponse = PkiCreateResponses[keyof PkiCreateResponses];
@@ -10483,15 +13869,15 @@ export type PkiListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PkiListError = PkiListErrors[keyof PkiListErrors];
@@ -10516,6 +13902,57 @@ export type PkiListResponses = {
 };
 
 export type PkiListResponse = PkiListResponses[keyof PkiListResponses];
+
+export type PlanApplyData = {
+  /**
+   * PlanApplyArgs
+   */
+  body: {
+    /**
+     * The phrase the plan's `confirmation` asks for, when it is `typed`.
+     */
+    confirmation?: string | null;
+    /**
+     * The `planId` a dry run returned.
+     */
+    planId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/plan.apply';
+};
+
+export type PlanApplyErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type PlanApplyError = PlanApplyErrors[keyof PlanApplyErrors];
+
+export type PlanApplyResponses = {
+  /**
+   * PlanApplied
+   *
+   * The outcome of applying a reviewed plan.
+   */
+  200: {
+    planId: string;
+    result: JsonAny & unknown;
+    tool: string;
+  };
+};
+
+export type PlanApplyResponse = PlanApplyResponses[keyof PlanApplyResponses];
 
 export type PluginCreateData = {
   /**
@@ -10563,15 +14000,15 @@ export type PluginCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginCreateError = PluginCreateErrors[keyof PluginCreateErrors];
@@ -10615,28 +14052,28 @@ export type PluginDataCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginDataCreateError = PluginDataCreateErrors[keyof PluginDataCreateErrors];
 
 export type PluginDataCreateResponses = {
   /**
-   * PluginCreateOutput
-   *
    * Tool result
    */
-  200: {
-    id: string;
-  };
+  200:
+    | {
+        id: string;
+      }
+    | ExecutionPlan;
 };
 
 export type PluginDataCreateResponse = PluginDataCreateResponses[keyof PluginDataCreateResponses];
@@ -10670,29 +14107,29 @@ export type PluginDataDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginDataDeleteError = PluginDataDeleteErrors[keyof PluginDataDeleteErrors];
 
 export type PluginDataDeleteResponses = {
   /**
-   * PluginDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    applied?: Array<string>;
-    id?: string;
-  };
+  200:
+    | {
+        applied?: Array<string>;
+        id?: string;
+      }
+    | ExecutionPlan;
 };
 
 export type PluginDataDeleteResponse = PluginDataDeleteResponses[keyof PluginDataDeleteResponses];
@@ -10717,15 +14154,15 @@ export type PluginDataDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginDataDetailError = PluginDataDetailErrors[keyof PluginDataDetailErrors];
@@ -10766,15 +14203,15 @@ export type PluginDataListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginDataListError = PluginDataListErrors[keyof PluginDataListErrors];
@@ -10805,7 +14242,12 @@ export type PluginDataUpdateData = {
      * Sync stored credentials to the plugin's runtime environment.
      */
     credSync?: boolean;
-    credValue?: string | null;
+    credValue?:
+      | string
+      | null
+      | {
+          secretRef: string;
+        };
     /**
      * Set a plugin data entry. `data_key` + `data_value` (JSON, REST/MCP only).
      */
@@ -10834,29 +14276,29 @@ export type PluginDataUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginDataUpdateError = PluginDataUpdateErrors[keyof PluginDataUpdateErrors];
 
 export type PluginDataUpdateResponses = {
   /**
-   * PluginUpdateOutput
-   *
    * Tool result
    */
-  200: {
-    applied?: Array<string>;
-    id?: string;
-  };
+  200:
+    | {
+        applied?: Array<string>;
+        id?: string;
+      }
+    | ExecutionPlan;
 };
 
 export type PluginDataUpdateResponse = PluginDataUpdateResponses[keyof PluginDataUpdateResponses];
@@ -10886,47 +14328,47 @@ export type PluginDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginDeleteError = PluginDeleteErrors[keyof PluginDeleteErrors];
 
 export type PluginDeleteResponses = {
   /**
-   * PluginUninstallOutput
-   *
    * Tool result
    */
-  200: {
-    /**
-     * The plugin's own `plug__<id>__*` tables, now dropped.
-     */
-    droppedTables?: Array<string>;
-    /**
-     * True if a file was deleted from the install dir.
-     */
-    removedFromDisk: boolean;
-    /**
-     * Secret grants held by the plugin, now revoked.
-     */
-    revokedGrants?: Array<string>;
-    /**
-     * The plugin removed.
-     */
-    software: string;
-    /**
-     * True if the plugin was unregistered from the live tool registry.
-     */
-    unloaded: boolean;
-  };
+  200:
+    | {
+        /**
+         * The plugin's own `plug__<id>__*` tables, now dropped.
+         */
+        droppedTables?: Array<string>;
+        /**
+         * True if a file was deleted from the install dir.
+         */
+        removedFromDisk: boolean;
+        /**
+         * Secret grants held by the plugin, now revoked.
+         */
+        revokedGrants?: Array<string>;
+        /**
+         * The plugin removed.
+         */
+        software: string;
+        /**
+         * True if the plugin was unregistered from the live tool registry.
+         */
+        unloaded: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type PluginDeleteResponse = PluginDeleteResponses[keyof PluginDeleteResponses];
@@ -10950,15 +14392,15 @@ export type PluginDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginDetailError = PluginDetailErrors[keyof PluginDetailErrors];
@@ -11036,39 +14478,39 @@ export type PluginFileFetchErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginFileFetchError = PluginFileFetchErrors[keyof PluginFileFetchErrors];
 
 export type PluginFileFetchResponses = {
   /**
-   * PluginFileFetchOutput
-   *
    * Tool result
    */
-  200: {
-    /**
-     * Git blob sha of the file's content at the resolved ref, when the host reports one. This is the file's blob sha, not a commit sha.
-     */
-    blobSha?: string | null;
-    /**
-     * The file's content, decoded to UTF-8.
-     */
-    content: string;
-    /**
-     * The ref that was requested; absent when the repo's default branch was used.
-     */
-    refRequested?: string | null;
-  };
+  200:
+    | {
+        /**
+         * Git blob sha of the file's content at the resolved ref, when the host reports one. This is the file's blob sha, not a commit sha.
+         */
+        blobSha?: string | null;
+        /**
+         * The file's content, decoded to UTF-8.
+         */
+        content: string;
+        /**
+         * The ref that was requested; absent when the repo's default branch was used.
+         */
+        refRequested?: string | null;
+      }
+    | ExecutionPlan;
 };
 
 export type PluginFileFetchResponse = PluginFileFetchResponses[keyof PluginFileFetchResponses];
@@ -11096,15 +14538,15 @@ export type PluginListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginListError = PluginListErrors[keyof PluginListErrors];
@@ -11132,6 +14574,55 @@ export type PluginListResponses = {
 };
 
 export type PluginListResponse = PluginListResponses[keyof PluginListResponses];
+
+export type PluginOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/plugin.overview';
+};
+
+export type PluginOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type PluginOverviewError = PluginOverviewErrors[keyof PluginOverviewErrors];
+
+export type PluginOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type PluginOverviewResponse = PluginOverviewResponses[keyof PluginOverviewResponses];
 
 export type PluginServeAssetData = {
   /**
@@ -11170,15 +14661,15 @@ export type PluginServeAssetErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginServeAssetError = PluginServeAssetErrors[keyof PluginServeAssetErrors];
@@ -11212,6 +14703,10 @@ export type PluginUpdateData = {
      */
     execute?: boolean;
     /**
+     * The sha256 digests `version` was verified with on the rollout controller. When set, the downloaded plugin must match one of them.
+     */
+    expectedDigests?: Array<AssetDigest>;
+    /**
      * Catalog / target-software name of the plugin to update.
      */
     name?: string;
@@ -11236,15 +14731,15 @@ export type PluginUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type PluginUpdateError = PluginUpdateErrors[keyof PluginUpdateErrors];
@@ -11285,6 +14780,608 @@ export type PluginUpdateResponses = {
 
 export type PluginUpdateResponse = PluginUpdateResponses[keyof PluginUpdateResponses];
 
+export type PluginViewData = {
+  /**
+   * PluginIdArgs
+   */
+  body: {
+    /**
+     * The plugin.
+     */
+    pluginId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/plugin.view';
+};
+
+export type PluginViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type PluginViewError = PluginViewErrors[keyof PluginViewErrors];
+
+export type PluginViewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type PluginViewResponse = PluginViewResponses[keyof PluginViewResponses];
+
+export type RolloutControlData = {
+  /**
+   * RolloutControlArgs
+   */
+  body: {
+    action?: ControlAction & unknown;
+    /**
+     * Confirm a `force`. Without it, `force` only describes what it would do and changes nothing.
+     */
+    confirm?: boolean;
+    /**
+     * The plan id, from `rollout list`.
+     */
+    id: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/rollout.control';
+};
+
+export type RolloutControlErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RolloutControlError = RolloutControlErrors[keyof RolloutControlErrors];
+
+export type RolloutControlResponses = {
+  /**
+   * RolloutControlOutput
+   *
+   * Tool result
+   */
+  200: {
+    message: string;
+    outcome: ControlOutcome;
+    state: PlanState & unknown;
+  };
+};
+
+export type RolloutControlResponse = RolloutControlResponses[keyof RolloutControlResponses];
+
+export type RolloutDetailData = {
+  /**
+   * RolloutDetailArgs
+   */
+  body: {
+    /**
+     * The plan id, from `rollout list`.
+     */
+    id: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/rollout.detail';
+};
+
+export type RolloutDetailErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RolloutDetailError = RolloutDetailErrors[keyof RolloutDetailErrors];
+
+export type RolloutDetailResponses = {
+  /**
+   * RolloutDetailOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * Every audited step of this plan, oldest first.
+     */
+    audit: Array<AuditEntry>;
+    plan: RolloutPlan;
+  };
+};
+
+export type RolloutDetailResponse = RolloutDetailResponses[keyof RolloutDetailResponses];
+
+export type RolloutListData = {
+  /**
+   * RolloutListArgs
+   */
+  body: {
+    /**
+     * Opaque cursor from a previous page's `nextCursor`. Omit for the first page.
+     */
+    cursor?: number | null;
+    /**
+     * Most plans to return, newest first (default 50, at most 500).
+     */
+    limit?: number | null;
+    scope?: PlanScope & unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/rollout.list';
+};
+
+export type RolloutListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RolloutListError = RolloutListErrors[keyof RolloutListErrors];
+
+export type RolloutListResponses = {
+  /**
+   * RolloutListOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * Cursor for the next page, absent on the last page.
+     */
+    nextCursor?: number | null;
+    plans: Array<PlanSummary>;
+    /**
+     * What the controller last saw on every release feed it watches.
+     */
+    releases: Array<ReleaseWatch>;
+    /**
+     * Plans in this scope across every page.
+     */
+    total: number;
+  };
+};
+
+export type RolloutListResponse = RolloutListResponses[keyof RolloutListResponses];
+
+export type RolloutOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/rollout.overview';
+};
+
+export type RolloutOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RolloutOverviewError = RolloutOverviewErrors[keyof RolloutOverviewErrors];
+
+export type RolloutOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type RolloutOverviewResponse = RolloutOverviewResponses[keyof RolloutOverviewResponses];
+
+export type RolloutPolicyApplyData = {
+  /**
+   * PolicyApplyArgs
+   */
+  body: {
+    /**
+     * Path to the meerkat checkout root (the dir containing `config/`). The policy is read once from `config/_fleet/rollout.toml`.
+     */
+    repo: string;
+    /**
+     * The sha256 revision that was reviewed (from a dry run). When given, the apply is refused unless the document on disk is exactly that revision.
+     */
+    revision?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/rollout.policy.apply';
+};
+
+export type RolloutPolicyApplyErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RolloutPolicyApplyError = RolloutPolicyApplyErrors[keyof RolloutPolicyApplyErrors];
+
+export type RolloutPolicyApplyResponses = {
+  /**
+   * PolicyApplyOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * What changes relative to the applied policy; everything is `added` on a first apply.
+     */
+    changes: Array<PolicyChange>;
+    /**
+     * Every other system asked to drop a policy naming a different controller, so only one controller ever rolls.
+     */
+    handover: Array<HandoverResult>;
+    /**
+     * The file the policy was read from.
+     */
+    origin: string;
+    outcome: PolicyApplyOutcome;
+    previousRevision?: string | null;
+    revision: string;
+  };
+};
+
+export type RolloutPolicyApplyResponse =
+  RolloutPolicyApplyResponses[keyof RolloutPolicyApplyResponses];
+
+export type RolloutPolicyDetailData = {
+  /**
+   * PolicyDetailArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/rollout.policy.detail';
+};
+
+export type RolloutPolicyDetailErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RolloutPolicyDetailError = RolloutPolicyDetailErrors[keyof RolloutPolicyDetailErrors];
+
+export type RolloutPolicyDetailResponses = {
+  /**
+   * PolicyDetailOutput
+   *
+   * Tool result
+   */
+  200: {
+    /**
+     * Why there is no policy, when there is none.
+     */
+    note?: string | null;
+    /**
+     * The applied policy. Absent until one is applied from meerkat.
+     */
+    policy?: PolicyView | null;
+  };
+};
+
+export type RolloutPolicyDetailResponse =
+  RolloutPolicyDetailResponses[keyof RolloutPolicyDetailResponses];
+
+export type RolloutPolicyRetireData = {
+  /**
+   * PolicyRetireArgs
+   */
+  body: {
+    /**
+     * The id of the system that is now the controller.
+     */
+    controller: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/rollout.policy.retire';
+};
+
+export type RolloutPolicyRetireErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RolloutPolicyRetireError = RolloutPolicyRetireErrors[keyof RolloutPolicyRetireErrors];
+
+export type RolloutPolicyRetireResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        outcome: HandoverOutcome;
+      }
+    | ExecutionPlan;
+};
+
+export type RolloutPolicyRetireResponse =
+  RolloutPolicyRetireResponses[keyof RolloutPolicyRetireResponses];
+
+export type RouteIndexData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/route.index';
+};
+
+export type RouteIndexErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RouteIndexError = RouteIndexErrors[keyof RouteIndexErrors];
+
+export type RouteIndexResponses = {
+  /**
+   * RouteIndex
+   *
+   * Tool result
+   */
+  200: {
+    attention: Array<Attention>;
+    entities: Array<RouteIndexRow>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    providers: Array<ProviderHealth>;
+    tiles: Array<Tile>;
+  };
+};
+
+export type RouteIndexResponse = RouteIndexResponses[keyof RouteIndexResponses];
+
+export type RoutePlanData = {
+  /**
+   * RoutePlanArgs
+   */
+  body: {
+    /**
+     * The entity whose routes to show.
+     */
+    entityId: string;
+    /**
+     * Every route of the entity.
+     */
+    routes: Array<RouteInput>;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/route.plan';
+};
+
+export type RoutePlanErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RoutePlanError = RoutePlanErrors[keyof RoutePlanErrors];
+
+export type RoutePlanResponses = {
+  /**
+   * Plan
+   *
+   * Tool result
+   */
+  200: {
+    config?: Array<Segment> | null;
+    confirmIntent: ActionIntent;
+    confirmation: PlanConfirmation;
+    expiresAt: number;
+    groups: Array<PlanGroup>;
+    id: string;
+    origin?: Array<Segment> | null;
+    permanent?: Array<Segment> | null;
+    refusals: Array<Refusal>;
+    risk: Status;
+    role: string;
+    rollback?: Array<Segment> | null;
+    summary: Array<Segment>;
+    title: Array<Segment>;
+  };
+};
+
+export type RoutePlanResponse = RoutePlanResponses[keyof RoutePlanResponses];
+
+export type RouteViewData = {
+  /**
+   * EntityArgs
+   */
+  body: {
+    /**
+     * The entity whose routes to show.
+     */
+    entityId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/route.view';
+};
+
+export type RouteViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type RouteViewError = RouteViewErrors[keyof RouteViewErrors];
+
+export type RouteViewResponses = {
+  /**
+   * EntityRoutes
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    contexts: Array<ContextColumn>;
+    entity: Ref;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    kindLabel: string;
+    parent?: Ref | null;
+    routeKinds: Array<RouteKindOption>;
+    routes: Array<RouteRow>;
+  };
+};
+
+export type RouteViewResponse = RouteViewResponses[keyof RouteViewResponses];
+
 export type ScheduleCreateData = {
   /**
    * ScheduleRunArgs
@@ -11310,31 +15407,31 @@ export type ScheduleCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ScheduleCreateError = ScheduleCreateErrors[keyof ScheduleCreateErrors];
 
 export type ScheduleCreateResponses = {
   /**
-   * ScheduleRunOutput
-   *
    * Tool result
    */
-  200: {
-    durationMs: number;
-    error?: string | null;
-    job: string;
-    ok: boolean;
-  };
+  200:
+    | {
+        durationMs: number;
+        error?: string | null;
+        job: string;
+        ok: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type ScheduleCreateResponse = ScheduleCreateResponses[keyof ScheduleCreateResponses];
@@ -11359,15 +15456,15 @@ export type ScheduleDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ScheduleDetailError = ScheduleDetailErrors[keyof ScheduleDetailErrors];
@@ -11412,15 +15509,15 @@ export type ScheduleListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ScheduleListError = ScheduleListErrors[keyof ScheduleListErrors];
@@ -11462,15 +15559,15 @@ export type ScheduleOwnerListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ScheduleOwnerListError = ScheduleOwnerListErrors[keyof ScheduleOwnerListErrors];
@@ -11499,8 +15596,16 @@ export type SchemaCreateData = {
     domainsFile?: string | null;
     host?: string | null;
     name: string;
-    password: string;
+    password:
+      | string
+      | {
+          secretRef: string;
+        };
     port?: number | null;
+    /**
+     * TLS for the connection: `verify` (default) checks the server against the public root CAs; `ca_pem` trusts only the CA in the given `file`; `disabled` connects in plaintext. CLI: verify | disabled | file:<path>.
+     */
+    tls?: DbTls | null;
     user: string;
   };
   path?: never;
@@ -11517,29 +15622,29 @@ export type SchemaCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SchemaCreateError = SchemaCreateErrors[keyof SchemaCreateErrors];
 
 export type SchemaCreateResponses = {
   /**
-   * SchemaMutationResult
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SchemaCreateResponse = SchemaCreateResponses[keyof SchemaCreateResponses];
@@ -11565,29 +15670,29 @@ export type SchemaDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SchemaDeleteError = SchemaDeleteErrors[keyof SchemaDeleteErrors];
 
 export type SchemaDeleteResponses = {
   /**
-   * SchemaMutationResult
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SchemaDeleteResponse = SchemaDeleteResponses[keyof SchemaDeleteResponses];
@@ -11608,15 +15713,15 @@ export type SchemaDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SchemaDetailError = SchemaDetailErrors[keyof SchemaDetailErrors];
@@ -11659,15 +15764,15 @@ export type SchemaListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SchemaListError = SchemaListErrors[keyof SchemaListErrors];
@@ -11693,6 +15798,55 @@ export type SchemaListResponses = {
 
 export type SchemaListResponse = SchemaListResponses[keyof SchemaListResponses];
 
+export type SecretOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/secret.overview';
+};
+
+export type SecretOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type SecretOverviewError = SecretOverviewErrors[keyof SecretOverviewErrors];
+
+export type SecretOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type SecretOverviewResponse = SecretOverviewResponses[keyof SecretOverviewResponses];
+
 export type SecretsAllowedRefsDetailData = {
   /**
    * AllowedRefsDetailArgs
@@ -11712,15 +15866,15 @@ export type SecretsAllowedRefsDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsAllowedRefsDetailError =
@@ -11769,15 +15923,15 @@ export type SecretsAllowedRefsUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsAllowedRefsUpdateError =
@@ -11785,14 +15939,14 @@ export type SecretsAllowedRefsUpdateError =
 
 export type SecretsAllowedRefsUpdateResponses = {
   /**
-   * AllowedRefsReport
-   *
    * Tool result
    */
-  200: {
-    backend: string;
-    entries: Array<string>;
-  };
+  200:
+    | {
+        backend: string;
+        entries: Array<string>;
+      }
+    | ExecutionPlan;
 };
 
 export type SecretsAllowedRefsUpdateResponse =
@@ -11814,15 +15968,15 @@ export type SecretsBackendsListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsBackendsListError = SecretsBackendsListErrors[keyof SecretsBackendsListErrors];
@@ -11862,29 +16016,29 @@ export type SecretsDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsDeleteError = SecretsDeleteErrors[keyof SecretsDeleteErrors];
 
 export type SecretsDeleteResponses = {
   /**
-   * SecretDeleteReport
-   *
    * Tool result
    */
-  200: {
-    name: string;
-    removed: boolean;
-  };
+  200:
+    | {
+        name: string;
+        removed: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type SecretsDeleteResponse = SecretsDeleteResponses[keyof SecretsDeleteResponses];
@@ -11905,15 +16059,15 @@ export type SecretsDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsDetailError = SecretsDetailErrors[keyof SecretsDetailErrors];
@@ -11961,30 +16115,30 @@ export type SecretsGrantCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsGrantCreateError = SecretsGrantCreateErrors[keyof SecretsGrantCreateErrors];
 
 export type SecretsGrantCreateResponses = {
   /**
-   * SecretGrantReport
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    holder: string;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        holder: string;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SecretsGrantCreateResponse =
@@ -12018,30 +16172,30 @@ export type SecretsGrantDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsGrantDeleteError = SecretsGrantDeleteErrors[keyof SecretsGrantDeleteErrors];
 
 export type SecretsGrantDeleteResponses = {
   /**
-   * SecretGrantReport
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    holder: string;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        holder: string;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SecretsGrantDeleteResponse =
@@ -12063,15 +16217,15 @@ export type SecretsGrantListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsGrantListError = SecretsGrantListErrors[keyof SecretsGrantListErrors];
@@ -12114,15 +16268,15 @@ export type SecretsInjectErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsInjectError = SecretsInjectErrors[keyof SecretsInjectErrors];
@@ -12167,30 +16321,30 @@ export type SecretsItemErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsItemError = SecretsItemErrors[keyof SecretsItemErrors];
 
 export type SecretsItemResponses = {
   /**
-   * SecretItemReport
-   *
    * Tool result
    */
-  200: {
-    fields: {
-      [key: string]: string;
-    };
-  };
+  200:
+    | {
+        fields: {
+          [key: string]: string;
+        };
+      }
+    | ExecutionPlan;
 };
 
 export type SecretsItemResponse = SecretsItemResponses[keyof SecretsItemResponses];
@@ -12218,15 +16372,15 @@ export type SecretsListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsListError = SecretsListErrors[keyof SecretsListErrors];
@@ -12258,7 +16412,12 @@ export type SecretsPutData = {
    */
   body: {
     name: string;
-    value?: string | null;
+    value?:
+      | string
+      | null
+      | {
+          secretRef: string;
+        };
     /**
      * CLI only: read the value from stdin instead of `--value`.
      */
@@ -12278,29 +16437,29 @@ export type SecretsPutErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsPutError = SecretsPutErrors[keyof SecretsPutErrors];
 
 export type SecretsPutResponses = {
   /**
-   * SecretValueChangeReport
-   *
    * Tool result
    */
-  200: {
-    backend: string;
-    name: string;
-  };
+  200:
+    | {
+        backend: string;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SecretsPutResponse = SecretsPutResponses[keyof SecretsPutResponses];
@@ -12326,29 +16485,29 @@ export type SecretsRestoreErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsRestoreError = SecretsRestoreErrors[keyof SecretsRestoreErrors];
 
 export type SecretsRestoreResponses = {
   /**
-   * SecretValueChangeReport
-   *
    * Tool result
    */
-  200: {
-    backend: string;
-    name: string;
-  };
+  200:
+    | {
+        backend: string;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SecretsRestoreResponse = SecretsRestoreResponses[keyof SecretsRestoreResponses];
@@ -12371,7 +16530,12 @@ export type SecretsUpsertData = {
     /**
      * Required for `inline`. Ignored for external backends (which use `ref_path`).
      */
-    value?: string | null;
+    value?:
+      | string
+      | null
+      | {
+          secretRef: string;
+        };
     /**
      * CLI only: read the value from stdin instead of `--value`, so the secret never lands in `argv` where any local process can read it via `ps`. Consumed into `value` in the calling process (see the manual CliOp at the bottom of this file) and never serialized, so REST/MCP — which have no stdin — can't be asked to honour it.
      */
@@ -12391,30 +16555,30 @@ export type SecretsUpsertErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecretsUpsertError = SecretsUpsertErrors[keyof SecretsUpsertErrors];
 
 export type SecretsUpsertResponses = {
   /**
-   * SecretMutationReport
-   *
    * Tool result
    */
-  200: {
-    backend: string;
-    created: boolean;
-    name: string;
-  };
+  200:
+    | {
+        backend: string;
+        created: boolean;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SecretsUpsertResponse = SecretsUpsertResponses[keyof SecretsUpsertResponses];
@@ -12438,15 +16602,15 @@ export type SecurityFindingsDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecurityFindingsDetailError =
@@ -12501,15 +16665,15 @@ export type SecurityFindingsListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecurityFindingsListError =
@@ -12562,30 +16726,30 @@ export type SecurityScanErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SecurityScanError = SecurityScanErrors[keyof SecurityScanErrors];
 
 export type SecurityScanResponses = {
   /**
-   * ScanSummary
-   *
    * Tool result
    */
-  200: {
-    memberId: string;
-    scanners: Array<ScannerOutcome>;
-    unitId: string;
-  };
+  200:
+    | {
+        memberId: string;
+        scanners: Array<ScannerOutcome>;
+        unitId: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SecurityScanResponse = SecurityScanResponses[keyof SecurityScanResponses];
@@ -12623,26 +16787,24 @@ export type ServiceCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceCreateError = ServiceCreateErrors[keyof ServiceCreateErrors];
 
 export type ServiceCreateResponses = {
   /**
-   * ServiceCreateOutput
-   *
-   * Untagged so each variant serializes as its bare payload.
+   * Tool result
    */
-  200: DeployOutcome | BackupOutput;
+  200: DeployOutcome | BackupOutput | ExecutionPlan;
 };
 
 export type ServiceCreateResponse = ServiceCreateResponses[keyof ServiceCreateResponses];
@@ -12664,15 +16826,15 @@ export type ServiceDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceDetailError = ServiceDetailErrors[keyof ServiceDetailErrors];
@@ -12733,15 +16895,15 @@ export type ServiceHealthErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceHealthError = ServiceHealthErrors[keyof ServiceHealthErrors];
@@ -12782,15 +16944,15 @@ export type ServiceInstanceAuditErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceAuditError =
@@ -12838,15 +17000,15 @@ export type ServiceInstanceCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceCreateError =
@@ -12854,13 +17016,13 @@ export type ServiceInstanceCreateError =
 
 export type ServiceInstanceCreateResponses = {
   /**
-   * ServiceInstanceCreateOutput
-   *
    * Tool result
    */
-  200: {
-    endpoint: ServiceInstanceEntry;
-  };
+  200:
+    | {
+        endpoint: ServiceInstanceEntry;
+      }
+    | ExecutionPlan;
 };
 
 export type ServiceInstanceCreateResponse =
@@ -12890,15 +17052,15 @@ export type ServiceInstanceDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceDeleteError =
@@ -12906,14 +17068,14 @@ export type ServiceInstanceDeleteError =
 
 export type ServiceInstanceDeleteResponses = {
   /**
-   * ServiceInstanceDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type ServiceInstanceDeleteResponse =
@@ -12938,15 +17100,15 @@ export type ServiceInstanceDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceDetailError =
@@ -13003,15 +17165,15 @@ export type ServiceInstanceEndpointCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceEndpointCreateError =
@@ -13019,13 +17181,13 @@ export type ServiceInstanceEndpointCreateError =
 
 export type ServiceInstanceEndpointCreateResponses = {
   /**
-   * EndpointOutput
-   *
    * Tool result
    */
-  200: {
-    endpoint: Endpoint;
-  };
+  200:
+    | {
+        endpoint: Endpoint;
+      }
+    | ExecutionPlan;
 };
 
 export type ServiceInstanceEndpointCreateResponse =
@@ -13052,15 +17214,15 @@ export type ServiceInstanceEndpointDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceEndpointDeleteError =
@@ -13068,14 +17230,14 @@ export type ServiceInstanceEndpointDeleteError =
 
 export type ServiceInstanceEndpointDeleteResponses = {
   /**
-   * EndpointDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    id: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        id: string;
+      }
+    | ExecutionPlan;
 };
 
 export type ServiceInstanceEndpointDeleteResponse =
@@ -13100,15 +17262,15 @@ export type ServiceInstanceEndpointListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceEndpointListError =
@@ -13159,15 +17321,15 @@ export type ServiceInstanceEndpointUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceEndpointUpdateError =
@@ -13175,14 +17337,14 @@ export type ServiceInstanceEndpointUpdateError =
 
 export type ServiceInstanceEndpointUpdateResponses = {
   /**
-   * EndpointUpdateOutput
-   *
    * Tool result
    */
-  200: {
-    applied: Array<string>;
-    endpoint: Endpoint;
-  };
+  200:
+    | {
+        applied: Array<string>;
+        endpoint: Endpoint;
+      }
+    | ExecutionPlan;
 };
 
 export type ServiceInstanceEndpointUpdateResponse =
@@ -13211,15 +17373,15 @@ export type ServiceInstanceListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceListError = ServiceInstanceListErrors[keyof ServiceInstanceListErrors];
@@ -13269,15 +17431,15 @@ export type ServiceInstanceUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceInstanceUpdateError =
@@ -13285,14 +17447,14 @@ export type ServiceInstanceUpdateError =
 
 export type ServiceInstanceUpdateResponses = {
   /**
-   * ServiceInstanceUpdateOutput
-   *
    * Tool result
    */
-  200: {
-    applied: Array<string>;
-    endpoint: ServiceInstanceEntry;
-  };
+  200:
+    | {
+        applied: Array<string>;
+        endpoint: ServiceInstanceEntry;
+      }
+    | ExecutionPlan;
 };
 
 export type ServiceInstanceUpdateResponse =
@@ -13321,15 +17483,15 @@ export type ServiceListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceListError = ServiceListErrors[keyof ServiceListErrors];
@@ -13354,6 +17516,52 @@ export type ServiceListResponses = {
 };
 
 export type ServiceListResponse = ServiceListResponses[keyof ServiceListResponses];
+
+export type ServiceOverviewData = {
+  /**
+   * EmptyArgs
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/service.overview';
+};
+
+export type ServiceOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ServiceOverviewError = ServiceOverviewErrors[keyof ServiceOverviewErrors];
+
+export type ServiceOverviewResponses = {
+  /**
+   * ServiceList
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    services: Array<ServiceRow>;
+  };
+};
+
+export type ServiceOverviewResponse = ServiceOverviewResponses[keyof ServiceOverviewResponses];
 
 export type ServiceUpdateData = {
   /**
@@ -13388,31 +17596,84 @@ export type ServiceUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type ServiceUpdateError = ServiceUpdateErrors[keyof ServiceUpdateErrors];
 
 export type ServiceUpdateResponses = {
   /**
-   * OkOutput
+   * Tool result
+   */
+  200:
+    | {
+        ok: boolean;
+      }
+    | ExecutionPlan;
+};
+
+export type ServiceUpdateResponse = ServiceUpdateResponses[keyof ServiceUpdateResponses];
+
+export type ServiceViewData = {
+  /**
+   * ServiceIdArgs
+   */
+  body: {
+    /**
+     * The service.
+     */
+    serviceId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/service.view';
+};
+
+export type ServiceViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type ServiceViewError = ServiceViewErrors[keyof ServiceViewErrors];
+
+export type ServiceViewResponses = {
+  /**
+   * ServiceView
    *
    * Tool result
    */
   200: {
-    ok: boolean;
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    history: Array<ServiceEvent>;
+    sections: Array<ServiceSection>;
+    service: Ref;
+    source?: DeclaredSource | null;
+    subtitle: Array<Segment>;
   };
 };
 
-export type ServiceUpdateResponse = ServiceUpdateResponses[keyof ServiceUpdateResponses];
+export type ServiceViewResponse = ServiceViewResponses[keyof ServiceViewResponses];
 
 export type SpecCreateData = {
   /**
@@ -13436,33 +17697,33 @@ export type SpecCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SpecCreateError = SpecCreateErrors[keyof SpecCreateErrors];
 
 export type SpecCreateResponses = {
   /**
-   * RegisterSpecResult
-   *
    * Tool result
    */
-  200: {
-    cachedAt?: string | null;
-    enabled: boolean;
-    name: string;
-    pathCount?: number | null;
-    sourceMcp?: string | null;
-    url?: string | null;
-  };
+  200:
+    | {
+        cachedAt?: string | null;
+        enabled: boolean;
+        name: string;
+        pathCount?: number | null;
+        sourceMcp?: string | null;
+        url?: string | null;
+      }
+    | ExecutionPlan;
 };
 
 export type SpecCreateResponse = SpecCreateResponses[keyof SpecCreateResponses];
@@ -13488,28 +17749,28 @@ export type SpecDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SpecDeleteError = SpecDeleteErrors[keyof SpecDeleteErrors];
 
 export type SpecDeleteResponses = {
   /**
-   * UnregisterSpecOutput
-   *
    * Tool result
    */
-  200: {
-    removed: boolean;
-  };
+  200:
+    | {
+        removed: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type SpecDeleteResponse = SpecDeleteResponses[keyof SpecDeleteResponses];
@@ -13534,15 +17795,15 @@ export type SpecDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SpecDetailError = SpecDetailErrors[keyof SpecDetailErrors];
@@ -13581,15 +17842,15 @@ export type SpecListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SpecListError = SpecListErrors[keyof SpecListErrors];
@@ -13672,26 +17933,24 @@ export type SpecUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SpecUpdateError = SpecUpdateErrors[keyof SpecUpdateErrors];
 
 export type SpecUpdateResponses = {
   /**
-   * SpecUpdateOutput
-   *
-   * `spec.update` payload — one variant per format/action.
+   * Tool result
    */
-  200: RegisterSpecResult | SyncMcpSpecsResult | GraphqlProxyResult;
+  200: RegisterSpecResult | SyncMcpSpecsResult | GraphqlProxyResult | ExecutionPlan;
 };
 
 export type SpecUpdateResponse = SpecUpdateResponses[keyof SpecUpdateResponses];
@@ -13720,15 +17979,15 @@ export type StorageDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageDetailError = StorageDetailErrors[keyof StorageDetailErrors];
@@ -13748,6 +18007,56 @@ export type StorageDetailResponses = {
 };
 
 export type StorageDetailResponse = StorageDetailResponses[keyof StorageDetailResponses];
+
+export type StorageDiskListData = {
+  /**
+   * ScopeArgs
+   */
+  body: {
+    /**
+     * The system to scope to, or none for the fleet.
+     */
+    scopeId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.disk.list';
+};
+
+export type StorageDiskListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageDiskListError = StorageDiskListErrors[keyof StorageDiskListErrors];
+
+export type StorageDiskListResponses = {
+  /**
+   * DiskList
+   *
+   * Tool result
+   */
+  200: {
+    attention: Array<Attention>;
+    groups: Array<DiskGroup>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    scopes: Array<ScopeOption>;
+    title: Array<Segment>;
+  };
+};
+
+export type StorageDiskListResponse = StorageDiskListResponses[keyof StorageDiskListResponses];
 
 export type StorageExportDeleteData = {
   /**
@@ -13771,15 +18080,15 @@ export type StorageExportDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageExportDeleteError = StorageExportDeleteErrors[keyof StorageExportDeleteErrors];
@@ -13831,15 +18140,15 @@ export type StorageExportUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageExportUpdateError = StorageExportUpdateErrors[keyof StorageExportUpdateErrors];
@@ -13881,15 +18190,15 @@ export type StorageExportsErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageExportsError = StorageExportsErrors[keyof StorageExportsErrors];
@@ -13934,15 +18243,15 @@ export type StorageListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageListError = StorageListErrors[keyof StorageListErrors];
@@ -13997,31 +18306,31 @@ export type StorageLockErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageLockError = StorageLockErrors[keyof StorageLockErrors];
 
 export type StorageLockResponses = {
   /**
-   * Lease
-   *
    * Tool result
    */
-  200: {
-    expiresUnix: number;
-    holder: string;
-    id: string;
-    path: string;
-  };
+  200:
+    | {
+        expiresUnix: number;
+        holder: string;
+        id: string;
+        path: string;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageLockResponse = StorageLockResponses[keyof StorageLockResponses];
@@ -14042,15 +18351,15 @@ export type StorageLockListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageLockListError = StorageLockListErrors[keyof StorageLockListErrors];
@@ -14097,31 +18406,31 @@ export type StorageLockResetErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageLockResetError = StorageLockResetErrors[keyof StorageLockResetErrors];
 
 export type StorageLockResetResponses = {
   /**
-   * StorageLockResetOutput
-   *
    * Tool result
    */
-  200: {
-    /**
-     * Where the unreadable lease file now lives.
-     */
-    movedTo: string;
-  };
+  200:
+    | {
+        /**
+         * Where the unreadable lease file now lives.
+         */
+        movedTo: string;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageLockResetResponse = StorageLockResetResponses[keyof StorageLockResetResponses];
@@ -14174,43 +18483,43 @@ export type StorageMountCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageMountCreateError = StorageMountCreateErrors[keyof StorageMountCreateErrors];
 
 export type StorageMountCreateResponses = {
   /**
-   * MountView
-   *
-   * A `mounts` placement projected for the API: the true PK `id`, the per-host `name` label, and `share` / `host` as nested id references.
+   * Tool result
    */
-  200: {
-    enabled: boolean;
-    health: MountHealth & unknown;
-    host: MountRef;
-    id: string;
-    /**
-     * Whether the convergence tick observed more than one mount stacked at this target (an anomaly: the write path blocks it, a reconcile tolerates and surfaces it here). More than one `active` route implies the same.
-     */
-    multiMounted: boolean;
-    name: string;
-    remountPolicy?: RemountPolicy | null;
-    /**
-     * The share's canonical routes (failover candidates), each annotated with this placement's live state. **The route self-annotates `active`** — there is no separate `activeRoute` scalar. Derived read-only from the joined share; a placement owns no routes of its own. Empty if the share is gone.
-     */
-    routes: Array<MountRoute>;
-    share: MountRef;
-    target: string;
-  };
+  200:
+    | {
+        enabled: boolean;
+        health: MountHealth & unknown;
+        host: MountRef;
+        id: string;
+        /**
+         * Whether the convergence tick observed more than one mount stacked at this target (an anomaly: the write path blocks it, a reconcile tolerates and surfaces it here). More than one `active` route implies the same.
+         */
+        multiMounted: boolean;
+        name: string;
+        remountPolicy?: RemountPolicy | null;
+        /**
+         * The share's canonical routes (failover candidates), each annotated with this placement's live state. **The route self-annotates `active`** — there is no separate `activeRoute` scalar. Derived read-only from the joined share; a placement owns no routes of its own. Empty if the share is gone.
+         */
+        routes: Array<MountRoute>;
+        share: MountRef;
+        target: string;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageMountCreateResponse =
@@ -14240,29 +18549,29 @@ export type StorageMountDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageMountDeleteError = StorageMountDeleteErrors[keyof StorageMountDeleteErrors];
 
 export type StorageMountDeleteResponses = {
   /**
-   * StorageMountDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    id: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        id: string;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageMountDeleteResponse =
@@ -14295,15 +18604,15 @@ export type StorageMountDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageMountDetailError = StorageMountDetailErrors[keyof StorageMountDetailErrors];
@@ -14356,15 +18665,15 @@ export type StorageMountListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageMountListError = StorageMountListErrors[keyof StorageMountListErrors];
@@ -14379,6 +18688,173 @@ export type StorageMountListResponses = {
 };
 
 export type StorageMountListResponse = StorageMountListResponses[keyof StorageMountListResponses];
+
+export type StorageMountProbeData = {
+  /**
+   * MountSourceArgs
+   */
+  body: {
+    /**
+     * The mount.
+     */
+    mountId: string;
+    /**
+     * The source.
+     */
+    sourceId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.mount.probe';
+};
+
+export type StorageMountProbeErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageMountProbeError = StorageMountProbeErrors[keyof StorageMountProbeErrors];
+
+export type StorageMountProbeResponses = {
+  /**
+   * SourceProbe
+   *
+   * Tool result
+   */
+  200: {
+    detail: Array<Segment>;
+    latencyMs?: number | null;
+    sourceId: string;
+    status: Status;
+  };
+};
+
+export type StorageMountProbeResponse =
+  StorageMountProbeResponses[keyof StorageMountProbeResponses];
+
+export type StorageMountRankData = {
+  /**
+   * MountRankArgs
+   */
+  body: {
+    /**
+     * The mount.
+     */
+    mountId: string;
+    /**
+     * Every source of the share, in the new order.
+     */
+    order: Array<string>;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.mount.rank';
+};
+
+export type StorageMountRankErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageMountRankError = StorageMountRankErrors[keyof StorageMountRankErrors];
+
+export type StorageMountRankResponses = {
+  /**
+   * Plan
+   *
+   * Tool result
+   */
+  200: {
+    config?: Array<Segment> | null;
+    confirmIntent: ActionIntent;
+    confirmation: PlanConfirmation;
+    expiresAt: number;
+    groups: Array<PlanGroup>;
+    id: string;
+    origin?: Array<Segment> | null;
+    permanent?: Array<Segment> | null;
+    refusals: Array<Refusal>;
+    risk: Status;
+    role: string;
+    rollback?: Array<Segment> | null;
+    summary: Array<Segment>;
+    title: Array<Segment>;
+  };
+};
+
+export type StorageMountRankResponse = StorageMountRankResponses[keyof StorageMountRankResponses];
+
+export type StorageMountSummaryData = {
+  /**
+   * ScopeArgs
+   */
+  body: {
+    /**
+     * The system to scope to, or none for the fleet.
+     */
+    scopeId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.mount.summary';
+};
+
+export type StorageMountSummaryErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageMountSummaryError = StorageMountSummaryErrors[keyof StorageMountSummaryErrors];
+
+export type StorageMountSummaryResponses = {
+  /**
+   * MountList
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    mounts: Array<MountSummary>;
+    scopes: Array<ScopeOption>;
+    title: Array<Segment>;
+  };
+};
+
+export type StorageMountSummaryResponse =
+  StorageMountSummaryResponses[keyof StorageMountSummaryResponses];
 
 export type StorageMountUpdateData = {
   /**
@@ -14444,30 +18920,150 @@ export type StorageMountUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageMountUpdateError = StorageMountUpdateErrors[keyof StorageMountUpdateErrors];
 
 export type StorageMountUpdateResponses = {
   /**
-   * StorageMountUpdateOutput
-   *
-   * `storage.mount.update` result — one variant per branch. Untagged: the CRUD edit returns `{endpoint, applied}`; each imperative returns its own shape.
+   * Tool result
    */
-  200: StorageMountEditOutput | StorageMountOutput | MountOutcome | StorageRecoverOutput;
+  200:
+    | StorageMountEditOutput
+    | StorageMountOutput
+    | MountOutcome
+    | StorageRecoverOutput
+    | ExecutionPlan;
 };
 
 export type StorageMountUpdateResponse =
   StorageMountUpdateResponses[keyof StorageMountUpdateResponses];
+
+export type StorageMountViewData = {
+  /**
+   * MountIdArgs
+   */
+  body: {
+    /**
+     * The mount.
+     */
+    mountId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.mount.view';
+};
+
+export type StorageMountViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageMountViewError = StorageMountViewErrors[keyof StorageMountViewErrors];
+
+export type StorageMountViewResponses = {
+  /**
+   * MountDetail
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    contexts: Array<MountContext>;
+    events: Array<MountEvent>;
+    facts: Array<Fact>;
+    headline: Array<Segment>;
+    host: Ref;
+    id: string;
+    lastEvent?: MountEvent | null;
+    overall: HealthLevel;
+    protocol: ProtocolView;
+    rank: AllowedAction;
+    rankNote: Array<Segment>;
+    remediation?: RemediationView | null;
+    share: Ref;
+    sources: Array<MountSource>;
+    status: Status;
+    suggestions: Array<SourceSuggestion>;
+    target: string;
+  };
+};
+
+export type StorageMountViewResponse = StorageMountViewResponses[keyof StorageMountViewResponses];
+
+export type StorageOverviewData = {
+  /**
+   * ScopeArgs
+   */
+  body: {
+    /**
+     * The system to scope to, or none for the fleet.
+     */
+    scopeId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.overview';
+};
+
+export type StorageOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageOverviewError = StorageOverviewErrors[keyof StorageOverviewErrors];
+
+export type StorageOverviewResponses = {
+  /**
+   * StorageOverview
+   *
+   * Tool result
+   */
+  200: {
+    attention: Array<Attention>;
+    flowNote: Array<Segment>;
+    flows: Array<StorageFlowLink>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    history: Array<Series>;
+    scopes: Array<ScopeOption>;
+    systems: Array<StorageSystemRow>;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+    usage: Array<ChartSlice>;
+  };
+};
+
+export type StorageOverviewResponse = StorageOverviewResponses[keyof StorageOverviewResponses];
 
 export type StorageQuotaConfigUpsertData = {
   /**
@@ -14537,15 +19133,15 @@ export type StorageQuotaConfigUpsertErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageQuotaConfigUpsertError =
@@ -14553,15 +19149,15 @@ export type StorageQuotaConfigUpsertError =
 
 export type StorageQuotaConfigUpsertResponses = {
   /**
-   * StorageQuotaConfigUpsertOutput
-   *
    * Tool result
    */
-  200: {
-    config: QuotaConfig;
-    scope: string;
-    warning?: string | null;
-  };
+  200:
+    | {
+        config: QuotaConfig;
+        scope: string;
+        warning?: string | null;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageQuotaConfigUpsertResponse =
@@ -14588,15 +19184,15 @@ export type StorageQuotaEnforceErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageQuotaEnforceError = StorageQuotaEnforceErrors[keyof StorageQuotaEnforceErrors];
@@ -14645,15 +19241,15 @@ export type StorageQuotaListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageQuotaListError = StorageQuotaListErrors[keyof StorageQuotaListErrors];
@@ -14712,15 +19308,15 @@ export type StorageReplicationCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageReplicationCreateError =
@@ -14728,13 +19324,13 @@ export type StorageReplicationCreateError =
 
 export type StorageReplicationCreateResponses = {
   /**
-   * StorageReplicationCreateOutput
-   *
    * Tool result
    */
-  200: {
-    endpoint: StorageReplicationEntry;
-  };
+  200:
+    | {
+        endpoint: StorageReplicationEntry;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageReplicationCreateResponse =
@@ -14761,15 +19357,15 @@ export type StorageReplicationDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageReplicationDeleteError =
@@ -14777,14 +19373,14 @@ export type StorageReplicationDeleteError =
 
 export type StorageReplicationDeleteResponses = {
   /**
-   * StorageReplicationDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageReplicationDeleteResponse =
@@ -14809,15 +19405,15 @@ export type StorageReplicationDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageReplicationDetailError =
@@ -14840,6 +19436,58 @@ export type StorageReplicationDetailResponses = {
 
 export type StorageReplicationDetailResponse =
   StorageReplicationDetailResponses[keyof StorageReplicationDetailResponses];
+
+export type StorageReplicationEditorData = {
+  /**
+   * ReplicationEditorArgs
+   */
+  body: {
+    /**
+     * The replication pair, or none to add one.
+     */
+    pairId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.replication.editor';
+};
+
+export type StorageReplicationEditorErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageReplicationEditorError =
+  StorageReplicationEditorErrors[keyof StorageReplicationEditorErrors];
+
+export type StorageReplicationEditorResponses = {
+  /**
+   * ReplicationEditor
+   *
+   * Tool result
+   */
+  200: {
+    deletePolicies: Array<DeletePolicyOption>;
+    engines: Array<EngineCapability>;
+    roots: Array<PathRoot>;
+    spec: ReplicationSpec;
+    systems: Array<Ref>;
+    title: Array<Segment>;
+  };
+};
+
+export type StorageReplicationEditorResponse =
+  StorageReplicationEditorResponses[keyof StorageReplicationEditorResponses];
 
 export type StorageReplicationListData = {
   /**
@@ -14864,15 +19512,15 @@ export type StorageReplicationListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageReplicationListError =
@@ -14899,6 +19547,116 @@ export type StorageReplicationListResponses = {
 
 export type StorageReplicationListResponse =
   StorageReplicationListResponses[keyof StorageReplicationListResponses];
+
+export type StorageReplicationPlanData = {
+  /**
+   * ReplicationPlanArgs
+   */
+  body: {
+    spec: ReplicationSpec & unknown;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.replication.plan';
+};
+
+export type StorageReplicationPlanErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageReplicationPlanError =
+  StorageReplicationPlanErrors[keyof StorageReplicationPlanErrors];
+
+export type StorageReplicationPlanResponses = {
+  /**
+   * Plan
+   *
+   * Tool result
+   */
+  200: {
+    config?: Array<Segment> | null;
+    confirmIntent: ActionIntent;
+    confirmation: PlanConfirmation;
+    expiresAt: number;
+    groups: Array<PlanGroup>;
+    id: string;
+    origin?: Array<Segment> | null;
+    permanent?: Array<Segment> | null;
+    refusals: Array<Refusal>;
+    risk: Status;
+    role: string;
+    rollback?: Array<Segment> | null;
+    summary: Array<Segment>;
+    title: Array<Segment>;
+  };
+};
+
+export type StorageReplicationPlanResponse =
+  StorageReplicationPlanResponses[keyof StorageReplicationPlanResponses];
+
+export type StorageReplicationSummaryData = {
+  /**
+   * ScopeArgs
+   */
+  body: {
+    /**
+     * The system to scope to, or none for the fleet.
+     */
+    scopeId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/storage.replication.summary';
+};
+
+export type StorageReplicationSummaryErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type StorageReplicationSummaryError =
+  StorageReplicationSummaryErrors[keyof StorageReplicationSummaryErrors];
+
+export type StorageReplicationSummaryResponses = {
+  /**
+   * ReplicationList
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    pairs: Array<ReplicationPair>;
+    scopes: Array<ScopeOption>;
+    title: Array<Segment>;
+  };
+};
+
+export type StorageReplicationSummaryResponse =
+  StorageReplicationSummaryResponses[keyof StorageReplicationSummaryResponses];
 
 export type StorageReplicationUpdateData = {
   /**
@@ -14929,15 +19687,15 @@ export type StorageReplicationUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageReplicationUpdateError =
@@ -14945,14 +19703,14 @@ export type StorageReplicationUpdateError =
 
 export type StorageReplicationUpdateResponses = {
   /**
-   * StorageReplicationUpdateOutput
-   *
    * Tool result
    */
-  200: {
-    applied: Array<string>;
-    endpoint: StorageReplicationEntry;
-  };
+  200:
+    | {
+        applied: Array<string>;
+        endpoint: StorageReplicationEntry;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageReplicationUpdateResponse =
@@ -14991,28 +19749,28 @@ export type StorageShareCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageShareCreateError = StorageShareCreateErrors[keyof StorageShareCreateErrors];
 
 export type StorageShareCreateResponses = {
   /**
-   * StorageShareCreateOutput
-   *
    * Tool result
    */
-  200: {
-    endpoint: StorageShareEntry;
-  };
+  200:
+    | {
+        endpoint: StorageShareEntry;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageShareCreateResponse =
@@ -15039,29 +19797,29 @@ export type StorageShareDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageShareDeleteError = StorageShareDeleteErrors[keyof StorageShareDeleteErrors];
 
 export type StorageShareDeleteResponses = {
   /**
-   * StorageShareDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageShareDeleteResponse =
@@ -15083,15 +19841,15 @@ export type StorageShareDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageShareDetailError = StorageShareDetailErrors[keyof StorageShareDetailErrors];
@@ -15141,15 +19899,15 @@ export type StorageShareListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageShareListError = StorageShareListErrors[keyof StorageShareListErrors];
@@ -15211,15 +19969,15 @@ export type StorageShareRepairPermissionsErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageShareRepairPermissionsError =
@@ -15333,26 +20091,24 @@ export type StorageShareUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageShareUpdateError = StorageShareUpdateErrors[keyof StorageShareUpdateErrors];
 
 export type StorageShareUpdateResponses = {
   /**
-   * StorageShareUpdateOutput
-   *
    * Tool result
    */
-  200: StorageShareEditOutput | StorageShareCoordOutput;
+  200: StorageShareEditOutput | StorageShareCoordOutput | ExecutionPlan;
 };
 
 export type StorageShareUpdateResponse =
@@ -15379,31 +20135,31 @@ export type StorageUnlockErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type StorageUnlockError = StorageUnlockErrors[keyof StorageUnlockErrors];
 
 export type StorageUnlockResponses = {
   /**
-   * Lease
-   *
    * Tool result
    */
-  200: {
-    expiresUnix: number;
-    holder: string;
-    id: string;
-    path: string;
-  };
+  200:
+    | {
+        expiresUnix: number;
+        holder: string;
+        id: string;
+        path: string;
+      }
+    | ExecutionPlan;
 };
 
 export type StorageUnlockResponse = StorageUnlockResponses[keyof StorageUnlockResponses];
@@ -15464,31 +20220,31 @@ export type SystemBuildErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemBuildError = SystemBuildErrors[keyof SystemBuildErrors];
 
 export type SystemBuildResponses = {
   /**
-   * PackageBuildOutput
-   *
    * Tool result
    */
-  200: {
-    arch: string;
-    format: PackageFormat;
-    outDir: string;
-    version: string;
-  };
+  200:
+    | {
+        arch: string;
+        format: PackageFormat;
+        outDir: string;
+        version: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemBuildResponse = SystemBuildResponses[keyof SystemBuildResponses];
@@ -15509,15 +20265,15 @@ export type SystemCertsListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemCertsListError = SystemCertsListErrors[keyof SystemCertsListErrors];
@@ -15592,15 +20348,15 @@ export type SystemCronDiffErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemCronDiffError = SystemCronDiffErrors[keyof SystemCronDiffErrors];
@@ -15655,15 +20411,15 @@ export type SystemCronListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemCronListError = SystemCronListErrors[keyof SystemCronListErrors];
@@ -15738,46 +20494,46 @@ export type SystemCronUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemCronUpdateError = SystemCronUpdateErrors[keyof SystemCronUpdateErrors];
 
 export type SystemCronUpdateResponses = {
   /**
-   * CronChangeOutput
-   *
    * Tool result
    */
-  200: {
-    after: string;
-    /**
-     * True only when the new crontab was installed and read back identical.
-     */
-    applied: boolean;
-    before: string;
-    /**
-     * False when the edit was a no-op.
-     */
-    changed: boolean;
-    /**
-     * Changed lines, `-` removed / `+` added.
-     */
-    diff: Array<string>;
-    /**
-     * sha256 of `before`.
-     */
-    expectedCurrent: string;
-    user: string;
-  };
+  200:
+    | {
+        after: string;
+        /**
+         * True only when the new crontab was installed and read back identical.
+         */
+        applied: boolean;
+        before: string;
+        /**
+         * False when the edit was a no-op.
+         */
+        changed: boolean;
+        /**
+         * Changed lines, `-` removed / `+` added.
+         */
+        diff: Array<string>;
+        /**
+         * sha256 of `before`.
+         */
+        expectedCurrent: string;
+        user: string;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemCronUpdateResponse = SystemCronUpdateResponses[keyof SystemCronUpdateResponses];
@@ -15804,15 +20560,15 @@ export type SystemDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemDetailError = SystemDetailErrors[keyof SystemDetailErrors];
@@ -15854,35 +20610,35 @@ export type SystemDiskUsageErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemDiskUsageError = SystemDiskUsageErrors[keyof SystemDiskUsageErrors];
 
 export type SystemDiskUsageResponses = {
   /**
-   * DiskUsageOutput
-   *
    * Tool result
    */
-  200: {
-    entries: Array<DiskUsageEntry>;
-    filesystemAvailableBytes?: number | null;
-    filesystemTotalBytes?: number | null;
-    path: string;
-    /**
-     * Set when the time budget cut the scan short; affected sizes are a lower bound.
-     */
-    truncated: boolean;
-  };
+  200:
+    | {
+        entries: Array<DiskUsageEntry>;
+        filesystemAvailableBytes?: number | null;
+        filesystemTotalBytes?: number | null;
+        path: string;
+        /**
+         * Set when the time budget cut the scan short; affected sizes are a lower bound.
+         */
+        truncated: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemDiskUsageResponse = SystemDiskUsageResponses[keyof SystemDiskUsageResponses];
@@ -15910,15 +20666,15 @@ export type SystemHealthErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemHealthError = SystemHealthErrors[keyof SystemHealthErrors];
@@ -15963,15 +20719,15 @@ export type SystemHistoryErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemHistoryError = SystemHistoryErrors[keyof SystemHistoryErrors];
@@ -16019,15 +20775,15 @@ export type SystemInfoClaimsListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemInfoClaimsListError =
@@ -16085,15 +20841,15 @@ export type SystemInfoDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemInfoDetailError = SystemInfoDetailErrors[keyof SystemInfoDetailErrors];
@@ -16154,30 +20910,30 @@ export type SystemInstallErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemInstallError = SystemInstallErrors[keyof SystemInstallErrors];
 
 export type SystemInstallResponses = {
   /**
-   * InstallReport
-   *
    * Tool result
    */
-  200: {
-    done: Array<string>;
-    errors: Array<string>;
-    skipped: Array<string>;
-  };
+  200:
+    | {
+        done: Array<string>;
+        errors: Array<string>;
+        skipped: Array<string>;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemInstallResponse = SystemInstallResponses[keyof SystemInstallResponses];
@@ -16225,26 +20981,24 @@ export type SystemJoinErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemJoinError = SystemJoinErrors[keyof SystemJoinErrors];
 
 export type SystemJoinResponses = {
   /**
-   * MeshCreateOutput
-   *
-   * Tagged result of `system.join`: `join`/`accept` return the membership accept payload; `offer` returns the minted pairing code.
+   * Tool result
    */
-  200: MeshAcceptOutput | MeshOfferOutput;
+  200: MeshAcceptOutput | MeshOfferOutput | ExecutionPlan;
 };
 
 export type SystemJoinResponse = SystemJoinResponses[keyof SystemJoinResponses];
@@ -16292,15 +21046,15 @@ export type SystemJournalReadErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemJournalReadError = SystemJournalReadErrors[keyof SystemJournalReadErrors];
@@ -16357,15 +21111,15 @@ export type SystemListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemListError = SystemListErrors[keyof SystemListErrors];
@@ -16416,15 +21170,15 @@ export type SystemLogsErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemLogsError = SystemLogsErrors[keyof SystemLogsErrors];
@@ -16482,26 +21236,24 @@ export type SystemMeshDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemMeshDeleteError = SystemMeshDeleteErrors[keyof SystemMeshDeleteErrors];
 
 export type SystemMeshDeleteResponses = {
   /**
-   * MeshDeleteOutput
-   *
-   * Tagged result of `system.mesh.delete`.
+   * Tool result
    */
-  200: MeshLeaveOutput | MeshLeaveSelfOutput | MeshForgetOutput;
+  200: MeshLeaveOutput | MeshLeaveSelfOutput | MeshForgetOutput | ExecutionPlan;
 };
 
 export type SystemMeshDeleteResponse = SystemMeshDeleteResponses[keyof SystemMeshDeleteResponses];
@@ -16533,15 +21285,15 @@ export type SystemMeshTierUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemMeshTierUpdateError =
@@ -16549,11 +21301,9 @@ export type SystemMeshTierUpdateError =
 
 export type SystemMeshTierUpdateResponses = {
   /**
-   * MeshTierOutput
-   *
-   * Tagged result of `system.mesh.tier.update`, one variant per action.
+   * Tool result
    */
-  200: MeshSettingsOutput;
+  200: MeshSettingsOutput | ExecutionPlan;
 };
 
 export type SystemMeshTierUpdateResponse =
@@ -16606,24 +21356,22 @@ export type SystemMeshUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemMeshUpdateError = SystemMeshUpdateErrors[keyof SystemMeshUpdateErrors];
 
 export type SystemMeshUpdateResponses = {
   /**
-   * MeshUpdateOutput
-   *
-   * Tagged result of `system.mesh.update`, one variant per action.
+   * Tool result
    */
   200:
     | MeshSettingsOutput
@@ -16633,7 +21381,8 @@ export type SystemMeshUpdateResponses = {
     | MeshUnpinOutput
     | MeshJoinTokenOutput
     | MeshAcceptOutput
-    | MeshRequireBoundOutput;
+    | MeshRequireBoundOutput
+    | ExecutionPlan;
 };
 
 export type SystemMeshUpdateResponse = SystemMeshUpdateResponses[keyof SystemMeshUpdateResponses];
@@ -16662,28 +21411,28 @@ export type SystemPowerArmErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemPowerArmError = SystemPowerArmErrors[keyof SystemPowerArmErrors];
 
 export type SystemPowerArmResponses = {
   /**
-   * PowerArmOutput
-   *
    * Tool result
    */
-  200: {
-    interfaces: Array<ArmReport>;
-  };
+  200:
+    | {
+        interfaces: Array<ArmReport>;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemPowerArmResponse = SystemPowerArmResponses[keyof SystemPowerArmResponses];
@@ -16728,15 +21477,15 @@ export type SystemPowerConfigUpsertErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemPowerConfigUpsertError =
@@ -16744,15 +21493,15 @@ export type SystemPowerConfigUpsertError =
 
 export type SystemPowerConfigUpsertResponses = {
   /**
-   * PowerConfigUpsertOutput
-   *
    * Tool result
    */
-  200: {
-    config: PowerConfig;
-    scope: string;
-    warning?: string | null;
-  };
+  200:
+    | {
+        config: PowerConfig;
+        scope: string;
+        warning?: string | null;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemPowerConfigUpsertResponse =
@@ -16782,15 +21531,15 @@ export type SystemPowerForgetAsleepErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemPowerForgetAsleepError =
@@ -16798,14 +21547,14 @@ export type SystemPowerForgetAsleepError =
 
 export type SystemPowerForgetAsleepResponses = {
   /**
-   * PowerForgetAsleepOutput
-   *
    * Tool result
    */
-  200: {
-    id: string;
-    wasAsleep: boolean;
-  };
+  200:
+    | {
+        id: string;
+        wasAsleep: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemPowerForgetAsleepResponse =
@@ -16827,15 +21576,15 @@ export type SystemPowerInspectErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemPowerInspectError = SystemPowerInspectErrors[keyof SystemPowerInspectErrors];
@@ -16891,36 +21640,36 @@ export type SystemPowerSleepErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemPowerSleepError = SystemPowerSleepErrors[keyof SystemPowerSleepErrors];
 
 export type SystemPowerSleepResponses = {
   /**
-   * PowerSleepOutput
-   *
    * Tool result
    */
-  200: {
-    announcedTo: Array<AnnounceResult>;
-    /**
-     * Why no member can wake this system; set only when `force` slept anyway.
-     */
-    noWakePath?: string | null;
-    /**
-     * NICs left out of the wake target because their mode is unreadable.
-     */
-    unreadableNics?: string | null;
-  };
+  200:
+    | {
+        announcedTo: Array<AnnounceResult>;
+        /**
+         * Why no member can wake this system; set only when `force` slept anyway.
+         */
+        noWakePath?: string | null;
+        /**
+         * NICs left out of the wake target because their mode is unreadable.
+         */
+        unreadableNics?: string | null;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemPowerSleepResponse = SystemPowerSleepResponses[keyof SystemPowerSleepResponses];
@@ -16941,15 +21690,15 @@ export type SystemPowerStatusErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemPowerStatusError = SystemPowerStatusErrors[keyof SystemPowerStatusErrors];
@@ -17006,30 +21755,30 @@ export type SystemPowerWakeErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemPowerWakeError = SystemPowerWakeErrors[keyof SystemPowerWakeErrors];
 
 export type SystemPowerWakeResponses = {
   /**
-   * PowerWakeOutput
-   *
    * Tool result
    */
-  200: {
-    id: string;
-    macs: Array<string>;
-    sentTo: Array<string>;
-  };
+  200:
+    | {
+        id: string;
+        macs: Array<string>;
+        sentTo: Array<string>;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemPowerWakeResponse = SystemPowerWakeResponses[keyof SystemPowerWakeResponses];
@@ -17062,47 +21811,47 @@ export type SystemProfileErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemProfileError = SystemProfileErrors[keyof SystemProfileErrors];
 
 export type SystemProfileResponses = {
   /**
-   * ProfileOutput
-   *
    * Tool result
    */
-  200: {
-    /**
-     * Whether instrumentation is now enabled for the plugin.
-     */
-    enabled: boolean;
-    /**
-     * The plugin the flag was set for.
-     */
-    plugin: string;
-    /**
-     * Directory heap-profile dumps land in once the plugin respawns with profiling active. `None` if no state dir could be resolved.
-     */
-    profDir?: string | null;
-    /**
-     * Human-readable next step + the `jeprof` collect/diff recipe.
-     */
-    recipe: string;
-    /**
-     * Whether this call respawned the plugin. Currently always `false` — the operator restarts the plugin to activate (toggle+restart contract).
-     */
-    respawned: boolean;
-  };
+  200:
+    | {
+        /**
+         * Whether instrumentation is now enabled for the plugin.
+         */
+        enabled: boolean;
+        /**
+         * The plugin the flag was set for.
+         */
+        plugin: string;
+        /**
+         * Directory heap-profile dumps land in once the plugin respawns with profiling active. `None` if no state dir could be resolved.
+         */
+        profDir?: string | null;
+        /**
+         * Human-readable next step + the `jeprof` collect/diff recipe.
+         */
+        recipe: string;
+        /**
+         * Whether this call respawned the plugin. Currently always `false` — the operator restarts the plugin to activate (toggle+restart contract).
+         */
+        respawned: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemProfileResponse = SystemProfileResponses[keyof SystemProfileResponses];
@@ -17131,28 +21880,28 @@ export type SystemRefusalDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemRefusalDetailError = SystemRefusalDetailErrors[keyof SystemRefusalDetailErrors];
 
 export type SystemRefusalDetailResponses = {
   /**
-   * RefusalDetailOutput
-   *
    * Tool result
    */
-  200: {
-    enabled: boolean;
-  };
+  200:
+    | {
+        enabled: boolean;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemRefusalDetailResponse =
@@ -17174,15 +21923,15 @@ export type SystemRemediationGetErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemRemediationGetError =
@@ -17223,15 +21972,15 @@ export type SystemRemediationSetErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemRemediationSetError =
@@ -17239,13 +21988,13 @@ export type SystemRemediationSetError =
 
 export type SystemRemediationSetResponses = {
   /**
-   * RemediationSetOutput
-   *
    * Tool result
    */
-  200: {
-    policy: RemediationPolicy;
-  };
+  200:
+    | {
+        policy: RemediationPolicy;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemRemediationSetResponse =
@@ -17280,15 +22029,15 @@ export type SystemServeReleaseErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemServeReleaseError = SystemServeReleaseErrors[keyof SystemServeReleaseErrors];
@@ -17333,15 +22082,15 @@ export type SystemServiceRestartErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemServiceRestartError =
@@ -17349,26 +22098,26 @@ export type SystemServiceRestartError =
 
 export type SystemServiceRestartResponses = {
   /**
-   * ServiceRestartOutput
-   *
    * Tool result
    */
-  200: {
-    /**
-     * Why not, when `restarted` is false.
-     */
-    error?: string | null;
-    /**
-     * Service manager that ran the restart.
-     */
-    init: string;
-    name: string;
-    restarted: boolean;
-    /**
-     * The commands actually run, in order — so the answer says what it did.
-     */
-    steps: Array<string>;
-  };
+  200:
+    | {
+        /**
+         * Why not, when `restarted` is false.
+         */
+        error?: string | null;
+        /**
+         * Service manager that ran the restart.
+         */
+        init: string;
+        name: string;
+        restarted: boolean;
+        /**
+         * The commands actually run, in order — so the answer says what it did.
+         */
+        steps: Array<string>;
+      }
+    | ExecutionPlan;
 };
 
 export type SystemServiceRestartResponse =
@@ -17401,15 +22150,15 @@ export type SystemTelemetryListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemTelemetryListError = SystemTelemetryListErrors[keyof SystemTelemetryListErrors];
@@ -17444,15 +22193,15 @@ export type SystemTopologyErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemTopologyError = SystemTopologyErrors[keyof SystemTopologyErrors];
@@ -17491,26 +22240,24 @@ export type SystemUninstallErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemUninstallError = SystemUninstallErrors[keyof SystemUninstallErrors];
 
 export type SystemUninstallResponses = {
   /**
-   * SystemDeleteOutput
-   *
-   * Untagged so each variant serializes as its bare payload.
+   * Tool result
    */
-  200: InstallReport | SystemKillOutput;
+  200: InstallReport | SystemKillOutput | ExecutionPlan;
 };
 
 export type SystemUninstallResponse = SystemUninstallResponses[keyof SystemUninstallResponses];
@@ -17552,6 +22299,10 @@ export type SystemUpdateData = {
      * Leg-level apply signal. A direct call (`self_only` unset) applies by default and ignores this; a `self_only` leg applies only when this (or `version`) is set, because every controller, old or new, spells it explicitly on its legs and an old controller's probes send `false` without a wire `dryRun`. `dryRun` still overrides it.
      */
     execute?: boolean;
+    /**
+     * The sha256 digests `version` was verified with on the rollout controller. When set, the downloaded binary must match one of them, on the direct and the delegated fetch alike, and `version` is required.
+     */
+    expected_digests?: Array<AssetDigest>;
     /**
      * Fleet scope only: roll modifiers. Repeat the flag to combine them.
      */
@@ -17643,7 +22394,7 @@ export type SystemUpdateData = {
      */
     unset?: boolean;
     /**
-     * Apply a specific version (semver, leading `v` optional) as a one-shot — it does not pin, and never blocks a later update to latest. Omit to update to the channel latest. Updates only apply on this explicit operator action; the daemon never self-applies.
+     * Apply a specific version (semver, leading `v` optional) as a one-shot — it does not pin, and never blocks a later update to latest. Omit to update to the channel latest. A daemon never updates itself; updates come from an operator, or from the rollout controller under the meerkat policy.
      */
     version?: string | null;
     /**
@@ -17673,15 +22424,15 @@ export type SystemUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemUpdateError = SystemUpdateErrors[keyof SystemUpdateErrors];
@@ -17713,15 +22464,15 @@ export type SystemUpdateStatusErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type SystemUpdateStatusError = SystemUpdateStatusErrors[keyof SystemUpdateStatusErrors];
@@ -17755,6 +22506,107 @@ export type SystemUpdateStatusResponses = {
 export type SystemUpdateStatusResponse =
   SystemUpdateStatusResponses[keyof SystemUpdateStatusResponses];
 
+export type TopologyNodeData = {
+  /**
+   * NodeArgs
+   */
+  body: {
+    /**
+     * The topology node.
+     */
+    nodeId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/topology.node';
+};
+
+export type TopologyNodeErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type TopologyNodeError = TopologyNodeErrors[keyof TopologyNodeErrors];
+
+export type TopologyNodeResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type TopologyNodeResponse = TopologyNodeResponses[keyof TopologyNodeResponses];
+
+export type TopologyViewData = {
+  /**
+   * FilterArgs
+   */
+  body: {
+    /**
+     * The node to show the subtree of, or none for everything.
+     */
+    filterId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/topology.view';
+};
+
+export type TopologyViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type TopologyViewError = TopologyViewErrors[keyof TopologyViewErrors];
+
+export type TopologyViewResponses = {
+  /**
+   * TopologyView
+   *
+   * Tool result
+   */
+  200: {
+    attention: Array<Attention>;
+    filters: Array<ScopeOption>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    roots: Array<TopologyNode>;
+  };
+};
+
+export type TopologyViewResponse = TopologyViewResponses[keyof TopologyViewResponses];
+
 export type UnitIdentityCreateData = {
   /**
    * UnitIdentityCreateArgs
@@ -17781,28 +22633,28 @@ export type UnitIdentityCreateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type UnitIdentityCreateError = UnitIdentityCreateErrors[keyof UnitIdentityCreateErrors];
 
 export type UnitIdentityCreateResponses = {
   /**
-   * UnitIdentityCreateOutput
-   *
    * Tool result
    */
-  200: {
-    endpoint: UnitIdentityEntry;
-  };
+  200:
+    | {
+        endpoint: UnitIdentityEntry;
+      }
+    | ExecutionPlan;
 };
 
 export type UnitIdentityCreateResponse =
@@ -17829,29 +22681,29 @@ export type UnitIdentityDeleteErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type UnitIdentityDeleteError = UnitIdentityDeleteErrors[keyof UnitIdentityDeleteErrors];
 
 export type UnitIdentityDeleteResponses = {
   /**
-   * UnitIdentityDeleteOutput
-   *
    * Tool result
    */
-  200: {
-    changed: boolean;
-    name: string;
-  };
+  200:
+    | {
+        changed: boolean;
+        name: string;
+      }
+    | ExecutionPlan;
 };
 
 export type UnitIdentityDeleteResponse =
@@ -17873,15 +22725,15 @@ export type UnitIdentityDetailErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type UnitIdentityDetailError = UnitIdentityDetailErrors[keyof UnitIdentityDetailErrors];
@@ -17923,15 +22775,15 @@ export type UnitIdentityListErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type UnitIdentityListError = UnitIdentityListErrors[keyof UnitIdentityListErrors];
@@ -17984,29 +22836,29 @@ export type UnitIdentityUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type UnitIdentityUpdateError = UnitIdentityUpdateErrors[keyof UnitIdentityUpdateErrors];
 
 export type UnitIdentityUpdateResponses = {
   /**
-   * UnitIdentityUpdateOutput
-   *
    * Tool result
    */
-  200: {
-    applied: Array<string>;
-    endpoint: UnitIdentityEntry;
-  };
+  200:
+    | {
+        applied: Array<string>;
+        endpoint: UnitIdentityEntry;
+      }
+    | ExecutionPlan;
 };
 
 export type UnitIdentityUpdateResponse =
@@ -18040,39 +22892,143 @@ export type WebUpdateErrors = {
   /**
    * Unknown tool
    */
-  404: {
-    error: string;
-  };
+  404: OrcaError;
   /**
    * Tool execution failed
    */
-  500: {
-    error: string;
-  };
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
 };
 
 export type WebUpdateError = WebUpdateErrors[keyof WebUpdateErrors];
 
 export type WebUpdateResponses = {
   /**
-   * WebRouteReport
-   *
-   * Result of the `web` tool: the full route table plus, when a selection was made, which path/owner was applied.
+   * Tool result
    */
-  200: {
-    /**
-     * Human-readable notes (e.g. why a selection was refused).
-     */
-    notes: Array<string>;
-    /**
-     * Every registered exact path and its active owner + contenders.
-     */
-    routes: Array<WebRouteStatus>;
-    /**
-     * Set when this call assigned an owner (`path` was provided).
-     */
-    selected?: WebRouteStatus | null;
-  };
+  200:
+    | {
+        /**
+         * Human-readable notes (e.g. why a selection was refused).
+         */
+        notes: Array<string>;
+        /**
+         * Every registered exact path and its active owner + contenders.
+         */
+        routes: Array<WebRouteStatus>;
+        /**
+         * Set when this call assigned an owner (`path` was provided).
+         */
+        selected?: WebRouteStatus | null;
+      }
+    | ExecutionPlan;
 };
 
 export type WebUpdateResponse = WebUpdateResponses[keyof WebUpdateResponses];
+
+export type WorkloadOverviewData = {
+  /**
+   * ScopeArgs
+   */
+  body: {
+    /**
+     * The system to scope to, or none for the fleet.
+     */
+    scopeId?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/workload.overview';
+};
+
+export type WorkloadOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type WorkloadOverviewError = WorkloadOverviewErrors[keyof WorkloadOverviewErrors];
+
+export type WorkloadOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type WorkloadOverviewResponse = WorkloadOverviewResponses[keyof WorkloadOverviewResponses];
+
+export type WorkloadViewData = {
+  /**
+   * WorkloadIdArgs
+   */
+  body: {
+    /**
+     * The workload.
+     */
+    workloadId: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/workload.view';
+};
+
+export type WorkloadViewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type WorkloadViewError = WorkloadViewErrors[keyof WorkloadViewErrors];
+
+export type WorkloadViewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type WorkloadViewResponse = WorkloadViewResponses[keyof WorkloadViewResponses];

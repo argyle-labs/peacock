@@ -15,6 +15,8 @@ import { storageHandlers, storageLogs, type StorageApi } from './storage.ts';
 import { workloadHandlers } from './workloads.ts';
 
 const READ_FOR_EVERYONE = new Set([
+  'home.view',
+  'account.credentials',
   'library.overview',
   'acquire.overview',
   'nav.view',

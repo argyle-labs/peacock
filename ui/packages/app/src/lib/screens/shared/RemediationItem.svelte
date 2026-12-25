@@ -4,7 +4,8 @@
   import Actions from './Actions.svelte';
   import Txt from './Txt.svelte';
 
-  let { remediation, href = null }: { remediation: RemediationView; href?: string | null } = $props();
+  let { remediation, href = null }: { remediation: RemediationView; href?: string | null } =
+    $props();
 </script>
 
 <div class="remediation">

@@ -10,6 +10,7 @@ import type {
   Target,
   Text,
   Tile,
+  Tone,
   Uuid,
 } from './plan';
 
@@ -56,7 +57,44 @@ export type Block =
     }
   | { kind: 'facts'; id: string; title: string; facts: Fact[]; actions: AllowedAction[] }
   | { kind: 'capabilities'; id: string; title: string; capabilities: CapabilityLine[] }
-  | { kind: 'stages'; id: string; title: string; stages: Stage[]; actions: AllowedAction[] };
+  | { kind: 'stages'; id: string; title: string; stages: Stage[]; actions: AllowedAction[] }
+  | {
+      kind: 'breakdown';
+      id: string;
+      title: string;
+      unit: ChartUnit;
+      total: number;
+      slices: ChartSlice[];
+    }
+  | {
+      kind: 'series';
+      id: string;
+      title: string;
+      unit: ChartUnit;
+      max: number | null;
+      series: Series[];
+    };
+
+export type ChartUnit = 'count' | 'percent' | 'bytes';
+
+export interface ChartSlice {
+  id: string;
+  label: Text;
+  value: number;
+  tone: Tone;
+  target: Target | null;
+}
+
+export interface SeriesPoint {
+  at: number;
+  value: number;
+}
+
+export interface Series {
+  id: string;
+  label: Text;
+  points: SeriesPoint[];
+}
 
 export interface SeamPage {
   title: Text;
@@ -106,4 +144,14 @@ export interface WorkloadIdArgs {
 
 export interface PluginIdArgs {
   pluginId: Uuid;
+}
+
+export interface CredentialArgs {
+  accountId: Uuid;
+}
+
+export interface RevealedCredential {
+  accountId: Uuid;
+  username: string;
+  value: string;
 }

@@ -1,6 +1,12 @@
 import type { NavItem, NavSection } from '../../src/lib/proposed/nav.ts';
 import type { Target } from '../../src/lib/proposed/plan.ts';
-import { txt, type DesignHandlers } from './plans.ts';
+import { addr, ref, txt, uid, type DesignHandlers } from './plans.ts';
+import { facts, fact, page, row, rows } from './views.ts';
+
+const APPS = [
+  { name: 'audiobookshelf', routes: [['At home', 'http://192.0.2.50:13378']] },
+  { name: 'jellyfin', routes: [['At home', 'http://192.0.2.31:8096']] },
+];
 
 const item = (
   id: string,
@@ -38,6 +44,7 @@ function sectionsFor(admin: boolean): NavSection[] {
         id: 'media',
         label: 'Media',
         items: [
+          item('apps', 'Your apps', '🔐', { kind: 'apps', id: null }),
           item('libraries', 'Libraries', '📚', { kind: 'libraries', id: null }),
           item('downloads', 'Downloads', '⬇', { kind: 'downloads', id: null }),
         ],
@@ -100,6 +107,63 @@ function sectionsFor(admin: boolean): NavSection[] {
 export function navHandlers(isAdmin: () => boolean): DesignHandlers {
   return {
     'nav.view': () => ({ sections: sectionsFor(isAdmin()) }),
+    'home.view': () => {
+      const out = page({
+        title: txt('Home'),
+        subtitle: txt('Your apps'),
+        headline: txt(`${String(APPS.length)} apps`),
+        blocks: [
+          rows(
+            'apps',
+            'Apps',
+            APPS.map(a =>
+              row({
+                key: `home:${a.name}`,
+                name: [{ ref: ref(uid(`app:${a.name}`), 'app', a.name) }],
+                link: { kind: 'apps', id: null },
+              }),
+            ),
+            'No apps are set up yet',
+          ),
+          ...(isAdmin()
+            ? [
+                facts('fleet', 'Fleet', [
+                  fact('systems', 'Systems', txt('6')),
+                  fact('running', 'Running workloads', txt('8 of 9')),
+                ]),
+              ]
+            : []),
+        ],
+      });
+      return out;
+    },
+    'account.credentials': () =>
+      page({
+        title: txt('Your apps'),
+        subtitle: txt('How to sign in to each app, and the ways to reach it'),
+        headline: txt(`${String(APPS.length)} apps`),
+        blocks: APPS.map(a =>
+          rows(
+            `app-${a.name}`,
+            a.name,
+            [
+              row({
+                key: `${a.name}:sign-in`,
+                name: txt('Sign in'),
+                summary: txt('with your orca account operator'),
+              }),
+              ...a.routes.map(([label, url], i) =>
+                row({
+                  key: `${a.name}:route:${String(i)}`,
+                  name: txt(label ?? ''),
+                  summary: [addr(url ?? '')],
+                }),
+              ),
+            ],
+            'This app has no route yet',
+          ),
+        ),
+      }),
     'nav.search'({ query }) {
       const term = query.trim().toLowerCase();
       const results = sectionsFor(isAdmin())

@@ -1,4 +1,4 @@
-import type { Progress, ScopeOption } from './page';
+import type { ChartSlice, Progress, ScopeOption, Series } from './page';
 import type {
   AllowedAction,
   Attention,
@@ -39,6 +39,8 @@ export interface StorageOverview {
   tiles: Tile[];
   attention: Attention[];
   systems: StorageSystemRow[];
+  usage: ChartSlice[];
+  history: Series[];
   flows: StorageFlowLink[];
   flowNote: Text;
 }

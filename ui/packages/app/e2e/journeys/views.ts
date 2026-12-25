@@ -145,7 +145,12 @@ export function page(d: PageDraft): SeamPage {
   };
 }
 
-export const capability = (id: string, label: string, on: boolean, detail: Text): CapabilityLine => ({
+export const capability = (
+  id: string,
+  label: string,
+  on: boolean,
+  detail: Text,
+): CapabilityLine => ({
   id,
   label,
   status: on ? status('available', 'success') : status('unavailable', 'neutral'),
