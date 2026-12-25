@@ -28,6 +28,7 @@ Add a story with the [add-story skill](../../.claude/skills/add-story/SKILL.md).
 | [Sign in](accounts/sign-in.md) | operator | in progress | in progress | pending | pending |
 | [Sign up](accounts/sign-up.md) | new operator | pending | pending | pending | pending |
 | [Hand off a CLI sign-in to the web](accounts/hand-off-a-cli-sign-in.md) | operator | pending | pending | pending | pending |
+| [Manage my credentials](accounts/manage-my-credentials.md) | media user | pending | pending | pending | pending |
 
 ## Systems
 

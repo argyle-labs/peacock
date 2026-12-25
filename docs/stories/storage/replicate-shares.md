@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Stora
 
 Scope: post-mvp · proposed · Replication between storage servers from peacock #80.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#replicate-shares)
+Design: [Storage](../../design/boards/Storage.dc.html#replicate-shares)
 
 ## Acceptance criteria
 

@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Netwo
 
 Scope: post-mvp · proposed · DNS editor and resolution checker from peacock #81.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#edit-dns)
+Design: [Network](../../design/boards/Network.dc.html#edit-dns)
 
 ## Acceptance criteria
 

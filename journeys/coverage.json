@@ -49,6 +49,30 @@
       "screen": "SeamPageScreen"
     }
   },
+  "accounts/manage-my-credentials": {
+    "status": "in-progress",
+    "web": {
+      "state": "pending",
+      "journey": "ui/packages/app/e2e/journey-manage-my-credentials.spec.ts",
+      "screen": "ManageMyCredentialsScreen"
+    },
+    "ios": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-ios",
+      "flow": "manage-my-credentials.yaml",
+      "screen": "ManageMyCredentialsScreen"
+    },
+    "android": {
+      "state": "pending",
+      "repo": "argyle-labs/orca-android",
+      "flow": "manage-my-credentials.yaml",
+      "screen": "ManageMyCredentialsScreen"
+    },
+    "macos": {
+      "state": "pending",
+      "screen": "ManageMyCredentialsScreen"
+    }
+  },
   "accounts/manage-secrets": {
     "status": "in-progress",
     "web": {

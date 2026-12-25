@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Deplo
 
 Scope: post-mvp · proposed · Web proof of concept on server view models; native waits for the design.
 
-Design: [Product](../../design/boards/Product.dc.html#deploy-a-workload)
+Design: [Services](../../design/boards/Services.dc.html#deploy-a-workload)
 
 ## Acceptance criteria
 

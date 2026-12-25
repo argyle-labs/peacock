@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, a host runs an un
 
 Scope: 1.0 · decided · Multi-step adoption workflow; admin depth.
 
-Design: [ServiceDetail](../../design/boards/ServiceDetail.dc.html#adopt-a-service)
+Design: [Services](../../design/boards/Services.dc.html#adopt-a-service)
 
 ## Acceptance criteria
 

@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Netwo
 
 Scope: post-mvp · proposed · Provider migration from peacock #81 and orca #1578.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#migrate-provider)
+Design: [Network](../../design/boards/Network.dc.html#migrate-provider)
 
 ## Acceptance criteria
 

@@ -1,6 +1,6 @@
 # Storage, Network and Services
 
-The design for peacock's Storage area ([#79](https://gitea.scottkey.me/argyle-labs/peacock/issues/79), [#80](https://gitea.scottkey.me/argyle-labs/peacock/issues/80)), Network area ([#81](https://gitea.scottkey.me/argyle-labs/peacock/issues/81), [orca#1578](https://gitea.scottkey.me/argyle-labs/orca/issues/1578)) and the service page that manages one service across every seam. The screens are real peacock routes rendering mock data from the shared journey fixtures. The board is [`StorageNetwork.dc.html`](boards/StorageNetwork.dc.html), and the stories are in [`docs/stories/storage`](../stories/storage), [`docs/stories/network`](../stories/network) and [`docs/stories/services/manage-a-service.md`](../stories/services/manage-a-service.md).
+The design for peacock's Storage area ([#79](https://gitea.scottkey.me/argyle-labs/peacock/issues/79), [#80](https://gitea.scottkey.me/argyle-labs/peacock/issues/80)), Network area ([#81](https://gitea.scottkey.me/argyle-labs/peacock/issues/81), [orca#1578](https://gitea.scottkey.me/argyle-labs/orca/issues/1578)) and the service page that manages one service across every seam. The screens are real peacock routes rendering mock data from the shared journey fixtures. The boards are [`Services.dc.html`](boards/Services.dc.html), [`Storage.dc.html`](boards/Storage.dc.html), [`Network.dc.html`](boards/Network.dc.html) and [`ServiceDetail.dc.html`](boards/ServiceDetail.dc.html), and the stories are in [`docs/stories/storage`](../stories/storage), [`docs/stories/network`](../stories/network) and [`docs/stories/services/manage-a-service.md`](../stories/services/manage-a-service.md).
 
 Run it with `npm run dev:mock` (from `ui/`), then open <http://127.0.0.1:12014/storage>, <http://127.0.0.1:12014/network> and <http://127.0.0.1:12014/services>. `dev:mock` answers `/api` from `ui/packages/app/e2e/journeys/fixtures.ts`, the same fixtures the web journeys and `journeys:mock-server` use. It starts signed in as `operator`, an admin. Vite loads the fixtures with a dynamic `import()` only when `PEACOCK_MOCK=1`, so `vite build` never reads them.
 
@@ -34,12 +34,59 @@ Run it with `npm run dev:mock` (from `ui/`), then open <http://127.0.0.1:12014/s
 
 ## How the areas connect
 
-- **Disks → shares → mounts → consumers.** A disk lists what uses it, the overview draws the chain for each share, and a mount lists every consumer: the host unit, LXC binds, Docker binds and VM guest mounts.
-- **Mount sources are the share's routes.** Ranking is a share operation. "Save order" previews the remount of every placement of the share.
-- **Replication promotion drives ranking.** The server offers Promote only when the standby has caught up and nothing conflicts; otherwise the action is unavailable with the server's reason. Promotion ranks the standby first and remounts every placement.
-- **Sources and services are reached by routes.** A route is the generated `Route` plus its realization per context. A DHCP reservation, port forward or record links to the entity whose route owns it.
-- **A service composes the seams.** Creating or editing a service is one `ServiceSpec`, planned by `service.plan` into one composite plan whose changes are grouped by seam and provider in dependency order: placement (Proxmox or Docker), network (OPNsense reservation), storage (export, mount, bind), routes (AdGuard rewrite, Caddy site and certificate, Tailscale node, Cloudflare only when the operator asks for a public name), the app (the plugin's users and libraries) and backups. If any step fails, orca undoes the applied steps in reverse order.
-- **One plan for every guarded action** (`screens/shared/PlanView.svelte`), which shows the risk and the role it needs, the changes grouped by seam with before and after, refusals, the rollback or what is permanent, the expiry, and a typed phrase for destructive changes. `plan.apply` executes it.
+One service is the unit. Storage and Network are fleet-wide views of the objects a service is built from, so each object is edited in one place and every other screen links to it.
+
+```mermaid
+flowchart LR
+  subgraph Storage
+    disk[Disk] --> share[Share]
+    share --> mount[Mount<br/>ranked sources]
+    repl[Replication pair] -. promote .-> rank[Source rank]
+    rank --> mount
+  end
+  subgraph Network
+    route[Route<br/>name · tailnet · address] --> dns[DNS record]
+    route --> proxy[Proxy site + cert]
+    route --> res[DHCP reservation<br/>port forward]
+    route --> tail[Tailscale node]
+  end
+  subgraph Services
+    svc[Service] --> place[Placement<br/>Proxmox · Docker]
+    svc --> app[App users<br/>libraries]
+    svc --> backup[Backups]
+  end
+  mount --> consumer[Consumers<br/>host · LXC · Docker · VM]
+  consumer --> svc
+  share -. sources are routes .-> route
+  svc --> route
+  svc --> mount
+```
+
+### The chains
+
+| Chain | Read it as | Where you edit it |
+| --- | --- | --- |
+| Disk → share → mount → consumer | A disk lists what uses it; a mount lists every consumer: the host unit, LXC binds, Docker binds and VM guest mounts. | Storage · Disks, Storage · Mounts |
+| Replication → source rank → remount | The server offers Promote only when the standby has caught up and nothing conflicts. Promotion ranks the standby first and remounts every placement. | Storage · Replication |
+| Share source → route | A mount source is one of the share's routes. "Save order" previews the remount of every placement. | Storage · Mounts |
+| Route → DNS, proxy, router, tailnet | A route is the generated `Route` plus its realization per context. A reservation, forward or record links to the route that owns it. | Network · Routes |
+| Service → every seam | Creating or editing a service is one `ServiceSpec`, planned by `service.plan` into one composite plan. | Service page |
+
+### Route order
+
+Every list of paths, for admins and for media users, ranks the same way:
+
+1. a name (FQDN);
+2. the Tailscale name;
+3. an address, only when no name exists.
+
+The first enabled route is the default, and every set of instructions uses it. Each route shows where it works: LAN, tailnet or remote.
+
+### One composite plan
+
+A service plan groups its changes by seam and provider in dependency order: placement (Proxmox or Docker), network (OPNsense reservation), storage (export, mount, bind), routes (AdGuard rewrite, Caddy site and certificate, Tailscale node, Cloudflare only when the operator asks for a public name), the app (the plugin's users and libraries) and backups. If any step fails, orca undoes the applied steps in reverse order.
+
+Every guarded action renders the same plan (`screens/shared/PlanView.svelte`): the risk and the role it needs, the changes grouped by seam with before and after, refusals, the rollback or what is permanent, the expiry, and a typed phrase for destructive changes. `plan.apply` executes it.
 
 ## Contract
 

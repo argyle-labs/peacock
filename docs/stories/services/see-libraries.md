@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in, on Libraries
 
 Scope: post-mvp · proposed · Web proof of concept on server view models; native waits for the design.
 
-Design: [Product](../../design/boards/Product.dc.html#see-libraries)
+Design: [Services](../../design/boards/Services.dc.html#see-libraries)
 
 ## Acceptance criteria
 

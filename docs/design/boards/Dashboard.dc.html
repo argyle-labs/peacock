@@ -9,113 +9,206 @@
 <x-dc>
 <helmet>
 <style>
+html:root{--canvas:#E9ECF4;--bezel:#1B1F2A;--bg:#F6F7FB;--surface:#FFFFFF;--surface-2:#EEF0F6;--border:#DFE3EC;--text:#151A2D;--muted:#5A6276;--accent:#4F46E5;--accent-soft:#E8E7FD;--accent-2:#0E7490;--on-accent:#FFFFFF;--ok:#047857;--ok-soft:#DDF5EA;--warn:#B45309;--warn-soft:#FDF0D8;--err:#C81E1E;--err-soft:#FCE4E4;--info:#1D4ED8;--info-soft:#E1EAFD;--c1:#4F46E5;--c2:#0891B2;--c3:#D97706;--c4:#DB2777;--c5:#059669;--track:#E4E7EF;--shadow:0 1px 2px rgba(21,26,45,.06),0 8px 24px rgba(21,26,45,.06)}
+:root{--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:24px;--fs-2xl:32px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--tap:44px;--row:56px;--r-sm:10px;--r-md:14px;--r-lg:20px}
 body{margin:0}
-.tree,.tree .kids{display:flex;justify-content:center;padding:0;margin:0}
-.tree .kids{padding-top:24px;position:relative}
-.item{display:flex;flex-direction:column;align-items:center;position:relative;padding:24px 7px 0}
-.item::before,.item::after{content:"";position:absolute;top:0;right:50%;width:50%;height:24px;border-top:2px solid #a5b4fc}
-.item::after{right:auto;left:50%;border-left:2px solid #a5b4fc}
-.item:only-child::before,.item:only-child::after{display:none}
-.item:only-child{padding-top:0}
-.item:first-child::before,.item:last-child::after{border:0 none}
-.item:last-child::before{border-right:2px solid #a5b4fc;border-radius:0 8px 0 0}
-.item:first-child::after{border-radius:8px 0 0 0}
-.kids::before{content:"";position:absolute;top:0;left:50%;height:24px;border-left:2px solid #a5b4fc}
-.root>.item{padding-top:0}
-.root>.item::before,.root>.item::after{display:none}
-.node{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:12px;background:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(30,27,75,.08),0 0 0 1.5px var(--c,#c7d2fe);border-left:5px solid var(--c,#6366f1)}
-.net{background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff;border:0;box-shadow:0 4px 14px rgba(79,70,229,.35);padding:9px 16px;font-size:14px}
-.sw{--c:#8b5cf6;background:#f5f3ff;color:#5b21b6}
-.pve{--c:#0891b2}
-.sto{--c:#d97706}
-.ws{--c:#2563eb}
-.lxc{--c:#059669}
-.vm{--c:#db2777}
-.dot{width:9px;height:9px;border-radius:5px;background:#10b981;box-shadow:0 0 0 3px #d1fae5;flex-shrink:0}
-.warn{background:#f59e0b;box-shadow:0 0 0 3px #fef3c7}
-.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--t,#eef2ff);color:var(--tc,#4338ca)}
-.more{font-size:12px;font-weight:700;color:#fff;background:var(--c,#6366f1);padding:2px 8px;border-radius:999px}
-.cluster{border:2px dashed #67e8f9;border-radius:16px;padding:10px 10px 14px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#ecfeff,#f0f9ff)}
-.ctitle{font-size:12px;font-weight:800;color:#0e7490;letter-spacing:.03em;margin-bottom:2px}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:11px;font-size:14px;font-weight:700}
-.primary{background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3)}
-.ghost{background:#eef2ff;color:#4338ca}
-.lg{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#475569}
-.rc{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 0 0 1.5px #e0e7ff;display:flex;flex-direction:column;gap:8px}
-.rh{display:flex;align-items:baseline;gap:10px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#4338ca}
-.rh span{font-size:15px;font-weight:800;color:#1e1b4b;letter-spacing:0}
-.sb{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
-.sb i{display:block;background:var(--c)}
-.rl{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:#64748b}
-.mini{display:flex;gap:2px;margin-left:2px}
-.mini b{width:4px;height:14px;border-radius:2px;background:#e2e8f0;position:relative;overflow:hidden}
-.mini b::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--v);background:var(--c)}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
-@keyframes flow{from{background-position:0 0}to{background-position:28px 0}}
-@keyframes spin{to{transform:rotate(360deg)}}
-.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#dc2626;letter-spacing:.06em}
-.live::before{content:"";width:8px;height:8px;border-radius:4px;background:#ef4444;animation:pulse 1.4s infinite}
-.gear{display:inline-block;animation:spin 2s linear infinite}
-.ms{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.mc{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:12px;background:#fffbeb;font-size:13px;font-weight:700}
-.mc small{font-size:11.5px;font-weight:600;color:#78716c}
-.mode{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;color:#fff;background:var(--m);align-self:flex-start}
-.prog{height:5px;border-radius:3px;background:#fde68a;overflow:hidden}
-.prog i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--m) 0 14px,color-mix(in srgb,var(--m) 70%,#fff) 14px 28px);background-size:28px 100%;animation:flow .8s linear infinite}
-.sw2{width:12px;height:12px;border-radius:4px;background:var(--c)}
-@keyframes zoomin{0%,12%{transform:scale(.55);opacity:.6}40%,88%{transform:scale(1);opacity:1}100%{transform:scale(.55);opacity:.6}}
-@keyframes grow{0%,18%{opacity:0;transform:translateY(-14px) scale(.4)}45%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px) scale(.4)}}
-@keyframes ring{0%,10%{box-shadow:0 0 0 0 rgba(8,145,178,.6),0 0 0 1.5px var(--c)}25%{box-shadow:0 0 0 12px rgba(8,145,178,0),0 0 0 1.5px var(--c)}100%{box-shadow:0 0 0 0 rgba(8,145,178,0),0 0 0 1.5px var(--c)}}
-.zoomstage{transform-origin:50% 0;animation:zoomin 5s cubic-bezier(.2,.8,.2,1) infinite}
-.zoomstage .kids>.item{animation:grow 5s cubic-bezier(.2,.8,.2,1) infinite}
-.zoomstage .kids>.item:nth-child(2){animation-delay:.06s}
-.zoomstage .kids>.item:nth-child(3){animation-delay:.12s}
-.zoomstage .kids>.item:nth-child(4){animation-delay:.18s}
-.zoomstage .kids>.item:nth-child(5){animation-delay:.24s}
-.zoomstage>.item>.node{animation:ring 5s ease-out infinite}
-.ico{width:20px;height:20px;border-radius:5px;object-fit:contain;flex-shrink:0;vertical-align:middle}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.board{position:relative;display:flex;gap:56px;align-items:flex-start;padding:40px;background:var(--canvas);font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--text);font-size:var(--fs-md);line-height:1.35}
+.frame{display:flex;flex-direction:column;gap:var(--sp-3)}
+.cap{font-size:var(--fs-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.phone{width:390px;height:844px;border-radius:44px;background:var(--bg);box-shadow:0 0 0 10px var(--bezel),var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sbar{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:15px;font-weight:650}
+.abar{min-height:60px;flex-shrink:0;display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3) 0 var(--sp-4)}
+.abar h1{font-size:var(--fs-xl);font-weight:800;margin:0;flex:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abar .back{width:var(--tap);height:var(--tap);display:grid;place-items:center;font-size:26px;color:var(--accent);margin-left:-8px}
+.ibtn{width:var(--tap);height:var(--tap);flex-shrink:0;border-radius:22px;display:grid;place-items:center;background:var(--surface-2);font-size:18px;color:var(--text);cursor:pointer}
+.scroll{flex:1;overflow:hidden;padding:var(--sp-1) var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-4)}
+.tabbar{height:84px;flex-shrink:0;display:flex;border-top:1px solid var(--border);background:var(--surface);padding:0 var(--sp-2) 22px}
+.tabbar a{flex:1;min-height:var(--tap);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-xs);font-weight:650;color:var(--muted)}
+.tabbar a i{font-style:normal;font-size:22px;line-height:1}
+.tabbar a.on{color:var(--accent)}
+.desk{width:1440px;min-height:900px;background:var(--bg);display:grid;grid-template-columns:248px 1fr;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.side{background:var(--surface);border-right:1px solid var(--border);padding:var(--sp-5) var(--sp-3);display:flex;flex-direction:column;gap:2px}
+.side a{min-height:var(--tap);display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-3);border-radius:var(--r-sm);font-weight:600;font-size:15px}
+.side a i{font-style:normal;width:22px;text-align:center;color:var(--muted)}
+.side a.on{background:var(--accent-soft);color:var(--accent)}
+.side a.on i{color:var(--accent)}
+.side .sec{font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:var(--sp-4) var(--sp-3) var(--sp-1);display:flex;justify-content:space-between}
+.side .grow{flex:1}
+.main{padding:var(--sp-5) 40px 40px;display:flex;flex-direction:column;gap:var(--sp-5);min-width:0}
+.top{display:flex;align-items:center;gap:var(--sp-3)}
+.search{flex:1;max-width:560px;min-height:var(--tap);border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);color:var(--muted);font-size:15px}
+.avatar{width:var(--tap);height:var(--tap);border-radius:22px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:15px;flex-shrink:0}
+.priv{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--info-soft);color:var(--info);font-size:13px;font-weight:650}
+.priv b{margin-left:auto;font-weight:700}
+.head{display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap}
+.head h1{margin:0;font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.02em}
+.head .sub{color:var(--muted);font-size:15px}
+.crumb{font-size:var(--fs-sm);color:var(--muted);display:flex;gap:6px;align-items:center}
+.crumb a{color:var(--accent);font-weight:600}
+.spacer{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4)}
+.cols{display:grid;grid-template-columns:1fr 380px;gap:var(--sp-5);align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.card.pad{padding:var(--sp-5)}
+.card h2,.sh{margin:0;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:var(--sp-2);min-height:24px}
+.card h2 .act,.sh .act{margin-left:auto;text-transform:none;letter-spacing:0;font-size:15px;color:var(--accent);font-weight:700;min-height:var(--tap);display:flex;align-items:center}
+.big{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.mid{font-size:var(--fs-lg);font-weight:750}
+.muted{color:var(--muted)}
+.small{font-size:var(--fs-sm)}
+.xs{font-size:var(--fs-xs)}
+.list{display:flex;flex-direction:column;gap:var(--sp-2)}
+.row{min-height:var(--row);display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);cursor:pointer;min-width:0}
+.row.tall{min-height:72px}
+.row.flat{background:var(--surface-2);border-color:transparent}
+.row .body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.row .t{font-weight:650;font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:var(--fs-sm);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:var(--muted);font-size:22px;width:24px;text-align:center;flex-shrink:0}
+.row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.btn{min-height:var(--tap);padding:0 var(--sp-4);border-radius:var(--r-md);font:700 15px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);border:0;background:var(--surface-2);color:var(--text);white-space:nowrap;cursor:pointer;flex-shrink:0}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.danger{background:var(--err-soft);color:var(--err)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.block{width:100%;min-height:52px;font-size:var(--fs-md)}
+.btns{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:700;background:var(--surface-2);color:var(--muted);white-space:nowrap;flex-shrink:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.err{background:var(--err-soft);color:var(--err)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.dot{width:12px;height:12px;border-radius:6px;background:var(--ok);flex-shrink:0}
+.dot.warn{background:var(--warn)}
+.dot.err{background:var(--err)}
+.dot.off{background:var(--muted)}
+.ico{width:32px;height:32px;border-radius:8px;object-fit:contain;flex-shrink:0}
+.ico.lg{width:44px;height:44px;border-radius:11px}
+.ico.sm{width:24px;height:24px;border-radius:6px}
+.glyph{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--surface-2);flex-shrink:0}
+.glyph.ok{background:var(--ok-soft);color:var(--ok)}
+.glyph.warn{background:var(--warn-soft);color:var(--warn)}
+.glyph.err{background:var(--err-soft);color:var(--err)}
+.glyph.info{background:var(--info-soft);color:var(--info)}
+.glyph.accent{background:var(--accent-soft);color:var(--accent)}
+.tabs{display:flex;gap:var(--sp-1);border-bottom:1px solid var(--border);overflow:hidden;flex-shrink:0}
+.tabs a{min-height:48px;padding:0 var(--sp-4);display:flex;align-items:center;font-weight:650;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+.tabs a.on{color:var(--accent);border-color:var(--accent)}
+.seg{display:flex;padding:4px;gap:4px;border-radius:var(--r-md);background:var(--surface-2);flex-shrink:0}
+.seg a{flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:650;font-size:15px;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 var(--sp-3)}
+.seg a.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.chip{min-height:var(--tap);padding:0 var(--sp-4);border-radius:22px;display:inline-flex;align-items:center;gap:var(--sp-2);background:var(--surface);border:1px solid var(--border);font-weight:650;font-size:15px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.attn{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);border-radius:var(--r-md);background:var(--warn-soft);min-height:var(--row)}
+.attn.err{background:var(--err-soft)}
+.attn .body{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.attn .t{font-weight:700}
+.attn .s{font-size:var(--fs-sm);color:var(--muted)}
+.hero{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-4);border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border)}
+.hero .state{font-size:var(--fs-xl);font-weight:800}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-2) var(--sp-4);font-size:15px;align-items:center}
+.kv dt{color:var(--muted);margin:0}
+.kv dd{margin:0;font-weight:600;min-width:0}
+.mask{letter-spacing:.12em;color:var(--muted);font-weight:700}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--fs-sm)}
+.bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;display:flex;flex:1}
+.bar i{display:block;height:100%;background:var(--c,var(--accent))}
+.bar.lg{height:14px;border-radius:7px}
+.meter{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap)}
+.meter .l{width:84px;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter .v{width:112px;text-align:right;font-size:var(--fs-sm);color:var(--muted);white-space:nowrap}
+.donut{--s:140px;--w:20px;width:var(--s);height:var(--s);border-radius:50%;position:relative;flex-shrink:0;display:grid;place-items:center}
+.donut::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px))}
+.donut .in{display:flex;flex-direction:column;align-items:center;position:relative}
+.donut .in b{font-size:26px;font-weight:800;line-height:1}
+.donut .in span{font-size:var(--fs-xs);color:var(--muted);font-weight:650}
+.donut.sm{--s:96px;--w:14px}
+.donut.sm .in b{font-size:20px}
+.legend{display:flex;flex-direction:column;gap:var(--sp-2);font-size:15px}
+.legend div{display:flex;align-items:center;gap:var(--sp-2);min-height:28px}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--c);flex-shrink:0}
+.legend b{margin-left:auto;padding-left:var(--sp-3)}
+.chart{display:flex;align-items:center;gap:var(--sp-5)}
+.spark{width:100%;height:48px;display:block}
+.spark polyline{fill:none;stroke:var(--c,var(--accent));stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.spark polygon{fill:var(--c,var(--accent));opacity:.12}
+.steps{display:flex;flex-direction:column;gap:var(--sp-3);margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:var(--sp-3);align-items:flex-start;counter-increment:s;font-size:15px}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;flex-shrink:0;font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:var(--fs-sm);font-weight:650;color:var(--muted)}
+.input{min-height:52px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-2) 0 var(--sp-4);font-size:var(--fs-md)}
+.input .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:28px 28px 0 0;padding:10px var(--sp-4) 34px;display:flex;flex-direction:column;gap:var(--sp-4);box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--border);align-self:center}
+.scrim{position:absolute;inset:0;background:rgba(8,10,16,.45)}
+.tree{display:flex;flex-direction:column;gap:var(--sp-2)}
+.node{min-height:var(--row);display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-2) var(--sp-2) 0;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);cursor:pointer;min-width:0}
+.node .tw{width:var(--tap);height:var(--tap);display:grid;place-items:center;font-size:18px;color:var(--muted);flex-shrink:0}
+.node .open{width:var(--tap);height:var(--tap);border-radius:22px;display:grid;place-items:center;color:var(--accent);font-size:22px;flex-shrink:0;background:var(--accent-soft)}
+.node.leaf .tw{color:transparent}
+.node.down{border-color:var(--err)}
+.matrix{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
+.matrix th{text-align:left;font-size:var(--fs-xs);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:0 var(--sp-3) var(--sp-2)}
+.matrix td{padding:0 var(--sp-3);height:var(--row);border-top:1px solid var(--border);white-space:nowrap}
+.note{font-size:var(--fs-sm);color:var(--muted)}
+.divider{height:1px;background:var(--border)}
+.poster{border-radius:var(--r-md);aspect-ratio:2/3;background:linear-gradient(160deg,var(--a,#6366f1),var(--b,#0e7490));display:flex;align-items:flex-end;padding:var(--sp-2);color:#fff;font-weight:750;font-size:var(--fs-sm);line-height:1.2}
+.prog{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:var(--v)}
 </style>
 </helmet>
-<a id="roll-out-an-update"></a>
-<div style="width: 1440px; min-height: 760px; box-sizing: border-box; padding: 28px 40px; background: radial-gradient(1200px 400px at 0% 0%, #e0e7ff 0%, transparent 60%), radial-gradient(900px 400px at 100% 0%, #cffafe 0%, transparent 60%), #f8faff; font-family: Inter, system-ui, sans-serif; color: #1e1b4b; display: flex; flex-direction: column; gap: 22px">
-<div style="display: flex; gap: 6px; font-size: 14px; font-weight: 700; margin-bottom: -8px"><span style="font-weight: 800; color: #4f46e5; margin-right: 14px">🦚 peacock</span><span style="padding: 7px 14px; border-radius: 10px; background: #4f46e5; color: #fff">Dashboard</span><span style="padding: 7px 14px; border-radius: 10px; color: #4338ca; background: #eef2ff">Topology</span><span style="padding: 7px 14px; border-radius: 10px; color: #4338ca; background: #eef2ff">Network</span><span style="padding: 7px 14px; border-radius: 10px; color: #4338ca; background: #eef2ff">Media</span><span style="margin-left: auto; padding: 7px 14px; border-radius: 10px; background: #1e1b4b; color: #fff">🕶 Privacy off</span></div>
-<div style="display: flex; align-items: center; gap: 12px">
-<h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em">Dashboard</h1>
-<span class="tag" style="--t:#e0e7ff">9 machines</span><span class="tag" style="--t:#d1fae5;--tc:#047857">22 guests</span><span class="tag" style="--t:#cffafe;--tc:#0e7490">64 containers</span>
-<div style="flex-grow: 1"></div>
-<div style="padding: 9px 14px; border-radius: 11px; background: #fff; box-shadow: 0 0 0 1.5px #c7d2fe; width: 260px; color: #818cf8; font-size: 14px; font-weight: 500">🔍  Search</div>
-<span class="btn ghost">Expand all</span>
-<span class="btn primary">＋ Add system</span>
+<div class="board" style="width:1966px;min-height:1100px"><div style="position:absolute;top:0;left:0"><a id="roll-out-an-update"></a></div>
+<div class="frame" style=""><div class="cap">Phone</div><div class="phone">
+<div class="sbar"><span>9:41</span><span>▂▄▆ ◔</span></div>
+<div class="abar"><h1>Dashboard</h1><span class="ibtn">⑂</span></div>
+<div class="scroll">
+<div class="priv">◐ Privacy mode on<b>Turn off</b></div>
+
+<div class="seg"><a class="on">Dashboard</a><a>Topology</a></div>
+<div class="list">
+<div class="attn err"><span class="glyph err">!</span><div class="body"><span class="t">2 systems not answering</span><span class="s">node-8 refused orca · node-10 host is down</span></div><span class="btn">Triage</span></div>
+<div class="attn"><span class="glyph warn">◷</span><div class="body"><span class="t">Backups are 8 weeks old</span><span class="s">1 backup, Oct 30 · 2 systems could not be asked</span></div><span class="btn">Back up</span></div></div>
+<div class="card"><h2>Systems<a class="act">All</a></h2><div class="chart"><div class="donut sm" style="--g:conic-gradient(var(--ok) 0.00% 80.00%,var(--err) 80.00% 100.00%)"><div class="in"><b>8/10</b><span>answering</span></div></div><div class="legend"><div><i style="--c:var(--ok)"></i>Answering<b>8</b></div><div><i style="--c:var(--err)"></i>Not answering<b>2</b></div></div></div></div>
+<div class="card"><h2>Containers</h2><div class="chart"><div class="donut sm" style="--g:conic-gradient(var(--c1) 0.00% 69.23%,var(--track) 69.23% 100.00%)"><div class="in"><b>104</b><span>containers</span></div></div><div class="legend"><div><i style="--c:var(--c1)"></i>Running<b>72</b></div><div><i style="--c:var(--track)"></i>Stopped<b>32</b></div></div></div></div>
+<div class="card"><h2>Storage</h2><div class="chart"><div class="donut sm" style="--g:conic-gradient(var(--c3) 0.00% 70.77%,var(--track) 70.77% 100.00%)"><div class="in"><b>71%</b><span>of 110 TB</span></div></div><div class="legend"><div><i style="--c:var(--c3)"></i>Used<b>77.7 TB</b></div><div><i style="--c:var(--track)"></i>Free<b>32.1 TB</b></div></div></div></div>
 </div>
-<div style="display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; background: linear-gradient(90deg,#f59e0b,#f97316); color: #fff; font-size: 14px; box-shadow: 0 4px 14px rgba(249,115,22,.3)">
-<span style="font-weight: 800">⚠ 3 stopped</span><span style="font-weight: 500"><img src="icon-sonarr.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">sonarr on arr-1 · <img src="icon-pbs.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">pbs on nas-1 · <img src="icon-ollama.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">ollama on nas-1</span>
-<span style="flex-grow: 1"></span><span class="btn" style="background: #fff; color: #c2410c; padding: 6px 12px; font-size: 13px">Review</span>
+<nav class="tabbar"><a class=""><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class=""><i>☆</i>My services</a><a class="on"><i>◫</i>Fleet</a><a class=""><i>☰</i>More</a></nav>
+
+</div></div>
+<div class="frame" style=""><div class="cap">Desktop</div><div class="desk">
+<nav class="side"><a class=""><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class=""><i>☆</i>My services</a><div class="sec">Fleet<span>admin</span></div><a class="on"><i>◔</i>Dashboard</a><a class=""><i>⑂</i>Topology</a><a class=""><i>▦</i>Services</a><a class=""><i>◧</i>Storage</a><a class=""><i>⇄</i>Network</a><div class="sec">Admin</div><a class=""><i>☺</i>Accounts</a><a class=""><i>⚙</i>Settings</a><div class="grow"></div><a><i>◐</i>Privacy on</a><a><i>☾</i>Theme</a><a><i>☺</i>user 1</a></nav>
+<div class="main">
+<div class="top"><div class="search">⌕ Search systems, services, media…</div><div class="spacer"></div><span class="pill info">◐ Privacy mode on</span><span class="ibtn">🔔</span><span class="avatar">U1</span></div>
+
+<div class="head"><h1>Dashboard</h1><span class="sub">10 systems · 4 guests · 104 containers · 22 services</span></div>
+<div class="grid2">
+<div class="attn err"><span class="glyph err">!</span><div class="body"><span class="t">2 systems not answering</span><span class="s">node-8 refused orca · node-10 host is down</span></div><span class="btn">Triage</span></div>
+<div class="attn"><span class="glyph warn">◷</span><div class="body"><span class="t">Backups are 8 weeks old</span><span class="s">1 backup, Oct 30 · 2 systems could not be asked</span></div><span class="btn">Back up</span></div></div>
+<div class="grid4">
+<section class="card pad"><h2>Systems</h2><div class="chart"><div class="donut " style="--g:conic-gradient(var(--ok) 0.00% 80.00%,var(--err) 80.00% 100.00%)"><div class="in"><b>8/10</b><span>answering</span></div></div></div><div class="legend"><div><i style="--c:var(--ok)"></i>Answering<b>8</b></div><div><i style="--c:var(--err)"></i>Not answering<b>2</b></div></div></section>
+<section class="card pad"><h2>Containers</h2><div class="chart"><div class="donut " style="--g:conic-gradient(var(--c1) 0.00% 69.23%,var(--track) 69.23% 100.00%)"><div class="in"><b>104</b><span>in 35 stacks</span></div></div></div><div class="legend"><div><i style="--c:var(--c1)"></i>Running<b>72</b></div><div><i style="--c:var(--track)"></i>Stopped<b>32</b></div></div></section>
+<section class="card pad"><h2>Services</h2><div class="chart"><div class="donut " style="--g:conic-gradient(var(--c2) 0.00% 86.36%,var(--c5) 86.36% 95.45%,var(--c4) 95.45% 100.00%)"><div class="in"><b>22</b><span>services</span></div></div></div><div class="legend"><div><i style="--c:var(--c2)"></i>Docker<b>19</b></div><div><i style="--c:var(--c5)"></i>LXC<b>2</b></div><div><i style="--c:var(--c4)"></i>VM<b>1</b></div></div></section>
+<section class="card pad"><h2>Storage</h2><div class="chart"><div class="donut " style="--g:conic-gradient(var(--c3) 0.00% 70.77%,var(--track) 70.77% 100.00%)"><div class="in"><b>71%</b><span>of 110 TB</span></div></div></div><div class="legend"><div><i style="--c:var(--c3)"></i>Used<b>77.7 TB</b></div><div><i style="--c:var(--track)"></i>Free<b>32.1 TB</b></div></div></section>
 </div>
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px">
-<div class="rc"><div class="rh">CPU<span>212 cores · 18% busy</span></div><div class="sb"><i style="flex: 64; --c:#0891b2"></i><i style="flex: 32; --c:#06b6d4"></i><i style="flex: 24; --c:#22d3ee"></i><i style="flex: 32; --c:#d97706"></i><i style="flex: 24; --c:#2563eb"></i><i style="flex: 36; --c:#60a5fa"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-2 64</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-3 32</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-1 24</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">nas-1 32</span><span><img src="icon-penguin.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">workstation-1 24</span><span>+2</span></div></div>
-<div class="rc"><div class="rh">MEMORY<span>312 of 768 GB used</span></div><div class="sb"><i style="flex: 128; --c:#0891b2"></i><i style="flex: 64; --c:#06b6d4"></i><i style="flex: 64; --c:#22d3ee"></i><i style="flex: 256; --c:#d97706"></i><i style="flex: 128; --c:#2563eb"></i><i style="flex: 128; --c:#60a5fa"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-2 128</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-3 64</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-1 64</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">nas-1 256</span><span><img src="icon-penguin.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">workstation-1 128</span><span>+2</span></div></div>
-<div class="rc"><div class="rh">DISKS<span>23 disks · 61 of 118 TB · <b style="color: #b45309">1 warning</b></span></div><div class="sb"><i style="flex: 4; --c:#0891b2"></i><i style="flex: 2; --c:#06b6d4"></i><i style="flex: 5; --c:#22d3ee"></i><i style="flex: 40; --c:#d97706"></i><i style="flex: 16; --c:#f59e0b"></i><i style="flex: 6; --c:#2563eb"></i></div><div class="rl"><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-2 4</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-3 2</span><span><img src="icon-proxmox.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-1 5</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">nas-1 40</span><span><img src="icon-unraid.svg" alt="" style="width: 14px; height: 14px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">nas-2 16</span><span>+3</span></div></div>
-</div>
-<div style="background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 0 0 1.5px #fde68a; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #854d0e">MEDIA NOW <span class="live">LIVE</span>
-<span class="tag" style="--t:#fee2e2;--tc:#991b1b"><span class="gear">⚙</span> 2 transcoding</span><span class="tag" style="--t:#d1fae5;--tc:#047857">2 direct play</span><span class="tag" style="--t:#e0e7ff;--tc:#3730a3">1 direct stream</span>
-<span style="flex-grow: 1"></span><span style="font-weight: 600; letter-spacing: 0; color: #64748b">41 Mbps out · media-1 iGPU 38% · jellyfin CPU 64%</span></div>
-<div class="ms">
-<div class="mc" style="--m:#ef4444"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">TRANSCODE · PLEX</span></span>Dune: Part Two<small>alex · Living room TV · 4K→1080p hw</small><div class="prog"><i style="width: 43%"></i></div></div>
-<div class="mc" style="--m:#ef4444"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-jellyfin.svg" alt=""><span class="mode">TRANSCODE · JELLYFIN</span></span>The Bear S3E2<small>kim · phone · 1080p→720p sw</small><div class="prog"><i style="width: 61%"></i></div></div>
-<div class="mc" style="--m:#10b981"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">DIRECT PLAY · PLEX</span></span>Severance S2E4<small>sam · iPad</small><div class="prog"><i style="width: 44%"></i></div></div>
-<div class="mc" style="--m:#10b981"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-jellyfin.svg" alt=""><span class="mode">DIRECT PLAY · JELLYFIN</span></span>Arrival<small>lee · Apple TV</small><div class="prog"><i style="width: 12%"></i></div></div>
-<div class="mc" style="--m:#6366f1"><span style="display: flex; gap: 6px; align-items: center"><img class="ico" src="icon-plex.svg" alt=""><span class="mode">DIRECT STREAM · PLEX</span></span>Blue Train<small>jo · Kitchen speaker</small><div class="prog"><i style="width: 30%"></i></div></div>
+<div class="cols" style="grid-template-columns:1fr 1fr">
+<section class="card pad"><h2>Disk use by system<span class="pill warn">≥ 75% amber</span><a class="act">Storage</a></h2><div class="meter"><span class="l">node-4</span><span class="bar"><i style="width:77%;--c:var(--warn)"></i></span><span class="v">77% · 49.9 TB</span></div><div class="meter"><span class="l">node-1</span><span class="bar"><i style="width:74%;--c:var(--c2)"></i></span><span class="v">74% · 926 GB</span></div><div class="meter"><span class="l">node-3</span><span class="bar"><i style="width:73%;--c:var(--c2)"></i></span><span class="v">73% · 41 GB</span></div><div class="meter"><span class="l">node-9</span><span class="bar"><i style="width:71%;--c:var(--c2)"></i></span><span class="v">71% · 1.86 TB</span></div><div class="meter"><span class="l">node-5</span><span class="bar"><i style="width:65%;--c:var(--c2)"></i></span><span class="v">65% · 56.8 TB</span></div><div class="meter"><span class="l">node-7</span><span class="bar"><i style="width:59%;--c:var(--c2)"></i></span><span class="v">59% · 93 GB</span></div><div class="meter"><span class="l">node-2</span><span class="bar"><i style="width:51%;--c:var(--c2)"></i></span><span class="v">51% · 98 GB</span></div><div class="meter"><span class="l">node-6</span><span class="bar"><i style="width:44%;--c:var(--c2)"></i></span><span class="v">44% · 53 GB</span></div></section>
+<div style="display:flex;flex-direction:column;gap:24px">
+<section class="card pad"><h2>Updates<a class="act">Rollouts</a></h2><div class="row tall"><span class="glyph ok">✓</span><div class="body"><span class="t">Everything is up to date</span><span class="s">orca 0.2.8 · beta on 8 of 8 answering · 2 waiting to be asked</span></div><span class="btn">Roll out</span></div></section>
+<section class="card pad"><h2>Containers by system</h2>
+<div class="meter"><span class="l">node-2</span><span class="bar lg"><i style="width:83.72093023255815%;--c:var(--c1)"></i><i style="width:16.27906976744186%;--c:var(--muted);opacity:.35"></i></span><span class="v">36 running · 7 stopped</span></div><div class="meter"><span class="l">node-3</span><span class="bar lg"><i style="width:44.18604651162791%;--c:var(--c1)"></i><i style="width:16.27906976744186%;--c:var(--muted);opacity:.35"></i></span><span class="v">19 running · 7 stopped</span></div><div class="meter"><span class="l">node-4</span><span class="bar lg"><i style="width:34.883720930232556%;--c:var(--c1)"></i><i style="width:4.651162790697675%;--c:var(--muted);opacity:.35"></i></span><span class="v">15 running · 2 stopped</span></div><div class="meter"><span class="l">node-1</span><span class="bar lg"><i style="width:2.3255813953488373%;--c:var(--c1)"></i><i style="width:37.2093023255814%;--c:var(--muted);opacity:.35"></i></span><span class="v">1 running · 16 stopped</span></div><div class="meter"><span class="l">node-5</span><span class="bar lg"><i style="width:2.3255813953488373%;--c:var(--c1)"></i><i style="width:0%;--c:var(--muted);opacity:.35"></i></span><span class="v">1 running · 0 stopped</span></div>
+</section>
 </div>
 </div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
-<div style="border-radius: 16px; padding: 14px 18px; background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; font-weight: 800; font-size: 15px">⬆ 4 updates across 3 systems<span style="flex-grow: 1"></span><span class="btn" style="background: #fff; color: #5b21b6; padding: 7px 14px">Update all</span></div><div style="font-size: 13px; font-weight: 600; opacity: .9"><img src="icon-proxmox.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-1 2 · <img src="icon-unraid.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">nas-1 1 · <img src="icon-docker.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">docker-1 1</div></div>
-<div style="border-radius: 16px; padding: 14px 18px; background: #fff; box-shadow: 0 0 0 1.5px #fecaca; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; font-weight: 800; font-size: 15px; color: #991b1b">✗ 1 backup failed<span style="flex-grow: 1"></span><span class="btn" style="background: #fee2e2; color: #b91c1c; padding: 7px 14px">Run now</span></div><div style="font-size: 13px; font-weight: 600; color: #64748b"><img src="icon-proxmox.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">node-1 → <img src="icon-s3.svg" alt="" style="width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px; background: #fff; border-radius: 4px">offsite bucket · 14 others ✓ in the last 24h</div></div>
 </div>
-<div style="background: #fff; border-radius: 16px; padding: 14px 18px; box-shadow: 0 0 0 1.5px #e0e7ff; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700">🔔 Requests<span class="tag" style="--t:#fef3c7;--tc:#92400e">5 waiting</span><span style="font-weight: 500; color: #64748b">sam: Shōgun · kim: Past Lives · lee: Dune Messiah · <b style="color: #6d28d9">sam: Audiobookshelf account</b> · <b style="color: #6d28d9">kim: add Comics</b></span><span style="flex-grow: 1"></span><span class="btn primary" style="padding: 7px 14px">Review</span></div>
-</div>
+</div></div></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1966,"height":1100}}'>
 class Component extends DCLogic {
 renderVals() { return {}; }
 }

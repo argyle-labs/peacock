@@ -75,6 +75,75 @@
       }
     }
   },
+  "accounts/manage-my-credentials": {
+    "flow": "manage-my-credentials",
+    "steps": [
+      "apps",
+      "sign-in",
+      "reveal",
+      "rotate-plan",
+      "rotated",
+      "connect",
+      "paths"
+    ],
+    "content": {
+      "apps": {
+        "must": [
+          "My services",
+          "Plex",
+          "Jellyfin",
+          "Calibre-Web",
+          "Audiobookshelf",
+          "Request access"
+        ]
+      },
+      "sign-in": {
+        "must": [
+          "Username",
+          "Password",
+          "Reveal",
+          "Copy",
+          "Rotate password"
+        ]
+      },
+      "reveal": {
+        "must": [
+          "Hide",
+          "Copy"
+        ]
+      },
+      "rotate-plan": {
+        "must": [
+          "Rotate your Audiobookshelf password",
+          "signed-in apps",
+          "Rotate now",
+          "Cancel"
+        ]
+      },
+      "rotated": {
+        "must": [
+          "Rotated",
+          "New password",
+          "Copy",
+          "Done"
+        ]
+      },
+      "connect": {
+        "must": [
+          "Uses the default path",
+          "In a browser",
+          "Audiobookshelf app"
+        ]
+      },
+      "paths": {
+        "must": [
+          "Default",
+          "LAN",
+          "Tailscale"
+        ]
+      }
+    }
+  },
   "accounts/manage-secrets": {
     "flow": "manage-secrets",
     "steps": [

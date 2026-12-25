@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Stora
 
 Scope: post-mvp · proposed · Mounts with ranked sources and contexts from peacock #79.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-mounts)
+Design: [Storage](../../design/boards/Storage.dc.html#manage-mounts)
 
 ## Acceptance criteria
 

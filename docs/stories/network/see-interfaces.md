@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Netwo
 
 Scope: post-mvp · proposed · Host interfaces from peacock #81.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-interfaces)
+Design: [Network](../../design/boards/Network.dc.html#see-interfaces)
 
 ## Acceptance criteria
 

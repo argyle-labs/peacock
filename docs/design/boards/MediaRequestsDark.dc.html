@@ -2,23 +2,365 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>MediaRequests dark</title>
+<title>My services dark</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <style>
+html:root{--canvas:#080A0E;--bezel:#2A2F3A;--bg:#0F1115;--surface:#171A21;--surface-2:#1E222B;--border:#2A2F3A;--text:#E6E8EC;--muted:#9BA1AD;--accent:#7C8CFF;--accent-soft:#252B4A;--accent-2:#22D3EE;--on-accent:#0F1115;--ok:#3FB68B;--ok-soft:#173327;--warn:#E0A340;--warn-soft:#3A2C14;--err:#E5636B;--err-soft:#3D1D21;--info:#6FA8FF;--info-soft:#1A2A45;--c1:#7C8CFF;--c2:#22D3EE;--c3:#E0A340;--c4:#F472B6;--c5:#3FB68B;--track:#262A33;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3)}
+:root{--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:24px;--fs-2xl:32px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--tap:44px;--row:56px;--r-sm:10px;--r-md:14px;--r-lg:20px}
 body{margin:0}
-html:root{--bg:#0F1115;--surface:#171A21;--surface-2:#1E222B;--border:#262A33;--text:#E6E8EC;--muted:#9BA1AD;--accent:#7C8CFF;--on-accent:#0F1115;--ok:#3FB68B;--warn:#E0A340;--err:#E5636B;--info:#6FA8FF}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.board{position:relative;display:flex;gap:56px;align-items:flex-start;padding:40px;background:var(--canvas);font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--text);font-size:var(--fs-md);line-height:1.35}
+.frame{display:flex;flex-direction:column;gap:var(--sp-3)}
+.cap{font-size:var(--fs-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.phone{width:390px;height:844px;border-radius:44px;background:var(--bg);box-shadow:0 0 0 10px var(--bezel),var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sbar{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:15px;font-weight:650}
+.abar{min-height:60px;flex-shrink:0;display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3) 0 var(--sp-4)}
+.abar h1{font-size:var(--fs-xl);font-weight:800;margin:0;flex:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abar .back{width:var(--tap);height:var(--tap);display:grid;place-items:center;font-size:26px;color:var(--accent);margin-left:-8px}
+.ibtn{width:var(--tap);height:var(--tap);flex-shrink:0;border-radius:22px;display:grid;place-items:center;background:var(--surface-2);font-size:18px;color:var(--text);cursor:pointer}
+.scroll{flex:1;overflow:hidden;padding:var(--sp-1) var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-4)}
+.tabbar{height:84px;flex-shrink:0;display:flex;border-top:1px solid var(--border);background:var(--surface);padding:0 var(--sp-2) 22px}
+.tabbar a{flex:1;min-height:var(--tap);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-xs);font-weight:650;color:var(--muted)}
+.tabbar a i{font-style:normal;font-size:22px;line-height:1}
+.tabbar a.on{color:var(--accent)}
+.desk{width:1440px;min-height:900px;background:var(--bg);display:grid;grid-template-columns:248px 1fr;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.side{background:var(--surface);border-right:1px solid var(--border);padding:var(--sp-5) var(--sp-3);display:flex;flex-direction:column;gap:2px}
+.side a{min-height:var(--tap);display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-3);border-radius:var(--r-sm);font-weight:600;font-size:15px}
+.side a i{font-style:normal;width:22px;text-align:center;color:var(--muted)}
+.side a.on{background:var(--accent-soft);color:var(--accent)}
+.side a.on i{color:var(--accent)}
+.side .sec{font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:var(--sp-4) var(--sp-3) var(--sp-1);display:flex;justify-content:space-between}
+.side .grow{flex:1}
+.main{padding:var(--sp-5) 40px 40px;display:flex;flex-direction:column;gap:var(--sp-5);min-width:0}
+.top{display:flex;align-items:center;gap:var(--sp-3)}
+.search{flex:1;max-width:560px;min-height:var(--tap);border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);color:var(--muted);font-size:15px}
+.avatar{width:var(--tap);height:var(--tap);border-radius:22px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:15px;flex-shrink:0}
+.priv{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--info-soft);color:var(--info);font-size:13px;font-weight:650}
+.priv b{margin-left:auto;font-weight:700}
+.head{display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap}
+.head h1{margin:0;font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.02em}
+.head .sub{color:var(--muted);font-size:15px}
+.crumb{font-size:var(--fs-sm);color:var(--muted);display:flex;gap:6px;align-items:center}
+.crumb a{color:var(--accent);font-weight:600}
+.spacer{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4)}
+.cols{display:grid;grid-template-columns:1fr 380px;gap:var(--sp-5);align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.card.pad{padding:var(--sp-5)}
+.card h2,.sh{margin:0;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:var(--sp-2);min-height:24px}
+.card h2 .act,.sh .act{margin-left:auto;text-transform:none;letter-spacing:0;font-size:15px;color:var(--accent);font-weight:700;min-height:var(--tap);display:flex;align-items:center}
+.big{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.mid{font-size:var(--fs-lg);font-weight:750}
+.muted{color:var(--muted)}
+.small{font-size:var(--fs-sm)}
+.xs{font-size:var(--fs-xs)}
+.list{display:flex;flex-direction:column;gap:var(--sp-2)}
+.row{min-height:var(--row);display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);cursor:pointer;min-width:0}
+.row.tall{min-height:72px}
+.row.flat{background:var(--surface-2);border-color:transparent}
+.row .body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.row .t{font-weight:650;font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:var(--fs-sm);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:var(--muted);font-size:22px;width:24px;text-align:center;flex-shrink:0}
+.row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.btn{min-height:var(--tap);padding:0 var(--sp-4);border-radius:var(--r-md);font:700 15px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);border:0;background:var(--surface-2);color:var(--text);white-space:nowrap;cursor:pointer;flex-shrink:0}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.danger{background:var(--err-soft);color:var(--err)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.block{width:100%;min-height:52px;font-size:var(--fs-md)}
+.btns{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:700;background:var(--surface-2);color:var(--muted);white-space:nowrap;flex-shrink:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.err{background:var(--err-soft);color:var(--err)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.dot{width:12px;height:12px;border-radius:6px;background:var(--ok);flex-shrink:0}
+.dot.warn{background:var(--warn)}
+.dot.err{background:var(--err)}
+.dot.off{background:var(--muted)}
+.ico{width:32px;height:32px;border-radius:8px;object-fit:contain;flex-shrink:0}
+.ico.lg{width:44px;height:44px;border-radius:11px}
+.ico.sm{width:24px;height:24px;border-radius:6px}
+.glyph{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--surface-2);flex-shrink:0}
+.glyph.ok{background:var(--ok-soft);color:var(--ok)}
+.glyph.warn{background:var(--warn-soft);color:var(--warn)}
+.glyph.err{background:var(--err-soft);color:var(--err)}
+.glyph.info{background:var(--info-soft);color:var(--info)}
+.glyph.accent{background:var(--accent-soft);color:var(--accent)}
+.tabs{display:flex;gap:var(--sp-1);border-bottom:1px solid var(--border);overflow:hidden;flex-shrink:0}
+.tabs a{min-height:48px;padding:0 var(--sp-4);display:flex;align-items:center;font-weight:650;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+.tabs a.on{color:var(--accent);border-color:var(--accent)}
+.seg{display:flex;padding:4px;gap:4px;border-radius:var(--r-md);background:var(--surface-2);flex-shrink:0}
+.seg a{flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:650;font-size:15px;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 var(--sp-3)}
+.seg a.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.chip{min-height:var(--tap);padding:0 var(--sp-4);border-radius:22px;display:inline-flex;align-items:center;gap:var(--sp-2);background:var(--surface);border:1px solid var(--border);font-weight:650;font-size:15px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.attn{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);border-radius:var(--r-md);background:var(--warn-soft);min-height:var(--row)}
+.attn.err{background:var(--err-soft)}
+.attn .body{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.attn .t{font-weight:700}
+.attn .s{font-size:var(--fs-sm);color:var(--muted)}
+.hero{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-4);border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border)}
+.hero .state{font-size:var(--fs-xl);font-weight:800}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-2) var(--sp-4);font-size:15px;align-items:center}
+.kv dt{color:var(--muted);margin:0}
+.kv dd{margin:0;font-weight:600;min-width:0}
+.mask{letter-spacing:.12em;color:var(--muted);font-weight:700}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--fs-sm)}
+.bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;display:flex;flex:1}
+.bar i{display:block;height:100%;background:var(--c,var(--accent))}
+.bar.lg{height:14px;border-radius:7px}
+.meter{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap)}
+.meter .l{width:84px;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter .v{width:112px;text-align:right;font-size:var(--fs-sm);color:var(--muted);white-space:nowrap}
+.donut{--s:140px;--w:20px;width:var(--s);height:var(--s);border-radius:50%;position:relative;flex-shrink:0;display:grid;place-items:center}
+.donut::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px))}
+.donut .in{display:flex;flex-direction:column;align-items:center;position:relative}
+.donut .in b{font-size:26px;font-weight:800;line-height:1}
+.donut .in span{font-size:var(--fs-xs);color:var(--muted);font-weight:650}
+.donut.sm{--s:96px;--w:14px}
+.donut.sm .in b{font-size:20px}
+.legend{display:flex;flex-direction:column;gap:var(--sp-2);font-size:15px}
+.legend div{display:flex;align-items:center;gap:var(--sp-2);min-height:28px}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--c);flex-shrink:0}
+.legend b{margin-left:auto;padding-left:var(--sp-3)}
+.chart{display:flex;align-items:center;gap:var(--sp-5)}
+.spark{width:100%;height:48px;display:block}
+.spark polyline{fill:none;stroke:var(--c,var(--accent));stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.spark polygon{fill:var(--c,var(--accent));opacity:.12}
+.steps{display:flex;flex-direction:column;gap:var(--sp-3);margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:var(--sp-3);align-items:flex-start;counter-increment:s;font-size:15px}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;flex-shrink:0;font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:var(--fs-sm);font-weight:650;color:var(--muted)}
+.input{min-height:52px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-2) 0 var(--sp-4);font-size:var(--fs-md)}
+.input .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:28px 28px 0 0;padding:10px var(--sp-4) 34px;display:flex;flex-direction:column;gap:var(--sp-4);box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--border);align-self:center}
+.scrim{position:absolute;inset:0;background:rgba(8,10,16,.45)}
+.tree{display:flex;flex-direction:column;gap:var(--sp-2)}
+.node{min-height:var(--row);display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-2) var(--sp-2) 0;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);cursor:pointer;min-width:0}
+.node .tw{width:var(--tap);height:var(--tap);display:grid;place-items:center;font-size:18px;color:var(--muted);flex-shrink:0}
+.node .open{width:var(--tap);height:var(--tap);border-radius:22px;display:grid;place-items:center;color:var(--accent);font-size:22px;flex-shrink:0;background:var(--accent-soft)}
+.node.leaf .tw{color:transparent}
+.node.down{border-color:var(--err)}
+.matrix{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
+.matrix th{text-align:left;font-size:var(--fs-xs);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:0 var(--sp-3) var(--sp-2)}
+.matrix td{padding:0 var(--sp-3);height:var(--row);border-top:1px solid var(--border);white-space:nowrap}
+.note{font-size:var(--fs-sm);color:var(--muted)}
+.divider{height:1px;background:var(--border)}
+.poster{border-radius:var(--r-md);aspect-ratio:2/3;background:linear-gradient(160deg,var(--a,#6366f1),var(--b,#0e7490));display:flex;align-items:flex-end;padding:var(--sp-2);color:#fff;font-weight:750;font-size:var(--fs-sm);line-height:1.2}
+.prog{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:var(--v)}
 </style>
 </helmet>
-<dc-import name="MediaRequests" theme="dark" hint-size="1440px,1100px"></dc-import>
+<div class="board" style="width:2858px;min-height:1000px"><div style="position:absolute;top:0;left:0"><a id="manage-my-credentials"></a></div>
+<div class="frame" style=""><div class="cap">Phone · My services</div><div class="phone">
+<div class="sbar"><span>9:41</span><span>▂▄▆ ◔</span></div>
+<div class="abar"><h1>My services</h1></div>
+<div class="scroll">
+<div class="priv">◐ Privacy mode on<b>Turn off</b></div>
+<div class="note">Your sign-in, how to connect and every path for each app you use.</div>
+<div class="list"><div class="row tall "><img class="ico lg" src="icon-audiobookshelf.svg" alt=""><div class="body"><span class="t">Audiobookshelf</span><span class="s">Audiobooks · podcasts</span><span class="s">Default: name · LAN</span></div><span class="dot"></span><span class="chev">›</span></div><div class="row tall "><img class="ico lg" src="icon-plex.svg" alt=""><div class="body"><span class="t">Plex</span><span class="s">Movies · TV · Music</span><span class="s">Default: name · Remote</span></div><span class="dot"></span><span class="chev">›</span></div><div class="row tall "><img class="ico lg" src="icon-jellyfin.svg" alt=""><div class="body"><span class="t">Jellyfin</span><span class="s">Movies · TV</span><span class="s">Default: address · LAN</span></div><span class="dot"></span><span class="chev">›</span></div><div class="row tall "><img class="ico lg" src="icon-calibre-web.svg" alt=""><div class="body"><span class="t">Calibre-Web</span><span class="s">Ebooks</span><span class="s">Default: name · LAN</span></div><span class="dot"></span><span class="chev">›</span></div><div class="row tall"><img class="ico lg" src="icon-komga.svg" alt=""><div class="body"><span class="t">Komga</span><span class="s">Comics · manga · no account yet</span></div><span class="btn">Request access</span></div></div>
+<div class="sh">My requests<a class="act">All</a></div><div class="list">
+<div class="row"><div class="body"><span class="t">Shōgun</span><span class="s">TV · asked 5 min ago</span></div><span class="pill warn">Waiting</span></div>
+<div class="row"><div class="body"><span class="t">Past Lives</span><span class="s">Movie · approved yesterday</span></div><span class="pill ok">Ready</span></div>
+</div>
+</div>
+<nav class="tabbar"><a class=""><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class="on"><i>☆</i>My services</a><a class=""><i>☰</i>More</a></nav>
+
+</div></div>
+<div class="frame" style=""><div class="cap">Phone · one app · tap Sign in, Connect or Paths</div><div class="phone">
+<div class="sbar"><span>9:41</span><span>▂▄▆ ◔</span></div>
+<div class="abar"><a class="back">‹</a><h1>Audiobookshelf</h1><img class="ico" src="icon-audiobookshelf.svg" alt=""></div>
+<div class="scroll">
+<div class="priv">◐ Privacy mode on<b>Turn off</b></div>
+<div class="seg"><a class="{{ pSigninCls }}" onclick="{{ pSigninSet }}">Sign in</a><a class="{{ pConnectCls }}" onclick="{{ pConnectSet }}">Connect</a><a class="{{ pPathsCls }}" onclick="{{ pPathsSet }}">Paths</a></div><sc-if value="{{ pIsSignin }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="card">
+<div class="field"><label>Username</label><div class="input"><span class="v">user 3</span><span class="btn">Copy</span></div></div>
+<div class="field"><label>Password</label><div class="input"><span class="v mono">{{ pSecretAudiobookshelf }}</span><span class="btn" onclick="{{ pReveal }}">{{ pRevealLabel }}</span><span class="btn">Copy</span></div></div>
+<div class="note">Set when your account was made · 3 days ago · revealing is logged</div>
+</div>
+
+<span class="btn block" onclick="{{ pPlan }}">⟳ Rotate password</span></div></sc-if><sc-if value="{{ pIsConnect }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="row flat"><span class="glyph accent">★</span><div class="body"><span class="t">Uses the default path</span><span class="s">Name · LAN</span></div></div>
+<div class="card"><h2>In a browser</h2><ol class="steps"><li>Open the default path in a browser</li><li>Sign in as user 3 with your password</li><li>Pick a library and press play</li></ol><div class="btns"><span class="btn primary">Open Audiobookshelf ↗</span></div></div>
+<div class="card"><h2>Audiobookshelf app</h2><ol class="steps"><li>Install Audiobookshelf from your app store</li><li>Server address: the default path</li><li>Username user 3, then your password</li></ol></div></div></sc-if><sc-if value="{{ pIsPaths }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="note">Ranked: a name first, then the Tailscale name, then an address only when no name exists.</div>
+<div class="list"><div class="row tall"><span class="pill accent">1</span><div class="body"><span class="t">Name · https://<span class="mask">••••••</span></span><span class="s">AdGuard name + Caddy site</span></div><span class="pill info">LAN</span><span class="pill ok">Default</span><span class="btn">Copy</span></div><div class="row tall flat"><span class="pill">2</span><div class="body"><span class="t">Tailscale</span><span class="s">No tailnet name for this service</span></div></div></div>
+<div class="note">LAN works at home. Tailnet works anywhere you run Tailscale. Remote works anywhere.</div></div></sc-if>
+</div>
+<nav class="tabbar"><a class=""><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class="on"><i>☆</i>My services</a><a class=""><i>☰</i>More</a></nav>
+
+</div></div>
+<div class="frame" style=""><div class="cap">Phone · rotate · plan, then confirm</div><div class="phone">
+<div class="sbar"><span>9:41</span><span>▂▄▆ ◔</span></div>
+<div class="abar"><a class="back">‹</a><h1>Audiobookshelf</h1></div>
+<div class="scroll">
+<div class="priv">◐ Privacy mode on<b>Turn off</b></div>
+<div class="seg"><a class="on">Sign in</a><a>Connect</a><a>Paths</a></div><div class="card" style="min-height:240px"></div>
+</div>
+<nav class="tabbar"><a class=""><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class="on"><i>☆</i>My services</a><a class=""><i>☰</i>More</a></nav>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div>
+<div class="mid">Rotate your Audiobookshelf password</div>
+<sc-if value="{{ rIsPlan }}">
+<div class="list">
+<div class="row"><span class="pill info">change</span><div class="body"><span class="t">Password for user 3</span><span class="s">A new one is generated on Audiobookshelf</span></div></div>
+<div class="row"><span class="pill warn">sign out</span><div class="body"><span class="t">2 signed-in apps</span><span class="s">Sign in again with the new password</span></div></div>
+<div class="row"><span class="pill ok">keep</span><div class="body"><span class="t">Your library, progress and paths</span><span class="s">Nothing else changes</span></div></div>
+</div>
+<div class="note">The plan expires in 10 minutes.</div>
+<div class="btns" style="flex-wrap:nowrap"><span class="btn" style="flex:1" onclick="{{ rClose }}">Cancel</span><span class="btn primary" style="flex:2" onclick="{{ rApply }}">Rotate now</span></div>
+</sc-if>
+<sc-if value="{{ rIsDone }}">
+<div class="attn" style="background:var(--ok-soft)"><span class="glyph ok">✓</span><div class="body"><span class="t">Rotated</span><span class="s">2 apps were signed out</span></div></div>
+<div class="field"><label>New password</label><div class="input"><span class="v mono">sable-ridge-63-meadow</span><span class="btn">Copy</span></div></div>
+<span class="btn block primary" onclick="{{ rClose }}">Done</span>
+</sc-if></div>
+</div></div>
+<div class="frame" style="position:relative"><div class="cap">Desktop · pick an app, then a tab · Rotate opens the plan</div><div class="desk">
+<nav class="side"><a class=""><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class="on"><i>☆</i>My services</a><div class="grow"></div><a><i>◐</i>Privacy on</a><a><i>☾</i>Theme</a><a><i>☺</i>user 3</a></nav>
+<div class="main">
+<div class="top"><div class="search">⌕ Search movies, shows, books…</div><div class="spacer"></div><span class="pill info">◐ Privacy mode on</span><span class="ibtn">🔔</span><span class="avatar">U3</span></div>
+<div class="head"><h1>My services</h1><span class="sub">4 apps · 2 requests</span></div>
+<div class="cols" style="grid-template-columns:440px 1fr">
+<div style="display:flex;flex-direction:column;gap:16px"><div class="list"><div class="row tall " onclick="{{ sAudiobookshelfSet }}" style="{{ sAudiobookshelfStyle }}"><img class="ico lg" src="icon-audiobookshelf.svg" alt=""><div class="body"><span class="t">Audiobookshelf</span><span class="s">Audiobooks · podcasts</span><span class="s">Default: name · LAN</span></div><span class="pill ok">✓ Access</span><span class="chev">›</span></div><div class="row tall " onclick="{{ sPlexSet }}" style="{{ sPlexStyle }}"><img class="ico lg" src="icon-plex.svg" alt=""><div class="body"><span class="t">Plex</span><span class="s">Movies · TV · Music</span><span class="s">Default: name · Remote</span></div><span class="pill ok">✓ Access</span><span class="chev">›</span></div><div class="row tall " onclick="{{ sJellyfinSet }}" style="{{ sJellyfinStyle }}"><img class="ico lg" src="icon-jellyfin.svg" alt=""><div class="body"><span class="t">Jellyfin</span><span class="s">Movies · TV</span><span class="s">Default: address · LAN</span></div><span class="pill ok">✓ Access</span><span class="chev">›</span></div><div class="row tall " onclick="{{ sCalibreWebSet }}" style="{{ sCalibreWebStyle }}"><img class="ico lg" src="icon-calibre-web.svg" alt=""><div class="body"><span class="t">Calibre-Web</span><span class="s">Ebooks</span><span class="s">Default: name · LAN</span></div><span class="pill ok">✓ Access</span><span class="chev">›</span></div><div class="row tall"><img class="ico lg" src="icon-komga.svg" alt=""><div class="body"><span class="t">Komga</span><span class="s">Comics · manga · no account yet</span></div><span class="btn">Request access</span></div></div><div class="sh">My requests</div><div class="list">
+<div class="row"><div class="body"><span class="t">Shōgun</span><span class="s">TV · asked 5 min ago</span></div><span class="pill warn">Waiting</span></div>
+<div class="row"><div class="body"><span class="t">Past Lives</span><span class="s">Movie · approved yesterday</span></div><span class="pill ok">Ready</span></div>
+</div>
+<div class="row tall flat"><span class="glyph accent">＋</span><div class="body"><span class="t">Want a new kind of media?</span><span class="s">An admin is asked and sets it up</span></div><span class="chev">›</span></div></div>
+<section class="card pad"><sc-if value="{{ sIsAudiobookshelf }}"><div class="head" style="gap:12px"><img class="ico lg" src="icon-audiobookshelf.svg" alt=""><h1 style="font-size:24px">Audiobookshelf</h1><span class="pill ok">✓ Access</span></div>
+<div class="tabs"><a class="{{ dSigninCls }}" onclick="{{ dSigninSet }}">Sign in</a><a class="{{ dConnectCls }}" onclick="{{ dConnectSet }}">Connect</a><a class="{{ dPathsCls }}" onclick="{{ dPathsSet }}">Paths</a></div>
+<div style="max-width:620px;display:flex;flex-direction:column;gap:16px"><sc-if value="{{ dIsSignin }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="card">
+<div class="field"><label>Username</label><div class="input"><span class="v">user 3</span><span class="btn">Copy</span></div></div>
+<div class="field"><label>Password</label><div class="input"><span class="v mono">{{ dSecretAudiobookshelf }}</span><span class="btn" onclick="{{ dReveal }}">{{ dRevealLabel }}</span><span class="btn">Copy</span></div></div>
+<div class="note">Set when your account was made · 3 days ago · revealing is logged</div>
+</div>
+
+<span class="btn block" onclick="{{ dPlan }}">⟳ Rotate password</span></div></sc-if><sc-if value="{{ dIsConnect }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="row flat"><span class="glyph accent">★</span><div class="body"><span class="t">Uses the default path</span><span class="s">Name · LAN</span></div></div>
+<div class="card"><h2>In a browser</h2><ol class="steps"><li>Open the default path in a browser</li><li>Sign in as user 3 with your password</li><li>Pick a library and press play</li></ol><div class="btns"><span class="btn primary">Open Audiobookshelf ↗</span></div></div>
+<div class="card"><h2>Audiobookshelf app</h2><ol class="steps"><li>Install Audiobookshelf from your app store</li><li>Server address: the default path</li><li>Username user 3, then your password</li></ol></div></div></sc-if><sc-if value="{{ dIsPaths }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="note">Ranked: a name first, then the Tailscale name, then an address only when no name exists.</div>
+<div class="list"><div class="row tall"><span class="pill accent">1</span><div class="body"><span class="t">Name · https://<span class="mask">••••••</span></span><span class="s">AdGuard name + Caddy site</span></div><span class="pill info">LAN</span><span class="pill ok">Default</span><span class="btn">Copy</span></div><div class="row tall flat"><span class="pill">2</span><div class="body"><span class="t">Tailscale</span><span class="s">No tailnet name for this service</span></div></div></div>
+<div class="note">LAN works at home. Tailnet works anywhere you run Tailscale. Remote works anywhere.</div></div></sc-if></div></sc-if><sc-if value="{{ sIsPlex }}"><div class="head" style="gap:12px"><img class="ico lg" src="icon-plex.svg" alt=""><h1 style="font-size:24px">Plex</h1><span class="pill ok">✓ Access</span></div>
+<div class="tabs"><a class="{{ dSigninCls }}" onclick="{{ dSigninSet }}">Sign in</a><a class="{{ dConnectCls }}" onclick="{{ dConnectSet }}">Connect</a><a class="{{ dPathsCls }}" onclick="{{ dPathsSet }}">Paths</a></div>
+<div style="max-width:620px;display:flex;flex-direction:column;gap:16px"><sc-if value="{{ dIsSignin }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="card">
+<div class="field"><label>Username</label><div class="input"><span class="v">user 3</span><span class="btn">Copy</span></div></div>
+<div class="field"><label>Plex Home PIN</label><div class="input"><span class="v mono">{{ dSecretPlex }}</span><span class="btn" onclick="{{ dReveal }}">{{ dRevealLabel }}</span><span class="btn">Copy</span></div></div>
+<div class="note">Changed 6 weeks ago · revealing is logged</div>
+</div>
+
+<span class="btn block" onclick="{{ dPlan }}">⟳ Rotate plex home pin</span></div></sc-if><sc-if value="{{ dIsConnect }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="row flat"><span class="glyph accent">★</span><div class="body"><span class="t">Uses the default path</span><span class="s">Name · Remote</span></div></div>
+<div class="card"><h2>In a browser</h2><ol class="steps"><li>Open the default path in a browser</li><li>Sign in with your Plex account</li><li>Pick user 3 and enter your PIN</li></ol><div class="btns"><span class="btn primary">Open Plex ↗</span></div></div>
+<div class="card"><h2>Plex app</h2><ol class="steps"><li>Install Plex on your TV, phone or computer</li><li>Sign in with your Plex account</li><li>Pick user 3 and enter your PIN</li></ol></div></div></sc-if><sc-if value="{{ dIsPaths }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="note">Ranked: a name first, then the Tailscale name, then an address only when no name exists.</div>
+<div class="list"><div class="row tall"><span class="pill accent">1</span><div class="body"><span class="t">Name · app.plex.tv</span><span class="s">Plex relays to the home server</span></div><span class="pill accent">Remote</span><span class="pill ok">Default</span><span class="btn">Copy</span></div><div class="row tall flat"><span class="pill">2</span><div class="body"><span class="t">Tailscale</span><span class="s">No tailnet name for this service</span></div></div></div>
+<div class="note">LAN works at home. Tailnet works anywhere you run Tailscale. Remote works anywhere.</div></div></sc-if></div></sc-if><sc-if value="{{ sIsJellyfin }}"><div class="head" style="gap:12px"><img class="ico lg" src="icon-jellyfin.svg" alt=""><h1 style="font-size:24px">Jellyfin</h1><span class="pill ok">✓ Access</span></div>
+<div class="tabs"><a class="{{ dSigninCls }}" onclick="{{ dSigninSet }}">Sign in</a><a class="{{ dConnectCls }}" onclick="{{ dConnectSet }}">Connect</a><a class="{{ dPathsCls }}" onclick="{{ dPathsSet }}">Paths</a></div>
+<div style="max-width:620px;display:flex;flex-direction:column;gap:16px"><sc-if value="{{ dIsSignin }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="card">
+<div class="field"><label>Username</label><div class="input"><span class="v">user 3</span><span class="btn">Copy</span></div></div>
+<div class="field"><label>Password</label><div class="input"><span class="v mono">{{ dSecretJellyfin }}</span><span class="btn" onclick="{{ dReveal }}">{{ dRevealLabel }}</span><span class="btn">Copy</span></div></div>
+<div class="note">Changed 2 months ago · revealing is logged</div>
+</div>
+<div class="attn"><span class="glyph warn">＃</span><div class="body"><span class="t">Home network only</span><span class="s">No name exists yet. An admin can add one.</span></div><span class="btn">Ask</span></div>
+<span class="btn block" onclick="{{ dPlan }}">⟳ Rotate password</span></div></sc-if><sc-if value="{{ dIsConnect }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="row flat"><span class="glyph accent">★</span><div class="body"><span class="t">Uses the default path</span><span class="s">Address · LAN</span></div></div>
+<div class="card"><h2>In a browser</h2><ol class="steps"><li>Open the default path on your home network</li><li>Sign in as user 3 with your password</li><li>Pick a library and press play</li></ol><div class="btns"><span class="btn primary">Open Jellyfin ↗</span></div></div>
+<div class="card"><h2>Jellyfin app</h2><ol class="steps"><li>Install Jellyfin, Swiftfin or Findroid</li><li>Server address: the default path</li><li>Username user 3, then your password</li></ol></div></div></sc-if><sc-if value="{{ dIsPaths }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="note">Ranked: a name first, then the Tailscale name, then an address only when no name exists.</div>
+<div class="list"><div class="row tall"><span class="pill accent">1</span><div class="body"><span class="t">Address · http://<span class="mask">••••••</span></span><span class="s">No name exists yet, so the address is used</span></div><span class="pill info">LAN</span><span class="pill ok">Default</span><span class="btn">Copy</span></div><div class="row tall flat"><span class="pill">2</span><div class="body"><span class="t">Tailscale</span><span class="s">No tailnet name for this service</span></div></div></div>
+<div class="note">LAN works at home. Tailnet works anywhere you run Tailscale. Remote works anywhere.</div></div></sc-if></div></sc-if><sc-if value="{{ sIsCalibreWeb }}"><div class="head" style="gap:12px"><img class="ico lg" src="icon-calibre-web.svg" alt=""><h1 style="font-size:24px">Calibre-Web</h1><span class="pill ok">✓ Access</span></div>
+<div class="tabs"><a class="{{ dSigninCls }}" onclick="{{ dSigninSet }}">Sign in</a><a class="{{ dConnectCls }}" onclick="{{ dConnectSet }}">Connect</a><a class="{{ dPathsCls }}" onclick="{{ dPathsSet }}">Paths</a></div>
+<div style="max-width:620px;display:flex;flex-direction:column;gap:16px"><sc-if value="{{ dIsSignin }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="card">
+<div class="field"><label>Username</label><div class="input"><span class="v">user 3</span><span class="btn">Copy</span></div></div>
+<div class="field"><label>Password</label><div class="input"><span class="v mono">{{ dSecretCalibreWeb }}</span><span class="btn" onclick="{{ dReveal }}">{{ dRevealLabel }}</span><span class="btn">Copy</span></div></div>
+<div class="note">Changed 5 weeks ago · revealing is logged</div>
+</div>
+
+<span class="btn block" onclick="{{ dPlan }}">⟳ Rotate password</span></div></sc-if><sc-if value="{{ dIsConnect }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="row flat"><span class="glyph accent">★</span><div class="body"><span class="t">Uses the default path</span><span class="s">Name · LAN</span></div></div>
+<div class="card"><h2>In a browser</h2><ol class="steps"><li>Open the default path in a browser</li><li>Sign in as user 3 with your password</li><li>Read in the browser or send to your device</li></ol><div class="btns"><span class="btn primary">Open Calibre-Web ↗</span></div></div>
+<div class="card"><h2>OPDS reader</h2><ol class="steps"><li>In KOReader or any OPDS reader, add a catalogue</li><li>Catalogue: the default path + /opds</li><li>Username user 3, then your password</li></ol></div></div></sc-if><sc-if value="{{ dIsPaths }}"><div style="display:flex;flex-direction:column;gap:16px">
+<div class="note">Ranked: a name first, then the Tailscale name, then an address only when no name exists.</div>
+<div class="list"><div class="row tall"><span class="pill accent">1</span><div class="body"><span class="t">Name · https://<span class="mask">••••••</span></span><span class="s">AdGuard name + Caddy site</span></div><span class="pill info">LAN</span><span class="pill ok">Default</span><span class="btn">Copy</span></div><div class="row tall flat"><span class="pill">2</span><div class="body"><span class="t">Tailscale</span><span class="s">No tailnet name for this service</span></div></div></div>
+<div class="note">LAN works at home. Tailnet works anywhere you run Tailscale. Remote works anywhere.</div></div></sc-if></div></sc-if></section>
+</div>
+<sc-if value="{{ dOpen }}"><div class="scrim" style="position:fixed"></div><div class="card pad" style="position:absolute;left:50%;top:280px;width:520px;margin-left:-60px;box-shadow:var(--shadow);z-index:2">
+<div class="mid">Rotate your Audiobookshelf password</div>
+<sc-if value="{{ dIsPlan }}">
+<div class="list">
+<div class="row"><span class="pill info">change</span><div class="body"><span class="t">Password for user 3</span><span class="s">A new one is generated on Audiobookshelf</span></div></div>
+<div class="row"><span class="pill warn">sign out</span><div class="body"><span class="t">2 signed-in apps</span><span class="s">Sign in again with the new password</span></div></div>
+<div class="row"><span class="pill ok">keep</span><div class="body"><span class="t">Your library, progress and paths</span><span class="s">Nothing else changes</span></div></div>
+</div>
+<div class="note">The plan expires in 10 minutes.</div>
+<div class="btns" style="flex-wrap:nowrap"><span class="btn" style="flex:1" onclick="{{ dClose }}">Cancel</span><span class="btn primary" style="flex:2" onclick="{{ dApply }}">Rotate now</span></div>
+</sc-if>
+<sc-if value="{{ dIsDone }}">
+<div class="attn" style="background:var(--ok-soft)"><span class="glyph ok">✓</span><div class="body"><span class="t">Rotated</span><span class="s">2 apps were signed out</span></div></div>
+<div class="field"><label>New password</label><div class="input"><span class="v mono">sable-ridge-63-meadow</span><span class="btn">Copy</span></div></div>
+<span class="btn block primary" onclick="{{ dClose }}">Done</span>
+</sc-if></div></sc-if>
+</div>
+</div></div></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2858,"height":1000}}'>
 class Component extends DCLogic {
+state = { "p":"Sign in","d":"Sign in","s":"Audiobookshelf", pReveal: false, dReveal: false, dRot: '', rRot: 'plan' };
 renderVals() {
-return {};
+  const s = this.state;
+  const v = {};
+v.pSigninCls = s.p === "Sign in" ? 'on' : ''; v.pSigninSet = () => this.setState({ p: "Sign in" }); v.pIsSignin = s.p === "Sign in";
+v.pConnectCls = s.p === "Connect" ? 'on' : ''; v.pConnectSet = () => this.setState({ p: "Connect" }); v.pIsConnect = s.p === "Connect";
+v.pPathsCls = s.p === "Paths" ? 'on' : ''; v.pPathsSet = () => this.setState({ p: "Paths" }); v.pIsPaths = s.p === "Paths";
+v.dSigninCls = s.d === "Sign in" ? 'on' : ''; v.dSigninSet = () => this.setState({ d: "Sign in" }); v.dIsSignin = s.d === "Sign in";
+v.dConnectCls = s.d === "Connect" ? 'on' : ''; v.dConnectSet = () => this.setState({ d: "Connect" }); v.dIsConnect = s.d === "Connect";
+v.dPathsCls = s.d === "Paths" ? 'on' : ''; v.dPathsSet = () => this.setState({ d: "Paths" }); v.dIsPaths = s.d === "Paths";
+v.sAudiobookshelfCls = s.s === "Audiobookshelf" ? 'on' : ''; v.sAudiobookshelfSet = () => this.setState({ s: "Audiobookshelf" }); v.sIsAudiobookshelf = s.s === "Audiobookshelf";
+v.sPlexCls = s.s === "Plex" ? 'on' : ''; v.sPlexSet = () => this.setState({ s: "Plex" }); v.sIsPlex = s.s === "Plex";
+v.sJellyfinCls = s.s === "Jellyfin" ? 'on' : ''; v.sJellyfinSet = () => this.setState({ s: "Jellyfin" }); v.sIsJellyfin = s.s === "Jellyfin";
+v.sCalibreWebCls = s.s === "Calibre-Web" ? 'on' : ''; v.sCalibreWebSet = () => this.setState({ s: "Calibre-Web" }); v.sIsCalibreWeb = s.s === "Calibre-Web";
+
+for (const g of ['p', 'd']) {
+  v[g + 'RevealLabel'] = s[g + 'Reveal'] ? 'Hide' : 'Reveal';
+  v[g + 'Reveal'] = () => this.setState({ [g + 'Reveal']: !s[g + 'Reveal'] });
+  v[g + 'SecretAudiobookshelf'] = s[g + 'Reveal'] ? "plum-orbit-48-lantern" : '••••••••••';
+  v[g + 'SecretPlex'] = s[g + 'Reveal'] ? "4821" : '••••••••••';
+  v[g + 'SecretJellyfin'] = s[g + 'Reveal'] ? "cedar-quartz-17-harbor" : '••••••••••';
+  v[g + 'SecretCalibreWeb'] = s[g + 'Reveal'] ? "birch-vector-09-tundra" : '••••••••••';
+}
+v.pPlan = () => {};
+v.dPlan = () => this.setState({ dRot: 'plan' });
+v.dOpen = !!s.dRot;
+v.dIsPlan = s.dRot === 'plan';
+v.dIsDone = s.dRot === 'done';
+v.dApply = () => this.setState({ dRot: 'done' });
+v.dClose = () => this.setState({ dRot: '' });
+v.rIsPlan = s.rRot === 'plan';
+v.rIsDone = s.rRot === 'done';
+v.rApply = () => this.setState({ rRot: 'done' });
+v.rClose = () => this.setState({ rRot: 'plan' });
+v.rPlan = () => {};
+v.sAudiobookshelfStyle = s.s === "Audiobookshelf" ? 'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset' : '';
+v.sPlexStyle = s.s === "Plex" ? 'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset' : '';
+v.sJellyfinStyle = s.s === "Jellyfin" ? 'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset' : '';
+v.sCalibreWebStyle = s.s === "Calibre-Web" ? 'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset' : '';
+  return v;
 }
 }
 </script>

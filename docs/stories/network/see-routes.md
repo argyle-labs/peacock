@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Netwo
 
 Scope: post-mvp · proposed · Route-centric network area from peacock #81 and orca #1578.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-routes)
+Design: [Network](../../design/boards/Network.dc.html#see-routes)
 
 ## Acceptance criteria
 

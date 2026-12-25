@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Plugi
 
 Scope: post-mvp · proposed · Web proof of concept on server view models; native waits for the design.
 
-Design: [Product](../../design/boards/Product.dc.html#set-plugin-settings)
+Design: [Settings](../../design/boards/Settings.dc.html#set-plugin-settings)
 
 ## Acceptance criteria
 

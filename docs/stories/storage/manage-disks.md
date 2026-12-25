@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Stora
 
 Scope: post-mvp · proposed · Disk inventory and guarded actions from peacock #80.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-disks)
+Design: [Storage](../../design/boards/Storage.dc.html#manage-disks)
 
 ## Acceptance criteria
 

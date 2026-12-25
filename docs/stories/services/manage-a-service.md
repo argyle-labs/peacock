@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Servi
 
 Scope: post-mvp · proposed · The service as the unit that composes every seam, from the user's audiobookshelf brief.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-a-service)
+Design: [Services](../../design/boards/Services.dc.html#manage-a-service)
 
 ## Acceptance criteria
 

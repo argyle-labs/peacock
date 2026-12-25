@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Netwo
 
 Scope: post-mvp · proposed · Provider-agnostic router screen from peacock #81.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#manage-router)
+Design: [Network](../../design/boards/Network.dc.html#manage-router)
 
 ## Acceptance criteria
 

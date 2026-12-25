@@ -2,125 +2,242 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Admin on a phone</title>
+<title>Admin phone</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <style>
+html:root{--canvas:#E9ECF4;--bezel:#1B1F2A;--bg:#F6F7FB;--surface:#FFFFFF;--surface-2:#EEF0F6;--border:#DFE3EC;--text:#151A2D;--muted:#5A6276;--accent:#4F46E5;--accent-soft:#E8E7FD;--accent-2:#0E7490;--on-accent:#FFFFFF;--ok:#047857;--ok-soft:#DDF5EA;--warn:#B45309;--warn-soft:#FDF0D8;--err:#C81E1E;--err-soft:#FCE4E4;--info:#1D4ED8;--info-soft:#E1EAFD;--c1:#4F46E5;--c2:#0891B2;--c3:#D97706;--c4:#DB2777;--c5:#059669;--track:#E4E7EF;--shadow:0 1px 2px rgba(21,26,45,.06),0 8px 24px rgba(21,26,45,.06)}
+:root{--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:24px;--fs-2xl:32px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--tap:44px;--row:56px;--r-sm:10px;--r-md:14px;--r-lg:20px}
 body{margin:0}
-.ph{width:390px;height:844px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #111827,0 30px 60px rgba(30,27,75,.3);display:flex;flex-direction:column;background:#f8faff;color:#1e1b4b;position:relative}
-.dk{background:#0b1026;color:#e0e7ff}
-.top{padding:50px 18px 12px;display:flex;align-items:center;gap:10px}
-.top h1{margin:0;font-size:24px;font-weight:800;flex-grow:1}
-.bd{padding:0 16px;display:flex;flex-direction:column;gap:12px;flex-grow:1;overflow:hidden}
-.card{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 0 0 1.5px #e0e7ff;display:flex;flex-direction:column;gap:8px}
-.dk .card{background:#141a3a;box-shadow:0 0 0 1.5px #2a3266}
-.h{font-size:11px;font-weight:800;letter-spacing:.06em;color:#4338ca}
-.dk .h{color:#a5b4fc}
-.r{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;min-height:34px}
-.m{font-size:12px;color:#64748b;font-weight:600}
-.dk .m{color:#94a3b8}
-.sp{flex-grow:1}
-.ico{width:22px;height:22px;border-radius:6px;object-fit:contain;background:#fff;flex-shrink:0}
-.dot{width:8px;height:8px;border-radius:4px;background:#10b981;flex-shrink:0}
-.w{background:#f59e0b}
-.bar{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden}
-.dk .bar{background:#232b5c}
-.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4f46e5,#0891b2)}
-.tab{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;background:rgba(255,255,255,.95);box-shadow:0 -1px 0 #e0e7ff;font-size:11px;font-weight:800;color:#94a3b8}
-.dk .tab{background:rgba(11,16,38,.95);box-shadow:0 -1px 0 #2a3266}
-.tab span{display:flex;flex-direction:column;align-items:center;gap:3px}
-.tab .on{color:#4f46e5}
-.dk .tab .on{color:#a5b4fc}
-.btn{display:flex;align-items:center;justify-content:center;padding:12px;border-radius:12px;font-size:14px;font-weight:800}
-.pri{background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff}
-.gh{background:#eef2ff;color:#4338ca}
-.i1{padding-left:18px;border-left:2px solid #a5b4fc;margin-left:10px}
-.i2{padding-left:18px;border-left:2px solid #a5b4fc;margin-left:28px}
-.tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--t);color:var(--tc)}
-.more{font-size:11px;font-weight:800;color:#fff;background:#6366f1;padding:1px 7px;border-radius:999px}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.board{position:relative;display:flex;gap:56px;align-items:flex-start;padding:40px;background:var(--canvas);font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--text);font-size:var(--fs-md);line-height:1.35}
+.frame{display:flex;flex-direction:column;gap:var(--sp-3)}
+.cap{font-size:var(--fs-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.phone{width:390px;height:844px;border-radius:44px;background:var(--bg);box-shadow:0 0 0 10px var(--bezel),var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sbar{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:15px;font-weight:650}
+.abar{min-height:60px;flex-shrink:0;display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3) 0 var(--sp-4)}
+.abar h1{font-size:var(--fs-xl);font-weight:800;margin:0;flex:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abar .back{width:var(--tap);height:var(--tap);display:grid;place-items:center;font-size:26px;color:var(--accent);margin-left:-8px}
+.ibtn{width:var(--tap);height:var(--tap);flex-shrink:0;border-radius:22px;display:grid;place-items:center;background:var(--surface-2);font-size:18px;color:var(--text);cursor:pointer}
+.scroll{flex:1;overflow:hidden;padding:var(--sp-1) var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-4)}
+.tabbar{height:84px;flex-shrink:0;display:flex;border-top:1px solid var(--border);background:var(--surface);padding:0 var(--sp-2) 22px}
+.tabbar a{flex:1;min-height:var(--tap);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-xs);font-weight:650;color:var(--muted)}
+.tabbar a i{font-style:normal;font-size:22px;line-height:1}
+.tabbar a.on{color:var(--accent)}
+.desk{width:1440px;min-height:900px;background:var(--bg);display:grid;grid-template-columns:248px 1fr;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.side{background:var(--surface);border-right:1px solid var(--border);padding:var(--sp-5) var(--sp-3);display:flex;flex-direction:column;gap:2px}
+.side a{min-height:var(--tap);display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-3);border-radius:var(--r-sm);font-weight:600;font-size:15px}
+.side a i{font-style:normal;width:22px;text-align:center;color:var(--muted)}
+.side a.on{background:var(--accent-soft);color:var(--accent)}
+.side a.on i{color:var(--accent)}
+.side .sec{font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:var(--sp-4) var(--sp-3) var(--sp-1);display:flex;justify-content:space-between}
+.side .grow{flex:1}
+.main{padding:var(--sp-5) 40px 40px;display:flex;flex-direction:column;gap:var(--sp-5);min-width:0}
+.top{display:flex;align-items:center;gap:var(--sp-3)}
+.search{flex:1;max-width:560px;min-height:var(--tap);border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);color:var(--muted);font-size:15px}
+.avatar{width:var(--tap);height:var(--tap);border-radius:22px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:15px;flex-shrink:0}
+.priv{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--info-soft);color:var(--info);font-size:13px;font-weight:650}
+.priv b{margin-left:auto;font-weight:700}
+.head{display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap}
+.head h1{margin:0;font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.02em}
+.head .sub{color:var(--muted);font-size:15px}
+.crumb{font-size:var(--fs-sm);color:var(--muted);display:flex;gap:6px;align-items:center}
+.crumb a{color:var(--accent);font-weight:600}
+.spacer{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4)}
+.cols{display:grid;grid-template-columns:1fr 380px;gap:var(--sp-5);align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.card.pad{padding:var(--sp-5)}
+.card h2,.sh{margin:0;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:var(--sp-2);min-height:24px}
+.card h2 .act,.sh .act{margin-left:auto;text-transform:none;letter-spacing:0;font-size:15px;color:var(--accent);font-weight:700;min-height:var(--tap);display:flex;align-items:center}
+.big{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.mid{font-size:var(--fs-lg);font-weight:750}
+.muted{color:var(--muted)}
+.small{font-size:var(--fs-sm)}
+.xs{font-size:var(--fs-xs)}
+.list{display:flex;flex-direction:column;gap:var(--sp-2)}
+.row{min-height:var(--row);display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);cursor:pointer;min-width:0}
+.row.tall{min-height:72px}
+.row.flat{background:var(--surface-2);border-color:transparent}
+.row .body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.row .t{font-weight:650;font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:var(--fs-sm);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:var(--muted);font-size:22px;width:24px;text-align:center;flex-shrink:0}
+.row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.btn{min-height:var(--tap);padding:0 var(--sp-4);border-radius:var(--r-md);font:700 15px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);border:0;background:var(--surface-2);color:var(--text);white-space:nowrap;cursor:pointer;flex-shrink:0}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.danger{background:var(--err-soft);color:var(--err)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.block{width:100%;min-height:52px;font-size:var(--fs-md)}
+.btns{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:700;background:var(--surface-2);color:var(--muted);white-space:nowrap;flex-shrink:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.err{background:var(--err-soft);color:var(--err)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.dot{width:12px;height:12px;border-radius:6px;background:var(--ok);flex-shrink:0}
+.dot.warn{background:var(--warn)}
+.dot.err{background:var(--err)}
+.dot.off{background:var(--muted)}
+.ico{width:32px;height:32px;border-radius:8px;object-fit:contain;flex-shrink:0}
+.ico.lg{width:44px;height:44px;border-radius:11px}
+.ico.sm{width:24px;height:24px;border-radius:6px}
+.glyph{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--surface-2);flex-shrink:0}
+.glyph.ok{background:var(--ok-soft);color:var(--ok)}
+.glyph.warn{background:var(--warn-soft);color:var(--warn)}
+.glyph.err{background:var(--err-soft);color:var(--err)}
+.glyph.info{background:var(--info-soft);color:var(--info)}
+.glyph.accent{background:var(--accent-soft);color:var(--accent)}
+.tabs{display:flex;gap:var(--sp-1);border-bottom:1px solid var(--border);overflow:hidden;flex-shrink:0}
+.tabs a{min-height:48px;padding:0 var(--sp-4);display:flex;align-items:center;font-weight:650;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+.tabs a.on{color:var(--accent);border-color:var(--accent)}
+.seg{display:flex;padding:4px;gap:4px;border-radius:var(--r-md);background:var(--surface-2);flex-shrink:0}
+.seg a{flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:650;font-size:15px;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 var(--sp-3)}
+.seg a.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.chip{min-height:var(--tap);padding:0 var(--sp-4);border-radius:22px;display:inline-flex;align-items:center;gap:var(--sp-2);background:var(--surface);border:1px solid var(--border);font-weight:650;font-size:15px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.attn{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);border-radius:var(--r-md);background:var(--warn-soft);min-height:var(--row)}
+.attn.err{background:var(--err-soft)}
+.attn .body{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.attn .t{font-weight:700}
+.attn .s{font-size:var(--fs-sm);color:var(--muted)}
+.hero{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-4);border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border)}
+.hero .state{font-size:var(--fs-xl);font-weight:800}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-2) var(--sp-4);font-size:15px;align-items:center}
+.kv dt{color:var(--muted);margin:0}
+.kv dd{margin:0;font-weight:600;min-width:0}
+.mask{letter-spacing:.12em;color:var(--muted);font-weight:700}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--fs-sm)}
+.bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;display:flex;flex:1}
+.bar i{display:block;height:100%;background:var(--c,var(--accent))}
+.bar.lg{height:14px;border-radius:7px}
+.meter{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap)}
+.meter .l{width:84px;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter .v{width:112px;text-align:right;font-size:var(--fs-sm);color:var(--muted);white-space:nowrap}
+.donut{--s:140px;--w:20px;width:var(--s);height:var(--s);border-radius:50%;position:relative;flex-shrink:0;display:grid;place-items:center}
+.donut::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--g);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--w)),#000 calc(100% - var(--w) + 1px))}
+.donut .in{display:flex;flex-direction:column;align-items:center;position:relative}
+.donut .in b{font-size:26px;font-weight:800;line-height:1}
+.donut .in span{font-size:var(--fs-xs);color:var(--muted);font-weight:650}
+.donut.sm{--s:96px;--w:14px}
+.donut.sm .in b{font-size:20px}
+.legend{display:flex;flex-direction:column;gap:var(--sp-2);font-size:15px}
+.legend div{display:flex;align-items:center;gap:var(--sp-2);min-height:28px}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--c);flex-shrink:0}
+.legend b{margin-left:auto;padding-left:var(--sp-3)}
+.chart{display:flex;align-items:center;gap:var(--sp-5)}
+.spark{width:100%;height:48px;display:block}
+.spark polyline{fill:none;stroke:var(--c,var(--accent));stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.spark polygon{fill:var(--c,var(--accent));opacity:.12}
+.steps{display:flex;flex-direction:column;gap:var(--sp-3);margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:var(--sp-3);align-items:flex-start;counter-increment:s;font-size:15px}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;flex-shrink:0;font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:var(--fs-sm);font-weight:650;color:var(--muted)}
+.input{min-height:52px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-2) 0 var(--sp-4);font-size:var(--fs-md)}
+.input .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:28px 28px 0 0;padding:10px var(--sp-4) 34px;display:flex;flex-direction:column;gap:var(--sp-4);box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--border);align-self:center}
+.scrim{position:absolute;inset:0;background:rgba(8,10,16,.45)}
+.tree{display:flex;flex-direction:column;gap:var(--sp-2)}
+.node{min-height:var(--row);display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-2) var(--sp-2) 0;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);cursor:pointer;min-width:0}
+.node .tw{width:var(--tap);height:var(--tap);display:grid;place-items:center;font-size:18px;color:var(--muted);flex-shrink:0}
+.node .open{width:var(--tap);height:var(--tap);border-radius:22px;display:grid;place-items:center;color:var(--accent);font-size:22px;flex-shrink:0;background:var(--accent-soft)}
+.node.leaf .tw{color:transparent}
+.node.down{border-color:var(--err)}
+.matrix{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
+.matrix th{text-align:left;font-size:var(--fs-xs);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:0 var(--sp-3) var(--sp-2)}
+.matrix td{padding:0 var(--sp-3);height:var(--row);border-top:1px solid var(--border);white-space:nowrap}
+.note{font-size:var(--fs-sm);color:var(--muted)}
+.divider{height:1px;background:var(--border)}
+.poster{border-radius:var(--r-md);aspect-ratio:2/3;background:linear-gradient(160deg,var(--a,#6366f1),var(--b,#0e7490));display:flex;align-items:flex-end;padding:var(--sp-2);color:#fff;font-weight:750;font-size:var(--fs-sm);line-height:1.2}
+.prog{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:var(--v)}
 </style>
 </helmet>
-<div style="width: 1760px; height: 1000px; box-sizing: border-box; padding: 60px 50px; background: #eef0f7; font-family: Inter, system-ui, sans-serif; display: flex; gap: 56px; align-items: flex-start">
+<div class="board" style="width:2858px;min-height:1000px"><div style="position:absolute;top:0;left:0"></div>
+<div class="frame" style=""><div class="cap">Phone · Fleet tab · big tiles to every area</div><div class="phone">
+<div class="sbar"><span>9:41</span><span>▂▄▆ ◔</span></div>
+<div class="abar"><h1>Fleet</h1><span class="ibtn">⌕</span></div>
+<div class="scroll">
+<div class="priv">◐ Privacy mode on<b>Turn off</b></div>
 
-<div class="ph">
-<div class="top"><h1>Dashboard</h1><span style="font-size: 20px">🔔</span></div>
-<div class="bd">
-<div style="border-radius: 14px; padding: 11px 14px; background: linear-gradient(90deg,#f59e0b,#f97316); color: #fff; font-size: 14px; font-weight: 800; display: flex">⚠ 3 stopped<span class="sp"></span>Review ›</div>
-<div class="card"><div class="h">FLEET</div>
-<div class="r" style="min-height: 0">CPU<span class="sp"></span><span class="m">212 cores · 18%</span></div><div class="bar"><i style="width: 18%"></i></div>
-<div class="r" style="min-height: 0">Memory<span class="sp"></span><span class="m">312 / 768 GB</span></div><div class="bar"><i style="width: 41%"></i></div>
-<div class="r" style="min-height: 0">Disks<span class="sp"></span><span class="m" style="color: #b45309">61 / 118 TB · 1 warning</span></div><div class="bar"><i style="width: 52%"></i></div></div>
-<div class="card"><div class="h">MEDIA NOW · <span style="color: #dc2626">● LIVE</span></div>
-<div class="r"><img class="ico" src="icon-plex.svg" alt="">Dune: Part Two<span class="sp"></span><span class="tag" style="--t:#ef4444;--tc:#fff">TRANSCODE</span></div>
-<div class="r"><img class="ico" src="icon-jellyfin.svg" alt="">The Bear<span class="sp"></span><span class="tag" style="--t:#ef4444;--tc:#fff">TRANSCODE</span></div>
-<div class="m">+ 3 direct · 41 Mbps out</div></div>
-<div style="border-radius: 14px; padding: 12px 14px; background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center">⬆ 4 updates<span class="sp"></span><span style="background: #fff; color: #5b21b6; padding: 6px 12px; border-radius: 9px">Update all</span></div>
-<div class="card"><div class="r">🔔 Requests<span class="sp"></span><span class="tag" style="--t:#fef3c7;--tc:#92400e">5 waiting</span></div></div>
+<div class="attn err"><span class="glyph err">!</span><div class="body"><span class="t">2 systems not answering</span><span class="s">node-8 · node-10</span></div><span class="btn">Triage</span></div>
+<div class="grid2">
+<div class="row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:16px;min-height:128px"><span class="glyph accent">◔</span><span class="t">Dashboard</span><span class="s">8 of 10 answering</span></div>
+<div class="row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:16px;min-height:128px"><span class="glyph accent">⑂</span><span class="t">Topology</span><span class="s">10 systems · 4 guests</span></div>
+<div class="row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:16px;min-height:128px"><span class="glyph info">▦</span><span class="t">Services</span><span class="s">22 services</span></div>
+<div class="row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:16px;min-height:128px"><span class="glyph warn">◧</span><span class="t">Storage</span><span class="s">71% of 110 TB</span></div>
+<div class="row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:16px;min-height:128px"><span class="glyph info">⇄</span><span class="t">Network</span><span class="s">Routes · DNS · router</span></div>
+<div class="row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:16px;min-height:128px"><span class="glyph ">⚙</span><span class="t">Settings</span><span class="s">Plugins · rollouts</span></div>
 </div>
-<div class="tab"><span class="on">◉<br>Dashboard</span><span>⌘<br>Topology</span><span>☰<br>Network</span><span>▶<br>Media</span></div>
 </div>
+<nav class="tabbar"><a class=""><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class=""><i>☆</i>My services</a><a class="on"><i>◫</i>Fleet</a><a class=""><i>☰</i>More</a></nav>
 
-<div class="ph dk">
-<div class="top"><h1>Topology</h1><span class="tag" style="--t:#232b5c;--tc:#c7d2fe; padding: 6px 10px">Expand all</span></div>
-<div class="bd" style="gap: 4px">
-<div class="r"><img class="ico" src="icon-opnsense.svg" alt="">Home network</div>
-<div class="i1">
-<div class="r"><img class="ico" src="icon-mikrotik.svg" alt="">MikroTik switch</div>
-<div class="i1">
-<div class="r" style="color: #67e8f9"><img class="ico" src="icon-proxmox.svg" alt="">cluster-1</div>
-<div class="i1">
-<div class="r"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-2<span class="sp"></span><span class="more">6</span></div>
-<div class="r"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-3<span class="sp"></span><span class="more">3</span></div>
-<div class="r"><span class="dot"></span><img class="ico" src="icon-proxmox.svg" alt="">node-1<span class="tag" style="--t:#7c3aed;--tc:#fff">⬆2</span><span class="sp"></span><span class="more">▾</span></div>
-<div class="i1">
-<div class="r"><span class="dot"></span><img class="ico" src="icon-docker.svg" alt="">docker-1<span class="sp"></span><span class="more">22</span></div>
-<div class="r"><span class="dot"></span><img class="ico" src="icon-plex.svg" alt="">media-1</div>
-<div class="r"><span class="dot"></span><img class="ico" src="icon-jellyfin.svg" alt="">jellyfin</div>
-<div class="r"><span class="dot"></span><img class="ico" src="icon-homeassistant.svg" alt="">haos</div>
-</div>
-</div>
-<div class="r"><span class="dot w"></span><img class="ico" src="icon-unraid.svg" alt="">nas-1<span class="sp"></span><span class="more">8</span></div>
-<div class="r"><span class="dot"></span><img class="ico" src="icon-penguin.svg" alt="">workstation-1</div>
-<div class="r"><span class="dot"></span><img class="ico" src="icon-penguin.svg" alt="">workstation-2</div>
-</div>
-<div class="r"><img class="ico" src="icon-unifi.svg" alt="">UniFi Wi-Fi</div>
-<div class="i1"><div class="r"><span class="dot"></span><img class="ico" src="icon-orca.svg" alt="">laptop-1</div></div>
-</div>
-<div class="m" style="margin-top: 6px">On a phone the tree turns vertical with guide lines, so it never scrolls sideways. Tap a count to expand, a name to open.</div>
-</div>
-<div class="tab"><span>◉<br>Dashboard</span><span class="on">⌘<br>Topology</span><span>☰<br>Network</span><span>▶<br>Media</span></div>
-</div>
+</div></div>
+<div class="frame" style=""><div class="cap">Phone · More</div><div class="phone">
+<div class="sbar"><span>9:41</span><span>▂▄▆ ◔</span></div>
+<div class="abar"><h1>More</h1></div>
+<div class="scroll">
+<div class="priv">◐ Privacy mode on<b>Turn off</b></div>
 
-<div class="ph">
-<div style="padding: 50px 18px 16px; background: linear-gradient(135deg,#0891b2,#4f46e5); color: #fff; display: flex; flex-direction: column; gap: 6px">
-<div style="font-size: 12px; font-weight: 700; opacity: .85">‹ cluster-1</div>
-<div style="display: flex; align-items: center; gap: 10px"><img src="icon-proxmox.svg" alt="" style="width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 3px"><span style="font-size: 26px; font-weight: 800">node-1</span><span class="sp"></span><span class="dot" style="width: 12px; height: 12px; background: #34d399"></span></div>
-<div style="display: flex; gap: 14px; font-size: 13px; font-weight: 800; margin-top: 4px"><span style="border-bottom: 2px solid #fff; padding-bottom: 4px">Overview</span><span style="opacity: .8">Guests</span><span style="opacity: .8">Storage</span><span style="opacity: .8">Plugins</span><span style="opacity: .8">···</span></div>
+<div class="row tall"><span class="glyph accent">U1</span><div class="body"><span class="t">user 1</span><span class="s">Admin · your account</span></div><span class="chev">›</span></div>
+<div class="list">
+<div class="row tall"><span class="glyph ">☺</span><div class="body"><span class="t">Accounts</span><span class="s">4 people · 4 secrets</span></div><span class="chev">›</span></div>
+<div class="row tall"><span class="glyph ">⚙</span><div class="body"><span class="t">Settings</span><span class="s">Notifications · plugins · rollouts</span></div><span class="chev">›</span></div>
 </div>
-<div class="bd" style="padding-top: 12px">
-<div style="border-radius: 14px; padding: 11px 14px; background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff; font-size: 14px; font-weight: 800; display: flex">⬆ 2 updates<span class="sp"></span>Update all</div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
-<div style="border-radius: 12px; padding: 10px 12px; background: #d1fae5; color: #065f46"><div style="font-size: 11px; font-weight: 700">STATUS</div><div style="font-size: 16px; font-weight: 800">Healthy</div></div>
-<div style="border-radius: 12px; padding: 10px 12px; background: #e0e7ff; color: #3730a3"><div style="font-size: 11px; font-weight: 700">CPU · MEM</div><div style="font-size: 16px; font-weight: 800">12% · 64%</div></div>
-<div style="border-radius: 12px; padding: 10px 12px; background: #fef3c7; color: #92400e"><div style="font-size: 11px; font-weight: 700">DISKS</div><div style="font-size: 16px; font-weight: 800">3 · 1 warn</div></div>
-<div style="border-radius: 12px; padding: 10px 12px; background: #fce7f3; color: #9d174d"><div style="font-size: 11px; font-weight: 700">GUESTS</div><div style="font-size: 16px; font-weight: 800">5</div></div>
+<div class="list">
+<div class="row tall"><span class="glyph info">◐</span><div class="body"><span class="t">Privacy mode</span><span class="s">Aliases names, hides addresses</span></div><span class="pill info">On</span></div>
+<div class="row tall"><span class="glyph ">☾</span><div class="body"><span class="t">Theme</span><span class="s">Light, dark or system</span></div><span class="pill">System</span></div>
 </div>
-<div class="card"><div class="h">PLUGINS</div>
-<div class="r"><img class="ico" src="icon-proxmox.svg" alt="">proxmox<span class="sp"></span><span class="m">0.4.1 · stable ✎</span></div>
-<div class="r"><img class="ico" src="icon-docker.svg" alt="">docker<span class="sp"></span><span class="m">0.3.2 · stable ✎</span></div>
-<div class="r"><img class="ico" src="icon-pbs.svg" alt="">pbs<span class="sp"></span><span class="tag" style="--t:#ede9fe;--tc:#6d28d9">⬆0.2.1</span><span class="m">beta ✎</span></div></div>
-<div class="btn pri">Back up now</div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><div class="btn gh">Update orca</div><div class="btn" style="background: #fee2e2; color: #b91c1c">Restart orca</div></div>
+<span class="btn block danger">Sign out</span>
 </div>
-<div class="tab"><span>◉<br>Dashboard</span><span class="on">⌘<br>Topology</span><span>☰<br>Network</span><span>▶<br>Media</span></div>
-</div>
+<nav class="tabbar"><a class=""><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class=""><i>☆</i>My services</a><a class=""><i>◫</i>Fleet</a><a class="on"><i>☰</i>More</a></nav>
 
+</div></div>
+<div class="frame" style=""><div class="cap">Phone · search</div><div class="phone">
+<div class="sbar"><span>9:41</span><span>▂▄▆ ◔</span></div>
+
+<div class="scroll">
+<div class="priv">◐ Privacy mode on<b>Turn off</b></div>
+<div class="top" style="padding-top:8px"><div class="input" style="flex:1"><span>⌕</span><span class="v">node-2</span></div><span class="btn ghost">Cancel</span></div>
+<div class="sh">Systems</div>
+<div class="list"><div class="row tall"><span class="glyph ok">◧</span><div class="body"><span class="t">node-2</span><span class="s">Docker host · healthy</span></div><span class="chev">›</span></div></div>
+<div class="sh">Services</div>
+<div class="list"><div class="row tall"><img class="ico" src="icon-jellyfin.svg" alt=""><div class="body"><span class="t">Jellyfin</span><span class="s">media-7 · Docker on node-2</span></div><span class="chev">›</span></div>
+<div class="row tall"><img class="ico" src="icon-audiobookshelf.svg" alt=""><div class="body"><span class="t">Audiobookshelf</span><span class="s">media-4 · Docker on node-2</span></div><span class="chev">›</span></div></div>
+<div class="sh">Media</div>
+<div class="list"><div class="row tall"><span class="glyph accent">▶</span><div class="body"><span class="t">Severance</span><span class="s">TV · in Jellyfin</span></div><span class="chev">›</span></div></div>
 </div>
+<nav class="tabbar"><a class="on"><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class=""><i>☆</i>My services</a><a class=""><i>◫</i>Fleet</a><a class=""><i>☰</i>More</a></nav>
+
+</div></div>
+<div class="frame" style=""><div class="cap">Desktop · search</div><div class="desk">
+<nav class="side"><a class="on"><i>⌂</i>Home</a><a class=""><i>▶</i>Browse</a><a class=""><i>☆</i>My services</a><div class="sec">Fleet<span>admin</span></div><a class=""><i>◔</i>Dashboard</a><a class=""><i>⑂</i>Topology</a><a class=""><i>▦</i>Services</a><a class=""><i>◧</i>Storage</a><a class=""><i>⇄</i>Network</a><div class="sec">Admin</div><a class=""><i>☺</i>Accounts</a><a class=""><i>⚙</i>Settings</a><div class="grow"></div><a><i>◐</i>Privacy on</a><a><i>☾</i>Theme</a><a><i>☺</i>user 1</a></nav>
+<div class="main">
+<div class="top"><div class="search">⌕ node-2</div><div class="spacer"></div><span class="pill info">◐ Privacy mode on</span><span class="ibtn">🔔</span><span class="avatar">U1</span></div>
+<div class="head"><h1>Results for “node-2”</h1><span class="sub">4 results</span></div>
+<div class="cols" style="grid-template-columns:1fr 360px"><div style="display:flex;flex-direction:column;gap:12px">
+<div class="sh">Systems</div>
+<div class="list"><div class="row tall"><span class="glyph ok">◧</span><div class="body"><span class="t">node-2</span><span class="s">Docker host · healthy</span></div><span class="chev">›</span></div></div>
+<div class="sh">Services</div>
+<div class="list"><div class="row tall"><img class="ico" src="icon-jellyfin.svg" alt=""><div class="body"><span class="t">Jellyfin</span><span class="s">media-7 · Docker on node-2</span></div><span class="chev">›</span></div>
+<div class="row tall"><img class="ico" src="icon-audiobookshelf.svg" alt=""><div class="body"><span class="t">Audiobookshelf</span><span class="s">media-4 · Docker on node-2</span></div><span class="chev">›</span></div></div>
+<div class="sh">Media</div>
+<div class="list"><div class="row tall"><span class="glyph accent">▶</span><div class="body"><span class="t">Severance</span><span class="s">TV · in Jellyfin</span></div><span class="chev">›</span></div></div></div>
+<section class="card pad"><h2>node-2</h2><div class="chart"><div class="donut sm" style="--g:conic-gradient(var(--c2) 0.00% 51.00%,var(--track) 51.00% 100.00%)"><div class="in"><b>51%</b><span>disk</span></div></div><div class="legend"><div>Healthy</div><div>36 running</div><div>7 stopped</div></div></div><span class="btn primary">Open node-2</span></section></div>
+</div>
+</div></div></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1760,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2858,"height":1000}}'>
 class Component extends DCLogic {
 renderVals() { return {}; }
 }

@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Stora
 
 Scope: post-mvp · proposed · Storage overview from peacock #80, the entry to disks, mounts and replication.
 
-Design: [StorageNetwork](../../design/boards/StorageNetwork.dc.html#see-storage)
+Design: [Storage](../../design/boards/Storage.dc.html#see-storage)
 
 ## Acceptance criteria
 

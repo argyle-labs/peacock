@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Confi
 
 Scope: post-mvp · proposed · Web proof of concept on server view models; native waits for the design.
 
-Design: [Product](../../design/boards/Product.dc.html#sync-config-with-meerkat)
+Design: [Settings](../../design/boards/Settings.dc.html#sync-config-with-meerkat)
 
 ## Acceptance criteria
 

@@ -6,7 +6,7 @@ Platforms: web, iOS, Android, macOS, TUI · Starts: signed in as admin, on Users
 
 Scope: post-mvp · proposed · Web proof of concept on server view models; native waits for the design.
 
-Design: [Product](../../design/boards/Product.dc.html#manage-app-users)
+Design: [Accounts](../../design/boards/Accounts.dc.html#manage-app-users)
 
 ## Acceptance criteria
 

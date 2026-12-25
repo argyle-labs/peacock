@@ -33,12 +33,13 @@ Exit criteria:
 1. MVP is complete.
 2. Every post-mvp screen (admin depth, high-risk approvals, fleet-wide and diagnostic tools) is built and journey-captured on every platform, with the content compare passing.
 
-Captured: 9/36 Web, 0/36 iOS, 0/36 Android, 0/36 macOS.
+Captured: 9/37 Web, 0/37 iOS, 0/37 Android, 0/37 macOS.
 
 | Screen | Rationale | Status | Web | iOS | Android | macOS |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Hand off a CLI sign-in to the web](stories/accounts/hand-off-a-cli-sign-in.md) | Browser hand-off for CLI and MCP sign-in. | proposed | pending | pending | pending | pending |
 | [Manage app users](stories/accounts/manage-app-users.md) | Web proof of concept on server view models; native waits for the design. | proposed | built | pending | pending | pending |
+| [Manage my credentials](stories/accounts/manage-my-credentials.md) | Per-app credentials, connection steps and ranked paths for the signed-in person. | proposed | pending | pending | pending | pending |
 | [Manage secrets](stories/accounts/manage-secrets.md) | Web proof of concept on server view models; native waits for the design. | proposed | built | pending | pending | pending |
 | [Sign up](stories/accounts/sign-up.md) | Account creation with MFA enrolment; sign-in covers existing accounts. | proposed | pending | pending | pending | pending |
 | [Browse the topology tree](stories/fleet/browse-topology.md) | Web proof of concept on server view models; native waits for the design. | proposed | built | pending | pending | pending |
