@@ -31,7 +31,7 @@ export type Segment = { text: string } | { ref: Ref } | { addr: string };
 
 export type Text = Segment[];
 
-export type Health = 'ok' | 'warn' | 'critical' | 'unknown';
+export type HealthLevel = 'ok' | 'warn' | 'critical' | 'unknown';
 
 export type Tone = 'neutral' | 'success' | 'warning' | 'error' | 'info' | 'accent';
 
@@ -46,7 +46,7 @@ export interface Fact {
   value: Text;
 }
 
-export type TargetKind =
+export type DestinationKind =
   | 'storage'
   | 'disks'
   | 'mounts'
@@ -81,7 +81,7 @@ export type TargetKind =
   | 'releases';
 
 export interface Target {
-  kind: TargetKind;
+  kind: DestinationKind;
   id: Uuid | null;
 }
 
@@ -89,7 +89,7 @@ export interface Tile {
   id: string;
   label: string;
   value: Text;
-  health: Health;
+  health: HealthLevel;
   target: Target | null;
 }
 
@@ -128,9 +128,10 @@ export interface FormField {
   options: FieldOption[];
   columns: FormField[];
   help: Text | null;
-  masked: boolean;
-  refresh: boolean;
+  behaviors: FieldBehavior[];
 }
+
+export type FieldBehavior = 'masked' | 'refresh';
 
 export type ActionIntent = 'primary' | 'secondary' | 'destructive';
 
@@ -155,15 +156,15 @@ export interface AllowedAction {
   opens: ActionOpens;
 }
 
-export interface Remediation {
+export interface RemediationView {
   id: string;
-  health: Health;
+  health: HealthLevel;
   title: Text;
   cause: Text | null;
   actions: AllowedAction[];
 }
 
-export interface Attention extends Remediation {
+export interface Attention extends RemediationView {
   target: Target;
 }
 
@@ -183,7 +184,7 @@ export interface Refusal {
   reason: Text;
 }
 
-export type Confirmation = { kind: 'click' } | { kind: 'typed'; phrase: string; prompt: Text };
+export type PlanConfirmation = { kind: 'click' } | { kind: 'typed'; phrase: string; prompt: Text };
 
 export interface DeclaredSource {
   path: string;
@@ -207,7 +208,7 @@ export interface Plan {
   role: string;
   groups: PlanGroup[];
   refusals: Refusal[];
-  confirmation: Confirmation;
+  confirmation: PlanConfirmation;
   rollback: Text | null;
   permanent: Text | null;
   config: Text | null;
@@ -236,7 +237,7 @@ export interface PlanApplyOutput {
 export type ActionValues = Record<string, FieldValue>;
 
 export interface ActionPlanArgs {
-  actionId: string;
+  actionId: Uuid;
   values: ActionValues;
 }
 
@@ -259,7 +260,7 @@ export interface ApiErrorBody {
 
 export type LogLevel = 'info' | 'warn' | 'error';
 
-export interface LogLine {
+export interface LogEntry {
   id: Uuid;
   at: number;
   level: LogLevel;
@@ -269,7 +270,7 @@ export interface LogLine {
 export interface LogView {
   subject: Ref;
   title: Text;
-  lines: LogLine[];
+  lines: LogEntry[];
 }
 
 export interface LogArgs {

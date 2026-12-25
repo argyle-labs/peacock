@@ -6,33 +6,75 @@
       "steps": {
         "signed-out": {
           "verb": "auth.signin",
-          "shape": ["username", "role"],
+          "shape": [
+            "username",
+            "role"
+          ],
           "missing": "auth.device.detail",
-          "handoff": ["cli", "mcp"],
-          "web": { "signedOut": true }
+          "handoff": [
+            "cli",
+            "mcp"
+          ],
+          "web": {
+            "signedOut": true
+          }
         },
         "confirm-code": {
           "missing": "auth.device.detail",
-          "handoff": ["cli", "mcp"]
+          "handoff": [
+            "cli",
+            "mcp"
+          ]
         },
         "step-up": {
           "interaction": "confirm identity before a high-risk action",
           "missing": "auth.step_up",
-          "handoff": ["cli", "mcp"]
+          "handoff": [
+            "cli",
+            "mcp"
+          ]
         },
         "approved": {
           "mutates": true,
           "missing": "auth.device.approve",
-          "handoff": ["cli", "mcp"]
+          "handoff": [
+            "cli",
+            "mcp"
+          ]
         },
         "denied": {
           "mutates": true,
           "missing": "auth.device.deny",
-          "handoff": ["cli", "mcp"]
+          "handoff": [
+            "cli",
+            "mcp"
+          ]
         },
         "expired": {
           "missing": "auth.device.detail",
-          "handoff": ["cli", "mcp"]
+          "handoff": [
+            "cli",
+            "mcp"
+          ]
+        }
+      }
+    },
+    "accounts/manage-app-users": {
+      "screen": "/users",
+      "steps": {
+        "people": {
+          "missing": "account.overview, served as a loud mock until orca#1621"
+        },
+        "access-plan": {
+          "missing": "account.overview, served as a loud mock until orca#1621"
+        }
+      }
+    },
+    "accounts/manage-secrets": {
+      "screen": "/secrets",
+      "steps": {
+        "secrets": {
+          "missing": "secret.overview, served as a loud mock until orca#1625"
         }
       }
     },
@@ -41,29 +83,58 @@
       "steps": {
         "empty": {
           "verb": "auth.signup.status",
-          "shape": ["allowed"],
-          "handoff": ["cli", "mcp"],
-          "web": { "signedOut": true }
+          "shape": [
+            "allowed"
+          ],
+          "handoff": [
+            "cli",
+            "mcp"
+          ],
+          "web": {
+            "signedOut": true
+          }
         },
         "wrong-password": {
-          "only": ["web"],
-          "handoff": ["cli", "mcp"],
+          "only": [
+            "web"
+          ],
+          "handoff": [
+            "cli",
+            "mcp"
+          ],
           "throttled": true,
           "web": {
             "signedOut": true,
             "actions": [
-              { "fill": { "Username": "parity-probe-{run}", "Password": "parity-probe-{run}" } },
-              { "click": "Sign in" }
+              {
+                "fill": {
+                  "Username": "parity-probe-{run}",
+                  "Password": "parity-probe-{run}"
+                }
+              },
+              {
+                "click": "Sign in"
+              }
             ]
           }
         },
         "signed-in": {
           "verb": "auth.me",
-          "shape": ["username", "role"],
-          "show": ["username"],
-          "handoff": ["cli", "mcp"],
+          "shape": [
+            "username",
+            "role"
+          ],
+          "show": [
+            "username"
+          ],
+          "handoff": [
+            "cli",
+            "mcp"
+          ],
           "screen": "/",
-          "web": { "region": "header" },
+          "web": {
+            "region": "header"
+          },
           "must": []
         }
       }
@@ -73,34 +144,76 @@
       "steps": {
         "form": {
           "verb": "auth.signup.status",
-          "shape": ["allowed"],
+          "shape": [
+            "allowed"
+          ],
           "missing": "invite requirement on auth.signup.status",
-          "only": ["web"],
-          "web": { "signedOut": true }
+          "only": [
+            "web"
+          ],
+          "web": {
+            "signedOut": true
+          }
         },
         "invalid": {
           "interaction": "submit the form with an expired invite code",
           "missing": "invite code on auth.signup (its check and its error)",
           "mutates": true,
-          "only": ["web"],
-          "web": { "signedOut": true }
+          "only": [
+            "web"
+          ],
+          "web": {
+            "signedOut": true
+          }
         },
         "enroll-mfa": {
           "missing": "auth.mfa.enroll",
           "mutates": true,
-          "only": ["web"]
+          "only": [
+            "web"
+          ]
         },
         "created": {
           "verb": "auth.me",
-          "shape": ["username", "role"],
+          "shape": [
+            "username",
+            "role"
+          ],
           "mutates": true,
-          "only": ["web"]
+          "only": [
+            "web"
+          ]
         },
         "closed": {
           "verb": "auth.signup.status",
-          "shape": ["allowed"],
-          "only": ["web"],
-          "web": { "signedOut": true }
+          "shape": [
+            "allowed"
+          ],
+          "only": [
+            "web"
+          ],
+          "web": {
+            "signedOut": true
+          }
+        }
+      }
+    },
+    "fleet/browse-topology": {
+      "screen": "/topology",
+      "steps": {
+        "tree": {
+          "missing": "topology.view and topology.node, served as a loud mock until orca#1619"
+        },
+        "node": {
+          "missing": "topology.view and topology.node, served as a loud mock until orca#1619"
+        }
+      }
+    },
+    "fleet/manage-rollouts": {
+      "screen": "/rollouts",
+      "steps": {
+        "rollout": {
+          "missing": "rollout.overview, served as a loud mock until orca#1554"
         }
       }
     },
@@ -109,12 +222,16 @@
       "steps": {
         "fleet-ups": {
           "verb": "ups.state",
-          "shape": ["length"],
+          "shape": [
+            "length"
+          ],
           "missing": "USB attachment (host or VM passthrough) on ups.state, ups.changed event"
         },
         "ups-detail": {
           "verb": "ups.config",
-          "shape": ["length"],
+          "shape": [
+            "length"
+          ],
           "missing": "ups.shutdown_chain (ordered systems and shutdown times)"
         },
         "move-plan": {
@@ -127,16 +244,25 @@
         },
         "moved": {
           "verb": "ups.state",
-          "shape": ["length"]
+          "shape": [
+            "length"
+          ]
         },
         "thresholds": {
           "verb": "ups.config",
-          "shape": ["length"]
+          "shape": [
+            "length"
+          ]
         },
         "thresholds-saved": {
           "verb": "ups.configure",
           "mutates": true,
-          "shape": ["id", "provider", "ok", "message"],
+          "shape": [
+            "id",
+            "provider",
+            "ok",
+            "message"
+          ],
           "missing": "dry run on ups.configure"
         }
       }
@@ -146,17 +272,33 @@
       "steps": {
         "available": {
           "verb": "system.update",
-          "args": { "dryRun": true },
+          "args": {
+            "dryRun": true
+          },
           "mutates": true,
-          "shape": ["dryRun", "systems", "plugins"],
-          "equals": { "dryRun": true }
+          "shape": [
+            "dryRun",
+            "systems",
+            "plugins"
+          ],
+          "equals": {
+            "dryRun": true
+          }
         },
         "preview": {
           "verb": "system.update",
-          "args": { "dryRun": true },
+          "args": {
+            "dryRun": true
+          },
           "mutates": true,
-          "shape": ["dryRun", "systems", "plugins"],
-          "equals": { "dryRun": true },
+          "shape": [
+            "dryRun",
+            "systems",
+            "plugins"
+          ],
+          "equals": {
+            "dryRun": true
+          },
           "missing": "fleet order and per-system skip reason in the system.update dry run"
         },
         "step-up": {
@@ -165,12 +307,27 @@
         },
         "rolling": {
           "verb": "system.update.status",
-          "shape": ["run.systems"],
+          "shape": [
+            "run.systems"
+          ],
           "missing": "job.progress event"
         },
         "done": {
           "verb": "system.update.status",
-          "shape": ["run.systems"]
+          "shape": [
+            "run.systems"
+          ]
+        }
+      }
+    },
+    "fleet/sync-config-with-meerkat": {
+      "screen": "/changes",
+      "steps": {
+        "changes": {
+          "missing": "change.overview, served as a loud mock until orca#1628"
+        },
+        "pulled": {
+          "missing": "change.overview, served as a loud mock until orca#1628"
         }
       }
     },
@@ -270,8 +427,18 @@
         },
         "privacy": {
           "interaction": "turn privacy mode on from the account menu",
-          "only": ["web"],
+          "only": [
+            "web"
+          ],
           "fixture": "privacy mode masks the render layer"
+        }
+      }
+    },
+    "notifications/route-notifications": {
+      "screen": "/notifications",
+      "steps": {
+        "channels": {
+          "missing": "notify.overview, served as a loud mock until orca#1624"
         }
       }
     },
@@ -280,11 +447,18 @@
       "steps": {
         "open": {
           "verb": "notify.list",
-          "args": { "limit": 200 },
+          "args": {
+            "limit": 200
+          },
           "items": "notifications",
           "id": "key",
-          "shape": ["notifications", "total"],
-          "show": ["title"]
+          "shape": [
+            "notifications",
+            "total"
+          ],
+          "show": [
+            "title"
+          ]
         },
         "bulk-select": {
           "interaction": "select two notifications"
@@ -309,11 +483,20 @@
             }
           },
           "verb": "notify.update",
-          "args": { "action": "dismiss", "key": "{probe}" },
+          "args": {
+            "action": "dismiss",
+            "key": "{probe}"
+          },
           "interaction": "resolve a notification",
           "mutates": true,
-          "shape": ["notification.key", "notification.state"],
-          "equals": { "notification.key": "{probe}", "notification.state": "dismissed" },
+          "shape": [
+            "notification.key",
+            "notification.state"
+          ],
+          "equals": {
+            "notification.key": "{probe}",
+            "notification.state": "dismissed"
+          },
           "must": []
         },
         "disconnected": {
@@ -326,24 +509,40 @@
       "steps": {
         "catalog": {
           "verb": "plugin.list",
-          "args": { "limit": 200 },
+          "args": {
+            "limit": 200
+          },
           "items": "plugins",
           "id": "name",
-          "shape": ["plugins", "total"]
+          "shape": [
+            "plugins",
+            "total"
+          ]
         },
         "choose-system": {
           "verb": "system.list",
-          "args": { "limit": 200 },
+          "args": {
+            "limit": 200
+          },
           "items": "members",
           "id": "id",
-          "shape": ["members", "total"],
+          "shape": [
+            "members",
+            "total"
+          ],
           "missing": "per-system fit with reason"
         },
         "plan": {
           "verb": "plugin.create",
-          "args": { "action": "install" },
+          "args": {
+            "action": "install"
+          },
           "mutates": true,
-          "shape": ["software", "version", "tools"],
+          "shape": [
+            "software",
+            "version",
+            "tools"
+          ],
           "missing": "install dry run"
         },
         "step-up": {
@@ -352,19 +551,31 @@
         },
         "installing": {
           "verb": "plugin.create",
-          "args": { "action": "install" },
+          "args": {
+            "action": "install"
+          },
           "mutates": true,
-          "shape": ["software", "version", "tools"],
+          "shape": [
+            "software",
+            "version",
+            "tools"
+          ],
           "missing": "job.progress event"
         },
         "working": {
           "verb": "plugin.detail",
-          "shape": ["name", "tools", "status"],
+          "shape": [
+            "name",
+            "tools",
+            "status"
+          ],
           "missing": "plugin.health (tools respond, checks pass)"
         },
         "failing": {
           "verb": "diagnostics.diagnose",
-          "shape": ["findings"]
+          "shape": [
+            "findings"
+          ]
         }
       }
     },
@@ -373,16 +584,36 @@
       "steps": {
         "installed": {
           "verb": "plugin.list",
-          "args": { "limit": 200 },
+          "args": {
+            "limit": 200
+          },
           "items": "plugins",
           "id": "name",
           "nonEmpty": true,
-          "shape": ["plugins", "total"],
-          "show": ["name"],
-          "must": ["Plugins"]
+          "shape": [
+            "plugins",
+            "total"
+          ],
+          "show": [
+            "name"
+          ],
+          "must": [
+            "Plugins"
+          ]
         },
         "no-plugins": {
           "fixture": "a system with no plugins"
+        }
+      }
+    },
+    "plugins/set-plugin-settings": {
+      "screen": "/plugins",
+      "steps": {
+        "plugins": {
+          "missing": "plugin.overview and plugin.view, served as a loud mock until orca#1626"
+        },
+        "store": {
+          "missing": "plugin.overview and plugin.view, served as a loud mock until orca#1626"
         }
       }
     },
@@ -391,17 +622,38 @@
       "steps": {
         "running": {
           "verb": "container.list",
-          "args": { "allSystems": true, "limit": 200 },
-          "cli": ["container", "list", "--all-systems", "true", "--limit", "200"],
+          "args": {
+            "allSystems": true,
+            "limit": 200
+          },
+          "cli": [
+            "container",
+            "list",
+            "--all-systems",
+            "true",
+            "--limit",
+            "200"
+          ],
           "items": "containers",
           "id": "id",
-          "shape": ["containers", "total"],
-          "show": ["name"],
-          "must": ["Stop", "Restart"]
+          "shape": [
+            "containers",
+            "total"
+          ],
+          "show": [
+            "name"
+          ],
+          "must": [
+            "Stop",
+            "Restart"
+          ]
         },
         "confirm-stop": {
           "interaction": "choose Stop on a running service",
-          "must": ["Cancel", "Stop"]
+          "must": [
+            "Cancel",
+            "Stop"
+          ]
         },
         "busy": {
           "mutates": true,
@@ -413,6 +665,17 @@
         },
         "failed": {
           "fixture": "a stop that fails"
+        }
+      }
+    },
+    "services/deploy-a-workload": {
+      "screen": "/deploy",
+      "steps": {
+        "target": {
+          "missing": "the deploy draft, served as a loud mock until orca#1618"
+        },
+        "plan": {
+          "missing": "the deploy draft, served as a loud mock until orca#1618"
         }
       }
     },
@@ -440,6 +703,36 @@
         "share-added": {
           "mutates": true,
           "missing": "action.plan (service storage add: export, mount, bind), services epic orca#1586"
+        }
+      }
+    },
+    "services/see-libraries": {
+      "screen": "/libraries",
+      "steps": {
+        "libraries": {
+          "missing": "library.overview, served as a loud mock until orca#1622"
+        }
+      }
+    },
+    "services/see-workloads": {
+      "screen": "/workloads",
+      "steps": {
+        "list": {
+          "missing": "workload.overview and workload.view, served as a loud mock until orca#1618"
+        },
+        "workload": {
+          "missing": "workload.overview and workload.view, served as a loud mock until orca#1618"
+        },
+        "resize-plan": {
+          "missing": "workload.overview and workload.view, served as a loud mock until orca#1618"
+        }
+      }
+    },
+    "services/watch-downloads": {
+      "screen": "/downloads",
+      "steps": {
+        "queue": {
+          "missing": "acquire.overview, served as a loud mock until orca#1623"
         }
       }
     },
@@ -498,6 +791,17 @@
         }
       }
     },
+    "storage/protect-with-backups": {
+      "screen": "/backups",
+      "steps": {
+        "coverage": {
+          "missing": "backup.overview, served as a loud mock until orca#1620"
+        },
+        "restore-plan": {
+          "missing": "backup.overview, served as a loud mock until orca#1620"
+        }
+      }
+    },
     "storage/replicate-shares": {
       "screen": "/storage/replication",
       "steps": {
@@ -541,11 +845,26 @@
         },
         "plan": {
           "verb": "system.update",
-          "args": { "id": "{target}", "dryRun": true },
-          "cli": ["system", "update", "--id", "{target}", "--dry-run"],
+          "args": {
+            "id": "{target}",
+            "dryRun": true
+          },
+          "cli": [
+            "system",
+            "update",
+            "--id",
+            "{target}",
+            "--dry-run"
+          ],
           "mutates": true,
-          "shape": ["current_version", "available_versions", "applied"],
-          "equals": { "applied": null }
+          "shape": [
+            "current_version",
+            "available_versions",
+            "applied"
+          ],
+          "equals": {
+            "applied": null
+          }
         },
         "step-up": {
           "interaction": "confirm identity before a high-risk action",
@@ -554,12 +873,16 @@
         "applying": {
           "mutates": true,
           "missing": "system.restart (reboot) with a dry-run plan",
-          "must": ["Rebooting"]
+          "must": [
+            "Rebooting"
+          ]
         },
         "result": {
           "mutates": true,
           "missing": "system.restart result linked to its audit record",
-          "must": ["Audit record"]
+          "must": [
+            "Audit record"
+          ]
         }
       }
     },
@@ -568,27 +891,42 @@
       "steps": {
         "resume-ok": {
           "verb": "system.power.inspect",
-          "shape": ["sleepStates", "sleepEvents"],
+          "shape": [
+            "sleepStates",
+            "sleepEvents"
+          ],
           "missing": "display mode before sleep and after resume per output"
         },
         "resume-failed": {
           "verb": "system.power.inspect",
-          "shape": ["sleepStates", "sleepEvents"],
+          "shape": [
+            "sleepStates",
+            "sleepEvents"
+          ],
           "missing": "resume outcome (ok or failed with reason) on system.power.inspect"
         },
         "display-degraded": {
           "verb": "diagnostics.diagnose",
-          "shape": ["findings"],
+          "shape": [
+            "findings"
+          ],
           "missing": "display-restore finding (HDR, refresh rate)"
         },
         "repair-plan": {
           "verb": "system.remediation.get",
-          "shape": ["policy"]
+          "shape": [
+            "policy"
+          ]
         },
         "repaired": {
           "verb": "diagnostics.repair",
           "mutates": true,
-          "shape": ["id", "provider", "ok", "message"],
+          "shape": [
+            "id",
+            "provider",
+            "ok",
+            "message"
+          ],
           "missing": "display-restore finding (HDR, refresh rate)"
         }
       }
@@ -598,10 +936,20 @@
       "steps": {
         "overview": {
           "verb": "system.health",
-          "args": { "id": "{target}" },
-          "shape": ["machineId", "healthy", "disk"],
-          "equals": { "machineId": "{target}" },
-          "show": ["displayName"]
+          "args": {
+            "id": "{target}"
+          },
+          "shape": [
+            "machineId",
+            "healthy",
+            "disk"
+          ],
+          "equals": {
+            "machineId": "{target}"
+          },
+          "show": [
+            "displayName"
+          ]
         },
         "resources": {
           "missing": "system.info.detail by system id"
@@ -622,15 +970,22 @@
       "steps": {
         "signal": {
           "verb": "system.list",
-          "args": { "limit": 200 },
+          "args": {
+            "limit": 200
+          },
           "items": "members",
           "id": "id",
-          "shape": ["members", "total"],
+          "shape": [
+            "members",
+            "total"
+          ],
           "missing": "system.health pending-reboot field with reason"
         },
         "detail": {
           "verb": "diagnostics.diagnose",
-          "shape": ["findings"],
+          "shape": [
+            "findings"
+          ],
           "missing": "kernel and driver mismatch finding (running vs installed, module vs userspace)"
         },
         "plan": {
@@ -651,7 +1006,9 @@
         },
         "still-pending": {
           "verb": "diagnostics.diagnose",
-          "shape": ["findings"]
+          "shape": [
+            "findings"
+          ]
         }
       }
     },
@@ -660,46 +1017,91 @@
       "steps": {
         "running": {
           "verb": "system.health",
-          "args": { "id": "{target}" },
-          "shape": ["machineId", "healthy", "daemon"],
-          "equals": { "machineId": "{target}" }
+          "args": {
+            "id": "{target}"
+          },
+          "shape": [
+            "machineId",
+            "healthy",
+            "daemon"
+          ],
+          "equals": {
+            "machineId": "{target}"
+          }
         },
         "confirm": {
           "verb": "system.service.restart",
-          "args": { "name": "orca-daemon", "dryRun": true },
+          "args": {
+            "name": "orca-daemon",
+            "dryRun": true
+          },
           "mutates": true,
-          "shape": ["name", "init", "steps", "restarted"],
+          "shape": [
+            "name",
+            "init",
+            "steps",
+            "restarted"
+          ],
           "missing": "dry run on system.service.restart listing what it interrupts, auth.step_up"
         },
         "restarting": {
           "verb": "system.service.restart",
-          "args": { "name": "orca-daemon", "dryRun": true },
+          "args": {
+            "name": "orca-daemon",
+            "dryRun": true
+          },
           "mutates": true,
-          "shape": ["name", "init", "steps", "restarted"],
+          "shape": [
+            "name",
+            "init",
+            "steps",
+            "restarted"
+          ],
           "missing": "system.changed event"
         },
         "back-up": {
           "verb": "system.health",
-          "args": { "id": "{target}" },
-          "shape": ["machineId", "healthy", "daemon"],
-          "equals": { "machineId": "{target}" }
+          "args": {
+            "id": "{target}"
+          },
+          "shape": [
+            "machineId",
+            "healthy",
+            "daemon"
+          ],
+          "equals": {
+            "machineId": "{target}"
+          }
         },
         "daemon-down": {
           "verb": "system.health",
-          "args": { "id": "{target}" },
-          "shape": ["machineId", "healthy", "daemon"],
-          "equals": { "machineId": "{target}" },
+          "args": {
+            "id": "{target}"
+          },
+          "shape": [
+            "machineId",
+            "healthy",
+            "daemon"
+          ],
+          "equals": {
+            "machineId": "{target}"
+          },
           "missing": "system.health liveness class"
         },
         "recovering": {
           "verb": "guest.exec",
           "mutates": true,
-          "shape": ["stdout", "stderr"],
+          "shape": [
+            "stdout",
+            "stderr"
+          ],
           "missing": "system.daemon.restart"
         },
         "no-route": {
           "verb": "diagnostics.diagnose",
-          "shape": ["findings"],
+          "shape": [
+            "findings"
+          ],
           "missing": "system.daemon.restart (refusal with reason)"
         }
       }
@@ -709,12 +1111,20 @@
       "steps": {
         "roster": {
           "verb": "system.list",
-          "args": { "limit": 200 },
+          "args": {
+            "limit": 200
+          },
           "items": "members",
           "id": "id",
           "nonEmpty": true,
-          "shape": ["members", "total"],
-          "show": ["hostname", "version"],
+          "shape": [
+            "members",
+            "total"
+          ],
+          "show": [
+            "hostname",
+            "version"
+          ],
           "must": []
         }
       }
@@ -724,33 +1134,60 @@
       "steps": {
         "roster": {
           "verb": "system.list",
-          "args": { "limit": 200 },
+          "args": {
+            "limit": 200
+          },
           "items": "members",
           "id": "id",
-          "shape": ["members", "total"],
+          "shape": [
+            "members",
+            "total"
+          ],
           "missing": "system.health liveness class (asleep, daemon-down, gone) with evidence"
         },
         "asleep": {
           "verb": "system.power.status",
-          "shape": ["supported", "wol", "asleepSystems"]
+          "shape": [
+            "supported",
+            "wol",
+            "asleepSystems"
+          ]
         },
         "daemon-down": {
           "verb": "system.health",
-          "args": { "id": "{target}" },
-          "shape": ["machineId", "healthy", "daemon"],
-          "equals": { "machineId": "{target}" },
+          "args": {
+            "id": "{target}"
+          },
+          "shape": [
+            "machineId",
+            "healthy",
+            "daemon"
+          ],
+          "equals": {
+            "machineId": "{target}"
+          },
           "missing": "system.daemon.restart"
         },
         "gone": {
           "verb": "system.health",
-          "args": { "id": "{target}" },
-          "shape": ["machineId", "healthy", "daemon"],
-          "equals": { "machineId": "{target}" },
+          "args": {
+            "id": "{target}"
+          },
+          "shape": [
+            "machineId",
+            "healthy",
+            "daemon"
+          ],
+          "equals": {
+            "machineId": "{target}"
+          },
           "missing": "host reachability probe from a neighbour on system.health"
         },
         "diagnose": {
           "verb": "diagnostics.diagnose",
-          "shape": ["findings"],
+          "shape": [
+            "findings"
+          ],
           "missing": "diagnostics.diagnose for a target system run from a neighbour"
         }
       }
@@ -760,13 +1197,21 @@
       "steps": {
         "wol-off": {
           "verb": "system.power.status",
-          "shape": ["supported", "wol", "asleepSystems"]
+          "shape": [
+            "supported",
+            "wol",
+            "asleepSystems"
+          ]
         },
         "arm-plan": {
           "verb": "system.power.arm",
-          "args": { "dryRun": true },
+          "args": {
+            "dryRun": true
+          },
           "mutates": true,
-          "shape": ["interfaces"]
+          "shape": [
+            "interfaces"
+          ]
         },
         "step-up": {
           "interaction": "confirm identity before a high-risk action",
@@ -774,26 +1219,49 @@
         },
         "armed": {
           "verb": "system.power.arm",
-          "args": { "dryRun": true },
+          "args": {
+            "dryRun": true
+          },
           "mutates": true,
-          "shape": ["interfaces"]
+          "shape": [
+            "interfaces"
+          ]
         },
         "asleep": {
           "verb": "system.power.status",
-          "shape": ["supported", "wol", "asleepSystems"]
+          "shape": [
+            "supported",
+            "wol",
+            "asleepSystems"
+          ]
         },
         "waking": {
           "verb": "system.power.wake",
-          "args": { "id": "{target}", "dryRun": true },
+          "args": {
+            "id": "{target}",
+            "dryRun": true
+          },
           "mutates": true,
-          "shape": ["id", "macs", "sentTo"],
+          "shape": [
+            "id",
+            "macs",
+            "sentTo"
+          ],
           "missing": "system.changed event"
         },
         "awake": {
           "verb": "system.health",
-          "args": { "id": "{target}" },
-          "shape": ["machineId", "healthy", "daemon"],
-          "equals": { "machineId": "{target}" }
+          "args": {
+            "id": "{target}"
+          },
+          "shape": [
+            "machineId",
+            "healthy",
+            "daemon"
+          ],
+          "equals": {
+            "machineId": "{target}"
+          }
         }
       }
     }

@@ -1,6 +1,6 @@
 import type {
   Block,
-  Capability,
+  CapabilityLine,
   Progress,
   Row,
   SeamPage,
@@ -11,7 +11,7 @@ import type {
   Attention,
   DeclaredSource,
   Fact,
-  Health,
+  HealthLevel,
   Status,
   Target,
   Text,
@@ -67,7 +67,7 @@ export const facts = (
   actions,
 });
 
-export const capabilities = (id: string, title: string, items: Capability[]): Block => ({
+export const capabilities = (id: string, title: string, items: CapabilityLine[]): Block => ({
   kind: 'capabilities',
   id,
   title,
@@ -93,7 +93,7 @@ export const tile = (
   id: string,
   label: string,
   value: Text,
-  health: Health = 'ok',
+  health: HealthLevel = 'ok',
   target: Target | null = null,
 ): Tile => ({
   id,
@@ -114,14 +114,14 @@ export const OK = status('healthy', 'success');
 export const RUNNING = status('running', 'success');
 export const STOPPED = status('stopped', 'neutral');
 
-export const healthOfAttention = (attention: Attention[]): Health =>
+export const healthOfAttention = (attention: Attention[]): HealthLevel =>
   attention.some(a => a.health === 'critical') ? 'critical' : attention.length ? 'warn' : 'ok';
 
 export interface PageDraft {
   title: Text;
   subtitle?: Text | null;
   headline?: Text | undefined;
-  health?: Health;
+  health?: HealthLevel;
   tiles?: Tile[];
   attention?: Attention[];
   blocks: Block[];
@@ -145,7 +145,7 @@ export function page(d: PageDraft): SeamPage {
   };
 }
 
-export const capability = (id: string, label: string, on: boolean, detail: Text): Capability => ({
+export const capability = (id: string, label: string, on: boolean, detail: Text): CapabilityLine => ({
   id,
   label,
   status: on ? status('available', 'success') : status('unavailable', 'neutral'),

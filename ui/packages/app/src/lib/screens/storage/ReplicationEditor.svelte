@@ -38,7 +38,9 @@
   const addable = $derived(
     editor.systems.filter(system => !spec.endpoints.some(e => e.systemId === system.id)),
   );
-  const canAdd = $derived(engine?.multiEndpoint === true || spec.endpoints.length < 2);
+  const canAdd = $derived(
+    engine?.features.includes('multi_endpoint') === true || spec.endpoints.length < 2,
+  );
   let adding = $state<Uuid>('');
 
   const errorAt = (field: string) => (problem?.field === field ? problem.message : null);
@@ -150,7 +152,7 @@
           type="radio"
           name="direction"
           checked={spec.direction === 'two_way'}
-          disabled={engine?.twoWay !== true}
+          disabled={engine?.features.includes('two_way') !== true}
           onchange={() => {
             spec.direction = 'two_way';
             spec.sourceSystemId = null;
@@ -227,7 +229,7 @@
       {#if errorAt('folders')}<p class="sn-error" role="alert">{errorAt('folders')}</p>{/if}
     </fieldset>
 
-    {#if engine?.ignores}
+    {#if engine?.features.includes('ignores')}
       <ListInput
         label="Ignore patterns"
         values={spec.ignores}

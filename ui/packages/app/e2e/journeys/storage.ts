@@ -3,10 +3,10 @@ import type {
   AllowedAction,
   Attention,
   Fact,
-  Health,
+  HealthLevel,
   LogView,
   Ref,
-  Remediation,
+  RemediationView,
   Target,
   Text,
   Uuid,
@@ -171,7 +171,7 @@ export const SHARES = {
   audiobooks: share('audiobooks'),
 };
 
-const worst = (healths: Health[]): Health =>
+const worst = (healths: HealthLevel[]): HealthLevel =>
   healths.includes('critical') ? 'critical' : healths.includes('warn') ? 'warn' : 'ok';
 
 const inScope = (system: Uuid | null, ...ids: Uuid[]) => system === null || ids.includes(system);
@@ -796,7 +796,7 @@ function initialPairs(now: number): PairState[] {
       conflicts: [
         {
           id: uid('conflict:books:1'),
-          path: 'Pratchett/Guards! Guards!/metadata.opf',
+          path: 'Pratchett/Guards! Guards!/cover.jpg',
           sizes: [4_812, 4_790],
           modified: [now - 30 * MINUTE, now - 28 * MINUTE],
         },
@@ -851,9 +851,7 @@ const ENGINES: EngineCapability[] = [
   {
     engine: 'syncthing',
     label: 'Syncthing',
-    twoWay: true,
-    multiEndpoint: true,
-    ignores: true,
+    features: ['two_way', 'multi_endpoint', 'ignores'],
     settings: [
       field({
         id: 'rescanSeconds',
@@ -879,9 +877,7 @@ const ENGINES: EngineCapability[] = [
   {
     engine: 'rsync',
     label: 'rsync',
-    twoWay: false,
-    multiEndpoint: false,
-    ignores: true,
+    features: ['ignores'],
     settings: [
       field({ id: 'schedule', label: 'Schedule (cron)', kind: 'text', value: '0 3 * * *' }),
       field({
@@ -897,9 +893,7 @@ const ENGINES: EngineCapability[] = [
   {
     engine: 'zfs_send',
     label: 'ZFS send',
-    twoWay: false,
-    multiEndpoint: false,
-    ignores: false,
+    features: [],
     settings: [
       field({ id: 'schedule', label: 'Schedule (cron)', kind: 'text', value: '0 * * * *' }),
       field({ id: 'keep', label: 'Snapshots to keep', kind: 'number', value: 48 }),
@@ -963,9 +957,9 @@ export function storageHandlers(
     return out;
   };
 
-  const diskHealth = (d: DiskState): Health => (d.pending > 0 ? 'warn' : 'ok');
+  const diskHealth = (d: DiskState): HealthLevel => (d.pending > 0 ? 'warn' : 'ok');
 
-  const mountOverall = (m: MountState): Health =>
+  const mountOverall = (m: MountState): HealthLevel =>
     m.health === 'ok'
       ? m.sources.some((s, i) => s.state === 'active' && i > 0)
         ? 'warn'
@@ -985,7 +979,7 @@ export function storageHandlers(
             ? 'behind'
             : 'in_sync';
 
-  const pairHealth = (p: PairState): Health => {
+  const pairHealth = (p: PairState): HealthLevel => {
     const state = pairState(p);
     return state === 'in_sync' || state === 'paused'
       ? 'ok'
@@ -1217,7 +1211,7 @@ export function storageHandlers(
     return list;
   }
 
-  function diskRemediation(d: DiskState): Remediation | null {
+  function diskRemediation(d: DiskState): RemediationView | null {
     if (d.pending === 0) return null;
     const all = diskActions(d);
     return {
@@ -1418,7 +1412,7 @@ export function storageHandlers(
     });
   }
 
-  function mountRemediation(m: MountState): Remediation | null {
+  function mountRemediation(m: MountState): RemediationView | null {
     if (m.health === 'write_denied')
       return {
         id: `${m.id}:remedy`,
@@ -2103,7 +2097,7 @@ export function storageHandlers(
     return list;
   }
 
-  function pairRemediation(p: PairState): Remediation | null {
+  function pairRemediation(p: PairState): RemediationView | null {
     const standby = standbyOf(p)?.system ?? SYSTEMS.maple;
     const state = pairState(p);
     if (state === 'conflicts') {
@@ -2413,14 +2407,14 @@ export function storageHandlers(
     if (!engine) return fail(422, 'invalid', 'Choose an engine.', 'engine');
     if (spec.endpoints.length < 2)
       return fail(422, 'invalid', 'A replication needs at least two endpoints.', 'endpoints');
-    if (!engine.multiEndpoint && spec.endpoints.length > 2)
+    if (!engine.features.includes('multi_endpoint') && spec.endpoints.length > 2)
       return fail(
         422,
         'invalid',
         `${engine.label} replicates between exactly two endpoints.`,
         'endpoints',
       );
-    if (spec.direction === 'two_way' && !engine.twoWay)
+    if (spec.direction === 'two_way' && !engine.features.includes('two_way'))
       return fail(
         422,
         'invalid',
@@ -2846,7 +2840,7 @@ export function storageHandlers(
     mounts.filter(m => m.contexts.some(c => c.consumer.id === consumerId)).map(summaryOf);
 
   return {
-    'storage.overview'({ systemId }) {
+    'storage.overview'({ scopeId: systemId }) {
       const rows = storageSystems.filter(s => inScope(systemId, s.id)).map(systemRow);
       const ds = disks.filter(d => inScope(systemId, d.system.id));
       const ms = mounts.filter(m => inScope(systemId, m.host.id));
@@ -2931,7 +2925,7 @@ export function storageHandlers(
         ),
       };
     },
-    'storage.disk.list'({ systemId }) {
+    'storage.disk.list'({ scopeId: systemId }) {
       const ds = disks.filter(d => inScope(systemId, d.system.id));
       const warn = ds.filter(d => diskHealth(d) !== 'ok').length;
       const attention = attentionFor(systemId).filter(a => a.target.kind === 'disks');
@@ -2952,7 +2946,7 @@ export function storageHandlers(
           .filter(group => group.disks.length),
       };
     },
-    'storage.mount.summary'({ systemId }) {
+    'storage.mount.summary'({ scopeId: systemId }) {
       const ms = mounts.filter(m => inScope(systemId, m.host.id));
       const attention = attentionFor(systemId).filter(a => a.target.kind === 'mount');
       return {
@@ -3109,16 +3103,16 @@ export function storageHandlers(
       const write = m.health !== 'write_denied';
       return {
         sourceId,
-        reachable: true,
-        read: true,
-        write,
+        status: write
+          ? { label: 'read and write', tone: 'success' }
+          : { label: 'writes denied', tone: 'warning' },
         latencyMs: s.latencyMs,
         detail: write
           ? t`${s.server} answers in ${String(s.latencyMs ?? 0)} ms · read and write work`
           : t`${s.server} answers · reads work · writes are denied (owner root:root)`,
       };
     },
-    'storage.replication.summary'({ systemId }) {
+    'storage.replication.summary'({ scopeId: systemId }) {
       const ps = pairs.filter(p => inScope(systemId, ...p.endpoints.map(e => e.system.id)));
       const attention = attentionFor(systemId).filter(a => a.target.kind === 'replication');
       return {

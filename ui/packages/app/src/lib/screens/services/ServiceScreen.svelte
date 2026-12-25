@@ -36,7 +36,7 @@
 >
   {#snippet actions()}<Actions actions={view.actions} />{/snippet}
 </ScreenHead>
-<SourceLine source={view.source} />
+{#if view.source}<SourceLine source={view.source} />{/if}
 <AttentionList items={view.attention} linkTargets={false} />
 
 <div class="sn-grid">

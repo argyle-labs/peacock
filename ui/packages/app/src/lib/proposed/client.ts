@@ -1,5 +1,4 @@
 import { client } from '$lib/client/client.gen';
-import { noteMocked } from '$lib/stores/mocked.svelte';
 import type {
   DnsView,
   EntityArgs,
@@ -157,7 +156,6 @@ export async function call<V extends Verb>(verb: V, args: Verbs[V][0]): Promise<
     body: args,
     throwOnError: false,
   });
-  noteMocked(res.response?.headers.get('x-orca-mocked') ?? null);
   if (res.error !== undefined) {
     throw new ApiError(
       isErrorBody(res.error) ? res.error : { kind: 'internal', message: `${verb} failed` },

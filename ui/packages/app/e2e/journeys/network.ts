@@ -24,9 +24,9 @@ import type {
 import type {
   AllowedAction,
   Attention,
-  Health,
+  HealthLevel,
   Ref,
-  Remediation,
+  RemediationView,
   Text,
   Uuid,
   Status,
@@ -235,7 +235,7 @@ function initialEntities(now: number): EntityState[] {
       routeRow(
         key,
         'tailscale_v6',
-        `fd7a:115c:a1e0::${String(octet)}`,
+        `fd00:0:0::${String(octet)}`,
         port,
         false,
         'tailscale',
@@ -329,7 +329,7 @@ interface RouterObject {
   name: string;
   values: Record<string, string | number | boolean>;
   owner: Ref | null;
-  health: Health | null;
+  health: HealthLevel | null;
 }
 
 const ROUTERS: RouterRef[] = [
@@ -423,7 +423,7 @@ function initialRouterObjects(router: RouterRef): RouterObject[] {
     name: string,
     values: RouterObject['values'],
     owner: Ref | null = null,
-    health: Health | null = null,
+    health: HealthLevel | null = null,
   ): RouterObject => ({
     id: uid(`router:${router.name}:${feature}:${name}`),
     feature,
@@ -654,7 +654,7 @@ export interface NetworkApi {
     port: number,
   ) => void;
   setFqdn?: (entityId: Uuid, fqdn: string) => void;
-  remediation?: (entityId: Uuid) => Remediation | null;
+  remediation?: (entityId: Uuid) => RemediationView | null;
   routesOf?: (entityId: Uuid) => RouteRow[];
   isService?: (entityId: Uuid) => boolean;
 }
@@ -699,7 +699,7 @@ export function networkHandlers(
 
   const lanOf = (e: EntityState) => e.routes.find(r => r.kind === 'lan_v4')?.value ?? '';
   const hasDrift = (e: EntityState) => e.routes.some(r => r.drift);
-  const entityHealth = (e: EntityState): Health => (hasDrift(e) ? 'warn' : 'ok');
+  const entityHealth = (e: EntityState): HealthLevel => (hasDrift(e) ? 'warn' : 'ok');
 
   function realizationsOf(e: EntityState, r: EntityState['routes'][number]): Realization[] {
     const lan = lanOf(e);
@@ -831,7 +831,7 @@ export function networkHandlers(
     });
   }
 
-  function entityRemediation(e: EntityState): Remediation | null {
+  function entityRemediation(e: EntityState): RemediationView | null {
     const drifted = e.routes.find(r => r.drift);
     if (!drifted) return null;
     return {
@@ -1084,7 +1084,7 @@ export function networkHandlers(
       provider: Ref,
       role: string,
       host: Ref,
-      health: Health,
+      health: HealthLevel,
       detail: Text,
     ): ProviderHealth => ({
       id: uid(`provider-health:${provider.name}`),
@@ -1165,7 +1165,7 @@ export function networkHandlers(
       const off = disabled.has(key);
       const gateway = system.id === SYSTEMS.loki.id && name === 'vmbr0';
       const physical = kind === 'ethernet' || kind === 'tailscale';
-      const health: Health = state === 'no_carrier' && !off ? 'warn' : 'ok';
+      const health: HealthLevel = state === 'no_carrier' && !off ? 'warn' : 'ok';
       const editMtu = actions.define({
         id: `${id}:edit`,
         label: 'Edit',
@@ -1277,9 +1277,8 @@ export function networkHandlers(
           [speed, `MTU ${String(value)}`, off ? 'disabled' : null].filter(Boolean).join(' · '),
         ),
         mac,
-        addresses: addresses.map(([family, cidr]) => ({
+        addresses: addresses.map(([, cidr]) => ({
           id: uid(`addr:${key}:${cidr}`),
-          family,
           cidr,
         })),
         members: members.map(m => ({ id: uid(`iface:${system.id}/${m}`), name: m })),
@@ -1344,7 +1343,7 @@ export function networkHandlers(
         null,
         [
           ['v4', `100.64.0.${String(octet)}/32`],
-          ['v6', `fd7a:115c:a1e0::${String(octet)}/128`],
+          ['v6', `fd00:0:0::${String(octet)}/128`],
         ],
         [],
         ['Tailscale IPv4', 'Tailscale IPv6', 'Tailscale FQDN'],
@@ -2171,7 +2170,7 @@ export function networkHandlers(
       const e = entities.find(x => x.entity.id === entityId);
       return e ? routePlan(e, routes) : missing('entity');
     },
-    'network.interface.list'({ systemId }) {
+    'network.interface.list'({ scopeId: systemId }) {
       const system = SYSTEMS_WITH_INTERFACES.find(s => s.id === systemId) ?? SYSTEMS.frigg;
       const list = interfacesOf(system);
       const attention = list.flatMap(i =>
@@ -2334,7 +2333,7 @@ export function networkHandlers(
     },
     'network.migration.options'() {
       return {
-        options: MIGRATION_OPTIONS,
+        options: MIGRATION_OPTIONS.map(({ family: _family, ...o }) => o),
         active: [...migrations.values()].map(m => {
           const v = migrationView(m);
           return { id: v.id, title: v.title, headline: v.headline, health: v.health };

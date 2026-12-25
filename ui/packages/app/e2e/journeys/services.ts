@@ -4,7 +4,7 @@ import type {
   Attention,
   FieldProblem,
   FieldRow,
-  Health,
+  HealthLevel,
   LogView,
   Ref,
   Text,
@@ -41,7 +41,7 @@ import {
 import { GUESTS, SHARES, type StorageApi } from './storage.ts';
 
 const MINUTE = 60_000;
-const OPERATOR = ref('user-1', 'person', 'operator');
+const OPERATOR = ref(uid('person:operator'), 'person', 'operator');
 
 const P = {
   proxmox: provider('proxmox'),
@@ -1624,7 +1624,7 @@ export function serviceHandlers(
     return remedy ? [{ ...remedy, target: { kind: 'service', id: s.ref.id } }] : [];
   };
 
-  const healthOf = (s: ServiceState): Health =>
+  const healthOf = (s: ServiceState): HealthLevel =>
     attentionOf(s).length ? 'warn' : s.running ? 'ok' : 'warn';
 
   hooks.network.isService = id => services.some(x => x.ref.id === id);

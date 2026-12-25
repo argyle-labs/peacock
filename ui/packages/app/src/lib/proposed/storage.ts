@@ -5,9 +5,9 @@ import type {
   Fact,
   FieldValue,
   FormField,
-  Health,
+  HealthLevel,
   Ref,
-  Remediation,
+  RemediationView,
   Status,
   Text,
   Tile,
@@ -15,12 +15,12 @@ import type {
 } from './plan';
 
 export interface ScopeArgs {
-  systemId: Uuid | null;
+  scopeId: Uuid | null;
 }
 
 export interface StorageSystemRow {
   system: Ref;
-  health: Health;
+  health: HealthLevel;
   usage: Progress;
   summary: Text;
   headline: Text;
@@ -34,7 +34,7 @@ export interface StorageFlowLink {
 export interface StorageOverview {
   title: Text;
   scopes: ScopeOption[];
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   tiles: Tile[];
   attention: Attention[];
@@ -58,13 +58,13 @@ export interface DiskView {
   model: string;
   size: string;
   mediaLabel: string;
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   facts: Fact[];
   smart: Fact[];
   uses: DiskUse[];
   actions: AllowedAction[];
-  remediation: Remediation | null;
+  remediation: RemediationView | null;
 }
 
 export interface DiskGroup {
@@ -75,7 +75,7 @@ export interface DiskGroup {
 export interface DiskList {
   title: Text;
   scopes: ScopeOption[];
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   groups: DiskGroup[];
@@ -125,18 +125,18 @@ export interface MountSummary {
   target: string;
   protocol: ProtocolView;
   status: Status;
-  overall: Health;
+  overall: HealthLevel;
   headline: Text;
   sources: MountSource[];
   contexts: MountContext[];
   lastEvent: MountEvent | null;
-  remediation: Remediation | null;
+  remediation: RemediationView | null;
 }
 
 export interface MountList {
   title: Text;
   scopes: ScopeOption[];
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   mounts: MountSummary[];
@@ -177,9 +177,7 @@ export interface MountSourceArgs {
 
 export interface SourceProbe {
   sourceId: Uuid;
-  reachable: boolean;
-  read: boolean;
-  write: boolean;
+  status: Status;
   latencyMs: number | null;
   detail: Text;
 }
@@ -231,10 +229,10 @@ export interface ReplicationPair {
   folders: ReplicationFolderView[];
   ignores: string[];
   status: Status;
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   facts: Fact[];
-  remediation: Remediation | null;
+  remediation: RemediationView | null;
   conflicts: ReplicationConflict[];
   actions: AllowedAction[];
 }
@@ -242,7 +240,7 @@ export interface ReplicationPair {
 export interface ReplicationList {
   title: Text;
   scopes: ScopeOption[];
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   pairs: ReplicationPair[];
@@ -290,11 +288,11 @@ export interface ReplicationSpec {
 export interface EngineCapability {
   engine: ReplicationEngine;
   label: string;
-  twoWay: boolean;
-  multiEndpoint: boolean;
-  ignores: boolean;
+  features: EngineFeature[];
   settings: FormField[];
 }
+
+export type EngineFeature = 'two_way' | 'multi_endpoint' | 'ignores';
 
 export interface DeletePolicyOption {
   value: DeletePolicy;

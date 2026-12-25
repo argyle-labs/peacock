@@ -1,6 +1,5 @@
 import type { OrcaMock, Session } from './fixtures.ts';
 import { fleetHandlers } from './fleet.ts';
-import { mockedHeader } from './mocked.ts';
 import { navHandlers } from './nav.ts';
 import { networkHandlers, type NetworkApi } from './network.ts';
 import {
@@ -70,10 +69,9 @@ export function designHandlers(clock: () => Date, session: Session): OrcaMock {
           };
         const raw: unknown = (handler as (args: unknown) => unknown)(body ?? {});
         const out = admin ? raw : withoutActions(raw);
-        const headers = mockedHeader(verb);
         return isFailure(out)
-          ? { status: out.failure.status, json: out.failure.body, headers }
-          : { json: out, headers };
+          ? { status: out.failure.status, json: out.failure.body }
+          : { json: out };
       },
     ]),
   );

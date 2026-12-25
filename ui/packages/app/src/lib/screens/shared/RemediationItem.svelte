@@ -1,10 +1,10 @@
 <script lang="ts">
   import { HealthBadge } from '@peacock/ui-kit';
-  import type { Remediation } from '$lib/proposed/plan';
+  import type { RemediationView } from '$lib/proposed/plan';
   import Actions from './Actions.svelte';
   import Txt from './Txt.svelte';
 
-  let { remediation, href = null }: { remediation: Remediation; href?: string | null } = $props();
+  let { remediation, href = null }: { remediation: RemediationView; href?: string | null } = $props();
 </script>
 
 <div class="remediation">

@@ -45,7 +45,7 @@
       }),
     );
   const set = (field: FormField, value: FieldValue) => {
-    onchange(field.id, value, field.refresh);
+    onchange(field.id, value, field.behaviors.includes('refresh'));
   };
   const errorOf = (field: FormField) => problems.find(p => p.field === field.id)?.message ?? null;
   const describedBy = (field: FormField) =>
@@ -164,7 +164,7 @@
         <input
           type={field.kind === 'number'
             ? 'number'
-            : field.kind === 'secret' || (field.masked && privacyOn())
+            : field.kind === 'secret' || (field.behaviors.includes('masked') && privacyOn())
               ? 'password'
               : 'text'}
           value={text(values[field.id])}

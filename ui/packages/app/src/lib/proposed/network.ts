@@ -2,9 +2,9 @@ import type { Route } from '$lib/client/types.gen';
 import type {
   AllowedAction,
   Attention,
-  Health,
+  HealthLevel,
   Ref,
-  Remediation,
+  RemediationView,
   Status,
   Text,
   Tile,
@@ -46,7 +46,7 @@ export interface EntityRoutes {
   entity: Ref;
   kindLabel: string;
   parent: Ref | null;
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   contexts: ContextColumn[];
@@ -60,7 +60,7 @@ export interface ProviderHealth {
   provider: Ref;
   role: string;
   host: Ref;
-  health: Health;
+  health: HealthLevel;
   detail: Text;
   actions: AllowedAction[];
 }
@@ -69,14 +69,14 @@ export interface RouteIndexRow {
   entity: Ref;
   kindLabel: string;
   parent: Ref | null;
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   primary: string;
   routes: number;
 }
 
 export interface RouteIndex {
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   tiles: Tile[];
   attention: Attention[];
@@ -111,21 +111,21 @@ export interface InterfaceView {
   kind: InterfaceKind;
   kindLabel: string;
   status: Status;
-  health: Health;
+  health: HealthLevel;
   summary: Text;
   mac: string | null;
   addresses: InterfaceAddress[];
   members: InterfaceMember[];
   carries: string[];
   actions: AllowedAction[];
-  remediation: Remediation | null;
+  remediation: RemediationView | null;
 }
 
 export interface InterfaceList {
   system: Ref;
   systems: Ref[];
   manager: string;
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   interfaces: InterfaceView[];
@@ -133,7 +133,7 @@ export interface InterfaceList {
 }
 
 export interface SystemArgs {
-  systemId: Uuid | null;
+  scopeId: Uuid | null;
 }
 
 export type RouterProduct = 'opnsense' | 'openwrt' | 'mikrotik' | 'unifi';
@@ -154,7 +154,7 @@ export interface RouterItem {
   id: Uuid;
   name: Text;
   summary: Text;
-  health: Health | null;
+  health: HealthLevel | null;
   owner: Ref | null;
   actions: AllowedAction[];
 }
@@ -171,7 +171,7 @@ export interface RouterView {
   router: RouterRef;
   host: Ref;
   routers: RouterRef[];
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   tiles: Tile[];
   attention: Attention[];
@@ -209,7 +209,7 @@ export interface DnsListItem {
 }
 
 export interface DnsView {
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   providers: ProviderHealth[];
@@ -240,7 +240,7 @@ export interface Resolution {
   name: string;
   owner: Ref | null;
   answers: ResolutionAnswer[];
-  remediation: Remediation | null;
+  remediation: RemediationView | null;
 }
 
 export interface MigrationOption {
@@ -274,7 +274,7 @@ export interface MigrationSummary {
   id: Uuid;
   title: Text;
   headline: Text;
-  health: Health;
+  health: HealthLevel;
 }
 
 export interface MigrationOptions {
@@ -287,7 +287,7 @@ export interface MigrationView {
   title: Text;
   from: Ref;
   to: Ref;
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   counts: Text;

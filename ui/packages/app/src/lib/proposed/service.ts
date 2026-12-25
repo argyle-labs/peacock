@@ -3,9 +3,9 @@ import type {
   DeclaredSource,
   Attention,
   Fact,
-  Health,
+  HealthLevel,
   Ref,
-  Remediation,
+  RemediationView,
   Status,
   Target,
   Text,
@@ -35,10 +35,10 @@ export interface ServiceSection {
   seam: SeamKind;
   title: string;
   providers: Ref[];
-  health: Health;
+  health: HealthLevel;
   facts: Fact[];
   collections: ServiceCollection[];
-  remediation: Remediation | null;
+  remediation: RemediationView | null;
   actions: AllowedAction[];
   link: { label: string; target: Target } | null;
 }
@@ -54,8 +54,8 @@ export interface ServiceEvent {
 export interface ServiceView {
   service: Ref;
   subtitle: Text;
-  source: DeclaredSource;
-  health: Health;
+  source: DeclaredSource | null;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   sections: ServiceSection[];
@@ -70,12 +70,12 @@ export interface ServiceIdArgs {
 export interface ServiceRow {
   service: Ref;
   summary: Text;
-  health: Health;
+  health: HealthLevel;
   headline: Text;
 }
 
 export interface ServiceList {
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   services: ServiceRow[];

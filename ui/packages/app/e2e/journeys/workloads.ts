@@ -969,7 +969,7 @@ export function workloadHandlers(
   }
 
   return {
-    'workload.overview'({ systemId }) {
+    'workload.overview'({ scopeId: systemId }) {
       const shown = systemId ? list.filter(w => w.target.id === systemId) : list;
       const attention = shown.flatMap(attentionOf);
       const groups = [...new Set(shown.map(w => w.targetLabel))];

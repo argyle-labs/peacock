@@ -3,9 +3,9 @@ import type {
   DeclaredSource,
   Attention,
   Fact,
-  Health,
+  HealthLevel,
   Ref,
-  Remediation,
+  RemediationView,
   Status,
   Target,
   Text,
@@ -27,11 +27,11 @@ export interface Row {
   progress: Progress | null;
   link: Target | null;
   source: DeclaredSource | null;
-  remediation: Remediation | null;
+  remediation: RemediationView | null;
   actions: AllowedAction[];
 }
 
-export interface Capability {
+export interface CapabilityLine {
   id: string;
   label: string;
   status: Status;
@@ -55,13 +55,13 @@ export type Block =
       actions: AllowedAction[];
     }
   | { kind: 'facts'; id: string; title: string; facts: Fact[]; actions: AllowedAction[] }
-  | { kind: 'capabilities'; id: string; title: string; capabilities: Capability[] }
+  | { kind: 'capabilities'; id: string; title: string; capabilities: CapabilityLine[] }
   | { kind: 'stages'; id: string; title: string; stages: Stage[]; actions: AllowedAction[] };
 
 export interface SeamPage {
   title: Text;
   subtitle: Text | null;
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   tiles: Tile[];
   attention: Attention[];
@@ -85,7 +85,7 @@ export interface TopologyNode {
 }
 
 export interface TopologyView {
-  health: Health;
+  health: HealthLevel;
   headline: Text;
   attention: Attention[];
   filters: ScopeOption[];

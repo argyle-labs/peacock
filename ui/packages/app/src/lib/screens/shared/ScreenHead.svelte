@@ -1,7 +1,7 @@
 <script lang="ts">
   import { PageHead } from '@peacock/ui-kit';
   import type { Snippet } from 'svelte';
-  import type { Health, Text } from '$lib/proposed/plan';
+  import type { HealthLevel, Text } from '$lib/proposed/plan';
   import Txt from './Txt.svelte';
 
   let {
@@ -14,7 +14,7 @@
   }: {
     title: Text;
     subtitle?: Text | null;
-    health: Health;
+    health: HealthLevel;
     headline: Text;
     attention?: number;
     actions?: Snippet | undefined;

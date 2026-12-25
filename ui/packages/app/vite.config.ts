@@ -30,9 +30,9 @@ export default defineConfig({
     // site; neither ships in a release binary. ORCA_URL points /api at another
     // daemon, such as one built from a branch.
     proxy: {
-      '/api': { target: orca, changeOrigin: false, ws: true },
+      '/api': { target: orca, changeOrigin: false, ws: true, secure: false },
       // orca's API reference page, linked from the journey docs nav.
-      '^/docs(/|$)': { target: orca, changeOrigin: false },
+      '^/docs(/|$)': { target: orca, changeOrigin: false, secure: false },
       '^/storybook(/|$)': {
         target: 'http://127.0.0.1:6006',
         ws: true,

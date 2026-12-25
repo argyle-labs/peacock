@@ -5,4 +5,4 @@
   const systemId = $derived(page.url.searchParams.get('system'));
 </script>
 
-<SeamRoute verb="workload.overview" args={() => ({ systemId })} />
+<SeamRoute verb="workload.overview" args={() => ({ scopeId: systemId })} />

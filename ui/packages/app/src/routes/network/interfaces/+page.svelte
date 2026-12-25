@@ -6,7 +6,7 @@
   import { useView } from '$lib/stores/view.svelte';
 
   const view = useView('network.interface.list', () => ({
-    systemId: page.url.searchParams.get('system'),
+    scopeId: page.url.searchParams.get('system'),
   }));
   const flow = provideActionFlow(actionFlow(view.reload));
 </script>

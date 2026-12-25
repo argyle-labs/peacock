@@ -6,7 +6,7 @@ import type {
   AllowedAction,
   ApiErrorBody,
   ErrorKind,
-  Confirmation,
+  PlanConfirmation,
   Created,
   DeclaredSource,
   Draft,
@@ -119,7 +119,7 @@ export function t(strings: TemplateStringsArray, ...parts: Part[]): Text {
         if ('text' in segment) push(segment.text);
         else out.push(segment);
       }
-    else if (isRef(part)) out.push({ ref: part });
+    else if (isRef(part)) out.push({ ref: { id: part.id, kind: part.kind, name: part.name } });
     else out.push({ addr: part.addr });
   });
   return out;
@@ -172,7 +172,7 @@ export interface PlanDraft {
   role: string;
   changes: ChangeDraft[];
   refusals?: { subject: Text; reason: Text }[];
-  confirmation?: Confirmation;
+  confirmation?: PlanConfirmation;
   rollback?: Text | null;
   permanent?: Text | null;
   config?: Text | null;
@@ -289,14 +289,13 @@ export interface FieldDraft {
   refresh?: boolean;
 }
 
-export const field = (draft: FieldDraft): FormField => ({
+export const field = ({ masked = false, refresh = false, ...draft }: FieldDraft): FormField => ({
   required: false,
   options: [],
   columns: [],
   help: null,
-  masked: false,
-  refresh: false,
   ...draft,
+  behaviors: [...(masked ? ['masked' as const] : []), ...(refresh ? ['refresh' as const] : [])],
 });
 
 export interface OptionExtra {
@@ -455,7 +454,7 @@ export function editAction(actions: ActionRegistry, spec: EditSpec): AllowedActi
               ? 'on'
               : 'off'
             : String(v);
-        return f.masked ? [{ addr: raw || 'none' }] : txt(raw || 'none');
+        return f.behaviors.includes('masked') ? [{ addr: raw || 'none' }] : txt(raw || 'none');
       };
       return {
         tool: spec.tool,
