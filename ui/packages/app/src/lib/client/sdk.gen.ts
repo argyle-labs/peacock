@@ -4649,7 +4649,7 @@ export const rolloutOverview = <ThrowOnError extends boolean = false>(
 /**
  * rollout.policy.apply
  *
- * Validate and apply the fleet update policy from a meerkat checkout (`config/_fleet/rollout.toml`), on the controller it names. Every problem in the document is reported at once and nothing is applied unless it is all valid. Returns the revision and what changes; pass that revision back as `--revision` to apply exactly what was reviewed. The applying operator's authority is what automatic rolls act with, so re-applying an unchanged document renews it. Other systems holding a policy for a different controller drop it. `dryRun` validates and diffs without applying.
+ * Validate and apply the fleet update policy committed at the config repo's head (`config/_fleet/rollout.toml`, read from the commit, never a working tree), on the controller it names. Every problem in the document is reported at once and nothing is applied unless it is all valid. Returns the revision and what changes; pass that revision back as `--revision` to apply exactly what was reviewed. The applying operator's authority is what automatic rolls act with, so re-applying an unchanged document renews it. Other systems holding a policy for a different controller drop it. `dryRun` validates and diffs without applying.
  */
 export const rolloutPolicyApply = <ThrowOnError extends boolean = false>(
   options: Options<RolloutPolicyApplyData, ThrowOnError>,

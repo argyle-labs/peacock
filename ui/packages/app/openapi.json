@@ -330,7 +330,7 @@
                 "type": "string"
               },
               "target": {
-                "$ref": "#/components/schemas/Target"
+                "$ref": "#/components/schemas/LinkTarget"
               }
             },
             "required": [
@@ -721,7 +721,7 @@
             "type": "string"
           },
           "target": {
-            "$ref": "#/components/schemas/Target"
+            "$ref": "#/components/schemas/LinkTarget"
           },
           "title": {
             "items": {
@@ -1272,7 +1272,7 @@
               },
               "stages": {
                 "items": {
-                  "$ref": "#/components/schemas/Stage"
+                  "$ref": "#/components/schemas/StageView"
                 },
                 "type": "array"
               },
@@ -1784,7 +1784,7 @@
           "target": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Target"
+                "$ref": "#/components/schemas/LinkTarget"
               },
               {
                 "type": "null"
@@ -2336,6 +2336,13 @@
           "credentialUsername": {
             "description": "Username sent with `credential`.",
             "type": "string"
+          },
+          "knownHosts": {
+            "description": "Absolute path, outside the checkout, of the ssh known_hosts file that pins the server's host key. Required for ssh URLs.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "pollIntervalSecs": {
             "description": "Seconds between polls, 30 to 86400.",
@@ -6439,6 +6446,25 @@
         ],
         "type": "object"
       },
+      "LinkTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DestinationKind"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "Location": {
         "description": "Where bytes physically live — a reference into the storage domain. The same variant may exist in several locations (replicated across shares/hosts).",
         "properties": {
@@ -9083,7 +9109,7 @@
             "type": "string"
           },
           "target": {
-            "$ref": "#/components/schemas/Target"
+            "$ref": "#/components/schemas/LinkTarget"
           }
         },
         "required": [
@@ -9117,7 +9143,7 @@
             "type": "string"
           },
           "target": {
-            "$ref": "#/components/schemas/Target"
+            "$ref": "#/components/schemas/LinkTarget"
           }
         },
         "required": [
@@ -9498,6 +9524,10 @@
           "action": {
             "$ref": "#/components/schemas/ChangeAction"
           },
+          "attributed": {
+            "description": "Whether `introducedBy` is the commit that made the change. When false, only an approval of the head authorizes it, at `billable`.",
+            "type": "boolean"
+          },
           "authority": {
             "$ref": "#/components/schemas/RequiredAuthority"
           },
@@ -9509,8 +9539,15 @@
             "type": "string"
           },
           "introducedBy": {
-            "description": "The commit on the branch that introduced the change. Its signer's authority, or an approval of that exact commit, is what authorizes it.",
+            "description": "The commit that introduced the change, or the head when the range since the last applied commit cannot be attributed. Its signer's authority, or an approval of that exact commit, is what authorizes it.",
             "type": "string"
+          },
+          "liveBefore": {
+            "description": "sha256 of the live row the plan saw; the apply refuses if the row changed since.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "name": {
             "type": "string"
@@ -9531,6 +9568,7 @@
           "authority",
           "path",
           "introducedBy",
+          "attributed",
           "authorized"
         ],
         "type": "object"
@@ -9981,6 +10019,16 @@
           {
             "const": "fail",
             "description": "Applying the plan failed and was rolled back.",
+            "type": "string"
+          },
+          {
+            "const": "signer",
+            "description": "A signing principal was bound to or unbound from an orca user.",
+            "type": "string"
+          },
+          {
+            "const": "reset",
+            "description": "The config repo setting moved to another url or branch; applied state, holds, approvals and provenance were cleared.",
             "type": "string"
           }
         ]
@@ -11716,7 +11764,7 @@
         ],
         "type": "string"
       },
-      "Refusal": {
+      "RefusalView": {
         "additionalProperties": false,
         "properties": {
           "id": {
@@ -13059,7 +13107,6 @@
         "type": "object"
       },
       "RouteInput": {
-        "additionalProperties": false,
         "properties": {
           "enabled": {
             "default": true,
@@ -13147,7 +13194,6 @@
         "type": "object"
       },
       "RouteRow": {
-        "additionalProperties": false,
         "properties": {
           "enabled": {
             "default": true,
@@ -13406,7 +13452,7 @@
           "link": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Target"
+                "$ref": "#/components/schemas/LinkTarget"
               },
               {
                 "type": "null"
@@ -14780,7 +14826,7 @@
             "type": "string"
           },
           "target": {
-            "$ref": "#/components/schemas/Target"
+            "$ref": "#/components/schemas/LinkTarget"
           }
         },
         "required": [
@@ -15200,6 +15246,13 @@
             },
             "type": "array"
           },
+          "unattributable": {
+            "description": "Why the changes could not be attributed to the commits that made them, when they could not.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "unmanaged": {
             "description": "Live objects on this system the repo does not declare and never declared. They are left alone.",
             "items": {
@@ -15392,7 +15445,7 @@
           }
         ]
       },
-      "Stage": {
+      "StageView": {
         "additionalProperties": false,
         "properties": {
           "detail": {
@@ -17242,25 +17295,6 @@
         ],
         "type": "object"
       },
-      "Target": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "kind": {
-            "$ref": "#/components/schemas/DestinationKind"
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
-      },
       "TargetInfo": {
         "properties": {
           "builtin": {
@@ -17453,7 +17487,7 @@
           "target": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Target"
+                "$ref": "#/components/schemas/LinkTarget"
               },
               {
                 "type": "null"
@@ -19088,7 +19122,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -20056,7 +20090,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -20986,7 +21020,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -21578,7 +21612,7 @@
                     },
                     "refusals": {
                       "items": {
-                        "$ref": "#/components/schemas/Refusal"
+                        "$ref": "#/components/schemas/RefusalView"
                       },
                       "type": "array"
                     },
@@ -21622,7 +21656,7 @@
                     "confirmation",
                     "expiresAt"
                   ],
-                  "title": "Plan",
+                  "title": "PlanView",
                   "type": "object"
                 }
               }
@@ -24192,7 +24226,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -24829,7 +24863,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -25394,39 +25428,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "properties": {
-                    "approver": {
-                      "anyOf": [
-                        {
-                          "$ref": "#/components/schemas/Approver"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The operator who approved the held commit."
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RunReport"
                     },
-                    "identities": {
-                      "description": "Who each commit that introduced a change maps to.",
-                      "items": {
-                        "$ref": "#/components/schemas/CommitIdentity"
-                      },
-                      "type": "array"
-                    },
-                    "outcome": {
-                      "$ref": "#/components/schemas/RunOutcome"
-                    },
-                    "plan": {
-                      "$ref": "#/components/schemas/SourcePlan"
+                    {
+                      "$ref": "#/components/schemas/ExecutionPlan"
                     }
-                  },
-                  "required": [
-                    "outcome",
-                    "plan",
-                    "identities"
                   ],
-                  "title": "RunReport",
-                  "type": "object"
+                  "description": "The run's report, or under `dryRun` the plan `plan.apply` runs by `planId`.",
+                  "title": "ApplyOutput"
                 }
               }
             },
@@ -26053,6 +26064,13 @@
                   },
                   "credentialUsername": {
                     "description": "Username sent with the access token. Default `git`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "knownHosts": {
+                    "description": "Absolute path, outside the checkout, of the ssh known_hosts file pinning the server's host key. Required for ssh URLs.",
                     "type": [
                       "string",
                       "null"
@@ -28194,7 +28212,7 @@
                     "name",
                     "answers"
                   ],
-                  "title": "Resolution",
+                  "title": "NameResolution",
                   "type": "object"
                 }
               }
@@ -28264,7 +28282,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -28691,7 +28709,7 @@
                     },
                     "refusals": {
                       "items": {
-                        "$ref": "#/components/schemas/Refusal"
+                        "$ref": "#/components/schemas/RefusalView"
                       },
                       "type": "array"
                     },
@@ -28735,7 +28753,7 @@
                     "confirmation",
                     "expiresAt"
                   ],
-                  "title": "Plan",
+                  "title": "PlanView",
                   "type": "object"
                 }
               }
@@ -30383,7 +30401,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -30810,7 +30828,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -33918,7 +33936,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -34156,7 +34174,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -35124,7 +35142,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -37220,7 +37238,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -38233,7 +38251,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -38369,7 +38387,7 @@
     },
     "/api/v1/rollout.policy.apply": {
       "post": {
-        "description": "Validate and apply the fleet update policy from a meerkat checkout (`config/_fleet/rollout.toml`), on the controller it names. Every problem in the document is reported at once and nothing is applied unless it is all valid. Returns the revision and what changes; pass that revision back as `--revision` to apply exactly what was reviewed. The applying operator's authority is what automatic rolls act with, so re-applying an unchanged document renews it. Other systems holding a policy for a different controller drop it. `dryRun` validates and diffs without applying.",
+        "description": "Validate and apply the fleet update policy committed at the config repo's head (`config/_fleet/rollout.toml`, read from the commit, never a working tree), on the controller it names. Every problem in the document is reported at once and nothing is applied unless it is all valid. Returns the revision and what changes; pass that revision back as `--revision` to apply exactly what was reviewed. The applying operator's authority is what automatic rolls act with, so re-applying an unchanged document renews it. Other systems holding a policy for a different controller drop it. `dryRun` validates and diffs without applying.",
         "operationId": "rolloutPolicyApply",
         "parameters": [
           {
@@ -38388,21 +38406,14 @@
             "application/json": {
               "schema": {
                 "properties": {
-                  "repo": {
-                    "description": "Path to the meerkat checkout root (the dir containing `config/`). The policy is read once from `config/_fleet/rollout.toml`.",
-                    "type": "string"
-                  },
                   "revision": {
-                    "description": "The sha256 revision that was reviewed (from a dry run). When given, the apply is refused unless the document on disk is exactly that revision.",
+                    "description": "The sha256 revision that was reviewed (from a dry run). When given, the apply is refused unless the committed document is exactly that revision.",
                     "type": [
                       "string",
                       "null"
                     ]
                   }
                 },
-                "required": [
-                  "repo"
-                ],
                 "title": "PolicyApplyArgs",
                 "type": "object"
               }
@@ -38747,7 +38758,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -38954,7 +38965,7 @@
                     },
                     "refusals": {
                       "items": {
-                        "$ref": "#/components/schemas/Refusal"
+                        "$ref": "#/components/schemas/RefusalView"
                       },
                       "type": "array"
                     },
@@ -38998,7 +39009,7 @@
                     "confirmation",
                     "expiresAt"
                   ],
-                  "title": "Plan",
+                  "title": "PlanView",
                   "type": "object"
                 }
               }
@@ -40262,7 +40273,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -44448,7 +44459,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "title": "EmptyArgs",
+                "title": "NoViewArgs",
                 "type": "object"
               }
             }
@@ -47431,7 +47442,7 @@
                     "status",
                     "detail"
                   ],
-                  "title": "SourceProbe",
+                  "title": "SourceCheck",
                   "type": "object"
                 }
               }
@@ -47583,7 +47594,7 @@
                     },
                     "refusals": {
                       "items": {
-                        "$ref": "#/components/schemas/Refusal"
+                        "$ref": "#/components/schemas/RefusalView"
                       },
                       "type": "array"
                     },
@@ -47627,7 +47638,7 @@
                     "confirmation",
                     "expiresAt"
                   ],
-                  "title": "Plan",
+                  "title": "PlanView",
                   "type": "object"
                 }
               }
@@ -49666,7 +49677,7 @@
                     },
                     "refusals": {
                       "items": {
-                        "$ref": "#/components/schemas/Refusal"
+                        "$ref": "#/components/schemas/RefusalView"
                       },
                       "type": "array"
                     },
@@ -49710,7 +49721,7 @@
                     "confirmation",
                     "expiresAt"
                   ],
-                  "title": "Plan",
+                  "title": "PlanView",
                   "type": "object"
                 }
               }

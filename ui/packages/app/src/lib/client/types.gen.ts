@@ -92,7 +92,7 @@ export type ActionOpens =
     }
   | {
       kind: 'link';
-      target: Target;
+      target: LinkTarget;
     }
   | {
       account: string;
@@ -230,7 +230,7 @@ export type Attention = {
   cause?: Array<Segment> | null;
   health: HealthLevel;
   id: string;
-  target: Target;
+  target: LinkTarget;
   title: Array<Segment>;
 };
 
@@ -484,7 +484,7 @@ export type Block =
       actions: Array<AllowedAction>;
       id: string;
       kind: 'stages';
-      stages: Array<Stage>;
+      stages: Array<StageView>;
       title: string;
     }
   | {
@@ -654,7 +654,7 @@ export type ChartSeries = {
 export type ChartSlice = {
   id: string;
   label: Array<Segment>;
-  target?: Target | null;
+  target?: LinkTarget | null;
   tone: Tone;
   value: number;
 };
@@ -892,6 +892,10 @@ export type ConfigRepo = {
    * Username sent with `credential`.
    */
   credentialUsername: string;
+  /**
+   * Absolute path, outside the checkout, of the ssh known_hosts file that pins the server's host key. Required for ssh URLs.
+   */
+  knownHosts?: string | null;
   /**
    * Seconds between polls, 30 to 86400.
    */
@@ -2309,6 +2313,11 @@ export type Lease = {
   path: string;
 };
 
+export type LinkTarget = {
+  id?: string | null;
+  kind: DestinationKind;
+};
+
 /**
  * Where bytes physically live — a reference into the storage domain. The same variant may exist in several locations (replicated across shares/hosts).
  */
@@ -3223,7 +3232,7 @@ export type NavItem = {
   icon: string;
   id: string;
   label: string;
-  target: Target;
+  target: LinkTarget;
 };
 
 export type NavResult = {
@@ -3232,7 +3241,7 @@ export type NavResult = {
   id: string;
   label: string;
   section: string;
-  target: Target;
+  target: LinkTarget;
 };
 
 export type NavSection = {
@@ -3366,6 +3375,10 @@ export type NotifyUpdateAction = 'dismiss' | 'suppress' | 'sync_diagnostics';
  */
 export type ObjectChange = {
   action: ChangeAction;
+  /**
+   * Whether `introducedBy` is the commit that made the change. When false, only an approval of the head authorizes it, at `billable`.
+   */
+  attributed: boolean;
   authority: RequiredAuthority;
   authorized: boolean;
   /**
@@ -3373,9 +3386,13 @@ export type ObjectChange = {
    */
   hostOwner: string;
   /**
-   * The commit on the branch that introduced the change. Its signer's authority, or an approval of that exact commit, is what authorizes it.
+   * The commit that introduced the change, or the head when the range since the last applied commit cannot be attributed. Its signer's authority, or an approval of that exact commit, is what authorizes it.
    */
   introducedBy: string;
+  /**
+   * sha256 of the live row the plan saw; the apply refuses if the row changed since.
+   */
+  liveBefore?: string | null;
   name: string;
   noun: string;
   /**
@@ -3553,7 +3570,8 @@ export type PermInfo = {
 /**
  * One step of the config repo pipeline.
  */
-export type PipelineStep = 'webhook' | 'pull' | 'reject' | 'plan' | 'hold' | 'apply' | 'fail';
+export type PipelineStep =
+  'webhook' | 'pull' | 'reject' | 'plan' | 'hold' | 'apply' | 'fail' | 'signer' | 'reset';
 
 export type PkiCertEntry = {
   certPath: string;
@@ -4210,7 +4228,7 @@ export type RefKind =
   | 'channel'
   | 'app';
 
-export type Refusal = {
+export type RefusalView = {
   id: string;
   reason: Array<Segment>;
   subject: Array<Segment>;
@@ -4726,7 +4744,7 @@ export type Row = {
   actions: Array<AllowedAction>;
   badges: Array<Status>;
   id: string;
-  link?: Target | null;
+  link?: LinkTarget | null;
   name: Array<Segment>;
   progress?: Progress | null;
   remediation?: RemediationView | null;
@@ -5153,7 +5171,7 @@ export type ServiceSection = {
 
 export type ServiceSectionLink = {
   label: string;
-  target: Target;
+  target: LinkTarget;
 };
 
 /**
@@ -5339,6 +5357,10 @@ export type SourcePlan = {
    */
   problems: Array<FormatProblem>;
   /**
+   * Why the changes could not be attributed to the commits that made them, when they could not.
+   */
+  unattributable?: string | null;
+  /**
    * Live objects on this system the repo does not declare and never declared. They are left alone.
    */
   unmanaged: Array<ObjectKey>;
@@ -5401,7 +5423,7 @@ export type SpecMetaRow = {
  */
 export type SpecUpdateAction = 'refresh' | 'sync_mcp';
 
-export type Stage = {
+export type StageView = {
   detail: Array<Segment>;
   id: string;
   status: Status;
@@ -6056,11 +6078,6 @@ export type TableStatRow = {
   rows: number;
 };
 
-export type Target = {
-  id?: string | null;
-  kind: DestinationKind;
-};
-
 export type TargetInfo = {
   /**
    * True for the core-owned built-in `local` target.
@@ -6153,7 +6170,7 @@ export type Tile = {
   health: HealthLevel;
   id: string;
   label: string;
-  target?: Target | null;
+  target?: LinkTarget | null;
   value: Array<Segment>;
 };
 
@@ -7056,7 +7073,7 @@ export type AccountCredentialRotateResponse =
 
 export type AccountCredentialsData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -7407,7 +7424,7 @@ export type AccountListResponse = AccountListResponses[keyof AccountListResponse
 
 export type AccountOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -7728,7 +7745,7 @@ export type AccountVerifyResponse = AccountVerifyResponses[keyof AccountVerifyRe
 
 export type AcquireOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -7969,7 +7986,7 @@ export type ActionPlanError = ActionPlanErrors[keyof ActionPlanErrors];
 
 export type ActionPlanResponses = {
   /**
-   * Plan
+   * PlanView
    *
    * Tool result
    */
@@ -7982,7 +7999,7 @@ export type ActionPlanResponses = {
     id: string;
     origin?: Array<Segment> | null;
     permanent?: Array<Segment> | null;
-    refusals: Array<Refusal>;
+    refusals: Array<RefusalView>;
     risk: Status;
     role: string;
     rollback?: Array<Segment> | null;
@@ -9084,7 +9101,7 @@ export type BackupListResponse = BackupListResponses[keyof BackupListResponses];
 
 export type BackupOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -9349,7 +9366,7 @@ export type BackupSyncResponse = BackupSyncResponses[keyof BackupSyncResponses];
 
 export type ChangeOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -9603,22 +9620,11 @@ export type ConfigSourceApplyError = ConfigSourceApplyErrors[keyof ConfigSourceA
 
 export type ConfigSourceApplyResponses = {
   /**
-   * RunReport
+   * ApplyOutput
    *
-   * Tool result
+   * The run's report, or under `dryRun` the plan `plan.apply` runs by `planId`.
    */
-  200: {
-    /**
-     * The operator who approved the held commit.
-     */
-    approver?: Approver | null;
-    /**
-     * Who each commit that introduced a change maps to.
-     */
-    identities: Array<CommitIdentity>;
-    outcome: RunOutcome;
-    plan: SourcePlan;
-  };
+  200: RunReport | ExecutionPlan;
 };
 
 export type ConfigSourceApplyResponse =
@@ -9885,6 +9891,10 @@ export type ConfigSourceRepoUpsertData = {
      * Username sent with the access token. Default `git`.
      */
     credentialUsername?: string | null;
+    /**
+     * Absolute path, outside the checkout, of the ssh known_hosts file pinning the server's host key. Required for ssh URLs.
+     */
+    knownHosts?: string | null;
     /**
      * Seconds between polls, 30 to 86400. Default 300.
      */
@@ -10847,7 +10857,7 @@ export type DnsResolveError = DnsResolveErrors[keyof DnsResolveErrors];
 
 export type DnsResolveResponses = {
   /**
-   * Resolution
+   * NameResolution
    *
    * Tool result
    */
@@ -10863,7 +10873,7 @@ export type DnsResolveResponse = DnsResolveResponses[keyof DnsResolveResponses];
 
 export type DnsViewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -11017,7 +11027,7 @@ export type DraftPlanError = DraftPlanErrors[keyof DraftPlanErrors];
 
 export type DraftPlanResponses = {
   /**
-   * Plan
+   * PlanView
    *
    * Tool result
    */
@@ -11030,7 +11040,7 @@ export type DraftPlanResponses = {
     id: string;
     origin?: Array<Segment> | null;
     permanent?: Array<Segment> | null;
-    refusals: Array<Refusal>;
+    refusals: Array<RefusalView>;
     risk: Status;
     role: string;
     rollback?: Array<Segment> | null;
@@ -11737,7 +11747,7 @@ export type GuestWriteFileResponse = GuestWriteFileResponses[keyof GuestWriteFil
 
 export type HomeViewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -11906,7 +11916,7 @@ export type IdentityPrivilegeRepairResponse =
 
 export type LibraryOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -13211,7 +13221,7 @@ export type NavSearchResponse = NavSearchResponses[keyof NavSearchResponses];
 
 export type NavViewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -13307,7 +13317,7 @@ export type NetworkInterfaceListResponse =
 
 export type NetworkMigrationOptionsData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -13685,7 +13695,7 @@ export type NotifyListResponse = NotifyListResponses[keyof NotifyListResponses];
 
 export type NotifyOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -14577,7 +14587,7 @@ export type PluginListResponse = PluginListResponses[keyof PluginListResponses];
 
 export type PluginOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -15002,7 +15012,7 @@ export type RolloutListResponse = RolloutListResponses[keyof RolloutListResponse
 
 export type RolloutOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -15055,11 +15065,7 @@ export type RolloutPolicyApplyData = {
    */
   body: {
     /**
-     * Path to the meerkat checkout root (the dir containing `config/`). The policy is read once from `config/_fleet/rollout.toml`.
-     */
-    repo: string;
-    /**
-     * The sha256 revision that was reviewed (from a dry run). When given, the apply is refused unless the document on disk is exactly that revision.
+     * The sha256 revision that was reviewed (from a dry run). When given, the apply is refused unless the committed document is exactly that revision.
      */
     revision?: string | null;
   };
@@ -15221,7 +15227,7 @@ export type RolloutPolicyRetireResponse =
 
 export type RouteIndexData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -15304,7 +15310,7 @@ export type RoutePlanError = RoutePlanErrors[keyof RoutePlanErrors];
 
 export type RoutePlanResponses = {
   /**
-   * Plan
+   * PlanView
    *
    * Tool result
    */
@@ -15317,7 +15323,7 @@ export type RoutePlanResponses = {
     id: string;
     origin?: Array<Segment> | null;
     permanent?: Array<Segment> | null;
-    refusals: Array<Refusal>;
+    refusals: Array<RefusalView>;
     risk: Status;
     role: string;
     rollback?: Array<Segment> | null;
@@ -15800,7 +15806,7 @@ export type SchemaListResponse = SchemaListResponses[keyof SchemaListResponses];
 
 export type SecretOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -17519,7 +17525,7 @@ export type ServiceListResponse = ServiceListResponses[keyof ServiceListResponse
 
 export type ServiceOverviewData = {
   /**
-   * EmptyArgs
+   * NoViewArgs
    */
   body: {
     [key: string]: unknown;
@@ -18727,7 +18733,7 @@ export type StorageMountProbeError = StorageMountProbeErrors[keyof StorageMountP
 
 export type StorageMountProbeResponses = {
   /**
-   * SourceProbe
+   * SourceCheck
    *
    * Tool result
    */
@@ -18780,7 +18786,7 @@ export type StorageMountRankError = StorageMountRankErrors[keyof StorageMountRan
 
 export type StorageMountRankResponses = {
   /**
-   * Plan
+   * PlanView
    *
    * Tool result
    */
@@ -18793,7 +18799,7 @@ export type StorageMountRankResponses = {
     id: string;
     origin?: Array<Segment> | null;
     permanent?: Array<Segment> | null;
-    refusals: Array<Refusal>;
+    refusals: Array<RefusalView>;
     risk: Status;
     role: string;
     rollback?: Array<Segment> | null;
@@ -19580,7 +19586,7 @@ export type StorageReplicationPlanError =
 
 export type StorageReplicationPlanResponses = {
   /**
-   * Plan
+   * PlanView
    *
    * Tool result
    */
@@ -19593,7 +19599,7 @@ export type StorageReplicationPlanResponses = {
     id: string;
     origin?: Array<Segment> | null;
     permanent?: Array<Segment> | null;
-    refusals: Array<Refusal>;
+    refusals: Array<RefusalView>;
     risk: Status;
     role: string;
     rollback?: Array<Segment> | null;
