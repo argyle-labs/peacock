@@ -14,6 +14,18 @@ export default defineConfig(
     ],
   }),
   {
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "MemberExpression[property.name='randomUUID'], MemberExpression[property.value='randomUUID']",
+          message: 'ids are UUIDv7 only; mint with uuidv7() from $lib/utils/uuidv7',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/src/lib/screens/**/*.svelte'],
     rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] },
   },
