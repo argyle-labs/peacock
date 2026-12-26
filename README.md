@@ -57,6 +57,7 @@ directly:
 ```sh
 cd ui
 npm install
+npm run gen         # fetches orca's spec and generates the client
 npm run dev       # dev server on http://127.0.0.1:12004
 # or
 npm run build     # static output to ui/build/

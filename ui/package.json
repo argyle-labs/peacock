@@ -44,7 +44,6 @@
     "gen": "npm run gen -w @peacock/app",
     "gen:spec": "npm run gen:spec -w @peacock/app",
     "gen:client": "npm run gen:client -w @peacock/app",
-    "gen:check": "npm run gen:check -w @peacock/app",
     "storybook": "npm run storybook -w @peacock/ui-kit",
     "lint:scope": "node ../tools/story/scope.mjs --check",
     "docs:scope": "node ../tools/story/scope.mjs",
