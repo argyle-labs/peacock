@@ -1,6 +1,6 @@
 [package]
 name = "peacock"
-version = "0.1.0"
+version = "0.0.0"
 edition = "2024"
 description = "orca web-UI plugin — serves the brain-site frontend at the root route as an out-of-process plugin."
 license = "LicenseRef-PolyForm-Strict-1.0.0"
