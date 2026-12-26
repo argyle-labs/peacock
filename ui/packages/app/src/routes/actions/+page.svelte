@@ -66,6 +66,7 @@
       const out = await unwrap(
         actionComplete({ body: { id: item.id, values: plain, secretValues: secret } }),
       );
+      if (!('item' in out)) throw new Error('action.complete returned a plan instead of applying');
       announce(out.item);
       values = Object.fromEntries(Object.entries(values).filter(([id]) => id !== item.id));
       await refresh();

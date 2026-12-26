@@ -6,6 +6,15 @@ import type {
   AccountCreateData,
   AccountCreateErrors,
   AccountCreateResponses,
+  AccountCredentialOverviewData,
+  AccountCredentialOverviewErrors,
+  AccountCredentialOverviewResponses,
+  AccountCredentialRevealData,
+  AccountCredentialRevealErrors,
+  AccountCredentialRevealResponses,
+  AccountCredentialRotateData,
+  AccountCredentialRotateErrors,
+  AccountCredentialRotateResponses,
   AccountDeleteData,
   AccountDeleteErrors,
   AccountDeleteResponses,
@@ -24,6 +33,9 @@ import type {
   AccountListData,
   AccountListErrors,
   AccountListResponses,
+  AccountOverviewData,
+  AccountOverviewErrors,
+  AccountOverviewResponses,
   AccountRecoverData,
   AccountRecoverErrors,
   AccountRecoverResponses,
@@ -39,6 +51,9 @@ import type {
   AccountVerifyData,
   AccountVerifyErrors,
   AccountVerifyResponses,
+  AcquireOverviewData,
+  AcquireOverviewErrors,
+  AcquireOverviewResponses,
   ActionCompleteData,
   ActionCompleteErrors,
   ActionCompleteResponses,
@@ -48,6 +63,9 @@ import type {
   ActionListData,
   ActionListErrors,
   ActionListResponses,
+  ActionPlanData,
+  ActionPlanErrors,
+  ActionPlanResponses,
   AgentDetailData,
   AgentDetailErrors,
   AgentDetailResponses,
@@ -127,6 +145,9 @@ import type {
   BackupListData,
   BackupListErrors,
   BackupListResponses,
+  BackupOverviewData,
+  BackupOverviewErrors,
+  BackupOverviewResponses,
   BackupRestoreData,
   BackupRestoreErrors,
   BackupRestoreResponses,
@@ -136,6 +157,9 @@ import type {
   BackupSyncData,
   BackupSyncErrors,
   BackupSyncResponses,
+  ChangeOverviewData,
+  ChangeOverviewErrors,
+  ChangeOverviewResponses,
   ConfigDeleteData,
   ConfigDeleteErrors,
   ConfigDeleteResponses,
@@ -151,12 +175,30 @@ import type {
   ConfigSourceDiffData,
   ConfigSourceDiffErrors,
   ConfigSourceDiffResponses,
+  ConfigSourceEventListData,
+  ConfigSourceEventListErrors,
+  ConfigSourceEventListResponses,
+  ConfigSourceObjectListData,
+  ConfigSourceObjectListErrors,
+  ConfigSourceObjectListResponses,
   ConfigSourcePullData,
   ConfigSourcePullErrors,
   ConfigSourcePullResponses,
-  ConfigSourcePushData,
-  ConfigSourcePushErrors,
-  ConfigSourcePushResponses,
+  ConfigSourceRepoDetailData,
+  ConfigSourceRepoDetailErrors,
+  ConfigSourceRepoDetailResponses,
+  ConfigSourceRepoUpsertData,
+  ConfigSourceRepoUpsertErrors,
+  ConfigSourceRepoUpsertResponses,
+  ConfigSourceSignerDeleteData,
+  ConfigSourceSignerDeleteErrors,
+  ConfigSourceSignerDeleteResponses,
+  ConfigSourceSignerListData,
+  ConfigSourceSignerListErrors,
+  ConfigSourceSignerListResponses,
+  ConfigSourceSignerUpsertData,
+  ConfigSourceSignerUpsertErrors,
+  ConfigSourceSignerUpsertResponses,
   ConfigSourceStatusData,
   ConfigSourceStatusErrors,
   ConfigSourceStatusResponses,
@@ -220,30 +262,87 @@ import type {
   GuestWriteFileData,
   GuestWriteFileErrors,
   GuestWriteFileResponses,
+  HomeViewData,
+  HomeViewErrors,
+  HomeViewResponses,
   IdentityPrivilegeAuditData,
   IdentityPrivilegeAuditErrors,
   IdentityPrivilegeAuditResponses,
   IdentityPrivilegeRepairData,
   IdentityPrivilegeRepairErrors,
   IdentityPrivilegeRepairResponses,
+  LogViewData,
+  LogViewErrors,
+  LogViewResponses,
   LxcDevPassthroughData,
   LxcDevPassthroughErrors,
   LxcDevPassthroughResponses,
+  MediaCollectionListData,
+  MediaCollectionListErrors,
+  MediaCollectionListResponses,
+  MediaCollectionSetData,
+  MediaCollectionSetErrors,
+  MediaCollectionSetResponses,
   MediaDetailData,
   MediaDetailErrors,
   MediaDetailResponses,
+  MediaLibraryDedupeData,
+  MediaLibraryDedupeErrors,
+  MediaLibraryDedupeResponses,
+  MediaLibraryScanData,
+  MediaLibraryScanErrors,
+  MediaLibraryScanResponses,
+  MediaLibraryStatusData,
+  MediaLibraryStatusErrors,
+  MediaLibraryStatusResponses,
   MediaListData,
   MediaListErrors,
   MediaListResponses,
+  MediaMetadataGetData,
+  MediaMetadataGetErrors,
+  MediaMetadataGetResponses,
+  MediaMetadataSetData,
+  MediaMetadataSetErrors,
+  MediaMetadataSetResponses,
+  MediaOverviewData,
+  MediaOverviewErrors,
+  MediaOverviewResponses,
+  MediaParityAuditData,
+  MediaParityAuditErrors,
+  MediaParityAuditResponses,
+  MediaSeriesAuditData,
+  MediaSeriesAuditErrors,
+  MediaSeriesAuditResponses,
+  MediaSeriesRenumberData,
+  MediaSeriesRenumberErrors,
+  MediaSeriesRenumberResponses,
+  MediaUnitBlocklistData,
+  MediaUnitBlocklistErrors,
+  MediaUnitBlocklistResponses,
   MediaUnitDetailData,
   MediaUnitDetailErrors,
   MediaUnitDetailResponses,
+  MediaUnitImportData,
+  MediaUnitImportErrors,
+  MediaUnitImportResponses,
   MediaUnitListData,
   MediaUnitListErrors,
   MediaUnitListResponses,
   MediaUnitRescanData,
   MediaUnitRescanErrors,
   MediaUnitRescanResponses,
+  MediaUnitSkipData,
+  MediaUnitSkipErrors,
+  MediaUnitSkipResponses,
+  MediaUnitWantData,
+  MediaUnitWantErrors,
+  MediaUnitWantResponses,
+  MediaWantedListData,
+  MediaWantedListErrors,
+  MediaWantedListResponses,
+  MediaWantedSearchData,
+  MediaWantedSearchErrors,
+  MediaWantedSearchResponses,
   ModelBackendsCheckData,
   ModelBackendsCheckErrors,
   ModelBackendsCheckResponses,
@@ -286,12 +385,21 @@ import type {
   NamespaceUseData,
   NamespaceUseErrors,
   NamespaceUseResponses,
+  NavSearchData,
+  NavSearchErrors,
+  NavSearchResponses,
+  NavViewData,
+  NavViewErrors,
+  NavViewResponses,
   NotifyCreateData,
   NotifyCreateErrors,
   NotifyCreateResponses,
   NotifyListData,
   NotifyListErrors,
   NotifyListResponses,
+  NotifyOverviewData,
+  NotifyOverviewErrors,
+  NotifyOverviewResponses,
   NotifyUpdateData,
   NotifyUpdateErrors,
   NotifyUpdateResponses,
@@ -301,6 +409,9 @@ import type {
   PkiListData,
   PkiListErrors,
   PkiListResponses,
+  PlanApplyData,
+  PlanApplyErrors,
+  PlanApplyResponses,
   PluginCreateData,
   PluginCreateErrors,
   PluginCreateResponses,
@@ -331,12 +442,45 @@ import type {
   PluginListData,
   PluginListErrors,
   PluginListResponses,
+  PluginOverviewData,
+  PluginOverviewErrors,
+  PluginOverviewResponses,
   PluginServeAssetData,
   PluginServeAssetErrors,
   PluginServeAssetResponses,
   PluginUpdateData,
   PluginUpdateErrors,
   PluginUpdateResponses,
+  PluginViewData,
+  PluginViewErrors,
+  PluginViewResponses,
+  RolloutControlData,
+  RolloutControlErrors,
+  RolloutControlResponses,
+  RolloutDetailData,
+  RolloutDetailErrors,
+  RolloutDetailResponses,
+  RolloutListData,
+  RolloutListErrors,
+  RolloutListResponses,
+  RolloutOverviewData,
+  RolloutOverviewErrors,
+  RolloutOverviewResponses,
+  RolloutPolicyApplyData,
+  RolloutPolicyApplyErrors,
+  RolloutPolicyApplyResponses,
+  RolloutPolicyDetailData,
+  RolloutPolicyDetailErrors,
+  RolloutPolicyDetailResponses,
+  RolloutPolicyRetireData,
+  RolloutPolicyRetireErrors,
+  RolloutPolicyRetireResponses,
+  RouteOverviewData,
+  RouteOverviewErrors,
+  RouteOverviewResponses,
+  RouteViewData,
+  RouteViewErrors,
+  RouteViewResponses,
   ScheduleCreateData,
   ScheduleCreateErrors,
   ScheduleCreateResponses,
@@ -361,6 +505,9 @@ import type {
   SchemaListData,
   SchemaListErrors,
   SchemaListResponses,
+  SecretOverviewData,
+  SecretOverviewErrors,
+  SecretOverviewResponses,
   SecretsAllowedRefsDetailData,
   SecretsAllowedRefsDetailErrors,
   SecretsAllowedRefsDetailResponses,
@@ -454,9 +601,15 @@ import type {
   ServiceListData,
   ServiceListErrors,
   ServiceListResponses,
+  ServiceOverviewData,
+  ServiceOverviewErrors,
+  ServiceOverviewResponses,
   ServiceUpdateData,
   ServiceUpdateErrors,
   ServiceUpdateResponses,
+  ServiceViewData,
+  ServiceViewErrors,
+  ServiceViewResponses,
   SpecCreateData,
   SpecCreateErrors,
   SpecCreateResponses,
@@ -475,6 +628,9 @@ import type {
   StorageDetailData,
   StorageDetailErrors,
   StorageDetailResponses,
+  StorageDiskOverviewData,
+  StorageDiskOverviewErrors,
+  StorageDiskOverviewResponses,
   StorageExportDeleteData,
   StorageExportDeleteErrors,
   StorageExportDeleteResponses,
@@ -508,9 +664,18 @@ import type {
   StorageMountListData,
   StorageMountListErrors,
   StorageMountListResponses,
+  StorageMountOverviewData,
+  StorageMountOverviewErrors,
+  StorageMountOverviewResponses,
   StorageMountUpdateData,
   StorageMountUpdateErrors,
   StorageMountUpdateResponses,
+  StorageMountViewData,
+  StorageMountViewErrors,
+  StorageMountViewResponses,
+  StorageOverviewData,
+  StorageOverviewErrors,
+  StorageOverviewResponses,
   StorageQuotaConfigUpsertData,
   StorageQuotaConfigUpsertErrors,
   StorageQuotaConfigUpsertResponses,
@@ -532,6 +697,9 @@ import type {
   StorageReplicationListData,
   StorageReplicationListErrors,
   StorageReplicationListResponses,
+  StorageReplicationOverviewData,
+  StorageReplicationOverviewErrors,
+  StorageReplicationOverviewResponses,
   StorageReplicationUpdateData,
   StorageReplicationUpdateErrors,
   StorageReplicationUpdateResponses,
@@ -556,6 +724,12 @@ import type {
   StorageUnlockData,
   StorageUnlockErrors,
   StorageUnlockResponses,
+  SubscribeFleetUpdateData,
+  SubscribeFleetUpdateErrors,
+  SubscribeFleetUpdateResponses,
+  SubscribeSystemsData,
+  SubscribeSystemsErrors,
+  SubscribeSystemsResponses,
   SystemBuildData,
   SystemBuildErrors,
   SystemBuildResponses,
@@ -667,24 +841,27 @@ import type {
   SystemUpdateStatusData,
   SystemUpdateStatusErrors,
   SystemUpdateStatusResponses,
-  UnitIdentityCreateData,
-  UnitIdentityCreateErrors,
-  UnitIdentityCreateResponses,
-  UnitIdentityDeleteData,
-  UnitIdentityDeleteErrors,
-  UnitIdentityDeleteResponses,
+  TopologyNodeData,
+  TopologyNodeErrors,
+  TopologyNodeResponses,
+  TopologyViewData,
+  TopologyViewErrors,
+  TopologyViewResponses,
   UnitIdentityDetailData,
   UnitIdentityDetailErrors,
   UnitIdentityDetailResponses,
   UnitIdentityListData,
   UnitIdentityListErrors,
   UnitIdentityListResponses,
-  UnitIdentityUpdateData,
-  UnitIdentityUpdateErrors,
-  UnitIdentityUpdateResponses,
   WebUpdateData,
   WebUpdateErrors,
   WebUpdateResponses,
+  WorkloadOverviewData,
+  WorkloadOverviewErrors,
+  WorkloadOverviewResponses,
+  WorkloadViewData,
+  WorkloadViewErrors,
+  WorkloadViewResponses,
 } from './types.gen.js';
 
 export type Options<
@@ -831,9 +1008,53 @@ export const authInviteStatus = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * Fleet-update progress, one frame per note, system row or error
+ *
+ * WebSocket upgrade. Every text frame is one `FleetUpdateFrame`.
+ */
+export const subscribeFleetUpdate = <ThrowOnError extends boolean = false>(
+  options?: Options<SubscribeFleetUpdateData, ThrowOnError>,
+) =>
+  (options?.client ?? client).get<
+    SubscribeFleetUpdateResponses,
+    SubscribeFleetUpdateErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/subscribe/fleet-update',
+    ...options,
+  });
+
+/**
+ * The systems roster the caller may see, sent when it changes
+ *
+ * WebSocket upgrade. Every text frame is one `SystemsFrame`.
+ */
+export const subscribeSystems = <ThrowOnError extends boolean = false>(
+  options?: Options<SubscribeSystemsData, ThrowOnError>,
+) =>
+  (options?.client ?? client).get<SubscribeSystemsResponses, SubscribeSystemsErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/subscribe/systems',
+    ...options,
+  });
+
+/**
  * account.create
  *
- * [SENSITIVE] [MUTATES STATE] Record an account on a unit, backed by an orca secret no other account uses. With managed, the provider creates it on the unit from the secret's current value.
+ * Record an account on a unit, backed by an orca secret no other account uses. With managed, the provider creates it on the unit from the secret's current value.
  */
 export const accountCreate = <ThrowOnError extends boolean = false>(
   options: Options<AccountCreateData, ThrowOnError>,
@@ -847,6 +1068,90 @@ export const accountCreate = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/account.create',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * account.credential.overview
+ *
+ * For the signed-in person: each app login that is theirs, how to sign in to it, every way they can reach it ranked, and the reveal and change-password actions. Never carries a credential value.
+ */
+export const accountCredentialOverview = <ThrowOnError extends boolean = false>(
+  options: Options<AccountCredentialOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    AccountCredentialOverviewResponses,
+    AccountCredentialOverviewErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/account.credential.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * account.credential.reveal
+ *
+ * Shows a person their own credential for one app account, signed in themselves. Owning the account is the authority; a delegated token is not the owner acting. Every reveal is audited.
+ */
+export const accountCredentialReveal = <ThrowOnError extends boolean = false>(
+  options: Options<AccountCredentialRevealData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    AccountCredentialRevealResponses,
+    AccountCredentialRevealErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/account.credential.reveal',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * account.credential.rotate
+ *
+ * Rotate one app account's credential: a new value is stored, applied in the app, and verified. Its owner, signed in themselves, or an admin may rotate it. The new value is returned once, in this answer, and is never kept in a plan. dryRun returns the plan to pass to plan.apply.
+ */
+export const accountCredentialRotate = <ThrowOnError extends boolean = false>(
+  options: Options<AccountCredentialRotateData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    AccountCredentialRotateResponses,
+    AccountCredentialRotateErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/account.credential.rotate',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -1011,9 +1316,33 @@ export const accountList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * account.overview
+ *
+ * Every account orca manages, counted by kind and app, with its roles.
+ */
+export const accountOverview = <ThrowOnError extends boolean = false>(
+  options: Options<AccountOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<AccountOverviewResponses, AccountOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/account.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * account.recover
  *
- * [SENSITIVE] [MUTATES STATE] Finish an interrupted rotation: restore the stored value held before it and push that value to the owning unit and every bound holder. Refused while any orca process on this host is still rotating the account.
+ * Finish an interrupted rotation: restore the stored value held before it and push that value to the owning unit and every bound holder. Refused while any orca process on this host is still rotating the account.
  */
 export const accountRecover = <ThrowOnError extends boolean = false>(
   options: Options<AccountRecoverData, ThrowOnError>,
@@ -1037,7 +1366,7 @@ export const accountRecover = <ThrowOnError extends boolean = false>(
 /**
  * account.rotate
  *
- * [SENSITIVE] [MUTATES STATE] Rotate a managed account's credential: store a new value keeping the previous one restorable, apply it on the owning unit and every bound holder, then verify all of them. Any failure restores every unit and the stored value. dryRun lists the units that would change.
+ * Rotate a managed account's credential: store a new value keeping the previous one restorable, apply it on the owning unit and every bound holder, then verify all of them. Any failure restores every unit and the stored value. dryRun lists the units that would change.
  */
 export const accountRotate = <ThrowOnError extends boolean = false>(
   options: Options<AccountRotateData, ThrowOnError>,
@@ -1135,6 +1464,30 @@ export const accountVerify = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * acquire.overview
+ *
+ * The download queue, wanted items and download clients. Not built yet: the acquire and download seams do not exist.
+ */
+export const acquireOverview = <ThrowOnError extends boolean = false>(
+  options: Options<AcquireOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<AcquireOverviewResponses, AcquireOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/acquire.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * action.complete
  *
  * Mark an action item done: claim it, save the values it asks for, run its check, then retry the blocked call. The item returns to pending, with the failure recorded, when the check or the retry fails.
@@ -1199,6 +1552,30 @@ export const actionList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/action.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * action.plan
+ *
+ * Plans a fix a view offered to the caller: runs that fix's verb as a dry run and answers the plan plan.apply runs. Only the person it was offered to can plan it, and the verb's own role and ownership checks apply.
+ */
+export const actionPlan = <ThrowOnError extends boolean = false>(
+  options: Options<ActionPlanData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<ActionPlanResponses, ActionPlanErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/action.plan',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -1707,6 +2084,30 @@ export const backupList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * backup.overview
+ *
+ * Every recorded backup across the fleet, counted by checksum and kind, with any system that did not answer and any backup that cannot be verified as attention.
+ */
+export const backupOverview = <ThrowOnError extends boolean = false>(
+  options: Options<BackupOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<BackupOverviewResponses, BackupOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/backup.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * backup.restore
  *
  * Restore a kind/instance from a dated backup. Destructive: without `--id` or `--approve-all` it lists the available backups and restores nothing.
@@ -1771,6 +2172,30 @@ export const backupSync = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/backup.sync',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * change.overview
+ *
+ * The config repo this system follows, what it applied, and any commit held for approval.
+ */
+export const changeOverview = <ThrowOnError extends boolean = false>(
+  options: Options<ChangeOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<ChangeOverviewResponses, ChangeOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/change.overview',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -1853,7 +2278,7 @@ export const configList = <ThrowOnError extends boolean = false>(
 /**
  * config.source.apply
  *
- * [STUB] Write the reconcile plan to the live config store. Not implemented in the read-only slice — the mutation path (create/update/delete under `updated_by = "config.source"`) is a follow-up.
+ * Validate, plan and apply the checkout's head on this system. Every problem is reported at once and nothing applies while any remain. A change whose introducing commit lacks the authority it needs is held. An approver with that authority lifts the hold by calling this with `commit` set to the held commit; the approval covers exactly the commits that introduced the held changes. `dryRun` plans without applying.
  */
 export const configSourceApply = <ThrowOnError extends boolean = false>(
   options: Options<ConfigSourceApplyData, ThrowOnError>,
@@ -1881,7 +2306,7 @@ export const configSourceApply = <ThrowOnError extends boolean = false>(
 /**
  * config.source.diff
  *
- * Dry-run reconcile: parse `config/<host>*.toml`, validate each row against its live noun schema (Draft 2020-12), and diff against the live config store. Returns `{to_add, to_change, to_delete, schema_invalid}`. Mutates NOTHING — deletes are reported, never executed.
+ * Plan the checkout's head without applying it: every object it creates, updates, adopts or deletes on this system, the authority each needs, the commit that introduced it and whether that commit carries the authority, and every problem in the commit at once. Also validates every fleet-wide document under `config/_fleet/`. Read-only.
  */
 export const configSourceDiff = <ThrowOnError extends boolean = false>(
   options: Options<ConfigSourceDiffData, ThrowOnError>,
@@ -1903,9 +2328,65 @@ export const configSourceDiff = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * config.source.event.list
+ *
+ * The config repo pipeline's audit trail, newest first: webhook deliveries, pulls, plans, rejections, holds, applies and failures, each with its commit and actor.
+ */
+export const configSourceEventList = <ThrowOnError extends boolean = false>(
+  options: Options<ConfigSourceEventListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ConfigSourceEventListResponses,
+    ConfigSourceEventListErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/config.source.event.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * config.source.object.list
+ *
+ * Every live object on this system that the config repo declares, with the file that declares it and the commit that applied it.
+ */
+export const configSourceObjectList = <ThrowOnError extends boolean = false>(
+  options: Options<ConfigSourceObjectListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ConfigSourceObjectListResponses,
+    ConfigSourceObjectListErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/config.source.object.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * config.source.pull
  *
- * [STUB] Fetch/refresh the meerkat checkout (git pull). Not implemented in the read-only slice.
+ * Fast-forward the checkout to the configured branch, cloning it when absent. Applies nothing; the watcher or `config.source.apply` does.
  */
 export const configSourcePull = <ThrowOnError extends boolean = false>(
   options: Options<ConfigSourcePullData, ThrowOnError>,
@@ -1927,14 +2408,18 @@ export const configSourcePull = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * config.source.push
+ * config.source.repo.detail
  *
- * [STUB] PR-writeback of live rows back to git. Not implemented in the read-only slice.
+ * Show the config repo setting: clone URL, branch, checkout path, webhook secret ref, poll interval and signing rules.
  */
-export const configSourcePush = <ThrowOnError extends boolean = false>(
-  options: Options<ConfigSourcePushData, ThrowOnError>,
+export const configSourceRepoDetail = <ThrowOnError extends boolean = false>(
+  options: Options<ConfigSourceRepoDetailData, ThrowOnError>,
 ) =>
-  (options.client ?? client).post<ConfigSourcePushResponses, ConfigSourcePushErrors, ThrowOnError>({
+  (options.client ?? client).post<
+    ConfigSourceRepoDetailResponses,
+    ConfigSourceRepoDetailErrors,
+    ThrowOnError
+  >({
     security: [
       {
         in: 'cookie',
@@ -1942,7 +2427,119 @@ export const configSourcePush = <ThrowOnError extends boolean = false>(
         type: 'apiKey',
       },
     ],
-    url: '/api/v1/config.source.push',
+    url: '/api/v1/config.source.repo.detail',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * config.source.repo.upsert
+ *
+ * Set the config repo this system watches and applies. Every problem in the setting is reported at once. The signing rules decide who can authorize elevated and billable changes, so this needs `super-admin`.
+ */
+export const configSourceRepoUpsert = <ThrowOnError extends boolean = false>(
+  options: Options<ConfigSourceRepoUpsertData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ConfigSourceRepoUpsertResponses,
+    ConfigSourceRepoUpsertErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/config.source.repo.upsert',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * config.source.signer.delete
+ *
+ * Remove a signing principal's binding; commits it signs then carry no authority.
+ */
+export const configSourceSignerDelete = <ThrowOnError extends boolean = false>(
+  options: Options<ConfigSourceSignerDeleteData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ConfigSourceSignerDeleteResponses,
+    ConfigSourceSignerDeleteErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/config.source.signer.delete',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * config.source.signer.list
+ *
+ * Every signing principal bound to an orca user. A verified commit carries the bound user's authority; an unbound signer carries none.
+ */
+export const configSourceSignerList = <ThrowOnError extends boolean = false>(
+  options: Options<ConfigSourceSignerListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ConfigSourceSignerListResponses,
+    ConfigSourceSignerListErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/config.source.signer.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * config.source.signer.upsert
+ *
+ * Bind a signing principal from the allowed-signers file to an orca user, so commits it signs carry that user's authority. Kept on this system only; it never replicates.
+ */
+export const configSourceSignerUpsert = <ThrowOnError extends boolean = false>(
+  options: Options<ConfigSourceSignerUpsertData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    ConfigSourceSignerUpsertResponses,
+    ConfigSourceSignerUpsertErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/config.source.signer.upsert',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -1953,7 +2550,7 @@ export const configSourcePush = <ThrowOnError extends boolean = false>(
 /**
  * config.source.status
  *
- * Report ConfigSource readiness: daemon liveness, checkout presence, and the repo-vs-live row counts. Read-only; never touches the store.
+ * Report the config repo: its setting, the checkout's head, the last applied commit, any commit held for an approver, and daemon liveness. Read-only.
  */
 export const configSourceStatus = <ThrowOnError extends boolean = false>(
   options: Options<ConfigSourceStatusData, ThrowOnError>,
@@ -1981,7 +2578,7 @@ export const configSourceStatus = <ThrowOnError extends boolean = false>(
 /**
  * config.source.sync
  *
- * [STUB] One-shot pull → diff → apply → push. Not implemented in the read-only slice.
+ * Do what the watcher does now: pull, then validate, plan and apply or hold the new head with only the authority of the commits that introduced each change. A head that is already applied, held or rejected is left alone.
  */
 export const configSourceSync = <ThrowOnError extends boolean = false>(
   options: Options<ConfigSourceSyncData, ThrowOnError>,
@@ -2475,6 +3072,30 @@ export const guestWriteFile = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * home.view
+ *
+ * The one home for everyone: the person's own apps, and for admins what waits for their approval and how many systems answer.
+ */
+export const homeView = <ThrowOnError extends boolean = false>(
+  options: Options<HomeViewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<HomeViewResponses, HomeViewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/home.view',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * identity.privilege.audit
  *
  * Report every sudo/doas grant on the host this runs on, flagging dangling targets and sole grants. Pure filesystem read: `audit` is a read-shaped verb, so it is neither gated nor a mutation. `role = "read"` because the grant list maps out which accounts can become root.
@@ -2531,6 +3152,30 @@ export const identityPrivilegeRepair = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * log.view
+ *
+ * The recent orca log of this system, newest last, each line with its time and level. Another system's log, and a service's or workload's, need a copy kept on the mesh and are not built yet.
+ */
+export const logView = <ThrowOnError extends boolean = false>(
+  options: Options<LogViewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<LogViewResponses, LogViewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/log.view',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * lxc.dev_passthrough
  *
  * Bind a host device node into an LXC guest's `dev0` slot — mirrors the `orca admin lxc-dev-passthrough` privilege boundary. Admin-only and side-effecting; the device path is checked against a fixed allowlist root-side.
@@ -2551,6 +3196,62 @@ export const lxcDevPassthrough = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/lxc.dev_passthrough',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.collection.list
+ *
+ * Collections, series and reading lists each server holds, with identity-keyed ordered members.
+ */
+export const mediaCollectionList = <ThrowOnError extends boolean = false>(
+  options: Options<MediaCollectionListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    MediaCollectionListResponses,
+    MediaCollectionListErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.collection.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.collection.set
+ *
+ * Create or replace a collection, series or reading list: its name, kind and full ordered membership, keyed by external id so it survives a re-scan.
+ */
+export const mediaCollectionSet = <ThrowOnError extends boolean = false>(
+  options: Options<MediaCollectionSetData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    MediaCollectionSetResponses,
+    MediaCollectionSetErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.collection.set',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -2583,6 +3284,86 @@ export const mediaDetail = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * media.library.dedupe
+ *
+ * Collapse duplicate copies of one identity within a scope. Each backend reports the changes it made, or under dry-run the changes it would make.
+ */
+export const mediaLibraryDedupe = <ThrowOnError extends boolean = false>(
+  options: Options<MediaLibraryDedupeData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    MediaLibraryDedupeResponses,
+    MediaLibraryDedupeErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.library.dedupe',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.library.scan
+ *
+ * Scan/refresh a library scope (whole library, one section, one path, or one item) on every server of the media type that advertises `scan`, or on `--backend` only.
+ */
+export const mediaLibraryScan = <ThrowOnError extends boolean = false>(
+  options: Options<MediaLibraryScanData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaLibraryScanResponses, MediaLibraryScanErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.library.scan',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.library.status
+ *
+ * What each server of the media type holds for a scope: item count and identity-keyed entries with the editions held.
+ */
+export const mediaLibraryStatus = <ThrowOnError extends boolean = false>(
+  options: Options<MediaLibraryStatusData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    MediaLibraryStatusResponses,
+    MediaLibraryStatusErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.library.status',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * media.list
  *
  * Every registered media provider (app × media-type × role) and its capabilities. Empty before any media plugin has bootstrapped.
@@ -2607,6 +3388,182 @@ export const mediaList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * media.metadata.get
+ *
+ * An item's generic key/value metadata as each server holds it.
+ */
+export const mediaMetadataGet = <ThrowOnError extends boolean = false>(
+  options: Options<MediaMetadataGetData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaMetadataGetResponses, MediaMetadataGetErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.metadata.get',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.metadata.set
+ *
+ * Set generic key/value metadata fields on an item; each server maps the keys onto its own fields.
+ */
+export const mediaMetadataSet = <ThrowOnError extends boolean = false>(
+  options: Options<MediaMetadataSetData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaMetadataSetResponses, MediaMetadataSetErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.metadata.set',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.overview
+ *
+ * Which app serves or fetches each kind of media, counted by media type.
+ */
+export const mediaOverview = <ThrowOnError extends boolean = false>(
+  options: Options<MediaOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaOverviewResponses, MediaOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.parity.audit
+ *
+ * Cross-format availability: per item, which formats each backend holds and which requested formats are missing.
+ */
+export const mediaParityAudit = <ThrowOnError extends boolean = false>(
+  options: Options<MediaParityAuditData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaParityAuditResponses, MediaParityAuditErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.parity.audit',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.series.audit
+ *
+ * Sequence gaps per series as each backend holds it: missing numbers, unnumbered entries, completeness. Any backend that contributes units is audited from them unless it supplies its own audit.
+ */
+export const mediaSeriesAudit = <ThrowOnError extends boolean = false>(
+  options: Options<MediaSeriesAuditData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaSeriesAuditResponses, MediaSeriesAuditErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.series.audit',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.series.renumber
+ *
+ * Rewrite a series' sequence numbers to the canonical order. Each backend reports the changes it made, or under dry-run the changes it would make.
+ */
+export const mediaSeriesRenumber = <ThrowOnError extends boolean = false>(
+  options: Options<MediaSeriesRenumberData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    MediaSeriesRenumberResponses,
+    MediaSeriesRenumberErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.series.renumber',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.unit.blocklist
+ *
+ * Blocklist a bad release for an item so it is never grabbed again, then re-search.
+ */
+export const mediaUnitBlocklist = <ThrowOnError extends boolean = false>(
+  options: Options<MediaUnitBlocklistData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    MediaUnitBlocklistResponses,
+    MediaUnitBlocklistErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.unit.blocklist',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * media.unit.detail
  *
  * One managed media UNIT addressed by external id, carrying its own resolved `downloadedBy` / `servedBy` — the concrete fact ("where did THIS book come from, where can I play it"), which the type-level relation cannot answer.
@@ -2623,6 +3580,30 @@ export const mediaUnitDetail = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/media.unit.detail',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.unit.import
+ *
+ * Import completed-but-unimported downloads on every acquirer of the media type (or `--backend` only), for one item or all.
+ */
+export const mediaUnitImport = <ThrowOnError extends boolean = false>(
+  options: Options<MediaUnitImportData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaUnitImportResponses, MediaUnitImportErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.unit.import',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -2671,6 +3652,106 @@ export const mediaUnitRescan = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/media.unit.rescan',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.unit.skip
+ *
+ * Stop wanting an item on every acquirer of the media type (or `--backend` only). Already-held copies are kept.
+ */
+export const mediaUnitSkip = <ThrowOnError extends boolean = false>(
+  options: Options<MediaUnitSkipData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaUnitSkipResponses, MediaUnitSkipErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.unit.skip',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.unit.want
+ *
+ * Mark an item wanted on every acquirer of the media type (or `--backend` only), under a quality/format policy. Returns each acquirer's edition-normalized status.
+ */
+export const mediaUnitWant = <ThrowOnError extends boolean = false>(
+  options: Options<MediaUnitWantData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaUnitWantResponses, MediaUnitWantErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.unit.want',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.wanted.list
+ *
+ * Every item each acquirer of the media type currently wants, with its edition-normalized status.
+ */
+export const mediaWantedList = <ThrowOnError extends boolean = false>(
+  options: Options<MediaWantedListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<MediaWantedListResponses, MediaWantedListErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.wanted.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * media.wanted.search
+ *
+ * Run a search for wanted items on every acquirer of the media type (or `--backend` only): the listed items, or everything wanted.
+ */
+export const mediaWantedSearch = <ThrowOnError extends boolean = false>(
+  options: Options<MediaWantedSearchData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    MediaWantedSearchResponses,
+    MediaWantedSearchErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/media.wanted.search',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -3033,6 +4114,54 @@ export const namespaceUse = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * nav.search
+ *
+ * Pages and tabs the caller may open, ranked for what they typed: label prefix first, then substring.
+ */
+export const navSearch = <ThrowOnError extends boolean = false>(
+  options: Options<NavSearchData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<NavSearchResponses, NavSearchErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/nav.search',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * nav.view
+ *
+ * The app navigation for the caller: sections, items and area tabs. A member sees their media; admins also see the fleet, access and delivery.
+ */
+export const navView = <ThrowOnError extends boolean = false>(
+  options: Options<NavViewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<NavViewResponses, NavViewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/nav.view',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * notify.create
  *
  * Create a notification. `action=raise` upserts a stateful dismissable notification (idempotent on `key`); `action=ingest` polls every registered external source and reconciles into the store; `action=send` fires an ephemeral event through the installed dispatcher (no persistent state).
@@ -3073,6 +4202,30 @@ export const notifyList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/notify.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * notify.overview
+ *
+ * What orca has raised, counted by severity, with active warnings and errors as attention.
+ */
+export const notifyOverview = <ThrowOnError extends boolean = false>(
+  options: Options<NotifyOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<NotifyOverviewResponses, NotifyOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/notify.overview',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -3145,6 +4298,30 @@ export const pkiList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/pki.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * plan.apply
+ *
+ * Apply exactly the plan a dry run returned. The verb is planned again first and refused as `plan_stale` when it would now do something else; an unknown, expired or already applied plan is `plan_expired`, one with refusals is `plan_refused`, and a typed confirmation that does not match is `confirmation_mismatch`. The planned verb's own role gate applies.
+ */
+export const planApply = <ThrowOnError extends boolean = false>(
+  options: Options<PlanApplyData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<PlanApplyResponses, PlanApplyErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/plan.apply',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -3393,6 +4570,30 @@ export const pluginList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * plugin.overview
+ *
+ * Installed and available plugins, counted by state, with any that did not load as attention.
+ */
+export const pluginOverview = <ThrowOnError extends boolean = false>(
+  options: Options<PluginOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<PluginOverviewResponses, PluginOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/plugin.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * plugin.serve_asset
  *
  * Serve a plugin release asset from GitHub on behalf of a peer that lacks the `github_token` secret. Fetches the asset for the requested `target` using the holder's own token, then returns the verified bytes base64-encoded.
@@ -3433,6 +4634,258 @@ export const pluginUpdate = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/plugin.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * plugin.view
+ *
+ * One plugin: version, state and tool count, with what to do when it did not load.
+ */
+export const pluginView = <ThrowOnError extends boolean = false>(
+  options: Options<PluginViewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<PluginViewResponses, PluginViewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/plugin.view',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * rollout.control
+ *
+ * Pause, resume, skip or force a roll plan. `pause` stops after the system in flight; `resume` continues in maintenance windows and retries the failed systems of a halted ring; `skip` abandons the release; `force` rolls the next ring now, ignoring windows, and needs `confirm`. Changes the recorded plan only; the controller acts on it within a minute. `dryRun` checks the action without changing anything.
+ */
+export const rolloutControl = <ThrowOnError extends boolean = false>(
+  options: Options<RolloutControlData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<RolloutControlResponses, RolloutControlErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/rollout.control',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * rollout.detail
+ *
+ * One roll plan in full: the verified release, the policy revision it came from, every ring and target with its status, and every held system with the reason. Read-only.
+ */
+export const rolloutDetail = <ThrowOnError extends boolean = false>(
+  options: Options<RolloutDetailData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<RolloutDetailResponses, RolloutDetailErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/rollout.detail',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * rollout.list
+ *
+ * List recorded roll plans with their progress, and what the controller last saw on each release feed it watches. `--scope history` lists finished plans. Read-only; answers from the controller's records.
+ */
+export const rolloutList = <ThrowOnError extends boolean = false>(
+  options: Options<RolloutListData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<RolloutListResponses, RolloutListErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/rollout.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * rollout.overview
+ *
+ * Every rollout plan and watched release, counted by state, with halted rollouts as attention.
+ */
+export const rolloutOverview = <ThrowOnError extends boolean = false>(
+  options: Options<RolloutOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<RolloutOverviewResponses, RolloutOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/rollout.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * rollout.policy.apply
+ *
+ * Validate and apply the fleet update policy at the config repo commit this system last applied (`config/_fleet/rollout.toml`, read from that commit, never the unapplied head or a working tree), on the controller it names. The commit that last changed the document must carry `admin` authority. Every problem in the document is reported at once and nothing is applied unless it is all valid. Returns the revision and what changes; pass that revision back as `--revision` to apply exactly what was reviewed. The applying operator's authority is what automatic rolls act with, so re-applying an unchanged document renews it. Other systems holding a policy for a different controller drop it. `dryRun` validates and diffs without applying.
+ */
+export const rolloutPolicyApply = <ThrowOnError extends boolean = false>(
+  options: Options<RolloutPolicyApplyData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    RolloutPolicyApplyResponses,
+    RolloutPolicyApplyErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/rollout.policy.apply',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * rollout.policy.detail
+ *
+ * Show the applied fleet update policy: the meerkat document, its revision, who applied it, and what it means for every system (update mode, channel, ring, UTC maintenance window). Read-only.
+ */
+export const rolloutPolicyDetail = <ThrowOnError extends boolean = false>(
+  options: Options<RolloutPolicyDetailData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    RolloutPolicyDetailResponses,
+    RolloutPolicyDetailErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/rollout.policy.detail',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * rollout.policy.retire
+ *
+ * Drop this system's rollout policy unless it names `controller`. Sent by `rollout.policy.apply` to every other system when a controller is named, so a former controller stops rolling.
+ */
+export const rolloutPolicyRetire = <ThrowOnError extends boolean = false>(
+  options: Options<RolloutPolicyRetireData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    RolloutPolicyRetireResponses,
+    RolloutPolicyRetireErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/rollout.policy.retire',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * route.overview
+ *
+ * Every entity with routes and its default address, routes counted by kind, and the realizers registered for each kind.
+ */
+export const routeOverview = <ThrowOnError extends boolean = false>(
+  options: Options<RouteOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<RouteOverviewResponses, RouteOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/route.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * route.view
+ *
+ * One entity's routes, each with the realizers that can publish it.
+ */
+export const routeView = <ThrowOnError extends boolean = false>(
+  options: Options<RouteViewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<RouteViewResponses, RouteViewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/route.view',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -3543,7 +4996,7 @@ export const scheduleOwnerList = <ThrowOnError extends boolean = false>(
 /**
  * schema.create
  *
- * Add or update a schema database in orca.db. Use container OR host/port, not both.
+ * Add or update a schema database in orca.db. Use container OR host/port, not both. `tls` defaults to `verify`; `disabled` sends credentials in plaintext.
  */
 export const schemaCreate = <ThrowOnError extends boolean = false>(
   options: Options<SchemaCreateData, ThrowOnError>,
@@ -3629,6 +5082,30 @@ export const schemaList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/schema.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * secret.overview
+ *
+ * Secret references counted by the store that keeps each; values never leave the store.
+ */
+export const secretOverview = <ThrowOnError extends boolean = false>(
+  options: Options<SecretOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<SecretOverviewResponses, SecretOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/secret.overview',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -3747,7 +5224,7 @@ export const secretsDelete = <ThrowOnError extends boolean = false>(
 /**
  * secrets.detail
  *
- * [SENSITIVE] Fetch a secret value by name. Resolves via the configured backend.
+ * Fetch a secret value by name. Resolves via the configured backend.
  */
 export const secretsDetail = <ThrowOnError extends boolean = false>(
   options: Options<SecretsDetailData, ThrowOnError>,
@@ -3851,7 +5328,7 @@ export const secretsGrantList = <ThrowOnError extends boolean = false>(
 /**
  * secrets.inject
  *
- * [SENSITIVE] Render a template, replacing `{{ secret "name" }}` with the named orca secret and `<scheme>://...` with its value from the secrets backend that declares that scheme. Every external backend ref, including the ref behind a named secret, must fall inside that backend's allowed refs.
+ * Render a template, replacing `{{ secret "name" }}` with the named orca secret and `<scheme>://...` with its value from the secrets backend that declares that scheme. Every external backend ref, including the ref behind a named secret, must fall inside that backend's allowed refs.
  */
 export const secretsInject = <ThrowOnError extends boolean = false>(
   options: Options<SecretsInjectData, ThrowOnError>,
@@ -3875,7 +5352,7 @@ export const secretsInject = <ThrowOnError extends boolean = false>(
 /**
  * secrets.item
  *
- * [SENSITIVE] Fetch every field of an item reference from the secrets backend that declares its scheme, as a label-to-value object. The item must fall inside that backend's allowed refs.
+ * Fetch every field of an item reference from the secrets backend that declares its scheme, as a label-to-value object. The item must fall inside that backend's allowed refs.
  */
 export const secretsItem = <ThrowOnError extends boolean = false>(
   options: Options<SecretsItemData, ThrowOnError>,
@@ -3923,7 +5400,7 @@ export const secretsList = <ThrowOnError extends boolean = false>(
 /**
  * secrets.put
  *
- * [SENSITIVE] [MUTATES STATE] Write a new value for an existing secret through its backend, keeping the replaced value restorable with `secrets restore`. Fails cleanly when the backend reports write as unavailable.
+ * Write a new value for an existing secret through its backend, keeping the replaced value restorable with `secrets restore`. Fails cleanly when the backend reports write as unavailable.
  */
 export const secretsPut = <ThrowOnError extends boolean = false>(
   options: Options<SecretsPutData, ThrowOnError>,
@@ -3947,7 +5424,7 @@ export const secretsPut = <ThrowOnError extends boolean = false>(
 /**
  * secrets.restore
  *
- * [SENSITIVE] [MUTATES STATE] Restore the value a secret held before its last `secrets put`.
+ * Restore the value a secret held before its last `secrets put`.
  */
 export const secretsRestore = <ThrowOnError extends boolean = false>(
   options: Options<SecretsRestoreData, ThrowOnError>,
@@ -4449,6 +5926,30 @@ export const serviceList = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * service.overview
+ *
+ * Every service instance orca manages and where it runs, counted by runtime and system, with any turned-off service as attention.
+ */
+export const serviceOverview = <ThrowOnError extends boolean = false>(
+  options: Options<ServiceOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<ServiceOverviewResponses, ServiceOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/service.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * service.update
  *
  * Update a running service instance. `action=configure` applies a service-specific config payload idempotently; `action=restore` restores the instance from a backup artifact path (`--from`).
@@ -4465,6 +5966,30 @@ export const serviceUpdate = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/service.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * service.view
+ *
+ * One service: where it runs, its state, and how many routes it has, by seam. Its addresses are on its routes page.
+ */
+export const serviceView = <ThrowOnError extends boolean = false>(
+  options: Options<ServiceViewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<ServiceViewResponses, ServiceViewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/service.view',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -4609,6 +6134,34 @@ export const storageDetail = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/storage.detail',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.disk.overview
+ *
+ * Each system's fullest disk and how full it is. SMART is not reported by any provider yet.
+ */
+export const storageDiskOverview = <ThrowOnError extends boolean = false>(
+  options: Options<StorageDiskOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    StorageDiskOverviewResponses,
+    StorageDiskOverviewErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.disk.overview',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -4883,7 +6436,7 @@ export const storageMountDetail = <ThrowOnError extends boolean = false>(
  *
  * Every mount placement, oldest-authored order stable by `(host, name)`, as a plain array of the reference-object view. Optionally scoped to one host.
  *
- * Liveness for a placement is host-LOCAL to its owner and never replicates, so this read gathers each foreign owner's own view live over the mesh (default) — an owner that can't be reached renders `Unknown` rather than a stale column.
+ * Liveness for a placement is host-LOCAL to its owner and never replicates, so this read answers each foreign owner's own view from a per-system cache that refreshes in the background — an owner not yet heard from, or unreachable, renders `Unknown` rather than a stale column.
  */
 export const storageMountList = <ThrowOnError extends boolean = false>(
   options: Options<StorageMountListData, ThrowOnError>,
@@ -4897,6 +6450,34 @@ export const storageMountList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/storage.mount.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.mount.overview
+ *
+ * Every mount for the fleet or one system, with its sources in rank order, its health and the fix for any that is not mounted.
+ */
+export const storageMountOverview = <ThrowOnError extends boolean = false>(
+  options: Options<StorageMountOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    StorageMountOverviewResponses,
+    StorageMountOverviewErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.mount.overview',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -4925,6 +6506,54 @@ export const storageMountUpdate = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/storage.mount.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.mount.view
+ *
+ * One mount: its sources in rank order, its health, where it is mounted and how.
+ */
+export const storageMountView = <ThrowOnError extends boolean = false>(
+  options: Options<StorageMountViewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<StorageMountViewResponses, StorageMountViewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.mount.view',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.overview
+ *
+ * Storage for the fleet or one system: each system's disk use and mount count, mounts and shares at a glance, disks filling up as attention, and this system's disk use over time.
+ */
+export const storageOverview = <ThrowOnError extends boolean = false>(
+  options: Options<StorageOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<StorageOverviewResponses, StorageOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.overview',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -5119,6 +6748,34 @@ export const storageReplicationList = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/storage.replication.list',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * storage.replication.overview
+ *
+ * Every replication pair for the fleet or one system: its engine, folder and where each copy lives. A pair whose sync state no adapter reports is attention.
+ */
+export const storageReplicationOverview = <ThrowOnError extends boolean = false>(
+  options: Options<StorageReplicationOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    StorageReplicationOverviewResponses,
+    StorageReplicationOverviewErrors,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/storage.replication.overview',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -5777,7 +7434,7 @@ export const systemMeshDelete = <ThrowOnError extends boolean = false>(
 /**
  * system.mesh.tier.update
  *
- * [SENSITIVE] [MUTATES STATE] Change the member tier on this host.
+ * Change the member tier on this host.
  * `action` selects the operation:
  * - `promote` — promote member `id` to secure with a mesh-CA-signed grant;
  * run on a secure member that holds the mesh CA key. Default.
@@ -6327,18 +7984,14 @@ export const systemUpdateStatus = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * unit.identity.create
+ * topology.node
  *
- * Register a new unit.identity endpoint. Errors if `name` is already taken.
+ * One system or workload in the topology: its details and where to go from it.
  */
-export const unitIdentityCreate = <ThrowOnError extends boolean = false>(
-  options: Options<UnitIdentityCreateData, ThrowOnError>,
+export const topologyNode = <ThrowOnError extends boolean = false>(
+  options: Options<TopologyNodeData, ThrowOnError>,
 ) =>
-  (options.client ?? client).post<
-    UnitIdentityCreateResponses,
-    UnitIdentityCreateErrors,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<TopologyNodeResponses, TopologyNodeErrors, ThrowOnError>({
     security: [
       {
         in: 'cookie',
@@ -6346,7 +7999,7 @@ export const unitIdentityCreate = <ThrowOnError extends boolean = false>(
         type: 'apiKey',
       },
     ],
-    url: '/api/v1/unit.identity.create',
+    url: '/api/v1/topology.node',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -6355,18 +8008,14 @@ export const unitIdentityCreate = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * unit.identity.delete
+ * topology.view
  *
- * Remove a registered unit.identity endpoint. Idempotent.
+ * The fleet as one tree: clusters, systems and what each runs, filtered to any system, with what needs attention in the part shown.
  */
-export const unitIdentityDelete = <ThrowOnError extends boolean = false>(
-  options: Options<UnitIdentityDeleteData, ThrowOnError>,
+export const topologyView = <ThrowOnError extends boolean = false>(
+  options: Options<TopologyViewData, ThrowOnError>,
 ) =>
-  (options.client ?? client).post<
-    UnitIdentityDeleteResponses,
-    UnitIdentityDeleteErrors,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<TopologyViewResponses, TopologyViewErrors, ThrowOnError>({
     security: [
       {
         in: 'cookie',
@@ -6374,7 +8023,7 @@ export const unitIdentityDelete = <ThrowOnError extends boolean = false>(
         type: 'apiKey',
       },
     ],
-    url: '/api/v1/unit.identity.delete',
+    url: '/api/v1/topology.view',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -6435,34 +8084,6 @@ export const unitIdentityList = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * unit.identity.update
- *
- * Modify an existing unit.identity endpoint. PATCH semantics — must already exist.
- */
-export const unitIdentityUpdate = <ThrowOnError extends boolean = false>(
-  options: Options<UnitIdentityUpdateData, ThrowOnError>,
-) =>
-  (options.client ?? client).post<
-    UnitIdentityUpdateResponses,
-    UnitIdentityUpdateErrors,
-    ThrowOnError
-  >({
-    security: [
-      {
-        in: 'cookie',
-        name: 'orca_session',
-        type: 'apiKey',
-      },
-    ],
-    url: '/api/v1/unit.identity.update',
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
-
-/**
  * web.update
  *
  * The single web-route ownership tool. Mutates only when `--path` and `--owner` are both given: it makes that provider the active owner of that exact path and persists the choice; a bad selection is refused non-fatally (the incumbent keeps serving). Omit both args and it is a pure read, reporting every registered path, its active owner, and any contenders. Mirrors how a contested `/` is resolved: the user picks a different UI plugin here.
@@ -6479,6 +8100,54 @@ export const webUpdate = <ThrowOnError extends boolean = false>(
       },
     ],
     url: '/api/v1/web.update',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * workload.overview
+ *
+ * Every VM, LXC, container and stack the fleet reports, grouped by the system that runs it, with counts by state and provider.
+ */
+export const workloadOverview = <ThrowOnError extends boolean = false>(
+  options: Options<WorkloadOverviewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<WorkloadOverviewResponses, WorkloadOverviewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/workload.overview',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * workload.view
+ *
+ * One workload: where it runs, as what, from which image, and its state.
+ */
+export const workloadView = <ThrowOnError extends boolean = false>(
+  options: Options<WorkloadViewData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<WorkloadViewResponses, WorkloadViewErrors, ThrowOnError>({
+    security: [
+      {
+        in: 'cookie',
+        name: 'orca_session',
+        type: 'apiKey',
+      },
+    ],
+    url: '/api/v1/workload.view',
     ...options,
     headers: {
       'Content-Type': 'application/json',
