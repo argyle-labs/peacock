@@ -2,7 +2,7 @@
   import { page } from '$app/state';
   import SeamRoute from '$lib/screens/seam/SeamRoute.svelte';
 
-  const pluginId = $derived(page.params.id ?? '');
+  const name = $derived(page.params.id ?? "");
 </script>
 
-<SeamRoute verb="plugin.view" args={() => ({ pluginId })} />
+<SeamRoute verb="plugin.view" args={() => ({ name })} />

@@ -73,22 +73,12 @@ export type ActionItem = {
 export type ActionOpens =
   | {
       kind: 'plan';
+      offer: string;
     }
   | {
-      fields: Array<FormField>;
-      kind: 'form';
-      title: Array<Segment>;
-    }
-  | {
-      editor: EditorKind;
-      kind: 'editor';
-      subject?: string | null;
-    }
-  | {
-      draft: DraftKind;
-      kind: 'draft';
-      step?: string | null;
-      subject?: string | null;
+      kind: 'steps';
+      reason: string;
+      steps: Array<StepView>;
     }
   | {
       kind: 'link';
@@ -142,8 +132,8 @@ export type AgentEntry = {
 export type AllowedAction = {
   ariaLabel: Array<Segment>;
   available: boolean;
-  id: string;
   intent: ActionIntent;
+  key: ItemKey;
   label: Array<Segment>;
   opens: ActionOpens;
   reason?: Array<Segment> | null;
@@ -227,9 +217,9 @@ export type AssetDigest = {
 
 export type Attention = {
   actions: Array<AllowedAction>;
-  cause?: Array<Segment> | null;
+  cause: Array<Segment>;
   health: HealthLevel;
-  id: string;
+  key: ItemKey;
   target: LinkTarget;
   title: Array<Segment>;
 };
@@ -460,35 +450,28 @@ export type BinaryStatus = {
 
 export type Block =
   | {
-      actions: Array<AllowedAction>;
       empty: Array<Segment>;
-      id: string;
+      key: ItemKey;
       kind: 'rows';
       rows: Array<Row>;
       title: string;
+      total: number;
     }
   | {
-      actions: Array<AllowedAction>;
       facts: Array<Fact>;
-      id: string;
+      key: ItemKey;
       kind: 'facts';
       title: string;
     }
   | {
-      capabilities: Array<CapabilityLine>;
-      id: string;
-      kind: 'capabilities';
-      title: string;
-    }
-  | {
       actions: Array<AllowedAction>;
-      id: string;
+      key: ItemKey;
       kind: 'stages';
       stages: Array<StageView>;
       title: string;
     }
   | {
-      id: string;
+      key: ItemKey;
       kind: 'breakdown';
       slices: Array<ChartSlice>;
       title: string;
@@ -496,9 +479,8 @@ export type Block =
       unit: ChartUnit;
     }
   | {
-      id: string;
+      key: ItemKey;
       kind: 'series';
-      max?: number | null;
       series: Array<Series>;
       title: string;
       unit: ChartUnit;
@@ -553,13 +535,6 @@ export type Capability =
   | {
       state: 'unsupported';
     };
-
-export type CapabilityLine = {
-  detail: Array<Segment>;
-  id: string;
-  label: string;
-  status: Status;
-};
 
 /**
  * Read shape for `system.detail{view=capabilities}`: every provider this host has ever probed or had set by an operator. Empty before the first daemon startup probe runs.
@@ -652,14 +627,14 @@ export type ChartSeries = {
 };
 
 export type ChartSlice = {
-  id: string;
+  key: ItemKey;
   label: Array<Segment>;
   target?: LinkTarget | null;
   tone: Tone;
   value: number;
 };
 
-export type ChartUnit = 'count' | 'percent' | 'bytes';
+export type ChartUnit = 'count' | 'percent';
 
 /**
  * A network endpoint a claimed workload listens on. Enables service-identity correlation: a runtime [`crate::service_identity::ServiceRegistration`] keyed by `(host, port)` joins to the claim whose `endpoints` contain that port on a matching host.
@@ -812,6 +787,27 @@ export type ClusterSummary = {
   total: number;
 };
 
+/**
+ * A collection/series/readlist with its ordered members (member order is the vec order). The uniform object `collection_get`/`collection_set` speak.
+ */
+export type Collection = {
+  /**
+   * Backend-local id. Empty on create; the backend assigns and echoes it.
+   */
+  id?: string;
+  /**
+   * Ordered members, by identity (never by backend-local item id — order and membership are identity-keyed so they survive a re-scan / re-match).
+   */
+  items?: Array<MediaIdentity>;
+  kind: CollectionKind;
+  name: string;
+};
+
+/**
+ * A grouping the server organizes: a collection, a series, or an ordered readlist. One uniform shape; `kind` distinguishes them.
+ */
+export type CollectionKind = 'collection' | 'series' | 'readlist';
+
 export type CollisionInfo = {
   backingKey: string;
   /**
@@ -940,12 +936,6 @@ export type Confirmation =
       kind: 'typed';
       phrase: string;
     };
-
-export type ConflictVersion = {
-  modifiedAt: number;
-  summary: Array<Segment>;
-  system: Ref;
-};
 
 /**
  * Normalized container row — the unit every adapter returns and every reconciler consumes.
@@ -1243,20 +1233,6 @@ export type DbTlsCa = {
  */
 export type DbUpdateAction = 'migrate' | 'up' | 'down' | 'sweep' | 'compact';
 
-export type DeclaredSource = {
-  changedAt: number;
-  commit: string;
-  drift?: Status | null;
-  path: string;
-};
-
-export type DeletePolicy = 'keep_on_target' | 'mirror';
-
-export type DeletePolicyOption = {
-  label: Array<Segment>;
-  value: DeletePolicy;
-};
-
 export type Delivery = {
   sendTo: SendTo;
   status: SeamStatus;
@@ -1309,6 +1285,16 @@ export type DeployTargetRow = {
 };
 
 export type DestinationKind =
+  | 'home'
+  | 'apps'
+  | 'media'
+  | 'downloads'
+  | 'topology'
+  | 'systems'
+  | 'services'
+  | 'service'
+  | 'workloads'
+  | 'workload'
   | 'storage'
   | 'disks'
   | 'mounts'
@@ -1316,33 +1302,17 @@ export type DestinationKind =
   | 'replication'
   | 'routes'
   | 'entity'
-  | 'interfaces'
-  | 'router'
-  | 'dns'
-  | 'migrate'
-  | 'migration'
-  | 'service'
-  | 'logs'
-  | 'topology'
-  | 'workloads'
-  | 'workload'
-  | 'deploy'
   | 'backups'
   | 'users'
-  | 'libraries'
-  | 'downloads'
-  | 'notifications'
   | 'secrets'
   | 'plugins'
   | 'plugin'
-  | 'rollouts'
-  | 'changes'
-  | 'service_new'
-  | 'systems'
+  | 'notifications'
   | 'actions'
   | 'releases'
-  | 'home'
-  | 'apps';
+  | 'rollouts'
+  | 'changes'
+  | 'logs';
 
 /**
  * Device access the invitee is meant to get through the `network.access` seam. Stored only: nothing is provisioned until that seam exists.
@@ -1409,74 +1379,18 @@ export type DiskUsageEntry = {
   path: string;
 };
 
-export type DiskUse = {
-  id: string;
-  kind: DiskUseKind;
-  name: Array<Segment>;
-};
-
-export type DiskUseKind = 'pool' | 'share' | 'mount' | 'guest';
-
 export type DiskView = {
-  actions: Array<AllowedAction>;
-  device: string;
-  facts: Array<Fact>;
-  headline: Array<Segment>;
   health: HealthLevel;
-  id: string;
-  mediaLabel: string;
-  model: string;
-  remediation?: RemediationView | null;
-  size: string;
-  smart: Array<Fact>;
-  system: Ref;
-  uses: Array<DiskUse>;
+  key: ItemKey;
+  mountedAt: string;
+  smart: Status;
+  usage: Progress;
 };
-
-export type DnsContext = 'internal' | 'public' | 'tailnet';
-
-export type DnsListItem = {
-  actions: Array<AllowedAction>;
-  enabled: boolean;
-  id: string;
-  name: Array<Segment>;
-  summary: Array<Segment>;
-};
-
-export type DnsRecord = {
-  actions: Array<AllowedAction>;
-  context: DnsContext;
-  contextLabel: string;
-  drift?: Array<Segment> | null;
-  id: string;
-  name: string;
-  owner?: Ref | null;
-  provider: Ref;
-  type: DnsRecordType;
-  value: string;
-};
-
-export type DnsRecordType = 'A' | 'AAAA' | 'CNAME' | 'TXT' | 'MX' | 'SRV';
 
 export type DoctorEntry = {
   category: string;
   message: string;
   status: string;
-};
-
-export type DraftKind = 'service' | 'deploy';
-
-export type DraftMove = {
-  label: string;
-  step: string;
-};
-
-export type DraftStep = {
-  fields: Array<FormField>;
-  id: string;
-  label: string;
-  providers: Array<Ref>;
-  reachable: boolean;
 };
 
 /**
@@ -1498,8 +1412,6 @@ export type Drain = {
  * How a coordinated drain releases every client placement of a source.
  */
 export type DrainMode = 'lazy' | 'force';
-
-export type EditorKind = 'replication' | 'routes' | 'rank';
 
 export type Endpoint = {
   id: string;
@@ -1544,15 +1456,6 @@ export type EndpointArgs = {
    */
   token?: string;
 };
-
-export type EngineCapability = {
-  engine: ReplicationEngine;
-  features: Array<EngineFeature>;
-  label: string;
-  settings: Array<FormField>;
-};
-
-export type EngineFeature = 'two_way' | 'multi_endpoint' | 'ignores';
 
 /**
  * Stable classification of a failure mode. Drives HTTP status / CLI exit code / MCP error envelope. ADD new variants here — do NOT introduce parallel taxonomies elsewhere.
@@ -1653,7 +1556,7 @@ export type ExternalId = {
 };
 
 export type Fact = {
-  id: string;
+  key: ItemKey;
   label: string;
   value: Array<Segment>;
 };
@@ -1676,42 +1579,6 @@ export type Failover = {
    */
   return_to_primary?: boolean;
 };
-
-export type FieldBehavior = 'masked' | 'refresh';
-
-export type FieldCell = string | number | boolean;
-
-export type FieldKind =
-  | 'text'
-  | 'number'
-  | 'select'
-  | 'choice'
-  | 'toggle'
-  | 'list'
-  | 'rows'
-  | 'path'
-  | 'secret_ref'
-  | 'secret';
-
-export type FieldOption = {
-  available: boolean;
-  label: Array<Segment>;
-  reason?: Array<Segment> | null;
-  summary?: Array<Segment> | null;
-  value: string;
-};
-
-export type FieldProblem = {
-  field: string;
-  message: string;
-};
-
-export type FieldValue =
-  | FieldCell
-  | Array<string>
-  | Array<{
-      [key: string]: FieldCell;
-    }>;
 
 /**
  * One finding as a scanner reports it for a unit. `id` is a CVE or check id; `package`/`file` name what it was found in.
@@ -1892,32 +1759,15 @@ export type FloorShortfall = {
   volume: string;
 };
 
-export type FolderLocationSpec = {
-  rootId: string;
-  subpath: string;
-  systemId: string;
-};
-
 export type FolderLocationView = {
+  name: string;
   path: string;
-  system: Ref;
+  system?: Ref | null;
 };
 
 export type FollowUpCall = {
   args: JsonAny;
   tool: string;
-};
-
-export type FormField = {
-  behaviors: Array<FieldBehavior>;
-  columns: Array<FormField>;
-  help?: Array<Segment> | null;
-  id: string;
-  kind: FieldKind;
-  label: string;
-  options: Array<FieldOption>;
-  required: boolean;
-  value: FieldValue;
 };
 
 /**
@@ -2087,7 +1937,7 @@ export type HandoverResult = {
 export type Health =
   'healthy' | 'starting' | 'degraded' | 'unhealthy' | 'unknown' | 'not_applicable';
 
-export type HealthLevel = 'ok' | 'warn' | 'critical' | 'unknown';
+export type HealthLevel = 'ok' | 'unknown' | 'warn' | 'critical';
 
 /**
  * Lean host liveness/health probe returned by `system.health`. Cheap enough to answer at memory speed on any host, and peer-dispatchable so a controller can probe a remote host's health over the mesh (`orca --peer <host> system health`). This is the reframed replacement for the retired user-facing `mesh ping` ("ping applies to a host, not the mesh"); the same daemon liveness + identity/version signals the wire probe reported, surfaced as a first-class typed host-health verb.
@@ -2189,34 +2039,6 @@ export type InstallReport = {
   skipped: Array<string>;
 };
 
-export type InterfaceAddress = {
-  cidr: string;
-  id: string;
-};
-
-export type InterfaceKind = 'ethernet' | 'bridge' | 'vlan' | 'bond' | 'wireguard' | 'tailscale';
-
-export type InterfaceMember = {
-  id: string;
-  name: string;
-};
-
-export type InterfaceView = {
-  actions: Array<AllowedAction>;
-  addresses: Array<InterfaceAddress>;
-  carries: Array<string>;
-  health: HealthLevel;
-  id: string;
-  kind: InterfaceKind;
-  kindLabel: string;
-  mac?: string | null;
-  members: Array<InterfaceMember>;
-  name: string;
-  remediation?: RemediationView | null;
-  status: Status;
-  summary: Array<Segment>;
-};
-
 export type InventoryCluster = {
   /**
    * `None` = ungrouped bucket (rendered last).
@@ -2276,6 +2098,11 @@ export type InviteSummary = {
   uses: number;
 };
 
+/**
+ * A stable key for an item on a page, built from the ids and names its source gives. Never derived from a position.
+ */
+export type ItemKey = string;
+
 export type JobStatus = {
   jobName: string;
   lastRunDurationMs?: number | null;
@@ -2313,9 +2140,33 @@ export type Lease = {
   path: string;
 };
 
+/**
+ * A lightweight library item — enough for completeness reconcile (#496) to compute owned-vs-wanted without pulling full [`crate::MediaUnit`]s.
+ */
+export type LibraryEntry = {
+  /**
+   * Quality/format editions the server holds for this item (mirrors [`crate::Variant::quality`]: `2160p`/`1080p`/`epub`/`m4b`/`cbz`). Enables multi-edition completeness (#531): keeping BOTH 4K + 1080p side by side, not just owned-or-not. Empty = the backend doesn't report editions.
+   */
+  editions?: Array<string>;
+  /**
+   * Backend-local item id, for targeted follow-up ops.
+   */
+  id?: string | null;
+  identity: MediaIdentity;
+};
+
+/**
+ * The library-state read for a scope: what the server currently holds.
+ */
+export type LibraryState = {
+  itemCount: number;
+  items?: Array<LibraryEntry>;
+};
+
 export type LinkTarget = {
   id?: string | null;
   kind: DestinationKind;
+  name?: string | null;
 };
 
 /**
@@ -2338,8 +2189,7 @@ export type Location = {
 
 export type LogEntry = {
   at: number;
-  id: string;
-  level: LogLevel;
+  level?: LogLevel | null;
   text: Array<Segment>;
 };
 
@@ -2390,6 +2240,29 @@ export type LoopbackUpstream = {
   routeKind: string;
   routePort?: number | null;
   routeValue: string;
+};
+
+/**
+ * One change a maintenance verb made, or would make under dry-run.
+ */
+export type MaintenanceChange = {
+  /**
+   * Backend-chosen action word (`merge`, `delete`, `renumber`, …).
+   */
+  action: string;
+  detail?: string | null;
+  identity?: MediaIdentity | null;
+};
+
+/**
+ * Outcome of a maintenance verb (dedupe/renumber).
+ */
+export type MaintenanceReport = {
+  /**
+   * False under dry-run: `changes` is the plan, not the result.
+   */
+  applied: boolean;
+  changes?: Array<MaintenanceChange>;
 };
 
 /**
@@ -2463,6 +2336,114 @@ export type MeOk = {
 };
 
 /**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultArrayOfCollection = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: Array<Collection> | null;
+};
+
+/**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultArrayOfParityEntry = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: Array<ParityEntry> | null;
+};
+
+/**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultArrayOfRequestStatus = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: Array<RequestStatus> | null;
+};
+
+/**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultArrayOfSeriesGapReport = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: Array<SeriesGapReport> | null;
+};
+
+/**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultLibraryState = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: LibraryState | null;
+};
+
+/**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultMaintenanceReport = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: MaintenanceReport | null;
+};
+
+/**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultMediaMutation = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: MediaMutation | null;
+};
+
+/**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultMetadata = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: Metadata | null;
+};
+
+/**
+ * One backend's answer to a fanned-out media verb.
+ */
+export type MediaBackendResultRequestStatus = {
+  /**
+   * Non-fatal failure from this one backend.
+   */
+  error?: string | null;
+  provider: string;
+  result?: RequestStatus | null;
+};
+
+/**
  * Capability strings a backend advertises (domain-interpreted). Carries both the role markers and the concrete verbs; the media crate parses them off `BackendDef::capabilities`. Role markers (`DownloadedBy`/`ServedBy`) double as capabilities so a backend's role set is derivable from `capabilities()` alone, mirroring how the `web` domain rides existing `BackendDef` axes with no new ABI field.
  */
 export type MediaCapability =
@@ -2477,7 +2458,21 @@ export type MediaCapability =
   | 'fix_match'
   | 'status'
   | 'units'
-  | 'rescan';
+  | 'rescan'
+  | 'scan'
+  | 'collections'
+  | 'metadata'
+  | 'library_state'
+  | 'want'
+  | 'skip'
+  | 'wanted_list'
+  | 'wanted_search'
+  | 'import_trigger'
+  | 'blocklist'
+  | 'series_audit'
+  | 'dedupe'
+  | 'renumber'
+  | 'parity';
 
 /**
  * Per-user credentials for a served-by backend, so a device can be set up. The password is a [`SecretRef`] the secrets domain resolves — the media backend never inlines a plaintext secret. orca owns/propagates the actual value.
@@ -2511,6 +2506,14 @@ export type MediaIdentity = {
 };
 
 /**
+ * Outcome of a library mutation (add/remove/fix-match).
+ */
+export type MediaMutation = {
+  message?: string | null;
+  ok: boolean;
+};
+
+/**
  * A descriptor row for one registered media backend — the `media.*` list view.
  */
 export type MediaProvider = {
@@ -2531,6 +2534,10 @@ export type MediaProvider = {
    * Roles this backend plays for the type.
    */
   roles: Array<MediaRole>;
+  /**
+   * How a person signs in to this app, in order. Empty means: open it in a browser and sign in with the account orca keeps.
+   */
+  signIn?: Array<SignInStep>;
 };
 
 /**
@@ -3035,43 +3042,14 @@ export type MeshUpdateAction =
   | 'rejoin'
   | 'require_bound';
 
-export type MigrationItem = {
-  id: string;
-  kindLabel: string;
-  name: Array<Segment>;
-  note?: Array<Segment> | null;
-  source: Array<Segment>;
-  status: Status;
-  target?: Array<Segment> | null;
-};
-
-export type MigrationOption = {
-  from: Ref;
-  fromProduct: string;
-  id: string;
-  kinds: Array<string>;
-  label: string;
-  to: Array<MigrationOptionTo>;
-};
-
-export type MigrationOptionTo = {
-  product: string;
-  provider: Ref;
-};
-
-export type MigrationStage = {
-  current: boolean;
-  detail: Array<Segment>;
-  id: string;
-  status: Status;
-  title: string;
-};
-
-export type MigrationSummary = {
-  headline: Array<Segment>;
-  health: HealthLevel;
-  id: string;
-  title: Array<Segment>;
+/**
+ * Generic item metadata as key/value. The adapter maps keys onto native fields (`title`, `sort_title`, `series`, `series_index`, `summary`, …); orca never learns a backend's metadata schema.
+ */
+export type Metadata = {
+  fields?: {
+    [key: string]: string;
+  };
+  identity: MediaIdentity;
 };
 
 /**
@@ -3105,24 +3083,6 @@ export type ModelRow = {
   provider: string;
 };
 
-export type MountContext = {
-  actions: Array<AllowedAction>;
-  consumer: Ref;
-  detail: Array<Segment>;
-  effective: Array<Segment>;
-  id: string;
-  kindLabel: string;
-  live: boolean;
-};
-
-export type MountEvent = {
-  at: number;
-  id: string;
-  reason: Array<Segment>;
-  status: Status;
-  title: Array<Segment>;
-};
-
 /**
  * Liveness classification for a mountpoint. Shared so the nfs/smb dashboards speak one language.
  */
@@ -3139,7 +3099,7 @@ export type MountOutcome = {
   target: string;
 };
 
-export type MountProtocol = 'nfs4' | 'smb3';
+export type MountProtocol = 'nfs' | 'smb';
 
 /**
  * A reference to another table's row — a field that points at `<table>.id` carries the id nested under the table's name, never a bare `shareId`/`hostId` ([[no-top-level-urls-use-addresses-array]] sibling: reference-object rule).
@@ -3164,25 +3124,19 @@ export type MountRoute = {
 };
 
 export type MountSource = {
-  actions: Array<AllowedAction>;
-  address: string;
-  id: string;
-  latencyMs?: number | null;
+  key: ItemKey;
+  kindLabel: string;
   path: string;
   rank: number;
-  replication?: Array<Segment> | null;
-  server: Ref;
+  server?: Ref | null;
   status: Status;
 };
 
 export type MountSummary = {
-  contexts: Array<MountContext>;
-  headline: Array<Segment>;
-  host: Ref;
-  id: string;
-  lastEvent?: MountEvent | null;
-  overall: HealthLevel;
-  protocol: ProtocolView;
+  health: HealthLevel;
+  host?: Ref | null;
+  mount: Ref;
+  protocol?: MountProtocol | null;
   remediation?: RemediationView | null;
   share: Ref;
   sources: Array<MountSource>;
@@ -3230,7 +3184,7 @@ export type NamespaceSummary = {
 export type NavItem = {
   children: Array<NavItem>;
   icon: string;
-  id: string;
+  key: ItemKey;
   label: string;
   target: LinkTarget;
 };
@@ -3238,15 +3192,15 @@ export type NavItem = {
 export type NavResult = {
   children: Array<NavItem>;
   icon: string;
-  id: string;
+  key: ItemKey;
   label: string;
   section: string;
   target: LinkTarget;
 };
 
 export type NavSection = {
-  id: string;
   items: Array<NavItem>;
+  key: ItemKey;
   label: string;
 };
 
@@ -3304,6 +3258,16 @@ export type NodeSource =
       nodeType: 'claim';
     });
 
+/**
+ * Severity ladder. Ordered so `>= Error` is meaningful for audience routing.
+ */
+export type NotificationSeverity = 'info' | 'warn' | 'error' | 'critical';
+
+/**
+ * Lifecycle state.
+ */
+export type NotificationState = 'active' | 'dismissed' | 'suppressed';
+
 export type NotificationView = {
   actionable: boolean;
   /**
@@ -3317,16 +3281,10 @@ export type NotificationView = {
   createdAt: number;
   fix?: FixView | null;
   key: string;
-  /**
-   * `info` | `warn` | `error` | `critical`.
-   */
-  severity: string;
+  severity: NotificationSeverity & unknown;
   source: string;
   sourceRef?: string | null;
-  /**
-   * `active` | `dismissed` | `suppressed`.
-   */
-  state: string;
+  state: NotificationState & unknown;
   title: string;
   /**
    * Unix milliseconds.
@@ -3369,6 +3327,11 @@ export type NotifySendOutput = {
  * The `notify.update` action.
  */
 export type NotifyUpdateAction = 'dismiss' | 'suppress' | 'sync_diagnostics';
+
+export type NumberRange = {
+  from: number;
+  to: number;
+};
 
 /**
  * One change the commit makes to this system's live configuration.
@@ -3455,15 +3418,6 @@ export type OrcaError = {
   remediation?: Remediation | null;
 };
 
-export type OwnedCredential = {
-  accountId: string;
-  enabled: boolean;
-  managed: boolean;
-  provider: string;
-  unitId: string;
-  username: string;
-};
-
 /**
  * A candidate OWNER inferred from reference peers — "N comparable shares are owned by this uid:gid". Presented the same way as [`PermCandidate`] and, like it, never applied automatically.
  *
@@ -3497,18 +3451,26 @@ export type OwnerlessSchedule = {
 export type PackageFormat = 'deb' | 'rpm' | 'apk' | 'pkgbuild' | 'pkg' | 'homebrew' | 'plg';
 
 /**
+ * Cross-format availability of one identity.
+ */
+export type ParityEntry = {
+  /**
+   * Format/quality tokens held.
+   */
+  held: Array<string>;
+  identity: MediaIdentity;
+  /**
+   * Requested tokens not held.
+   */
+  missing: Array<string>;
+};
+
+/**
  * How an acquirer mutated the file — enough for a server to decide whether to re-read, re-locate, or forget the item.
  */
 export type PathChange = 'replaced' | 'renamed' | 'deleted' | 'added';
 
 export type PathClass = 'cargo-target' | 'ci-cache' | 'sccache' | 'tmp' | 'vm-disk';
-
-export type PathRoot = {
-  id: string;
-  label: string;
-  path: string;
-  system: Ref;
-};
 
 /**
  * Per-peer outcome of a single sync (push or pull). `orca system mesh update --action sync` returns these directly so operators see exactly what happened.
@@ -3602,11 +3564,7 @@ export type Placement = {
 };
 
 export type PlanChange = {
-  after?: Array<Segment> | null;
   badge: Status;
-  before?: Array<Segment> | null;
-  id: string;
-  provider: string;
   subject: Array<Segment>;
   summary: Array<Segment>;
 };
@@ -3623,7 +3581,7 @@ export type PlanConfirmation =
 
 export type PlanGroup = {
   changes: Array<PlanChange>;
-  id: string;
+  key: ItemKey;
   title: string;
 };
 
@@ -3999,19 +3957,10 @@ export type PromotionGrant = {
   signature: string;
 };
 
-export type ProtocolView = {
-  kind: MountProtocol;
-  label: string;
-};
-
 export type ProviderHealth = {
-  actions: Array<AllowedAction>;
-  detail: Array<Segment>;
-  health: HealthLevel;
-  host: Ref;
-  id: string;
-  provider: Ref;
-  role: string;
+  key: ItemKey;
+  name: string;
+  realizes: Array<string>;
 };
 
 export type ProviderInfo = {
@@ -4107,12 +4056,11 @@ export type QuotaConfig = {
 export type Realization = {
   context: RealizationContext;
   detail: Array<Segment>;
-  id: string;
-  provider?: Ref | null;
+  provider?: string | null;
   status: Status;
 };
 
-export type RealizationContext = 'internal_dns' | 'public_dns' | 'tailnet_dns' | 'proxy' | 'router';
+export type RealizationContext = 'internal_dns' | 'public_dns' | 'tailnet_dns';
 
 /**
  * Closed enum of actions the reconciler can take per container. The reconciler stamps exactly one of these per candidate row; opaque blob variants are deliberately absent ([[feedback-no-serde-json-value]]).
@@ -4208,28 +4156,9 @@ export type Ref = {
 };
 
 export type RefKind =
-  | 'system'
-  | 'guest'
-  | 'service'
-  | 'person'
-  | 'share'
-  | 'disk'
-  | 'mount'
-  | 'replication'
-  | 'provider'
-  | 'router'
-  | 'workload'
-  | 'cluster'
-  | 'cloud'
-  | 'device'
-  | 'library'
-  | 'plugin'
-  | 'secret'
-  | 'channel'
-  | 'app';
+  'system' | 'service' | 'person' | 'share' | 'mount' | 'replication' | 'workload' | 'app';
 
 export type RefusalView = {
-  id: string;
   reason: Array<Segment>;
   subject: Array<Segment>;
 };
@@ -4246,6 +4175,24 @@ export type RegisterSpecResult = {
   pathCount?: number | null;
   sourceMcp?: string | null;
   url?: string | null;
+};
+
+/**
+ * A specific release/candidate a requester found or acted on. The unit of blocklisting (#501) and the "what's acting" pointer inside a status.
+ */
+export type ReleaseRef = {
+  /**
+   * Requester-local release id.
+   */
+  id: string;
+  /**
+   * Indexer/source the release came from, when known.
+   */
+  source?: string | null;
+  /**
+   * Human release title (`Book.Title.2020.RETAIL.EPUB-GRP`), when known.
+   */
+  title?: string | null;
 };
 
 export type ReleaseWatch = {
@@ -4284,9 +4231,9 @@ export type RemediationPolicy = 'auto_fix' | 'auto_fix_notify' | 'notify' | 'dis
 
 export type RemediationView = {
   actions: Array<AllowedAction>;
-  cause?: Array<Segment> | null;
+  cause: Array<Segment>;
   health: HealthLevel;
-  id: string;
+  key: ItemKey;
   title: Array<Segment>;
 };
 
@@ -4322,71 +4269,14 @@ export type RemountPolicy = {
   failover?: Failover & unknown;
 };
 
-export type ReplicationConflict = {
-  actions: Array<AllowedAction>;
-  id: string;
-  path: string;
-  versions: Array<ConflictVersion>;
-};
-
-export type ReplicationDirection = 'two_way' | 'one_way';
-
-export type ReplicationEndpoint = {
-  id: string;
-  roleLabel: string;
-  system: Ref;
-};
-
-export type ReplicationEndpointSpec = {
-  id?: string | null;
-  systemId: string;
-};
-
-export type ReplicationEngine = 'syncthing' | 'zfs_send' | 'rsync' | 'pbs_sync';
-
-export type ReplicationFolderSpec = {
-  id?: string | null;
-  label: string;
-  locations: Array<FolderLocationSpec>;
-};
-
-export type ReplicationFolderView = {
-  id: string;
-  label: string;
-  locations: Array<FolderLocationView>;
-};
-
 export type ReplicationPair = {
-  actions: Array<AllowedAction>;
-  conflicts: Array<ReplicationConflict>;
-  endpoints: Array<ReplicationEndpoint>;
-  facts: Array<Fact>;
-  folders: Array<ReplicationFolderView>;
-  headline: Array<Segment>;
+  engine: string;
+  folder: string;
   health: HealthLevel;
-  id: string;
-  ignores: Array<string>;
-  kindLabel: string;
-  name: string;
+  locations: Array<FolderLocationView>;
+  pair: Ref;
   remediation?: RemediationView | null;
   status: Status;
-  title: Array<Segment>;
-};
-
-export type ReplicationSpec = {
-  deletes: DeletePolicy;
-  direction: ReplicationDirection;
-  endpoints: Array<ReplicationEndpointSpec>;
-  engine: ReplicationEngine;
-  folders: Array<ReplicationFolderSpec>;
-  id?: string | null;
-  ignores: Array<string>;
-  name: string;
-  paused: boolean;
-  settings: {
-    [key: string]: FieldValue;
-  };
-  sourceSystemId?: string | null;
 };
 
 /**
@@ -4409,6 +4299,36 @@ export type ReplicationStatus = {
    * Backend that produced this reading (`syncthing`).
    */
   provider: string;
+};
+
+/**
+ * Edition/state-normalized request state. This enum is the seam's defense against the sibling-edition trap (#497): the adapter aggregates every edition/row it holds for one identity down to a SINGLE state here, so a caller never sees a false `Skipped` because status landed on a sibling row.
+ */
+export type RequestState =
+  | 'unmonitored'
+  | 'wanted'
+  | 'searching'
+  | 'snatched'
+  | 'downloading'
+  | 'imported'
+  | 'failed'
+  | 'skipped'
+  | 'unknown';
+
+/**
+ * Normalized status of one request, aggregated across ALL editions/rows the backend holds for the identity. This is the canonical read the generic completeness reconcile (#496) and verified-status read (#497) consume.
+ */
+export type RequestStatus = {
+  /**
+   * The release currently acting for this identity, if any.
+   */
+  activeRelease?: ReleaseRef | null;
+  /**
+   * Backend-native detail for display/debug (never parsed by the brain).
+   */
+  detail?: string | null;
+  identity: MediaIdentity;
+  state: RequestState & unknown;
 };
 
 /**
@@ -4439,7 +4359,7 @@ export type RescanOutcome = {
 };
 
 /**
- * Which item to rescan, carrying BOTH locators because backends disagree on how they address an item: Plex/Jellyfin can refresh a path subtree, while identity-keyed servers (ABS, komga) only know external ids. Either locator alone is enough to act on — see [`RescanTarget::is_addressable`] — so an acquirer supplies whatever it has rather than the intersection.
+ * Which item to rescan, carrying BOTH locators because backends disagree on how they address an item: some refresh a path subtree, while identity-keyed servers only know external ids. Either locator alone is enough to act on — see [`RescanTarget::is_addressable`] — so an acquirer supplies whatever it has rather than the intersection.
  */
 export type RescanTarget = {
   change: PathChange & unknown;
@@ -4459,16 +4379,6 @@ export type RescanTarget = {
    * Human-readable title, for logs and for backends that can only fuzzy-match. Never a locator on its own.
    */
   title?: string | null;
-};
-
-export type ResolutionAnswer = {
-  context: DnsContext;
-  contextLabel: string;
-  id: string;
-  note?: Array<Segment> | null;
-  resolver: Array<Segment>;
-  status: Status;
-  values: Array<string>;
 };
 
 export type ResolvedPolicy = {
@@ -4523,6 +4433,12 @@ export type RetentionView = {
    * Instance-global: `session_events` retention window in days. Populated only on the global (peerId=null) view; `None` for per-peer rows.
    */
   sessionEventsDays?: number | null;
+};
+
+export type RevealedCredential = {
+  accountId: string;
+  username: string;
+  value: string;
 };
 
 /**
@@ -4652,83 +4568,37 @@ export type Route = {
   value: string;
 };
 
-export type RouteIndexRow = {
-  entity: Ref;
-  headline: Array<Segment>;
-  health: HealthLevel;
-  kindLabel: string;
-  parent?: Ref | null;
-  primary: string;
-  routes: number;
-};
-
-export type RouteInput = {
-  enabled?: boolean;
-  id?: string | null;
-  kind: string;
-  kindLabel?: string | null;
-  lastSeenAt?: number | null;
-  path?: string | null;
-  port?: number | null;
-  register?: boolean;
-  scheme?: string | null;
-  source?: string | null;
-  value: string;
-};
-
-export type RouteKindOption = {
-  defaults: RouteInput;
-  kind: string;
-  label: string;
-};
+/**
+ * The kind of a route, in the order a person should try them.
+ */
+export type RouteKind =
+  | 'fqdn'
+  | 'public_fqdn'
+  | 'tailscale_fqdn'
+  | 'lan_v4'
+  | 'lan_v6'
+  | 'tailscale_v4'
+  | 'tailscale_v6'
+  | 'unix';
 
 export type RouteRow = {
-  enabled?: boolean;
-  id: string;
-  kind: string;
+  enabled: boolean;
+  key: ItemKey;
+  kind: RouteKind;
   kindLabel: string;
-  lastSeenAt?: number | null;
   path?: string | null;
   port?: number | null;
   realizations: Array<Realization>;
-  register?: boolean;
   scheme?: string | null;
-  source?: string | null;
   value: string;
 };
 
-export type RouterCapability = {
-  detail: Array<Segment>;
-  id: string;
-  label: string;
-  supported: boolean;
-};
-
-export type RouterItem = {
-  actions: Array<AllowedAction>;
-  health?: HealthLevel | null;
-  id: string;
-  name: Array<Segment>;
-  owner?: Ref | null;
-  summary: Array<Segment>;
-};
-
-export type RouterProduct = 'opnsense' | 'openwrt' | 'mikrotik' | 'unifi';
-
-export type RouterRef = {
-  id: string;
-  kind: RefKind;
-  name: string;
-  product: RouterProduct;
-  productLabel: string;
-};
-
-export type RouterSection = {
-  actions: Array<AllowedAction>;
-  id: string;
-  items: Array<RouterItem>;
-  note?: Array<Segment> | null;
-  title: string;
+export type RouteSummary = {
+  entity: Ref;
+  headline: Array<Segment>;
+  health: HealthLevel;
+  parent?: Ref | null;
+  primary?: string | null;
 };
 
 /**
@@ -4743,12 +4613,11 @@ export type Routes = Array<Route>;
 export type Row = {
   actions: Array<AllowedAction>;
   badges: Array<Status>;
-  id: string;
+  key: ItemKey;
   link?: LinkTarget | null;
   name: Array<Segment>;
   progress?: Progress | null;
   remediation?: RemediationView | null;
-  source?: DeclaredSource | null;
   status?: Status | null;
   summary: Array<Segment>;
 };
@@ -4908,8 +4777,7 @@ export type ScopeOption = {
   label: Array<Segment>;
 };
 
-export type SeamKind =
-  'placement' | 'network' | 'routes' | 'storage' | 'account' | 'library' | 'settings' | 'backup';
+export type SeamKind = 'placement' | 'routes';
 
 /**
  * State of a seam this slice records but cannot act on yet.
@@ -4969,9 +4837,30 @@ export type SendTo =
     };
 
 export type Series = {
-  id: string;
+  key: ItemKey;
   label: Array<Segment>;
   points: Array<SeriesPoint>;
+};
+
+/**
+ * Sequence completeness of one series as one backend holds it.
+ */
+export type SeriesGapReport = {
+  complete: boolean;
+  /**
+   * Entries held, numbered or not.
+   */
+  entries: number;
+  /**
+   * Missing sequence numbers, as inclusive ranges.
+   */
+  missing: Array<NumberRange>;
+  missingCount: number;
+  series: string;
+  /**
+   * Titles of held entries with no parseable sequence number.
+   */
+  unnumbered?: Array<string>;
 };
 
 export type SeriesPoint = {
@@ -5011,13 +4900,6 @@ export type ServedByEntry = {
  */
 export type ServiceCapability = 'deploy' | 'backup' | 'restore' | 'configure' | 'status';
 
-export type ServiceCollection = {
-  actions: Array<AllowedAction>;
-  id: string;
-  items: Array<ServiceItem>;
-  title: string;
-};
-
 /**
  * The `service.create` action.
  */
@@ -5027,14 +4909,6 @@ export type ServiceCreateAction = 'deploy' | 'backup';
  * Which facet `service.detail` reports. `status` (health/diagnostics) is the first; more views fold in here as the enum grows.
  */
 export type ServiceDetailView = 'status';
-
-export type ServiceEvent = {
-  actor: Ref;
-  at: number;
-  auditId: string;
-  id: string;
-  title: Array<Segment>;
-};
 
 /**
  * One backend's projected health in the fleet aggregate.
@@ -5078,14 +4952,6 @@ export type ServiceInstanceView = {
   name: string;
   routes: Routes;
   runtime: string;
-};
-
-export type ServiceItem = {
-  actions: Array<AllowedAction>;
-  id: string;
-  name: Array<Segment>;
-  status?: Status | null;
-  summary: Array<Segment>;
 };
 
 /**
@@ -5150,28 +5016,19 @@ export type ServiceRegistration = {
 };
 
 export type ServiceRow = {
-  headline: Array<Segment>;
   health: HealthLevel;
   service: Ref;
+  status: Status;
   summary: Array<Segment>;
 };
 
 export type ServiceSection = {
-  actions: Array<AllowedAction>;
-  collections: Array<ServiceCollection>;
   facts: Array<Fact>;
   health: HealthLevel;
-  id: string;
-  link?: ServiceSectionLink | null;
-  providers: Array<Ref>;
-  remediation?: RemediationView | null;
+  key: ItemKey;
+  link?: LinkTarget | null;
   seam: SeamKind;
   title: string;
-};
-
-export type ServiceSectionLink = {
-  label: string;
-  target: LinkTarget;
 };
 
 /**
@@ -5203,6 +5060,35 @@ export type ShareRow = {
   source: string;
   target?: string | null;
 };
+
+/**
+ * One step of signing in to a media app. orca words each step.
+ */
+export type SignInStep =
+  | {
+      step: 'open_in_browser';
+    }
+  | {
+      app: string;
+      step: 'open_app';
+    }
+  | {
+      step: 'add_server';
+    }
+  | {
+      step: 'sign_in_as_account';
+    }
+  | {
+      service: string;
+      step: 'sign_in_with_service_account';
+    }
+  | {
+      step: 'choose_server';
+    }
+  | {
+      path: string;
+      step: 'add_catalog';
+    };
 
 export type SignatureCheck = 'verified' | 'not_published';
 
@@ -5371,15 +5257,6 @@ export type SourcePlan = {
  */
 export type SourceProbe = 'tcp' | 'nfs' | 'auto';
 
-export type SourceSuggestion = {
-  actions: Array<AllowedAction>;
-  address: string;
-  id: string;
-  path: string;
-  reason: Array<Segment>;
-  server: Ref;
-};
-
 /**
  * Which spec surface `spec.detail` reports. `openapi` (default) dumps orca's own OpenAPI JSON; `graphql` parses a registered `<repo>.graphql` SDL.
  */
@@ -5425,8 +5302,6 @@ export type SpecUpdateAction = 'refresh' | 'sync_mcp';
 
 export type StageView = {
   detail: Array<Segment>;
-  id: string;
-  status: Status;
   title: Array<Segment>;
 };
 
@@ -5464,6 +5339,12 @@ export type Status = {
   tone: Tone;
 };
 
+export type StepView = {
+  command?: string | null;
+  detail: string;
+  title: string;
+};
+
 export type StorageBackendError = {
   error: string;
   provider: string;
@@ -5487,11 +5368,6 @@ export type StorageCapability =
  * The facet of a storage resource `storage.detail` reports. `usage` (capacity) is the first; more views (e.g. `health`) fold in here as the enum grows.
  */
 export type StorageDetailView = 'usage';
-
-export type StorageFlowLink = {
-  id: string;
-  nodes: Array<Array<Segment>>;
-};
 
 /**
  * The flavour of storage a backend provides. Deliberately coarse — consumers branch on capability, not kind. Kind exists for display + topology grouping.
@@ -5660,11 +5536,10 @@ export type StorageSharesOutput = {
 };
 
 export type StorageSystemRow = {
-  headline: Array<Segment>;
   health: HealthLevel;
-  summary: Array<Segment>;
+  mounts: number;
   system: Ref;
-  usage: Progress;
+  usage?: Progress | null;
 };
 
 export type SudoersRepairOutcome = 'planned' | 'executed';
@@ -6168,13 +6043,13 @@ export type TelemetrySnapshotRow = {
 
 export type Tile = {
   health: HealthLevel;
-  id: string;
+  key: ItemKey;
   label: string;
   target?: LinkTarget | null;
   value: Array<Segment>;
 };
 
-export type Tone = 'neutral' | 'success' | 'warning' | 'error' | 'info' | 'accent';
+export type Tone = 'neutral' | 'success' | 'warning' | 'error' | 'info';
 
 /**
  * One process in the host's top-N-by-CPU snapshot. Names are basenames (e.g. `plex-media-server`), not full argv. Memory is RSS in MiB.
@@ -6303,10 +6178,11 @@ export type TopologyFacts = {
 
 export type TopologyNode = {
   children: Array<TopologyNode>;
-  id: string;
+  key: ItemKey;
   kindLabel: string;
-  ref: Ref;
+  name: string;
   status: Status;
+  subject?: Ref | null;
   summary: Array<Segment>;
 };
 
@@ -6471,13 +6347,6 @@ export type WebRouteStatus = {
  * Day of the week, evaluated in UTC.
  */
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
-
-export type FieldValueWritable =
-  | FieldCell
-  | Array<string>
-  | Array<{
-      [key: string]: FieldCell;
-    }>;
 
 export type MeshListOutputWritable = {
   members: Array<MeshMemberWritable>;
@@ -6862,7 +6731,7 @@ export type AccountCreateData = {
     managed?: boolean;
     name: string;
     /**
-     * The orca user this credential belongs to. Only that user may reveal or rotate it through `account.credential.*`.
+     * The orca user this app login belongs to. Owning it is the authority to reveal or rotate it through `account.credential.*`. Only an `app_user` account can have an owner.
      */
     ownerUserId?: string | null;
     provider: string;
@@ -6924,19 +6793,19 @@ export type AccountCreateResponses = {
 
 export type AccountCreateResponse = AccountCreateResponses[keyof AccountCreateResponses];
 
-export type AccountCredentialListData = {
+export type AccountCredentialOverviewData = {
   /**
-   * NoCredentialArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
-  url: '/api/v1/account.credential.list';
+  url: '/api/v1/account.credential.overview';
 };
 
-export type AccountCredentialListErrors = {
+export type AccountCredentialOverviewErrors = {
   /**
    * Unknown tool
    */
@@ -6951,22 +6820,29 @@ export type AccountCredentialListErrors = {
   default: OrcaError;
 };
 
-export type AccountCredentialListError =
-  AccountCredentialListErrors[keyof AccountCredentialListErrors];
+export type AccountCredentialOverviewError =
+  AccountCredentialOverviewErrors[keyof AccountCredentialOverviewErrors];
 
-export type AccountCredentialListResponses = {
+export type AccountCredentialOverviewResponses = {
   /**
-   * OwnedCredentialList
+   * SeamPage
    *
    * Tool result
    */
   200: {
-    credentials: Array<OwnedCredential>;
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
   };
 };
 
-export type AccountCredentialListResponse =
-  AccountCredentialListResponses[keyof AccountCredentialListResponses];
+export type AccountCredentialOverviewResponse =
+  AccountCredentialOverviewResponses[keyof AccountCredentialOverviewResponses];
 
 export type AccountCredentialRevealData = {
   /**
@@ -7056,70 +6932,16 @@ export type AccountCredentialRotateResponses = {
   200:
     | {
         accountId: string;
-        failure?: RotateFailure | null;
-        name: string;
-        rollbackErrors?: Array<string>;
-        rotationId?: string | null;
-        secretRef: string;
+        failedStep?: RotateStep | null;
+        newValue?: RevealedCredential | null;
+        reason?: string | null;
         status: RotateStatus;
-        targets: Array<RotateTarget>;
-        vaultRestored?: boolean | null;
       }
     | ExecutionPlan;
 };
 
 export type AccountCredentialRotateResponse =
   AccountCredentialRotateResponses[keyof AccountCredentialRotateResponses];
-
-export type AccountCredentialsData = {
-  /**
-   * NoViewArgs
-   */
-  body: {
-    [key: string]: unknown;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/account.credentials';
-};
-
-export type AccountCredentialsErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type AccountCredentialsError = AccountCredentialsErrors[keyof AccountCredentialsErrors];
-
-export type AccountCredentialsResponses = {
-  /**
-   * SeamPage
-   *
-   * Tool result
-   */
-  200: {
-    actions: Array<AllowedAction>;
-    attention: Array<Attention>;
-    blocks: Array<Block>;
-    headline: Array<Segment>;
-    health: HealthLevel;
-    subtitle?: Array<Segment> | null;
-    tiles: Array<Tile>;
-    title: Array<Segment>;
-  };
-};
-
-export type AccountCredentialsResponse =
-  AccountCredentialsResponses[keyof AccountCredentialsResponses];
 
 export type AccountDeleteData = {
   /**
@@ -7424,10 +7246,10 @@ export type AccountListResponse = AccountListResponses[keyof AccountListResponse
 
 export type AccountOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -7630,10 +7452,14 @@ export type AccountUpdateData = {
    * AccountUpdateArgs
    */
   body: {
+    /**
+     * Take this app login away from its owner.
+     */
+    clearOwner?: boolean;
     enabled?: boolean | null;
     id: string;
     /**
-     * Hand the credential to this orca user.
+     * Hand this app login to another orca user.
      */
     ownerUserId?: string | null;
     roles?: Array<string> | null;
@@ -7745,10 +7571,10 @@ export type AccountVerifyResponse = AccountVerifyResponses[keyof AccountVerifyRe
 
 export type AcquireOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -7952,15 +7778,9 @@ export type ActionPlanData = {
    */
   body: {
     /**
-     * The action the view offered.
+     * The fix a view offered you, from its `opens.offer`.
      */
-    actionId: string;
-    /**
-     * The values entered so far, by field id.
-     */
-    values: {
-      [key: string]: FieldValueWritable;
-    };
+    offerId: string;
   };
   path?: never;
   query?: never;
@@ -7991,18 +7811,13 @@ export type ActionPlanResponses = {
    * Tool result
    */
   200: {
-    config?: Array<Segment> | null;
     confirmIntent: ActionIntent;
     confirmation: PlanConfirmation;
     expiresAt: number;
     groups: Array<PlanGroup>;
     id: string;
-    origin?: Array<Segment> | null;
-    permanent?: Array<Segment> | null;
     refusals: Array<RefusalView>;
     risk: Status;
-    role: string;
-    rollback?: Array<Segment> | null;
     summary: Array<Segment>;
     title: Array<Segment>;
   };
@@ -9101,10 +8916,10 @@ export type BackupListResponse = BackupListResponses[keyof BackupListResponses];
 
 export type BackupOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -9366,10 +9181,10 @@ export type BackupSyncResponse = BackupSyncResponses[keyof BackupSyncResponses];
 
 export type ChangeOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -9587,7 +9402,7 @@ export type ConfigSourceApplyData = {
    */
   body: {
     /**
-     * The commit that was reviewed. Refused unless the checkout is at exactly this commit.
+     * The commit that was reviewed. Required unless `dryRun`; refused unless the checkout is at exactly this commit.
      */
     commit?: string | null;
   };
@@ -10823,299 +10638,6 @@ export type DeployListResponses = {
 
 export type DeployListResponse = DeployListResponses[keyof DeployListResponses];
 
-export type DnsResolveData = {
-  /**
-   * ResolveArgs
-   */
-  body: {
-    /**
-     * The name to resolve.
-     */
-    name: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/dns.resolve';
-};
-
-export type DnsResolveErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type DnsResolveError = DnsResolveErrors[keyof DnsResolveErrors];
-
-export type DnsResolveResponses = {
-  /**
-   * NameResolution
-   *
-   * Tool result
-   */
-  200: {
-    answers: Array<ResolutionAnswer>;
-    name: string;
-    owner?: Ref | null;
-    remediation?: RemediationView | null;
-  };
-};
-
-export type DnsResolveResponse = DnsResolveResponses[keyof DnsResolveResponses];
-
-export type DnsViewData = {
-  /**
-   * NoViewArgs
-   */
-  body: {
-    [key: string]: unknown;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/dns.view';
-};
-
-export type DnsViewErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type DnsViewError = DnsViewErrors[keyof DnsViewErrors];
-
-export type DnsViewResponses = {
-  /**
-   * DnsView
-   *
-   * Tool result
-   */
-  200: {
-    actions: Array<AllowedAction>;
-    attention: Array<Attention>;
-    blocklistActions: Array<AllowedAction>;
-    blocklists: Array<DnsListItem>;
-    headline: Array<Segment>;
-    health: HealthLevel;
-    providers: Array<ProviderHealth>;
-    recordNote: Array<Segment>;
-    records: Array<DnsRecord>;
-    upstreamActions: Array<AllowedAction>;
-    upstreams: Array<DnsListItem>;
-  };
-};
-
-export type DnsViewResponse = DnsViewResponses[keyof DnsViewResponses];
-
-export type DraftOpenData = {
-  /**
-   * DraftOpenArgs
-   */
-  body: {
-    draft: DraftKind & unknown;
-    /**
-     * The step to show.
-     */
-    step?: string | null;
-    /**
-     * The object it is about.
-     */
-    subjectId?: string | null;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/draft.open';
-};
-
-export type DraftOpenErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type DraftOpenError = DraftOpenErrors[keyof DraftOpenErrors];
-
-export type DraftOpenResponses = {
-  /**
-   * Draft
-   *
-   * Tool result
-   */
-  200: {
-    back?: DraftMove | null;
-    id: string;
-    next?: DraftMove | null;
-    preview?: string | null;
-    problems: Array<FieldProblem>;
-    step: string;
-    steps: Array<DraftStep>;
-    title: Array<Segment>;
-    values: {
-      [key: string]: FieldValue;
-    };
-  };
-};
-
-export type DraftOpenResponse = DraftOpenResponses[keyof DraftOpenResponses];
-
-export type DraftPlanData = {
-  /**
-   * DraftValuesArgs
-   */
-  body: {
-    /**
-     * The draft the editor answered with.
-     */
-    draftId: string;
-    /**
-     * The step to show.
-     */
-    step: string;
-    /**
-     * The values entered so far, by field id.
-     */
-    values: {
-      [key: string]: FieldValueWritable;
-    };
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/draft.plan';
-};
-
-export type DraftPlanErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type DraftPlanError = DraftPlanErrors[keyof DraftPlanErrors];
-
-export type DraftPlanResponses = {
-  /**
-   * PlanView
-   *
-   * Tool result
-   */
-  200: {
-    config?: Array<Segment> | null;
-    confirmIntent: ActionIntent;
-    confirmation: PlanConfirmation;
-    expiresAt: number;
-    groups: Array<PlanGroup>;
-    id: string;
-    origin?: Array<Segment> | null;
-    permanent?: Array<Segment> | null;
-    refusals: Array<RefusalView>;
-    risk: Status;
-    role: string;
-    rollback?: Array<Segment> | null;
-    summary: Array<Segment>;
-    title: Array<Segment>;
-  };
-};
-
-export type DraftPlanResponse = DraftPlanResponses[keyof DraftPlanResponses];
-
-export type DraftUpdateData = {
-  /**
-   * DraftValuesArgs
-   */
-  body: {
-    /**
-     * The draft the editor answered with.
-     */
-    draftId: string;
-    /**
-     * The step to show.
-     */
-    step: string;
-    /**
-     * The values entered so far, by field id.
-     */
-    values: {
-      [key: string]: FieldValueWritable;
-    };
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/draft.update';
-};
-
-export type DraftUpdateErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type DraftUpdateError = DraftUpdateErrors[keyof DraftUpdateErrors];
-
-export type DraftUpdateResponses = {
-  /**
-   * Draft
-   *
-   * Tool result
-   */
-  200: {
-    back?: DraftMove | null;
-    id: string;
-    next?: DraftMove | null;
-    preview?: string | null;
-    problems: Array<FieldProblem>;
-    step: string;
-    steps: Array<DraftStep>;
-    title: Array<Segment>;
-    values: {
-      [key: string]: FieldValue;
-    };
-  };
-};
-
-export type DraftUpdateResponse = DraftUpdateResponses[keyof DraftUpdateResponses];
-
 export type FilesDeleteData = {
   /**
    * FsDeleteArgs
@@ -11747,10 +11269,10 @@ export type GuestWriteFileResponse = GuestWriteFileResponses[keyof GuestWriteFil
 
 export type HomeViewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -11914,62 +11436,13 @@ export type IdentityPrivilegeRepairResponses = {
 export type IdentityPrivilegeRepairResponse =
   IdentityPrivilegeRepairResponses[keyof IdentityPrivilegeRepairResponses];
 
-export type LibraryOverviewData = {
-  /**
-   * NoViewArgs
-   */
-  body: {
-    [key: string]: unknown;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/library.overview';
-};
-
-export type LibraryOverviewErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type LibraryOverviewError = LibraryOverviewErrors[keyof LibraryOverviewErrors];
-
-export type LibraryOverviewResponses = {
-  /**
-   * SeamPage
-   *
-   * Tool result
-   */
-  200: {
-    actions: Array<AllowedAction>;
-    attention: Array<Attention>;
-    blocks: Array<Block>;
-    headline: Array<Segment>;
-    health: HealthLevel;
-    subtitle?: Array<Segment> | null;
-    tiles: Array<Tile>;
-    title: Array<Segment>;
-  };
-};
-
-export type LibraryOverviewResponse = LibraryOverviewResponses[keyof LibraryOverviewResponses];
-
 export type LogViewData = {
   /**
    * LogArgs
    */
   body: {
     /**
-     * The object it is about.
+     * The system whose log to show.
      */
     subjectId: string;
   };
@@ -12061,6 +11534,143 @@ export type LxcDevPassthroughResponses = {
 export type LxcDevPassthroughResponse =
   LxcDevPassthroughResponses[keyof LxcDevPassthroughResponses];
 
+export type MediaCollectionListData = {
+  /**
+   * MediaCollectionListArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Return only this backend-local collection. Omit to list.
+     */
+    collection?: string | null;
+    /**
+     * Only this kind: `collection`, `series` or `readlist`.
+     */
+    kind?: string | null;
+    /**
+     * Media type whose servers are asked.
+     */
+    mediaType?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/media.collection.list';
+};
+
+export type MediaCollectionListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaCollectionListError = MediaCollectionListErrors[keyof MediaCollectionListErrors];
+
+export type MediaCollectionListResponses = {
+  /**
+   * MediaFanOut_Array_of_Collection
+   *
+   * Tool result
+   */
+  200: {
+    mediaType: string;
+    /**
+     * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+     */
+    results: Array<MediaBackendResultArrayOfCollection>;
+  };
+};
+
+export type MediaCollectionListResponse =
+  MediaCollectionListResponses[keyof MediaCollectionListResponses];
+
+export type MediaCollectionSetData = {
+  /**
+   * MediaCollectionSetArgs
+   */
+  body: {
+    /**
+     * Write only to this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Backend-local collection to update. Omit to create.
+     */
+    collection?: string | null;
+    /**
+     * `collection`, `series` or `readlist`.
+     */
+    kind?: string;
+    /**
+     * Media type whose servers are asked.
+     */
+    mediaType?: string;
+    /**
+     * Member by external id `<source>:<id>`, in order. Repeatable; the full ordered membership.
+     */
+    member?: Array<string>;
+    /**
+     * Collection display name.
+     */
+    name?: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.collection.set';
+};
+
+export type MediaCollectionSetErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaCollectionSetError = MediaCollectionSetErrors[keyof MediaCollectionSetErrors];
+
+export type MediaCollectionSetResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultMediaMutation>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaCollectionSetResponse =
+  MediaCollectionSetResponses[keyof MediaCollectionSetResponses];
+
 export type MediaDetailData = {
   /**
    * MediaDetailArgs
@@ -12117,6 +11727,225 @@ export type MediaDetailResponses = {
 };
 
 export type MediaDetailResponse = MediaDetailResponses[keyof MediaDetailResponses];
+
+export type MediaLibraryDedupeData = {
+  /**
+   * MediaScopeArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Scope to one item by external id `<source>:<id>`. Repeatable.
+     */
+    ids?: Array<string>;
+    /**
+     * Scope to one backend-local library/section.
+     */
+    library?: string | null;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Scope to one filesystem path.
+     */
+    path?: string | null;
+    /**
+     * Scope to one item by title.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.library.dedupe';
+};
+
+export type MediaLibraryDedupeErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaLibraryDedupeError = MediaLibraryDedupeErrors[keyof MediaLibraryDedupeErrors];
+
+export type MediaLibraryDedupeResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultMaintenanceReport>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaLibraryDedupeResponse =
+  MediaLibraryDedupeResponses[keyof MediaLibraryDedupeResponses];
+
+export type MediaLibraryScanData = {
+  /**
+   * MediaScopeArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Scope to one item by external id `<source>:<id>`. Repeatable.
+     */
+    ids?: Array<string>;
+    /**
+     * Scope to one backend-local library/section.
+     */
+    library?: string | null;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Scope to one filesystem path.
+     */
+    path?: string | null;
+    /**
+     * Scope to one item by title.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.library.scan';
+};
+
+export type MediaLibraryScanErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaLibraryScanError = MediaLibraryScanErrors[keyof MediaLibraryScanErrors];
+
+export type MediaLibraryScanResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultMediaMutation>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaLibraryScanResponse = MediaLibraryScanResponses[keyof MediaLibraryScanResponses];
+
+export type MediaLibraryStatusData = {
+  /**
+   * MediaScopeArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Scope to one item by external id `<source>:<id>`. Repeatable.
+     */
+    ids?: Array<string>;
+    /**
+     * Scope to one backend-local library/section.
+     */
+    library?: string | null;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Scope to one filesystem path.
+     */
+    path?: string | null;
+    /**
+     * Scope to one item by title.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/media.library.status';
+};
+
+export type MediaLibraryStatusErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaLibraryStatusError = MediaLibraryStatusErrors[keyof MediaLibraryStatusErrors];
+
+export type MediaLibraryStatusResponses = {
+  /**
+   * MediaFanOut_LibraryState
+   *
+   * Tool result
+   */
+  200: {
+    mediaType: string;
+    /**
+     * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+     */
+    results: Array<MediaBackendResultLibraryState>;
+  };
+};
+
+export type MediaLibraryStatusResponse =
+  MediaLibraryStatusResponses[keyof MediaLibraryStatusResponses];
 
 export type MediaListData = {
   /**
@@ -12177,6 +12006,442 @@ export type MediaListResponses = {
 
 export type MediaListResponse = MediaListResponses[keyof MediaListResponses];
 
+export type MediaMetadataGetData = {
+  /**
+   * MediaItemArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * External id `<source>:<id>` of the item. Repeatable.
+     */
+    ids?: Array<string>;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Title of the item.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/media.metadata.get';
+};
+
+export type MediaMetadataGetErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaMetadataGetError = MediaMetadataGetErrors[keyof MediaMetadataGetErrors];
+
+export type MediaMetadataGetResponses = {
+  /**
+   * MediaFanOut_Metadata
+   *
+   * Tool result
+   */
+  200: {
+    mediaType: string;
+    /**
+     * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+     */
+    results: Array<MediaBackendResultMetadata>;
+  };
+};
+
+export type MediaMetadataGetResponse = MediaMetadataGetResponses[keyof MediaMetadataGetResponses];
+
+export type MediaMetadataSetData = {
+  /**
+   * MediaMetadataSetArgs
+   */
+  body: {
+    /**
+     * Write only to this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Metadata field as `key=value` (`title`, `sort_title`, `series`, `series_index`, `summary`, …). Repeatable.
+     */
+    field?: Array<string>;
+    /**
+     * External id `<source>:<id>` of the item. Repeatable.
+     */
+    ids?: Array<string>;
+    /**
+     * Media type whose servers are asked.
+     */
+    mediaType?: string;
+    /**
+     * Title of the item.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.metadata.set';
+};
+
+export type MediaMetadataSetErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaMetadataSetError = MediaMetadataSetErrors[keyof MediaMetadataSetErrors];
+
+export type MediaMetadataSetResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultMediaMutation>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaMetadataSetResponse = MediaMetadataSetResponses[keyof MediaMetadataSetResponses];
+
+export type MediaOverviewData = {
+  /**
+   * NoArgs
+   */
+  body: {
+    [key: string]: never;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/media.overview';
+};
+
+export type MediaOverviewErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaOverviewError = MediaOverviewErrors[keyof MediaOverviewErrors];
+
+export type MediaOverviewResponses = {
+  /**
+   * SeamPage
+   *
+   * Tool result
+   */
+  200: {
+    actions: Array<AllowedAction>;
+    attention: Array<Attention>;
+    blocks: Array<Block>;
+    headline: Array<Segment>;
+    health: HealthLevel;
+    subtitle?: Array<Segment> | null;
+    tiles: Array<Tile>;
+    title: Array<Segment>;
+  };
+};
+
+export type MediaOverviewResponse = MediaOverviewResponses[keyof MediaOverviewResponses];
+
+export type MediaParityAuditData = {
+  /**
+   * MediaParityArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Format/quality token every item should exist in (`epub`, `m4b`, `1080p`). Repeatable. Omit for the backend's own full set.
+     */
+    format?: Array<string>;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/media.parity.audit';
+};
+
+export type MediaParityAuditErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaParityAuditError = MediaParityAuditErrors[keyof MediaParityAuditErrors];
+
+export type MediaParityAuditResponses = {
+  /**
+   * MediaFanOut_Array_of_ParityEntry
+   *
+   * Tool result
+   */
+  200: {
+    mediaType: string;
+    /**
+     * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+     */
+    results: Array<MediaBackendResultArrayOfParityEntry>;
+  };
+};
+
+export type MediaParityAuditResponse = MediaParityAuditResponses[keyof MediaParityAuditResponses];
+
+export type MediaSeriesAuditData = {
+  /**
+   * MediaSeriesArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Series name (case-insensitive). Omit to audit every series.
+     */
+    series?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/media.series.audit';
+};
+
+export type MediaSeriesAuditErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaSeriesAuditError = MediaSeriesAuditErrors[keyof MediaSeriesAuditErrors];
+
+export type MediaSeriesAuditResponses = {
+  /**
+   * MediaFanOut_Array_of_SeriesGapReport
+   *
+   * Tool result
+   */
+  200: {
+    mediaType: string;
+    /**
+     * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+     */
+    results: Array<MediaBackendResultArrayOfSeriesGapReport>;
+  };
+};
+
+export type MediaSeriesAuditResponse = MediaSeriesAuditResponses[keyof MediaSeriesAuditResponses];
+
+export type MediaSeriesRenumberData = {
+  /**
+   * MediaSeriesArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Series name (case-insensitive). Omit to audit every series.
+     */
+    series?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.series.renumber';
+};
+
+export type MediaSeriesRenumberErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaSeriesRenumberError = MediaSeriesRenumberErrors[keyof MediaSeriesRenumberErrors];
+
+export type MediaSeriesRenumberResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultMaintenanceReport>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaSeriesRenumberResponse =
+  MediaSeriesRenumberResponses[keyof MediaSeriesRenumberResponses];
+
+export type MediaUnitBlocklistData = {
+  /**
+   * MediaBlocklistArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * External id `<source>:<id>` of the item. Repeatable.
+     */
+    ids?: Array<string>;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Acquirer-local id of the bad release.
+     */
+    release?: string;
+    /**
+     * Indexer/source of the release, when known.
+     */
+    releaseSource?: string | null;
+    /**
+     * Release title, when known.
+     */
+    releaseTitle?: string | null;
+    /**
+     * Title of the item.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.unit.blocklist';
+};
+
+export type MediaUnitBlocklistErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaUnitBlocklistError = MediaUnitBlocklistErrors[keyof MediaUnitBlocklistErrors];
+
+export type MediaUnitBlocklistResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultRequestStatus>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaUnitBlocklistResponse =
+  MediaUnitBlocklistResponses[keyof MediaUnitBlocklistResponses];
+
 export type MediaUnitDetailData = {
   /**
    * MediaUnitDetailArgs
@@ -12229,6 +12494,72 @@ export type MediaUnitDetailResponses = {
 };
 
 export type MediaUnitDetailResponse = MediaUnitDetailResponses[keyof MediaUnitDetailResponses];
+
+export type MediaUnitImportData = {
+  /**
+   * MediaOptionalItemArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * External id `<source>:<id>` of the item. Repeatable. Omit for all.
+     */
+    ids?: Array<string>;
+    /**
+     * Media type whose acquirers are asked.
+     */
+    mediaType?: string;
+    /**
+     * Title of the item. Omit for all.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.unit.import';
+};
+
+export type MediaUnitImportErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaUnitImportError = MediaUnitImportErrors[keyof MediaUnitImportErrors];
+
+export type MediaUnitImportResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultMediaMutation>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaUnitImportResponse = MediaUnitImportResponses[keyof MediaUnitImportResponses];
 
 export type MediaUnitListData = {
   /**
@@ -12366,6 +12697,266 @@ export type MediaUnitRescanResponses = {
 };
 
 export type MediaUnitRescanResponse = MediaUnitRescanResponses[keyof MediaUnitRescanResponses];
+
+export type MediaUnitSkipData = {
+  /**
+   * MediaItemArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * External id `<source>:<id>` of the item. Repeatable.
+     */
+    ids?: Array<string>;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Title of the item.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.unit.skip';
+};
+
+export type MediaUnitSkipErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaUnitSkipError = MediaUnitSkipErrors[keyof MediaUnitSkipErrors];
+
+export type MediaUnitSkipResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultRequestStatus>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaUnitSkipResponse = MediaUnitSkipResponses[keyof MediaUnitSkipResponses];
+
+export type MediaUnitWantData = {
+  /**
+   * MediaWantArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * External id `<source>:<id>` of the item. Repeatable.
+     */
+    ids?: Array<string>;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+    /**
+     * Preferred quality/format token, best first. Repeatable.
+     */
+    prefer?: Array<string>;
+    /**
+     * Quality/format token never to grab. Repeatable.
+     */
+    reject?: Array<string>;
+    /**
+     * Search immediately instead of only monitoring.
+     */
+    searchNow?: boolean;
+    /**
+     * Title of the item.
+     */
+    title?: string | null;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.unit.want';
+};
+
+export type MediaUnitWantErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaUnitWantError = MediaUnitWantErrors[keyof MediaUnitWantErrors];
+
+export type MediaUnitWantResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultRequestStatus>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaUnitWantResponse = MediaUnitWantResponses[keyof MediaUnitWantResponses];
+
+export type MediaWantedListData = {
+  /**
+   * MediaTypeArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Media type whose backends are asked.
+     */
+    mediaType?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/api/v1/media.wanted.list';
+};
+
+export type MediaWantedListErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaWantedListError = MediaWantedListErrors[keyof MediaWantedListErrors];
+
+export type MediaWantedListResponses = {
+  /**
+   * MediaFanOut_Array_of_RequestStatus
+   *
+   * Tool result
+   */
+  200: {
+    mediaType: string;
+    /**
+     * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+     */
+    results: Array<MediaBackendResultArrayOfRequestStatus>;
+  };
+};
+
+export type MediaWantedListResponse = MediaWantedListResponses[keyof MediaWantedListResponses];
+
+export type MediaWantedSearchData = {
+  /**
+   * MediaWantedSearchArgs
+   */
+  body: {
+    /**
+     * Ask only this backend. Omit to fan out to every capable backend.
+     */
+    backend?: string | null;
+    /**
+     * Search only this item, by external id `<source>:<id>`. Repeatable, one item each. Omit for everything wanted.
+     */
+    ids?: Array<string>;
+    /**
+     * Media type whose acquirers are asked.
+     */
+    mediaType?: string;
+  };
+  path?: never;
+  query?: {
+    /**
+     * Describe the change without applying it. Omitted or false applies the change; only `true` and `false` are accepted. Equivalent to `dryRun` in the body; the two must agree when both are given.
+     */
+    dryRun?: boolean;
+  };
+  url: '/api/v1/media.wanted.search';
+};
+
+export type MediaWantedSearchErrors = {
+  /**
+   * Unknown tool
+   */
+  404: OrcaError;
+  /**
+   * Tool execution failed
+   */
+  500: OrcaError;
+  /**
+   * The call failed; `kind` sets the status
+   */
+  default: OrcaError;
+};
+
+export type MediaWantedSearchError = MediaWantedSearchErrors[keyof MediaWantedSearchErrors];
+
+export type MediaWantedSearchResponses = {
+  /**
+   * Tool result
+   */
+  200:
+    | {
+        mediaType: string;
+        /**
+         * One row per backend asked. Empty is a legitimate answer: no backend of this type advertises the verb.
+         */
+        results: Array<MediaBackendResultMediaMutation>;
+      }
+    | ExecutionPlan;
+};
+
+export type MediaWantedSearchResponse =
+  MediaWantedSearchResponses[keyof MediaWantedSearchResponses];
 
 export type ModelBackendsCheckData = {
   /**
@@ -13179,7 +13770,7 @@ export type NavSearchData = {
    */
   body: {
     /**
-     * What the operator typed.
+     * What the person typed.
      */
     query: string;
   };
@@ -13221,10 +13812,10 @@ export type NavSearchResponse = NavSearchResponses[keyof NavSearchResponses];
 
 export type NavViewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -13260,279 +13851,6 @@ export type NavViewResponses = {
 };
 
 export type NavViewResponse = NavViewResponses[keyof NavViewResponses];
-
-export type NetworkInterfaceListData = {
-  /**
-   * SystemArgs
-   */
-  body: {
-    /**
-     * The system to scope to, or none for the fleet.
-     */
-    scopeId?: string | null;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/network.interface.list';
-};
-
-export type NetworkInterfaceListErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type NetworkInterfaceListError =
-  NetworkInterfaceListErrors[keyof NetworkInterfaceListErrors];
-
-export type NetworkInterfaceListResponses = {
-  /**
-   * InterfaceList
-   *
-   * Tool result
-   */
-  200: {
-    actions: Array<AllowedAction>;
-    attention: Array<Attention>;
-    headline: Array<Segment>;
-    health: HealthLevel;
-    interfaces: Array<InterfaceView>;
-    manager: string;
-    system: Ref;
-    systems: Array<Ref>;
-  };
-};
-
-export type NetworkInterfaceListResponse =
-  NetworkInterfaceListResponses[keyof NetworkInterfaceListResponses];
-
-export type NetworkMigrationOptionsData = {
-  /**
-   * NoViewArgs
-   */
-  body: {
-    [key: string]: unknown;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/network.migration.options';
-};
-
-export type NetworkMigrationOptionsErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type NetworkMigrationOptionsError =
-  NetworkMigrationOptionsErrors[keyof NetworkMigrationOptionsErrors];
-
-export type NetworkMigrationOptionsResponses = {
-  /**
-   * MigrationOptions
-   *
-   * Tool result
-   */
-  200: {
-    active: Array<MigrationSummary>;
-    options: Array<MigrationOption>;
-  };
-};
-
-export type NetworkMigrationOptionsResponse =
-  NetworkMigrationOptionsResponses[keyof NetworkMigrationOptionsResponses];
-
-export type NetworkMigrationPlanData = {
-  /**
-   * MigrationPlanArgs
-   */
-  body: {
-    /**
-     * The migration option.
-     */
-    optionId: string;
-    /**
-     * The provider to migrate to.
-     */
-    toId: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/network.migration.plan';
-};
-
-export type NetworkMigrationPlanErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type NetworkMigrationPlanError =
-  NetworkMigrationPlanErrors[keyof NetworkMigrationPlanErrors];
-
-export type NetworkMigrationPlanResponses = {
-  /**
-   * MigrationView
-   *
-   * Tool result
-   */
-  200: {
-    actions: Array<AllowedAction>;
-    attention: Array<Attention>;
-    counts: Array<Segment>;
-    from: Ref;
-    headline: Array<Segment>;
-    health: HealthLevel;
-    id: string;
-    items: Array<MigrationItem>;
-    rollback: Array<Segment>;
-    stages: Array<MigrationStage>;
-    title: Array<Segment>;
-    to: Ref;
-  };
-};
-
-export type NetworkMigrationPlanResponse =
-  NetworkMigrationPlanResponses[keyof NetworkMigrationPlanResponses];
-
-export type NetworkMigrationViewData = {
-  /**
-   * MigrationIdArgs
-   */
-  body: {
-    /**
-     * The migration.
-     */
-    migrationId: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/network.migration.view';
-};
-
-export type NetworkMigrationViewErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type NetworkMigrationViewError =
-  NetworkMigrationViewErrors[keyof NetworkMigrationViewErrors];
-
-export type NetworkMigrationViewResponses = {
-  /**
-   * MigrationView
-   *
-   * Tool result
-   */
-  200: {
-    actions: Array<AllowedAction>;
-    attention: Array<Attention>;
-    counts: Array<Segment>;
-    from: Ref;
-    headline: Array<Segment>;
-    health: HealthLevel;
-    id: string;
-    items: Array<MigrationItem>;
-    rollback: Array<Segment>;
-    stages: Array<MigrationStage>;
-    title: Array<Segment>;
-    to: Ref;
-  };
-};
-
-export type NetworkMigrationViewResponse =
-  NetworkMigrationViewResponses[keyof NetworkMigrationViewResponses];
-
-export type NetworkRouterViewData = {
-  /**
-   * RouterArgs
-   */
-  body: {
-    /**
-     * The router, or none for the first.
-     */
-    routerId?: string | null;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/network.router.view';
-};
-
-export type NetworkRouterViewErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type NetworkRouterViewError = NetworkRouterViewErrors[keyof NetworkRouterViewErrors];
-
-export type NetworkRouterViewResponses = {
-  /**
-   * RouterView
-   *
-   * Tool result
-   */
-  200: {
-    attention: Array<Attention>;
-    capabilities: Array<RouterCapability>;
-    headline: Array<Segment>;
-    health: HealthLevel;
-    host: Ref;
-    router: RouterRef;
-    routers: Array<RouterRef>;
-    sections: Array<RouterSection>;
-    tiles: Array<Tile>;
-  };
-};
-
-export type NetworkRouterViewResponse =
-  NetworkRouterViewResponses[keyof NetworkRouterViewResponses];
 
 export type NotifyCreateData = {
   /**
@@ -13695,10 +14013,10 @@ export type NotifyListResponse = NotifyListResponses[keyof NotifyListResponses];
 
 export type NotifyOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -14587,10 +14905,10 @@ export type PluginListResponse = PluginListResponses[keyof PluginListResponses];
 
 export type PluginOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -14792,13 +15110,13 @@ export type PluginUpdateResponse = PluginUpdateResponses[keyof PluginUpdateRespo
 
 export type PluginViewData = {
   /**
-   * PluginIdArgs
+   * PluginNameArgs
    */
   body: {
     /**
-     * The plugin.
+     * The plugin's name, as plugin.overview lists it.
      */
-    pluginId: string;
+    name: string;
   };
   path?: never;
   query?: never;
@@ -15012,10 +15330,10 @@ export type RolloutListResponse = RolloutListResponses[keyof RolloutListResponse
 
 export type RolloutOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -15225,19 +15543,19 @@ export type RolloutPolicyRetireResponses = {
 export type RolloutPolicyRetireResponse =
   RolloutPolicyRetireResponses[keyof RolloutPolicyRetireResponses];
 
-export type RouteIndexData = {
+export type RouteOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
-  url: '/api/v1/route.index';
+  url: '/api/v1/route.overview';
 };
 
-export type RouteIndexErrors = {
+export type RouteOverviewErrors = {
   /**
    * Unknown tool
    */
@@ -15252,9 +15570,9 @@ export type RouteIndexErrors = {
   default: OrcaError;
 };
 
-export type RouteIndexError = RouteIndexErrors[keyof RouteIndexErrors];
+export type RouteOverviewError = RouteOverviewErrors[keyof RouteOverviewErrors];
 
-export type RouteIndexResponses = {
+export type RouteOverviewResponses = {
   /**
    * RouteIndex
    *
@@ -15262,77 +15580,15 @@ export type RouteIndexResponses = {
    */
   200: {
     attention: Array<Attention>;
-    entities: Array<RouteIndexRow>;
+    breakdown: Array<Block>;
+    entities: Array<RouteSummary>;
     headline: Array<Segment>;
     health: HealthLevel;
     providers: Array<ProviderHealth>;
-    tiles: Array<Tile>;
   };
 };
 
-export type RouteIndexResponse = RouteIndexResponses[keyof RouteIndexResponses];
-
-export type RoutePlanData = {
-  /**
-   * RoutePlanArgs
-   */
-  body: {
-    /**
-     * The entity whose routes to show.
-     */
-    entityId: string;
-    /**
-     * Every route of the entity.
-     */
-    routes: Array<RouteInput>;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/route.plan';
-};
-
-export type RoutePlanErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type RoutePlanError = RoutePlanErrors[keyof RoutePlanErrors];
-
-export type RoutePlanResponses = {
-  /**
-   * PlanView
-   *
-   * Tool result
-   */
-  200: {
-    config?: Array<Segment> | null;
-    confirmIntent: ActionIntent;
-    confirmation: PlanConfirmation;
-    expiresAt: number;
-    groups: Array<PlanGroup>;
-    id: string;
-    origin?: Array<Segment> | null;
-    permanent?: Array<Segment> | null;
-    refusals: Array<RefusalView>;
-    risk: Status;
-    role: string;
-    rollback?: Array<Segment> | null;
-    summary: Array<Segment>;
-    title: Array<Segment>;
-  };
-};
-
-export type RoutePlanResponse = RoutePlanResponses[keyof RoutePlanResponses];
+export type RouteOverviewResponse = RouteOverviewResponses[keyof RouteOverviewResponses];
 
 export type RouteViewData = {
   /**
@@ -15373,15 +15629,13 @@ export type RouteViewResponses = {
    * Tool result
    */
   200: {
-    actions: Array<AllowedAction>;
     attention: Array<Attention>;
     contexts: Array<ContextColumn>;
     entity: Ref;
     headline: Array<Segment>;
     health: HealthLevel;
-    kindLabel: string;
     parent?: Ref | null;
-    routeKinds: Array<RouteKindOption>;
+    primary?: string | null;
     routes: Array<RouteRow>;
   };
 };
@@ -15806,10 +16060,10 @@ export type SchemaListResponse = SchemaListResponses[keyof SchemaListResponses];
 
 export type SecretOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -17525,10 +17779,10 @@ export type ServiceListResponse = ServiceListResponses[keyof ServiceListResponse
 
 export type ServiceOverviewData = {
   /**
-   * NoViewArgs
+   * NoArgs
    */
   body: {
-    [key: string]: unknown;
+    [key: string]: never;
   };
   path?: never;
   query?: never;
@@ -17559,8 +17813,8 @@ export type ServiceOverviewResponses = {
    * Tool result
    */
   200: {
-    actions: Array<AllowedAction>;
     attention: Array<Attention>;
+    breakdown: Array<Block>;
     headline: Array<Segment>;
     health: HealthLevel;
     services: Array<ServiceRow>;
@@ -17667,14 +17921,11 @@ export type ServiceViewResponses = {
    * Tool result
    */
   200: {
-    actions: Array<AllowedAction>;
     attention: Array<Attention>;
     headline: Array<Segment>;
     health: HealthLevel;
-    history: Array<ServiceEvent>;
     sections: Array<ServiceSection>;
     service: Ref;
-    source?: DeclaredSource | null;
     subtitle: Array<Segment>;
   };
 };
@@ -18014,7 +18265,7 @@ export type StorageDetailResponses = {
 
 export type StorageDetailResponse = StorageDetailResponses[keyof StorageDetailResponses];
 
-export type StorageDiskListData = {
+export type StorageDiskOverviewData = {
   /**
    * ScopeArgs
    */
@@ -18026,10 +18277,10 @@ export type StorageDiskListData = {
   };
   path?: never;
   query?: never;
-  url: '/api/v1/storage.disk.list';
+  url: '/api/v1/storage.disk.overview';
 };
 
-export type StorageDiskListErrors = {
+export type StorageDiskOverviewErrors = {
   /**
    * Unknown tool
    */
@@ -18044,9 +18295,9 @@ export type StorageDiskListErrors = {
   default: OrcaError;
 };
 
-export type StorageDiskListError = StorageDiskListErrors[keyof StorageDiskListErrors];
+export type StorageDiskOverviewError = StorageDiskOverviewErrors[keyof StorageDiskOverviewErrors];
 
-export type StorageDiskListResponses = {
+export type StorageDiskOverviewResponses = {
   /**
    * DiskList
    *
@@ -18062,7 +18313,8 @@ export type StorageDiskListResponses = {
   };
 };
 
-export type StorageDiskListResponse = StorageDiskListResponses[keyof StorageDiskListResponses];
+export type StorageDiskOverviewResponse =
+  StorageDiskOverviewResponses[keyof StorageDiskOverviewResponses];
 
 export type StorageExportDeleteData = {
   /**
@@ -18695,122 +18947,7 @@ export type StorageMountListResponses = {
 
 export type StorageMountListResponse = StorageMountListResponses[keyof StorageMountListResponses];
 
-export type StorageMountProbeData = {
-  /**
-   * MountSourceArgs
-   */
-  body: {
-    /**
-     * The mount.
-     */
-    mountId: string;
-    /**
-     * The source.
-     */
-    sourceId: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/storage.mount.probe';
-};
-
-export type StorageMountProbeErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type StorageMountProbeError = StorageMountProbeErrors[keyof StorageMountProbeErrors];
-
-export type StorageMountProbeResponses = {
-  /**
-   * SourceCheck
-   *
-   * Tool result
-   */
-  200: {
-    detail: Array<Segment>;
-    latencyMs?: number | null;
-    sourceId: string;
-    status: Status;
-  };
-};
-
-export type StorageMountProbeResponse =
-  StorageMountProbeResponses[keyof StorageMountProbeResponses];
-
-export type StorageMountRankData = {
-  /**
-   * MountRankArgs
-   */
-  body: {
-    /**
-     * The mount.
-     */
-    mountId: string;
-    /**
-     * Every source of the share, in the new order.
-     */
-    order: Array<string>;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/storage.mount.rank';
-};
-
-export type StorageMountRankErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type StorageMountRankError = StorageMountRankErrors[keyof StorageMountRankErrors];
-
-export type StorageMountRankResponses = {
-  /**
-   * PlanView
-   *
-   * Tool result
-   */
-  200: {
-    config?: Array<Segment> | null;
-    confirmIntent: ActionIntent;
-    confirmation: PlanConfirmation;
-    expiresAt: number;
-    groups: Array<PlanGroup>;
-    id: string;
-    origin?: Array<Segment> | null;
-    permanent?: Array<Segment> | null;
-    refusals: Array<RefusalView>;
-    risk: Status;
-    role: string;
-    rollback?: Array<Segment> | null;
-    summary: Array<Segment>;
-    title: Array<Segment>;
-  };
-};
-
-export type StorageMountRankResponse = StorageMountRankResponses[keyof StorageMountRankResponses];
-
-export type StorageMountSummaryData = {
+export type StorageMountOverviewData = {
   /**
    * ScopeArgs
    */
@@ -18822,10 +18959,10 @@ export type StorageMountSummaryData = {
   };
   path?: never;
   query?: never;
-  url: '/api/v1/storage.mount.summary';
+  url: '/api/v1/storage.mount.overview';
 };
 
-export type StorageMountSummaryErrors = {
+export type StorageMountOverviewErrors = {
   /**
    * Unknown tool
    */
@@ -18840,16 +18977,16 @@ export type StorageMountSummaryErrors = {
   default: OrcaError;
 };
 
-export type StorageMountSummaryError = StorageMountSummaryErrors[keyof StorageMountSummaryErrors];
+export type StorageMountOverviewError =
+  StorageMountOverviewErrors[keyof StorageMountOverviewErrors];
 
-export type StorageMountSummaryResponses = {
+export type StorageMountOverviewResponses = {
   /**
    * MountList
    *
    * Tool result
    */
   200: {
-    actions: Array<AllowedAction>;
     attention: Array<Attention>;
     headline: Array<Segment>;
     health: HealthLevel;
@@ -18859,8 +18996,8 @@ export type StorageMountSummaryResponses = {
   };
 };
 
-export type StorageMountSummaryResponse =
-  StorageMountSummaryResponses[keyof StorageMountSummaryResponses];
+export type StorageMountOverviewResponse =
+  StorageMountOverviewResponses[keyof StorageMountOverviewResponses];
 
 export type StorageMountUpdateData = {
   /**
@@ -18993,23 +19130,16 @@ export type StorageMountViewResponses = {
    * Tool result
    */
   200: {
-    actions: Array<AllowedAction>;
-    contexts: Array<MountContext>;
-    events: Array<MountEvent>;
     facts: Array<Fact>;
-    headline: Array<Segment>;
-    host: Ref;
-    id: string;
-    lastEvent?: MountEvent | null;
-    overall: HealthLevel;
-    protocol: ProtocolView;
-    rank: AllowedAction;
+    health: HealthLevel;
+    host?: Ref | null;
+    mount: Ref;
+    protocol?: MountProtocol | null;
     rankNote: Array<Segment>;
     remediation?: RemediationView | null;
     share: Ref;
     sources: Array<MountSource>;
     status: Status;
-    suggestions: Array<SourceSuggestion>;
     target: string;
   };
 };
@@ -19056,8 +19186,6 @@ export type StorageOverviewResponses = {
    */
   200: {
     attention: Array<Attention>;
-    flowNote: Array<Segment>;
-    flows: Array<StorageFlowLink>;
     headline: Array<Segment>;
     health: HealthLevel;
     history: Array<Series>;
@@ -19065,7 +19193,6 @@ export type StorageOverviewResponses = {
     systems: Array<StorageSystemRow>;
     tiles: Array<Tile>;
     title: Array<Segment>;
-    usage: Array<ChartSlice>;
   };
 };
 
@@ -19443,58 +19570,6 @@ export type StorageReplicationDetailResponses = {
 export type StorageReplicationDetailResponse =
   StorageReplicationDetailResponses[keyof StorageReplicationDetailResponses];
 
-export type StorageReplicationEditorData = {
-  /**
-   * ReplicationEditorArgs
-   */
-  body: {
-    /**
-     * The replication pair, or none to add one.
-     */
-    pairId?: string | null;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/storage.replication.editor';
-};
-
-export type StorageReplicationEditorErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type StorageReplicationEditorError =
-  StorageReplicationEditorErrors[keyof StorageReplicationEditorErrors];
-
-export type StorageReplicationEditorResponses = {
-  /**
-   * ReplicationEditor
-   *
-   * Tool result
-   */
-  200: {
-    deletePolicies: Array<DeletePolicyOption>;
-    engines: Array<EngineCapability>;
-    roots: Array<PathRoot>;
-    spec: ReplicationSpec;
-    systems: Array<Ref>;
-    title: Array<Segment>;
-  };
-};
-
-export type StorageReplicationEditorResponse =
-  StorageReplicationEditorResponses[keyof StorageReplicationEditorResponses];
-
 export type StorageReplicationListData = {
   /**
    * StorageReplicationListArgs
@@ -19554,64 +19629,7 @@ export type StorageReplicationListResponses = {
 export type StorageReplicationListResponse =
   StorageReplicationListResponses[keyof StorageReplicationListResponses];
 
-export type StorageReplicationPlanData = {
-  /**
-   * ReplicationPlanArgs
-   */
-  body: {
-    spec: ReplicationSpec & unknown;
-  };
-  path?: never;
-  query?: never;
-  url: '/api/v1/storage.replication.plan';
-};
-
-export type StorageReplicationPlanErrors = {
-  /**
-   * Unknown tool
-   */
-  404: OrcaError;
-  /**
-   * Tool execution failed
-   */
-  500: OrcaError;
-  /**
-   * The call failed; `kind` sets the status
-   */
-  default: OrcaError;
-};
-
-export type StorageReplicationPlanError =
-  StorageReplicationPlanErrors[keyof StorageReplicationPlanErrors];
-
-export type StorageReplicationPlanResponses = {
-  /**
-   * PlanView
-   *
-   * Tool result
-   */
-  200: {
-    config?: Array<Segment> | null;
-    confirmIntent: ActionIntent;
-    confirmation: PlanConfirmation;
-    expiresAt: number;
-    groups: Array<PlanGroup>;
-    id: string;
-    origin?: Array<Segment> | null;
-    permanent?: Array<Segment> | null;
-    refusals: Array<RefusalView>;
-    risk: Status;
-    role: string;
-    rollback?: Array<Segment> | null;
-    summary: Array<Segment>;
-    title: Array<Segment>;
-  };
-};
-
-export type StorageReplicationPlanResponse =
-  StorageReplicationPlanResponses[keyof StorageReplicationPlanResponses];
-
-export type StorageReplicationSummaryData = {
+export type StorageReplicationOverviewData = {
   /**
    * ScopeArgs
    */
@@ -19623,10 +19641,10 @@ export type StorageReplicationSummaryData = {
   };
   path?: never;
   query?: never;
-  url: '/api/v1/storage.replication.summary';
+  url: '/api/v1/storage.replication.overview';
 };
 
-export type StorageReplicationSummaryErrors = {
+export type StorageReplicationOverviewErrors = {
   /**
    * Unknown tool
    */
@@ -19641,17 +19659,16 @@ export type StorageReplicationSummaryErrors = {
   default: OrcaError;
 };
 
-export type StorageReplicationSummaryError =
-  StorageReplicationSummaryErrors[keyof StorageReplicationSummaryErrors];
+export type StorageReplicationOverviewError =
+  StorageReplicationOverviewErrors[keyof StorageReplicationOverviewErrors];
 
-export type StorageReplicationSummaryResponses = {
+export type StorageReplicationOverviewResponses = {
   /**
    * ReplicationList
    *
    * Tool result
    */
   200: {
-    actions: Array<AllowedAction>;
     attention: Array<Attention>;
     headline: Array<Segment>;
     health: HealthLevel;
@@ -19661,8 +19678,8 @@ export type StorageReplicationSummaryResponses = {
   };
 };
 
-export type StorageReplicationSummaryResponse =
-  StorageReplicationSummaryResponses[keyof StorageReplicationSummaryResponses];
+export type StorageReplicationOverviewResponse =
+  StorageReplicationOverviewResponses[keyof StorageReplicationOverviewResponses];
 
 export type StorageReplicationUpdateData = {
   /**
@@ -22518,7 +22535,7 @@ export type TopologyNodeData = {
    */
   body: {
     /**
-     * The topology node.
+     * The system or workload in the topology.
      */
     nodeId: string;
   };
@@ -22570,7 +22587,7 @@ export type TopologyViewData = {
    */
   body: {
     /**
-     * The node to show the subtree of, or none for everything.
+     * The system to show the subtree of, or none for everything.
      */
     filterId?: string | null;
   };

@@ -5,7 +5,7 @@
   import { actionFlow, provideActionFlow } from '$lib/stores/actionFlow.svelte';
   import { useView } from '$lib/stores/view.svelte';
 
-  const view = useView('storage.disk.list', () => ({
+  const view = useView('storage.disk.overview', () => ({
     scopeId: page.url.searchParams.get('system'),
   }));
   const flow = provideActionFlow(actionFlow(view.reload));

@@ -5,9 +5,7 @@ type ScopedPath =
   | '/storage'
   | '/storage/disks'
   | '/storage/mounts'
-  | '/storage/replication'
-  | '/network/interfaces'
-  | '/network/router';
+  | '/storage/replication';
 
 export function scopedHref(path: ScopedPath, systemId: Uuid | null): string {
   const base = resolve(path);
@@ -18,20 +16,13 @@ export const mountHref = (id: Uuid) => resolve('/storage/mounts/[id]', { id });
 
 export const entityHref = (id: Uuid) => resolve('/network/entities/[id]', { id });
 
-export const migrationHref = (id: Uuid) => resolve('/network/migrate/[id]', { id });
-
 export const serviceHref = (id: Uuid) => resolve('/services/[id]', { id });
 
 export const logsHref = (id: Uuid) => resolve('/logs/[id]', { id });
 
 export const workloadHref = (id: Uuid) => resolve('/workloads/[id]', { id });
 
-export const pluginHref = (id: Uuid) => resolve('/plugins/[id]', { id });
-
-export const routerHref = (id: Uuid) => {
-  const base = resolve('/network/router');
-  return `${base}?router=${encodeURIComponent(id)}`;
-};
+export const pluginHref = (name: string) => resolve('/plugins/[id]', { id: name });
 
 export function hrefOf(target: Target): string {
   const { id } = target;
@@ -50,18 +41,10 @@ export function hrefOf(target: Target): string {
       return resolve('/network');
     case 'entity':
       return id ? entityHref(id) : resolve('/network');
-    case 'interfaces':
-      return scopedHref('/network/interfaces', id);
-    case 'router':
-      return id ? routerHref(id) : resolve('/network/router');
-    case 'dns':
-      return resolve('/network/dns');
-    case 'migrate':
-      return resolve('/network/migrate');
-    case 'migration':
-      return id ? migrationHref(id) : resolve('/network/migrate');
     case 'service':
       return id ? serviceHref(id) : resolve('/services');
+    case 'services':
+      return resolve('/services');
     case 'logs':
       return id ? logsHref(id) : resolve('/');
     case 'topology':
@@ -72,13 +55,11 @@ export function hrefOf(target: Target): string {
         : resolve('/workloads');
     case 'workload':
       return id ? workloadHref(id) : resolve('/workloads');
-    case 'deploy':
-      return resolve('/deploy');
     case 'backups':
       return resolve('/backups');
     case 'users':
       return resolve('/users');
-    case 'libraries':
+    case 'media':
       return resolve('/libraries');
     case 'downloads':
       return resolve('/downloads');
@@ -89,13 +70,11 @@ export function hrefOf(target: Target): string {
     case 'plugins':
       return resolve('/plugins');
     case 'plugin':
-      return id ? pluginHref(id) : resolve('/plugins');
+      return target.name ? pluginHref(target.name) : resolve('/plugins');
     case 'rollouts':
       return resolve('/rollouts');
     case 'changes':
       return resolve('/changes');
-    case 'service_new':
-      return resolve('/services/new');
     case 'systems':
       return resolve('/systems');
     case 'actions':

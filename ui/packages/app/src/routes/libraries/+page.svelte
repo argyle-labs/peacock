@@ -2,4 +2,4 @@
   import SeamRoute from '$lib/screens/seam/SeamRoute.svelte';
 </script>
 
-<SeamRoute verb="library.overview" args={() => ({})} />
+<SeamRoute verb="media.overview" args={() => ({})} />

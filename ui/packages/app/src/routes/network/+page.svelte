@@ -4,7 +4,7 @@
   import { actionFlow, provideActionFlow } from '$lib/stores/actionFlow.svelte';
   import { useView } from '$lib/stores/view.svelte';
 
-  const view = useView('route.index', () => ({}));
+  const view = useView('route.overview', () => ({}));
   const flow = provideActionFlow(actionFlow(view.reload));
 </script>
 

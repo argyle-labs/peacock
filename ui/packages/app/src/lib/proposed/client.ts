@@ -1,26 +1,10 @@
 import { client } from '$lib/client/client.gen';
-import type {
-  DnsView,
-  EntityArgs,
-  EntityRoutes,
-  InterfaceList,
-  MigrationIdArgs,
-  MigrationOptions,
-  MigrationPlanArgs,
-  MigrationView,
-  ResolveArgs,
-  Resolution,
-  RouteIndex,
-  RoutePlanArgs,
-  RouterArgs,
-  RouterView,
-  SystemArgs,
-} from './network';
+import type { EntityArgs, EntityRoutes, RouteIndex } from './network';
 import type {
   CredentialArgs,
   FilterArgs,
   NodeArgs,
-  PluginIdArgs,
+  PluginNameArgs,
   RevealedCredential,
   SeamPage,
   TopologyView,
@@ -30,9 +14,6 @@ import type {
   ActionPlanArgs,
   ApiErrorBody,
   ErrorKind,
-  Draft,
-  DraftOpenArgs,
-  DraftValuesArgs,
   LogArgs,
   LogView,
   Plan,
@@ -46,14 +27,8 @@ import type {
   MountDetail,
   MountIdArgs,
   MountList,
-  MountRankArgs,
-  MountSourceArgs,
-  ReplicationEditor,
-  ReplicationEditorArgs,
   ReplicationList,
-  ReplicationPlanArgs,
   ScopeArgs,
-  SourceProbe,
   StorageOverview,
 } from './storage';
 
@@ -61,49 +36,34 @@ export type EmptyArgs = Record<string, never>;
 
 export interface Verbs {
   'home.view': [EmptyArgs, SeamPage];
-  'account.credentials': [EmptyArgs, SeamPage];
+  'account.credential.overview': [EmptyArgs, SeamPage];
   'account.credential.reveal': [CredentialArgs, RevealedCredential];
   'nav.view': [EmptyArgs, NavView];
   'nav.search': [NavSearchArgs, NavResults];
   'plan.apply': [PlanApplyArgs, PlanApplyOutput];
   'action.plan': [ActionPlanArgs, Plan];
   'log.view': [LogArgs, LogView];
-  'draft.open': [DraftOpenArgs, Draft];
-  'draft.update': [DraftValuesArgs, Draft];
-  'draft.plan': [DraftValuesArgs, Plan];
   'topology.view': [FilterArgs, TopologyView];
   'topology.node': [NodeArgs, SeamPage];
   'workload.overview': [ScopeArgs, SeamPage];
   'workload.view': [WorkloadIdArgs, SeamPage];
   'backup.overview': [EmptyArgs, SeamPage];
   'account.overview': [EmptyArgs, SeamPage];
-  'library.overview': [EmptyArgs, SeamPage];
+  'media.overview': [EmptyArgs, SeamPage];
   'acquire.overview': [EmptyArgs, SeamPage];
   'notify.overview': [EmptyArgs, SeamPage];
   'secret.overview': [EmptyArgs, SeamPage];
   'plugin.overview': [EmptyArgs, SeamPage];
-  'plugin.view': [PluginIdArgs, SeamPage];
+  'plugin.view': [PluginNameArgs, SeamPage];
   'rollout.overview': [EmptyArgs, SeamPage];
   'change.overview': [EmptyArgs, SeamPage];
   'storage.overview': [ScopeArgs, StorageOverview];
-  'storage.disk.list': [ScopeArgs, DiskList];
-  'storage.mount.summary': [ScopeArgs, MountList];
+  'storage.disk.overview': [ScopeArgs, DiskList];
+  'storage.mount.overview': [ScopeArgs, MountList];
   'storage.mount.view': [MountIdArgs, MountDetail];
-  'storage.mount.rank': [MountRankArgs, Plan];
-  'storage.mount.probe': [MountSourceArgs, SourceProbe];
-  'storage.replication.summary': [ScopeArgs, ReplicationList];
-  'storage.replication.editor': [ReplicationEditorArgs, ReplicationEditor];
-  'storage.replication.plan': [ReplicationPlanArgs, Plan];
-  'route.index': [EmptyArgs, RouteIndex];
+  'storage.replication.overview': [ScopeArgs, ReplicationList];
+  'route.overview': [EmptyArgs, RouteIndex];
   'route.view': [EntityArgs, EntityRoutes];
-  'route.plan': [RoutePlanArgs, Plan];
-  'network.interface.list': [SystemArgs, InterfaceList];
-  'network.router.view': [RouterArgs, RouterView];
-  'dns.view': [EmptyArgs, DnsView];
-  'dns.resolve': [ResolveArgs, Resolution];
-  'network.migration.options': [EmptyArgs, MigrationOptions];
-  'network.migration.plan': [MigrationPlanArgs, MigrationView];
-  'network.migration.view': [MigrationIdArgs, MigrationView];
   'service.overview': [EmptyArgs, ServiceList];
   'service.view': [ServiceIdArgs, ServiceView];
 }

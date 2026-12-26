@@ -2,4 +2,4 @@
   import SeamRoute from '$lib/screens/seam/SeamRoute.svelte';
 </script>
 
-<SeamRoute verb="account.credentials" args={() => ({})} />
+<SeamRoute verb="account.credential.overview" args={() => ({})} />
