@@ -34,7 +34,20 @@ jobs:
         username: ${{ secrets.CI_REGISTRY_USER }}
         password: ${{ secrets.CI_REGISTRY_TOKEN }}
     steps:
-      - uses: argyle-labs/.github/.github/actions/job-plugin-release-ui-build@main
+      - uses: actions/checkout@v4
+      - uses: argyle-labs/.github/.github/actions/node-install@main
+        with:
+          working-directory: ui
+      - name: Build frontend
+        working-directory: ui
+        run: |
+          npm run gen
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-dist
+          path: ui/dist
+          retention-days: 1
 
   build-x86_64-linux-gnu:
     needs: ui-build

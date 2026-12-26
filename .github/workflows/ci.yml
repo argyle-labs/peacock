@@ -31,7 +31,7 @@ jobs:
         uses: argyle-labs/.github/.github/actions/job-vite-build@main
         # ui/ is an npm-workspaces root; scripts delegate to packages/app.
         with:
-          command: npm run build && npm run build:storybook
+          command: npm run gen && npm run build && npm run build:storybook
 
   build:
     needs: build-ui
@@ -81,6 +81,7 @@ jobs:
           # Unit tests, then every story journey on every theme × viewport project
           # against the shared fixtures (no capture; screenshots are approved locally).
           test-command: >-
+            npm run gen &&
             npm run test:run &&
             npx -w @peacock/app playwright install --with-deps chromium &&
             npm run journeys
@@ -139,6 +140,11 @@ jobs:
         uses: argyle-labs/.github/.github/actions/node-install@main
         with:
           working-directory: ui
+      - name: Generate client
+        id: gen
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui
+        run: npm run gen
       - name: SvelteKit sync
         id: sync
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -178,6 +184,11 @@ jobs:
         uses: argyle-labs/.github/.github/actions/node-install@main
         with:
           working-directory: ui
+      - name: Generate client
+        id: gen
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: ui
+        run: npm run gen
       - name: Design, journey and story checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: ui
@@ -234,9 +245,3 @@ jobs:
           working-directory: ui
           install: 'false'
           command: npm run format:check
-      # Fails when src/lib/client differs from what the committed openapi.json
-      # generates.
-      - name: OpenAPI spec and client drift
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        working-directory: ui
-        run: npm run gen:check
