@@ -41,7 +41,6 @@ fn main() -> Result<()> {
     };
 
     Plugin::named("peacock")
-        .version(env!("CARGO_PKG_VERSION"))
         .tools(["peacock."])
         .tool_backend(web_backend())
         .schemas("peacock", Vec::new())
