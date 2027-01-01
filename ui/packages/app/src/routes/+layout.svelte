@@ -4,7 +4,14 @@
   import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { serverHealth } from '$lib/stores/serverHealth';
-  import { toggleSidebar, initSidebarMediaListener } from '$lib/stores/sidebar.svelte';
+  import {
+    toggleSidebar,
+    closeSidebar,
+    getSidebarOpen,
+    isMobileViewport,
+    initSidebarMediaListener,
+  } from '$lib/stores/sidebar.svelte';
+  import { watchSystemMode } from '$lib/stores/theme.svelte';
   import { sessionSnapshot, refreshSession } from '$lib/stores/session.svelte';
   import { applyAuthRedirect } from '$lib/stores/authRedirect.svelte';
   import { applyThemeToDocument } from '$lib/stores/themeApply.svelte';
@@ -30,10 +37,9 @@
   onMount(() => {
     const stopHealth = serverHealth.start();
     const stopBp = initSidebarMediaListener();
+    const stopMode = watchSystemMode();
     void refreshSession();
 
-    // Re-enable transitions only after first paint settles. The class is
-    // added by the inline script in app.html so first paint is static.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         document.documentElement.classList.remove('no-transitions');
@@ -45,6 +51,7 @@
       stopHealth?.();
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- teardown must not throw if a stopper is missing at runtime
       stopBp?.();
+      stopMode();
     };
   });
 
@@ -53,6 +60,9 @@
     if (meta && e.key === 'k') {
       e.preventDefault();
       void paletteLoader.open();
+    }
+    if (e.key === 'Escape' && getSidebarOpen() && isMobileViewport()) {
+      closeSidebar();
     }
     if (meta && e.key === '\\') {
       e.preventDefault();
@@ -84,8 +94,9 @@
   .app {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
+    max-width: 100vw;
     background: var(--color-bg);
     color: var(--color-text);
   }
@@ -93,10 +104,14 @@
     flex: 1;
     display: flex;
     min-height: 0;
+    min-width: 0;
   }
   .content {
     flex: 1;
+    min-width: 0;
     overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom);
     background: var(--color-bg);
   }
 </style>

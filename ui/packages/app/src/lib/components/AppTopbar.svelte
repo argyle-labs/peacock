@@ -6,6 +6,7 @@
   import UserMenu from '$lib/components/UserMenu.svelte';
   import { getSidebarOpen, toggleSidebar } from '$lib/stores/sidebar.svelte';
   import { sessionSnapshot } from '$lib/stores/session.svelte';
+  import { shell } from '$lib/nav';
 
   interface Props {
     onSearch: () => void;
@@ -14,6 +15,7 @@
 
   const sidebarOpen = $derived(getSidebarOpen());
   const session = $derived(sessionSnapshot());
+  const text = $derived(shell().text());
 </script>
 
 <header class="topbar">
@@ -21,8 +23,8 @@
     {#if session.kind === 'signed-in'}
       <IconButton
         onclick={toggleSidebar}
-        title="Toggle sidebar (⌘\)"
-        ariaLabel={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+        title={text.toggleNavHint}
+        ariaLabel={sidebarOpen ? text.closeNav : text.openNav}
       >
         <SidebarToggleIcon />
       </IconButton>
@@ -46,8 +48,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 var(--space-3);
-    height: var(--nav-height);
+    gap: var(--space-2);
+    padding: 0 var(--gutter);
+    padding-top: env(safe-area-inset-top);
+    min-height: var(--nav-height);
     border-bottom: 1px solid var(--color-border);
     background: var(--color-surface);
     flex-shrink: 0;
@@ -55,6 +59,12 @@
   .side {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  @media (min-width: 768px) {
+    .side {
+      gap: var(--space-3);
+    }
   }
 </style>

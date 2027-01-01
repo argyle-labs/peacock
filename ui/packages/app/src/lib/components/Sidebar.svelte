@@ -1,8 +1,5 @@
 <script module lang="ts">
-  // Module-level scroll cache. Survives component remounts AND is sampled
-  // by both scroll events and link clicks so the right value is always in
-  // hand the moment SvelteKit nav completes. Lives outside component scope
-  // intentionally — Svelte's $state binds to the instance lifecycle.
+  // Survives remounts so scroll position is restored across navigations.
   let cachedScroll = 0;
 </script>
 
@@ -12,11 +9,13 @@
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { getSidebarOpen, isMobileViewport, closeSidebar } from '$lib/stores/sidebar.svelte';
-  import { NAV_SECTIONS } from '$lib/nav';
+  import { shell } from '$lib/nav';
 
   const open = $derived(getSidebarOpen());
   const mobile = $derived(isMobileViewport());
   const pathname = $derived($page.url.pathname);
+  const sections = $derived(shell().sections());
+  const text = $derived(shell().text());
 
   let asideEl: HTMLElement | null = $state(null);
 
@@ -59,10 +58,9 @@
 </script>
 
 {#if open && mobile}
-  <!-- Scrim closes the drawer on mobile -->
   <button
     class="scrim"
-    aria-label="Close sidebar"
+    aria-label={text.closeNav}
     onclick={() => {
       closeSidebar();
     }}
@@ -71,27 +69,17 @@
 
 <aside class="sidebar" aria-hidden={!open} inert={!open} bind:this={asideEl} onscroll={onScroll}>
   <nav>
-    {#each NAV_SECTIONS as section (section.label)}
+    {#each sections as section (section.label)}
       <div class="section">
         <div class="section-label">{section.label}</div>
         <ul>
           {#each section.items as item (item.href)}
             <li>
               {#if item.enabled !== true}
-                <!--
-                  Default: items render as <button disabled>, not <a href>, until
-                  their page is built (`enabled: true`). This matters for two
-                  reasons:
-                    1. No accidental nav to a 404 route, which was scrolling the
-                       sidebar back to top on every "soon" click.
-                    2. An anchor — even with preventDefault — moves focus to
-                       the link, and focusing a tabindex element inside a
-                       scroll container can trigger scrollIntoView snapping.
-                -->
                 <button class="nav-item disabled" type="button" disabled>
                   <span class="icon">{item.icon}</span>
                   <span class="label">{item.label}</span>
-                  <span class="badge">soon</span>
+                  <span class="badge">{text.comingSoon}</span>
                 </button>
               {:else}
                 <a
@@ -165,7 +153,8 @@
     inset: var(--nav-height) auto 0 0;
     z-index: var(--z-popover);
     box-shadow: var(--shadow-lg);
-    width: var(--sidebar-width, 220px);
+    width: min(var(--sidebar-width), 85vw);
+    padding-bottom: env(safe-area-inset-bottom);
     transform: translateX(-100%);
   }
 
@@ -199,7 +188,7 @@
      inlines normally (the desktop @media block above already did that). */
   :global(html[data-sidebar='open']) .sidebar {
     transform: translateX(0);
-    width: var(--sidebar-width, 220px);
+    width: min(var(--sidebar-width), 85vw);
     border-right: 1px solid var(--color-border);
     overflow-y: auto;
   }
@@ -207,7 +196,7 @@
   .scrim {
     position: fixed;
     inset: var(--nav-height) 0 0 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--color-scrim);
     z-index: calc(var(--z-popover) - 1);
     border: none;
     cursor: pointer;
@@ -239,6 +228,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    min-height: 40px;
     padding: 6px var(--space-4);
     color: var(--color-text-muted);
     background: transparent;

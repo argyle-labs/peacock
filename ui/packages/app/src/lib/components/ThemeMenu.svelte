@@ -1,21 +1,23 @@
 <script lang="ts">
   import { CheckIcon, ChevronDownIcon, MoonIcon, Popover, SunIcon } from '@peacock/ui-kit';
+  import { shell } from '$lib/nav';
   import {
-    PALETTES,
+    ACCENTS,
     FONT_SIZES,
-    getPalette,
-    setPalette,
-    getMode,
-    setMode,
+    MODE_PREFERENCES,
+    getAccent,
+    setAccent,
+    getModePreference,
+    setModePreference,
     getFontSize,
     setFontSize,
-    type Mode,
   } from '$lib/stores/theme.svelte';
 
   let open = $state(false);
 
-  const palette = $derived(getPalette());
-  const mode = $derived(getMode());
+  const text = $derived(shell().text());
+  const accent = $derived(getAccent());
+  const preference = $derived(getModePreference());
   const fontSize = $derived(getFontSize());
 </script>
 
@@ -24,8 +26,8 @@
     <button
       class="trigger"
       onclick={() => (open = !open)}
-      aria-label="Theme settings"
-      title="Theme"
+      aria-label={text.themeSettings}
+      title={text.themeSettings}
     >
       <span class="swatch" style="background: var(--color-accent)"></span>
       <ChevronDownIcon />
@@ -34,21 +36,40 @@
 
   <div class="menu">
     <div class="section">
-      <div class="label">Palette</div>
-      <div class="palette-list">
-        {#each PALETTES as p (p.id)}
+      <div class="label">{text.mode}</div>
+      <div class="seg">
+        {#each MODE_PREFERENCES as m (m)}
           <button
-            class="palette-item {palette === p.id ? 'active' : ''}"
-            data-theme={p.id}
-            data-mode={mode}
+            class="seg-btn {preference === m ? 'active' : ''}"
             onclick={() => {
-              setPalette(p.id);
+              setModePreference(m);
             }}
-            aria-pressed={palette === p.id}
+            aria-pressed={preference === m}
+          >
+            {#if m === 'dark'}<MoonIcon />{:else if m === 'light'}<SunIcon />{/if}
+            {text.modes[m]}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="label">{text.accent}</div>
+      <div class="palette-list">
+        {#each ACCENTS as a (a)}
+          <button
+            class="palette-item {accent === a ? 'active' : ''}"
+            data-accent={a}
+            onclick={() => {
+              setAccent(a);
+            }}
+            aria-pressed={accent === a}
           >
             <span class="swatch-lg"></span>
-            <span class="palette-label">{p.label}</span>
-            {#if palette === p.id}
+            <span class="palette-label">{text.accents[a]}</span>
+            {#if accent === a}
               <span class="check"><CheckIcon /></span>
             {/if}
           </button>
@@ -59,27 +80,7 @@
     <div class="divider"></div>
 
     <div class="section">
-      <div class="label">Mode</div>
-      <div class="seg">
-        {#each ['dark', 'light'] as m (m)}
-          <button
-            class="seg-btn {mode === m ? 'active' : ''}"
-            onclick={() => {
-              setMode(m as Mode);
-            }}
-            aria-pressed={mode === m}
-          >
-            {#if m === 'dark'}<MoonIcon />{:else}<SunIcon />{/if}
-            {m}
-          </button>
-        {/each}
-      </div>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="section">
-      <div class="label">Font size</div>
+      <div class="label">{text.fontSize}</div>
       <div class="seg">
         {#each FONT_SIZES as f (f.id)}
           <button
@@ -90,7 +91,7 @@
             aria-pressed={fontSize === f.id}
             style="font-size: {f.px}px"
           >
-            {f.symbol}
+            {text.fontSizes[f.id]}
           </button>
         {/each}
       </div>
@@ -103,7 +104,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 26px;
+    min-height: 32px;
     padding: 0 8px;
     background: var(--color-surface);
     color: var(--color-text);
@@ -145,7 +146,6 @@
     margin: 2px 0;
   }
 
-  /* Palette list — each row previews its own accent */
   .palette-list {
     display: flex;
     flex-direction: column;
@@ -155,7 +155,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 30px;
+    min-height: 36px;
     padding: 0 8px;
     background: transparent;
     border: 1px solid transparent;
@@ -205,14 +205,13 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    height: 24px;
+    min-height: 30px;
     padding: 0 8px;
     background: transparent;
     color: var(--color-text-muted);
     border: none;
     border-radius: 3px;
     cursor: pointer;
-    text-transform: capitalize;
     font-size: var(--text-xs);
   }
   .seg-btn:hover {
@@ -220,6 +219,6 @@
   }
   .seg-btn.active {
     background: var(--color-accent);
-    color: white;
+    color: var(--color-on-accent);
   }
 </style>

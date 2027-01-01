@@ -4,7 +4,7 @@
   import type { RouteId } from '$app/types';
   import { tick } from 'svelte';
   import { pushOverlay } from '@peacock/ui-kit';
-  import { NAV_SECTIONS } from '$lib/nav';
+  import { shell } from '$lib/nav';
   import { isCommandPaletteOpen, closeCommandPalette } from '$lib/stores/commandPalette.svelte';
 
   interface Entry {
@@ -28,7 +28,9 @@
   let inputEl: HTMLInputElement | null = $state(null);
 
   const navEntries = $derived<Entry[]>(
-    NAV_SECTIONS.flatMap(s =>
+    shell()
+      .sections()
+      .flatMap(s =>
       s.items.map(i => ({
         label: i.label,
         href: i.href,

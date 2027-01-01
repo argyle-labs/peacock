@@ -6,11 +6,11 @@ test.describe('Theme switching', () => {
     await page.waitForLoadState('networkidle');
   });
 
-  test('document has data-theme and data-mode attributes on load', async ({ page }) => {
-    const theme = await page.evaluate(() => document.documentElement.dataset['theme']);
+  test('document has data-accent and data-mode attributes on load', async ({ page }) => {
+    const theme = await page.evaluate(() => document.documentElement.dataset['accent']);
     const mode = await page.evaluate(() => document.documentElement.dataset['mode']);
     expect(theme).toBeTruthy();
-    expect(['violet', 'ocean', 'tide', 'forest', 'copper', 'ice-age']).toContain(theme);
+    expect(['violet', 'blue', 'teal', 'green', 'amber', 'rose', 'mono']).toContain(theme);
     expect(['dark', 'light']).toContain(mode);
   });
 
@@ -34,7 +34,6 @@ test.describe('Theme switching', () => {
     const initialMode = await page.evaluate(() => document.documentElement.dataset['mode']);
     const newMode = initialMode === 'dark' ? 'light' : 'dark';
 
-    // Directly set mode via localStorage and reload to verify persistence
     await page.evaluate(mode => {
       localStorage.setItem('orca-mode', mode);
     }, newMode);
@@ -45,25 +44,25 @@ test.describe('Theme switching', () => {
     expect(modeAfterReload).toBe(newMode);
   });
 
-  test('theme persists to localStorage', async ({ page }) => {
+  test('accent persists to localStorage', async ({ page }) => {
     await page.evaluate(() => {
-      localStorage.setItem('orca-theme', 'ocean');
+      localStorage.setItem('orca-accent', 'teal');
     });
     await page.reload();
     await page.waitForLoadState('networkidle');
 
-    const theme = await page.evaluate(() => document.documentElement.dataset['theme']);
-    expect(theme).toBe('ocean');
+    const theme = await page.evaluate(() => document.documentElement.dataset['accent']);
+    expect(theme).toBe('teal');
   });
 
-  test('invalid localStorage theme falls back to violet', async ({ page }) => {
+  test('invalid localStorage accent falls back to violet', async ({ page }) => {
     await page.evaluate(() => {
-      localStorage.setItem('orca-theme', 'not-a-theme');
+      localStorage.setItem('orca-accent', 'not-an-accent');
     });
     await page.reload();
     await page.waitForLoadState('networkidle');
 
-    const theme = await page.evaluate(() => document.documentElement.dataset['theme']);
+    const theme = await page.evaluate(() => document.documentElement.dataset['accent']);
     expect(theme).toBe('violet');
   });
 });

@@ -1,109 +1,110 @@
-export type Palette = 'violet' | 'ocean' | 'ice-age' | 'forest' | 'sunset' | 'rose' | 'mono';
+export type Accent = 'violet' | 'blue' | 'teal' | 'green' | 'amber' | 'rose' | 'mono';
 export type Mode = 'dark' | 'light';
+export type ModePreference = Mode | 'system';
 export type FontSize = 'sm' | 'md' | 'lg';
 
-export const PALETTES: { id: Palette; label: string; symbol: string }[] = [
-  { id: 'violet', label: 'Violet', symbol: '◆' },
-  { id: 'ocean', label: 'Ocean', symbol: '~' },
-  { id: 'ice-age', label: 'Ice Age', symbol: '❄' },
-  { id: 'forest', label: 'Forest', symbol: '♣' },
-  { id: 'sunset', label: 'Sunset', symbol: '☀' },
-  { id: 'rose', label: 'Rose', symbol: '✿' },
-  { id: 'mono', label: 'Mono', symbol: '●' },
+export const ACCENTS: readonly Accent[] = ['violet', 'blue', 'teal', 'green', 'amber', 'rose', 'mono'];
+export const MODE_PREFERENCES: readonly ModePreference[] = ['system', 'light', 'dark'];
+export const FONT_SIZES: readonly { id: FontSize; px: number }[] = [
+  { id: 'sm', px: 13 },
+  { id: 'md', px: 15 },
+  { id: 'lg', px: 17 },
 ];
 
-export const FONT_SIZES: { id: FontSize; label: string; symbol: string; px: number }[] = [
-  { id: 'sm', label: 'Small', symbol: 'a', px: 13 },
-  { id: 'md', label: 'Default', symbol: 'A', px: 15 },
-  { id: 'lg', label: 'Large', symbol: 'A+', px: 17 },
-];
+export const THEME_KEYS = {
+  accent: 'orca-accent',
+  mode: 'orca-mode',
+  fontSize: 'orca-font-size',
+} as const;
 
-const PALETTE_KEY = 'orca-palette';
-const MODE_KEY = 'orca-mode';
-const FONT_SIZE_KEY = 'orca-font-size';
+const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
-const PALETTE_IDS: Palette[] = ['violet', 'ocean', 'ice-age', 'forest', 'sunset', 'rose', 'mono'];
-
-function readPalette(): Palette {
+function read<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
-    const v = localStorage.getItem(PALETTE_KEY);
-    if (v && (PALETTE_IDS as string[]).includes(v)) return v as Palette;
+    const v = localStorage.getItem(key);
+    if (v !== null && (allowed as readonly string[]).includes(v)) return v as T;
   } catch {
-    /* SSR */
+    return fallback;
   }
-  return 'violet';
+  return fallback;
 }
 
-function readMode(): Mode {
+function write(key: string, value: string | null) {
   try {
-    const v = localStorage.getItem(MODE_KEY);
-    if (v === 'dark' || v === 'light') return v;
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {
-    /* SSR */
+    return;
   }
-  return systemMode();
 }
 
-// With no saved choice the mode follows the operating system.
 export function systemMode(): Mode {
   try {
-    return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return matchMedia(LIGHT_QUERY).matches ? 'light' : 'dark';
   } catch {
     return 'dark';
   }
 }
 
-function readFontSize(): FontSize {
-  try {
-    const v = localStorage.getItem(FONT_SIZE_KEY);
-    if (v === 'sm' || v === 'md' || v === 'lg') return v;
-  } catch {
-    /* SSR */
-  }
-  return 'md';
+let _accent = $state<Accent>(read(THEME_KEYS.accent, ACCENTS, 'violet'));
+let _preference = $state<ModePreference>(read(THEME_KEYS.mode, MODE_PREFERENCES, 'system'));
+let _system = $state<Mode>(systemMode());
+let _fontSize = $state<FontSize>(
+  read(
+    THEME_KEYS.fontSize,
+    FONT_SIZES.map(f => f.id),
+    'md',
+  ),
+);
+
+export function getAccent(): Accent {
+  return _accent;
 }
-
-let _palette = $state<Palette>(readPalette());
-let _mode = $state<Mode>(readMode());
-let _fontSize = $state<FontSize>(readFontSize());
-
-export function getPalette(): Palette {
-  return _palette;
+export function getModePreference(): ModePreference {
+  return _preference;
 }
 export function getMode(): Mode {
-  return _mode;
+  return _preference === 'system' ? _system : _preference;
 }
 export function getFontSize(): FontSize {
   return _fontSize;
 }
-
-export function setPalette(p: Palette) {
-  _palette = p;
-  try {
-    localStorage.setItem(PALETTE_KEY, p);
-  } catch {
-    /* SSR */
-  }
+export function fontSizePx(): number {
+  return FONT_SIZES.find(f => f.id === _fontSize)?.px ?? 15;
 }
 
-export function setMode(m: Mode) {
-  _mode = m;
-  try {
-    localStorage.setItem(MODE_KEY, m);
-  } catch {
-    /* SSR */
-  }
+export function setAccent(a: Accent) {
+  _accent = a;
+  write(THEME_KEYS.accent, a);
+}
+
+export function setModePreference(m: ModePreference) {
+  _preference = m;
+  write(THEME_KEYS.mode, m === 'system' ? null : m);
 }
 
 export function toggleMode() {
-  setMode(_mode === 'dark' ? 'light' : 'dark');
+  setModePreference(getMode() === 'dark' ? 'light' : 'dark');
 }
 
 export function setFontSize(s: FontSize) {
   _fontSize = s;
+  write(THEME_KEYS.fontSize, s);
+}
+
+export function watchSystemMode(): () => void {
+  let mq: MediaQueryList;
   try {
-    localStorage.setItem(FONT_SIZE_KEY, s);
+    mq = matchMedia(LIGHT_QUERY);
   } catch {
-    /* SSR */
+    return () => undefined;
   }
+  const sync = () => {
+    _system = mq.matches ? 'light' : 'dark';
+  };
+  sync();
+  mq.addEventListener('change', sync);
+  return () => {
+    mq.removeEventListener('change', sync);
+  };
 }
