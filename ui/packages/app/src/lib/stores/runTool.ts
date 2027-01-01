@@ -4,10 +4,8 @@
 //
 //    ```ts
 //    import { configGet } from '$lib/client/sdk.gen';
-//    import { unwrap, peerHeader } from '$lib/stores/runTool';
+//    import { unwrap } from '$lib/stores/runTool';
 //    const r = await unwrap(configGet({ body: { noun, name } }));
-//    // peer-dispatch:
-//    const probe = await unwrap(systemUpdate({ body: {}, headers: peerHeader(peerId) }));
 //    ```
 //
 // Do not `import * as sdk from '$lib/client/sdk.gen'` here or in any caller of
@@ -28,13 +26,4 @@ export interface ToolResult<T> {
 export async function unwrap<T>(promise: Promise<ToolResult<T>>): Promise<T> {
   const res = await promise;
   return res.data as T;
-}
-
-/**
- * Build the `X-Orca-Peer` header for mesh-proxied calls. Returns
- * `undefined` for the synthetic "local" peer so loopback calls don't
- * bounce through the mesh. Spread into `headers` at the callsite.
- */
-export function peerHeader(peer?: string | null): { 'X-Orca-Peer': string } | undefined {
-  return peer && peer !== 'local' ? { 'X-Orca-Peer': peer } : undefined;
 }

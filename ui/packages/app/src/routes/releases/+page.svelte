@@ -1,82 +1,68 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { SectionHead, DataTable, Badge, StatusDot } from '@peacock/ui-kit';
+  import { SectionHead, DataTable, Badge, Button } from '@peacock/ui-kit';
+  import { releasesList, releasesPatch } from '$lib/client/sdk.gen';
+  import type { PluginRelease, Promotion, Stage, Finding } from '$lib/client/types.gen';
+  import { unwrap } from '$lib/stores/runTool';
   import { toast } from '$lib/stores/notifications';
   import { createPoller } from '$lib/utils/polling';
-  import { relTime, fmtUptime } from '$lib/utils/format';
   import { tableColumns, type Column } from '$lib/pages/descriptor';
-  import {
-    fetchReleases,
-    type ReleaseDraft,
-    type ReleaseRun,
-    type Runner,
-  } from '$lib/pages/releasesAdapter';
+  import { errorMessage } from '$lib/utils/error';
 
-  let drafts = $state<ReleaseDraft[]>([]);
-  let runs = $state<ReleaseRun[]>([]);
-  let runners = $state<Runner[]>([]);
-  let starved = $state<{ labels: string[]; detail: string }[]>([]);
-  let notes = $state<string[]>([]);
-  let noEndpoint = $state(false);
+  let releases = $state<PluginRelease[]>([]);
+  let findings = $state<Finding[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let busy = $state<Record<string, boolean>>({});
+
+  const next: Record<Stage, Promotion | null> = {
+    draft: 'prerelease',
+    prerelease: 'stable',
+    stable: null,
+  };
+
+  const stages: { stage: Stage; title: string; empty: string }[] = [
+    { stage: 'draft', title: 'Drafts', empty: 'No drafts awaiting approval' },
+    { stage: 'prerelease', title: 'Prereleases', empty: 'No prereleases' },
+    { stage: 'stable', title: 'Stable', empty: 'No stable releases' },
+  ];
 
   async function refresh() {
     try {
-      const out = await fetchReleases();
-      noEndpoint = out === null;
-      drafts = out?.drafts ?? [];
-      runs = out?.runs ?? [];
-      runners = out?.fleet.runners ?? [];
-      starved = out?.fleet.starved ?? [];
-      notes = out ? [...out.notes, ...out.fleet.notes] : [];
+      const page = await unwrap(releasesList({ query: { limit: 200 } }));
+      releases = page.items;
+      findings = page.findings ?? [];
       error = null;
     } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
+      error = errorMessage(e);
       toast.error(`releases: ${error}`);
     } finally {
       loading = false;
     }
   }
 
-  const rcDrafts = $derived(drafts.filter(d => d.kind === 'rc'));
-  const stableDrafts = $derived(drafts.filter(d => d.kind === 'stable'));
-  const activeRuns = $derived(runs.filter(r => r.phase === 'running' || r.phase === 'queued'));
-  const failedRuns = $derived(runs.filter(r => r.phase === 'failed'));
-
-  function created(d: ReleaseDraft): string {
-    if (!d.createdAt) return '—';
-    const ms = Date.parse(d.createdAt);
-    return Number.isNaN(ms) ? d.createdAt : relTime(ms, 'ms').text;
-  }
-
-  function duration(r: ReleaseRun): string {
-    return r.durationSecs == null ? '—' : fmtUptime(r.durationSecs);
-  }
-
-  function failedAt(r: ReleaseRun): string {
-    const f = r.failure;
-    if (f?.stage === 'setup') {
-      return `Failed before any step (runner setup) on ${f.runnerName ?? 'unknown runner'}`;
+  async function promote(r: PluginRelease, state: Promotion) {
+    busy[r.id] = true;
+    try {
+      const out = await unwrap(
+        releasesPatch({
+          path: { id: r.id },
+          body: { repoUrl: r.repoUrl, tag: r.tag, host: r.host, state },
+        }),
+      );
+      if (out.kind === 'applied') toast.success(`${r.tag} is now ${state}`);
+      else toast.info(`${r.tag}: promotion is waiting on approval`);
+      await refresh();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      busy[r.id] = false;
     }
-    return `Failed at ${[f?.job, f?.step].filter(Boolean).join(' › ') || 'unknown step'}`;
   }
 
-  function runnerState(r: Runner): { label: string; ok: boolean | null; degraded: boolean } {
-    if (r.disabled) return { label: 'disabled', ok: null, degraded: false };
-    if (!r.online) return { label: 'offline', ok: false, degraded: false };
-    if (r.busy) return { label: 'busy', ok: true, degraded: true };
-    return { label: 'online', ok: true, degraded: false };
+  function repoName(url: string): string {
+    return url.replace(/\/$/, '').split('/').slice(-2).join('/');
   }
-
-  const draftColumns = $derived(
-    tableColumns([
-      { key: 'repo', label: 'Repository', cell: repoCell },
-      { key: 'tag', label: 'Tag', cell: tagCell },
-      { key: 'created', label: 'Created', width: '120px', cell: createdCell },
-      { key: 'publish', label: 'Approve', width: '160px', cell: publishCell },
-    ] satisfies Column<ReleaseDraft>[]),
-  );
 
   const poller = createPoller({ fn: refresh, intervalMs: 30000 });
   onMount(poller.start);
@@ -85,50 +71,27 @@
 
 <svelte:head><title>releases · orca</title></svelte:head>
 
-{#snippet repoCell(d: ReleaseDraft)}{d.repo}{/snippet}
-{#snippet tagCell(d: ReleaseDraft)}<span class="mono">{d.tag}</span>{/snippet}
-{#snippet createdCell(d: ReleaseDraft)}{created(d)}{/snippet}
-{#snippet publishCell(d: ReleaseDraft)}
-  {#if d.publishUrl}<a
-      class="link"
-      href={d.publishUrl}
-      target="_blank"
-      rel="external noopener noreferrer"
-      aria-label={`Publish ${d.repo} ${d.tag} in Gitea (opens in a new tab)`}>Publish in Gitea</a
-    >{:else}<span class="dim">no link</span>{/if}
+{#snippet repoCell(r: PluginRelease)}
+  <a class="link" href={r.repoUrl} target="_blank" rel="external noopener noreferrer"
+    >{repoName(r.repoUrl)}</a
+  >
 {/snippet}
-
-{#snippet runRepoCell(r: ReleaseRun)}
-  {#if r.url}<a class="link" href={r.url} target="_blank" rel="external noopener noreferrer"
-      >{r.repo} #{r.runId}</a
-    >{:else}{r.repo} #{r.runId}{/if}
+{#snippet tagCell(r: PluginRelease)}<span class="mono">{r.tag}</span>{/snippet}
+{#snippet hostCell(r: PluginRelease)}<span class="dim">{r.host}</span>{/snippet}
+{#snippet assetsCell(r: PluginRelease)}
+  <Badge tone={r.assets > 0 ? 'neutral' : 'warning'}>{r.assets}</Badge>
 {/snippet}
-{#snippet runTagCell(r: ReleaseRun)}<span class="mono">{r.tag === '' ? '—' : r.tag}</span>{/snippet}
-{#snippet runStatusCell(r: ReleaseRun)}
-  <Badge tone={r.phase === 'running' ? 'info' : 'neutral'}>{r.status}</Badge>
-{/snippet}
-{#snippet runDurationCell(r: ReleaseRun)}{duration(r)}{/snippet}
-
-{#snippet runnerNameCell(r: Runner)}{r.name}{/snippet}
-{#snippet runnerStateCell(r: Runner)}
-  {@const s = runnerState(r)}
-  <span class="health">
-    <StatusDot ok={s.ok} degraded={s.degraded} />
-    {s.label}
-  </span>
-{/snippet}
-{#snippet runnerLabelsCell(r: Runner)}
-  <span class="chips">
-    {#each r.labels as l (l)}<Badge tone="neutral">{l}</Badge>{/each}
-  </span>
-{/snippet}
-{#snippet runnerFlagsCell(r: Runner)}
-  {#if r.setupFailures.length === 0}
-    <span class="dim">—</span>
+{#snippet promoteCell(r: PluginRelease)}
+  {@const to = next[r.stage]}
+  {#if to}
+    <Button
+      size="sm"
+      ariaLabel={`Promote ${repoName(r.repoUrl)} ${r.tag} to ${to}`}
+      disabled={busy[r.id] === true}
+      onclick={() => promote(r, to)}>Promote to {to}</Button
+    >
   {:else}
-    <span class="chips">
-      {#each r.setupFailures as f (f)}<Badge tone="warning">{f}</Badge>{/each}
-    </span>
+    <span class="dim">—</span>
   {/if}
 {/snippet}
 
@@ -136,106 +99,39 @@
   {#if error}
     <p class="banner-error" role="alert">Failed to refresh releases: {error}</p>
   {/if}
-  {#if noEndpoint}
-    <p class="banner-info" role="status">No enabled gitea endpoint is configured.</p>
-  {/if}
-  {#each notes as n (n)}
-    <p class="banner-info">{n}</p>
+  {#each findings as f, i (i)}
+    <div class="banner-warn" role="status">
+      <strong>{f.subject}</strong>
+      <span>{f.cause}{f.detail ? ` · ${f.detail}` : ''}</span>
+      {#each f.remediation ?? [] as rem, j (j)}
+        {#if rem.type === 'manual'}
+          <span>{rem.reason}</span>
+          {#each rem.steps as step, k (k)}<span>{step.title}{step.command ? `: ${step.command}` : ''}</span>{/each}
+        {:else}
+          <code>{rem.tool}</code>
+        {/if}
+      {/each}
+    </div>
   {/each}
 
-  <section aria-label="Awaiting approval">
-    <SectionHead title="Awaiting approval" />
-    <p class="dim">Approval happens in Gitea; publishing a draft starts its release.</p>
-    <h3>Release candidates</h3>
-    <DataTable
-      columns={draftColumns}
-      rows={rcDrafts}
-      rowKey={(d: ReleaseDraft) => `${d.repo}:${d.tag}`}
-      {loading}
-      emptyText="No RC drafts awaiting approval"
-    />
-    <h3>Stable</h3>
-    <DataTable
-      columns={draftColumns}
-      rows={stableDrafts}
-      rowKey={(d: ReleaseDraft) => `${d.repo}:${d.tag}`}
-      {loading}
-      emptyText="No stable drafts awaiting approval"
-    />
-  </section>
-
-  <section aria-label="Running">
-    <SectionHead title="Running" />
-    <DataTable
-      columns={tableColumns([
-        { key: 'run', label: 'Run', cell: runRepoCell },
-        { key: 'tag', label: 'Tag', cell: runTagCell },
-        { key: 'status', label: 'Status', width: '110px', cell: runStatusCell },
-        { key: 'duration', label: 'Duration', width: '110px', cell: runDurationCell },
-      ] satisfies Column<ReleaseRun>[])}
-      rows={activeRuns}
-      rowKey={(r: ReleaseRun) => `${r.repo}:${r.runId}`}
-      {loading}
-      emptyText="No release runs in progress"
-    />
-  </section>
-
-  <section aria-label="Failed">
-    <SectionHead title="Failed" />
-    {#if loading}
-      <p class="dim">Loading…</p>
-    {:else if failedRuns.length === 0}
-      <p class="dim">No failed release runs</p>
-    {:else}
-      <ul class="failures">
-        {#each failedRuns as r (`${r.repo}:${r.runId}`)}
-          <li class="failure">
-            <div class="failure-head">
-              <StatusDot ok={false} />
-              <a
-                class="link"
-                href={r.failure?.url ?? r.url}
-                target="_blank"
-                rel="external noopener noreferrer">{r.repo} #{r.runId}</a
-              >
-              <span class="mono">{r.tag ?? '—'}</span>
-              <span class="dim">{duration(r)}</span>
-            </div>
-            <p class="failure-step"><strong>{failedAt(r)}</strong></p>
-            {#if r.failure?.logTail.length}
-              <details>
-                <summary>Log tail</summary>
-                <pre class="log">{r.failure.logTail.join('\n')}</pre>
-              </details>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
-
-  <section aria-label="Runners">
-    <SectionHead title="Runners" />
-    {#each starved as f (f.labels.join(','))}
-      <p class="banner-warn" role="status">
-        Queued jobs with no online runner for:
-        {#each f.labels as l (l)}<Badge tone="warning">{l}</Badge>{/each}
-        <span>{f.detail}</span>
-      </p>
-    {/each}
-    <DataTable
-      columns={tableColumns([
-        { key: 'name', label: 'Runner', cell: runnerNameCell },
-        { key: 'state', label: 'State', width: '110px', cell: runnerStateCell },
-        { key: 'labels', label: 'Labels', cell: runnerLabelsCell },
-        { key: 'flags', label: 'Flags', cell: runnerFlagsCell },
-      ] satisfies Column<Runner>[])}
-      rows={runners}
-      rowKey={(r: Runner) => r.name}
-      {loading}
-      emptyText="No runners registered"
-    />
-  </section>
+  {#each stages as s (s.stage)}
+    <section aria-label={s.title}>
+      <SectionHead title={s.title} />
+      <DataTable
+        columns={tableColumns([
+          { key: 'repo', label: 'Repository', cell: repoCell },
+          { key: 'tag', label: 'Tag', cell: tagCell },
+          { key: 'host', label: 'Forge', cell: hostCell },
+          { key: 'assets', label: 'Assets', width: '80px', cell: assetsCell },
+          { key: 'promote', label: 'Promote', width: '180px', cell: promoteCell },
+        ] satisfies Column<PluginRelease>[])}
+        rows={releases.filter(r => r.stage === s.stage)}
+        rowKey={(r: PluginRelease) => r.id}
+        {loading}
+        emptyText={s.empty}
+      />
+    </section>
+  {/each}
 </div>
 
 <style>

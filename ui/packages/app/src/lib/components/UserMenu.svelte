@@ -1,10 +1,10 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import type { MeOk } from '$lib/client/types.gen';
+  import type { OrcaSession } from '$lib/client/types.gen';
   import { signOut } from '$lib/stores/session.svelte';
 
-  let { user }: { user: MeOk } = $props();
+  let { user }: { user: OrcaSession } = $props();
 
   let open = $state(false);
   let root: HTMLDivElement | undefined = $state();

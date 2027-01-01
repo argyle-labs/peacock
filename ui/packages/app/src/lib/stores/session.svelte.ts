@@ -1,21 +1,20 @@
-// Browser session store. Wraps the hey-api auth endpoints. The HttpOnly
-// session cookie is set/cleared by the server; this store only mirrors the
-// "who am I" result so the UI can branch on signed-in state.
-
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import {
-  authChangePassword,
-  authMe,
-  authSignin,
-  authSignout,
-  authSignup,
-  authSignupStatus,
+  sessionsCreate,
+  sessionsDelete,
+  sessionsGet,
+  sessionsPasswordCreate,
+  signupGet,
+  usersBootstrapCreate,
 } from '$lib/client/sdk.gen';
-import type { MeOk, SignupStatus } from '$lib/client/types.gen';
+import type { OrcaSession, OrcaUser, SignupStatus } from '$lib/client/types.gen';
 import { errorMessage } from '$lib/utils/error';
 
-type State = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'signed-in'; user: MeOk };
+const CURRENT = 'current';
+const current = { path: { id: CURRENT }, query: { id: CURRENT } };
+
+type State = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'signed-in'; user: OrcaSession };
 
 let state = $state<State>({ kind: 'loading' });
 
@@ -23,60 +22,65 @@ export function sessionSnapshot(): State {
   return state;
 }
 
+function refusal(res: { error?: unknown }, fallback: string): Error {
+  return new Error(res.error ? errorMessage(res.error) : fallback);
+}
+
 export async function refreshSession(): Promise<State> {
   try {
-    const res = await authMe();
-    if (res.response?.ok && res.data) {
-      state = { kind: 'signed-in', user: res.data };
-    } else {
-      state = { kind: 'anonymous' };
-    }
+    const res = await sessionsGet({ ...current, throwOnError: false });
+    state = res.response?.ok && res.data ? { kind: 'signed-in', user: res.data } : { kind: 'anonymous' };
   } catch (e) {
-    console.error('[session] authMe threw', e);
+    console.error('[session] sessionsGet threw', e);
     state = { kind: 'anonymous' };
   }
   return state;
 }
 
-export async function signupStatus(): Promise<SignupStatus | null> {
-  const res = await authSignupStatus();
+export async function signupStatus(invite?: string | null): Promise<SignupStatus | null> {
+  const res = await signupGet({ query: invite ? { invite } : {}, throwOnError: false });
   return res.data ?? null;
 }
 
 export async function signIn(username: string, password: string): Promise<void> {
-  const res = await authSignin({ body: { username, password }, throwOnError: false });
-  if (!res.response?.ok || !res.data) {
-    const msg = res.error ? errorMessage(res.error) : 'sign-in failed';
-    throw new Error(msg);
-  }
-  await refreshSession();
-}
-
-export async function signUp(username: string, password: string): Promise<void> {
-  const res = await authSignup({ body: { username, password }, throwOnError: false });
-  if (!res.response?.ok || !res.data) {
-    const msg = res.error ? errorMessage(res.error) : 'sign-up failed';
-    throw new Error(msg);
-  }
-  await refreshSession();
-}
-
-export async function changePassword(
-  current_password: string,
-  new_password: string,
-): Promise<void> {
-  const res = await authChangePassword({
-    body: { current_password, new_password },
+  const res = await sessionsCreate({
+    body: { kind: 'web', username, password },
     throwOnError: false,
   });
-  if (!res.response?.ok) {
-    const msg = (res.error as { error?: string } | undefined)?.error ?? 'change password failed';
-    throw new Error(msg);
-  }
+  if (!res.response?.ok || res.data?.kind !== 'applied') throw refusal(res, 'sign-in failed');
+  await refreshSession();
+}
+
+export interface SignUpDraft {
+  username: string;
+  password?: string | null;
+  token?: string | null;
+  invite?: string | null;
+}
+
+export async function signUp(draft: SignUpDraft): Promise<OrcaUser> {
+  const id = crypto.randomUUID();
+  const res = await usersBootstrapCreate({
+    path: { id },
+    body: { id, ...draft },
+    throwOnError: false,
+  });
+  if (!res.response?.ok || res.data?.kind !== 'applied') throw refusal(res, 'sign-up failed');
+  if (draft.password) await signIn(draft.username, draft.password);
+  return res.data.value;
+}
+
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  const res = await sessionsPasswordCreate({
+    path: { id: CURRENT },
+    body: { id: CURRENT, currentPassword, newPassword },
+    throwOnError: false,
+  });
+  if (!res.response?.ok) throw refusal(res, 'change password failed');
 }
 
 export async function signOut(): Promise<void> {
-  await authSignout();
+  await sessionsDelete({ ...current, throwOnError: false });
   state = { kind: 'anonymous' };
   await goto(resolve('/signin'));
 }

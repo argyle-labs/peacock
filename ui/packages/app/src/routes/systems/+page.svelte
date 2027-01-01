@@ -9,134 +9,56 @@
     Popover,
     StatusDot,
   } from '@peacock/ui-kit';
-  import { systemList, systemHealth, systemInfoDetail } from '$lib/client/sdk.gen';
-  import { unwrap, peerHeader } from '$lib/stores/runTool';
+  import {
+    systemsList,
+    systemsGet,
+    systemsDiscoveredList,
+    systemsOffersList,
+  } from '$lib/client/sdk.gen';
+  import { unwrap } from '$lib/stores/runTool';
   import { toast } from '$lib/stores/notifications';
   import { createPoller } from '$lib/utils/polling';
-  import { relTime, fmtUptime, fmtMb, fmtGb } from '$lib/utils/format';
+  import { relTime, fmtUptime, fmtGb } from '$lib/utils/format';
   import { tableColumns, type Column } from '$lib/pages/descriptor';
-  import { candidateSpecs, offerSpecs, staleReasonLabels } from '$lib/pages/systemsCellSpecs';
-  import { newestPerId } from '$lib/pages/newestPerId';
+  import { candidateSpecs, offerSpecs } from '$lib/pages/systemsCellSpecs';
   import type {
     MeshInstance,
-    MeshCandidate,
-    MeshStaleRow,
-    MeshInboundOffer,
-    MeshHealthRow,
-    MeshHealthReport,
-    MeshInstancesOutput,
-    SystemInfoReport,
+    MeshDiscoveryRowDto,
+    MeshPendingOfferDto,
+    SystemState,
   } from '$lib/client/types.gen';
 
-  let members = $state<MeshInstance[]>([]);
-  let candidates = $state<MeshCandidate[]>([]);
-  let stale = $state<MeshStaleRow[]>([]);
-  let inboundOffers = $state<MeshInboundOffer[]>([]);
-  let health = $state<Map<string, MeshHealthRow>>(new Map());
-  let healthRosterError = $state<string | null>(null);
+  interface Row {
+    key: string;
+    m: MeshInstance;
+  }
+
+  let rows = $state<Row[]>([]);
+  let candidates = $state<MeshDiscoveryRowDto[]>([]);
+  let inboundOffers = $state<MeshPendingOfferDto[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
   let drawerOpen = $state(false);
   let openRoutePopover = $state<Record<string, boolean>>({});
 
-  // Fetched on open only: a full `system.info.detail` probe per row on every
-  // poll would fan out requests for data an operator rarely opens.
-  let hwOpen = $state(false);
-  let hwLoading = $state(false);
-  let hwError = $state<string | null>(null);
-  let hwReport = $state<SystemInfoReport | null>(null);
-  let hwLabel = $state('');
-  let hwRowKey = $state<string | null>(null);
-  let hwSeq = 0;
-  let hwAbort: AbortController | null = null;
+  let detailOpen = $state(false);
+  let detailLoading = $state(false);
+  let detailError = $state<string | null>(null);
+  let detail = $state<MeshInstance | null>(null);
+  let detailKey = $state<string | null>(null);
+  let detailSeq = 0;
+  let detailAbort: AbortController | null = null;
 
-  // orca's default disk warn threshold (`DEFAULT_DISK_WARN_PCT`).
-  const DISK_WARN_PCT = 85;
+  const stateTone: Record<SystemState, { ok: boolean | null; degraded: boolean }> = {
+    up: { ok: true, degraded: false },
+    busy: { ok: true, degraded: true },
+    asleep: { ok: null, degraded: false },
+    unreachable: { ok: false, degraded: false },
+    stale: { ok: null, degraded: false },
+  };
 
-  interface HealthView {
-    label: string;
-    ok: boolean | null;
-    degraded: boolean;
-    title?: string;
-  }
-
-  interface MemberRow {
-    kind: 'member';
-    key: string;
-    m: MeshInstance;
-  }
-  interface StaleRow {
-    kind: 'stale';
-    key: string;
-    s: MeshStaleRow;
-    selfIdentity: boolean;
-  }
-  type UnifiedRow = MemberRow | StaleRow;
-
-  // Every `system.health` row is keyed by system id; the local row's machine id
-  // is its system id.
-  function memberId(m: MeshInstance): string {
-    return m.id || m.peer_id;
-  }
-
-  function healthRowFor(m: MeshInstance): MeshHealthRow | undefined {
-    return health.get(memberId(m));
-  }
-
-  // The roster's `health` is "up" for every active remote and "unknown" for the
-  // local system regardless of any probe (orca#701), so without a probe the
-  // state is unknown. orca sets `healthy` to `daemon.running`.
-  function memberHealth(m: MeshInstance): HealthView {
-    const row = healthRowFor(m);
-    if (row?.error) {
-      return { label: 'unreachable', ok: false, degraded: false, title: row.error };
-    }
-    const h = row?.health;
-    if (!h) return { label: 'unknown', ok: null, degraded: false, title: 'no health probe' };
-    const checked = `checked ${relTime(h.checkedAtMs, 'ms').text}`;
-    if (!h.healthy) {
-      return {
-        label: 'down',
-        ok: false,
-        degraded: false,
-        title: `daemon not running · ${checked}`,
-      };
-    }
-    const reasons: string[] = [];
-    if (h.disk && h.disk.usedPct >= DISK_WARN_PCT) {
-      reasons.push(`disk ${h.disk.usedPct}% used on ${h.disk.path}`);
-    }
-    return {
-      label: reasons.length ? 'degraded' : 'up',
-      ok: true,
-      degraded: reasons.length > 0,
-      title: [...reasons, checked].join(' · '),
-    };
-  }
-
-  // No documented beacon cadence from orca; a multiple of the 10s poll so one
-  // or two skipped beacons don't flip a row to "down".
-  const LIVENESS_WINDOW_MS = 60_000;
-
-  // `last_seen_at` is epoch seconds, `null` for `departed` rows (unknown).
-  function liveness(lastSeenAtSecs: number | null | undefined): boolean | null {
-    if (lastSeenAtSecs == null || !relTime(lastSeenAtSecs, 's').ok) return null;
-    return Date.now() - lastSeenAtSecs * 1000 <= LIVENESS_WINDOW_MS;
-  }
-
-  function staleHealth(r: StaleRow): HealthView {
-    const reason = staleReasonLabels[r.s.reason] ?? r.s.reason;
-    const title = `${reason} · last seen ${relTime(r.s.last_seen_at, 's').text}`;
-    // A beacon from this machine's former identity is this machine, so its
-    // liveness says nothing about that identity.
-    if (r.selfIdentity) return { label: 'retired', ok: null, degraded: false, title };
-    const live = liveness(r.s.last_seen_at);
-    const label = live === true ? 'up' : live === false ? 'down' : 'unknown';
-    return { label, ok: live, degraded: false, title };
-  }
-
-  function rowHealth(r: UnifiedRow): HealthView {
-    return r.kind === 'member' ? memberHealth(r.m) : staleHealth(r);
+  function hostnameOf(m: MeshInstance): string {
+    return m.label || m.system?.hostname || m.origin || m.id;
   }
 
   function normalizeRoute(v: string): string {
@@ -147,7 +69,6 @@
       .toLowerCase();
   }
 
-  // Bare host of `host:port`, `[v6]:port`, `[v6]`, or a bare v4/v6 address.
   function hostOf(addr: string): string {
     if (addr.startsWith('[')) return addr.slice(1, addr.indexOf(']'));
     const parts = addr.split(':');
@@ -156,9 +77,8 @@
 
   const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])(:\d+)?$/;
 
-  // The local row's `origin` is "" (the daemon can't see how the browser
-  // reached it), so the browser's own host stands in.
   function currentRoute(m: MeshInstance): string {
+    if (m.route) return normalizeRoute(m.route);
     if (m.origin) return normalizeRoute(m.origin);
     if (m.role === 'local' && typeof window !== 'undefined') return window.location.host;
     return '';
@@ -175,91 +95,72 @@
       });
   }
 
-  // A loopback route to the local row is the browser sitting on that machine,
-  // which `reachable_addrs` (LAN only) never lists.
   function routeConfirmed(m: MeshInstance, current: string, routes: { value: string }[]): boolean {
     if (!current) return true;
     if (m.role === 'local' && LOOPBACK.test(current)) return true;
     return routes.some(x => x.value === current);
   }
 
-  function hostnameOf(r: UnifiedRow): string {
-    return r.kind === 'member' ? r.m.label || r.m.origin || r.m.id : r.s.hostname;
+  function healthOf(m: MeshInstance): { label: string; ok: boolean | null; degraded: boolean; title: string } {
+    const tone = m.state ? stateTone[m.state] : { ok: null, degraded: false };
+    const parts = [m.error, m.disk ? `disk ${m.disk.used_pct}% used on ${m.disk.path}` : null];
+    if (m.last_seen_at) parts.push(`last seen ${relTime(Date.parse(m.last_seen_at), 'ms').text}`);
+    return {
+      label: m.state ?? m.health,
+      ok: m.error ? false : tone.ok,
+      degraded: tone.degraded || m.disk?.tone === 'warn',
+      title: parts.filter(Boolean).join(' · '),
+    };
   }
 
-  async function openHardware(r: MemberRow) {
-    const seq = ++hwSeq;
-    hwAbort?.abort();
+  async function openDetail(r: Row) {
+    const seq = ++detailSeq;
+    detailAbort?.abort();
     const ctrl = new AbortController();
-    hwAbort = ctrl;
-    hwOpen = true;
-    hwLoading = true;
-    hwError = null;
-    hwReport = null;
-    hwLabel = hostnameOf(r);
-    hwRowKey = r.key;
+    detailAbort = ctrl;
+    detailOpen = true;
+    detailLoading = true;
+    detailError = null;
+    detail = r.m;
+    detailKey = r.key;
     try {
       const out = await unwrap(
-        systemInfoDetail({
-          body: {},
-          headers: peerHeader(r.m.role === 'local' ? 'local' : memberId(r.m)),
-          signal: ctrl.signal,
-        }),
+        systemsGet({ path: { id: r.m.id }, query: { id: r.m.id }, signal: ctrl.signal }),
       );
-      if (seq === hwSeq) hwReport = out.host;
+      if (seq === detailSeq) detail = out;
     } catch (e) {
-      if (seq === hwSeq) hwError = e instanceof Error ? e.message : String(e);
+      if (seq === detailSeq) detailError = e instanceof Error ? e.message : String(e);
     } finally {
-      if (seq === hwSeq) hwLoading = false;
+      if (seq === detailSeq) detailLoading = false;
     }
   }
 
-  function closeHardware() {
-    hwSeq++;
-    hwAbort?.abort();
-    hwAbort = null;
-    hwOpen = false;
-    hwLoading = false;
-    hwRowKey = null;
-  }
-
-  // `system.list` returns a 3-way union; `MeshSnapshotOutput` is a superset of
-  // `MeshInstancesOutput`, so its required `cluster_membership`/`clusters` must
-  // be absent too. Anything else throws rather than being coerced.
-  function isInstancesOutput(v: unknown): v is MeshInstancesOutput {
-    return (
-      !!v &&
-      typeof v === 'object' &&
-      'candidates' in v &&
-      'members' in v &&
-      'stale' in v &&
-      'inbound_offers' in v &&
-      !('cluster_membership' in v) &&
-      !('clusters' in v)
-    );
-  }
-
-  // `system.health` returns untagged `MeshHealthReport | HealthReport`;
-  // only `MeshHealthReport` carries `systems`.
-  function isHealthReport(v: unknown): v is MeshHealthReport {
-    return !!v && typeof v === 'object' && 'systems' in v;
+  function closeDetail() {
+    detailSeq++;
+    detailAbort?.abort();
+    detailAbort = null;
+    detailOpen = false;
+    detailLoading = false;
+    detailKey = null;
   }
 
   async function refresh() {
     try {
-      const [inst, hr] = await Promise.all([
-        unwrap(systemList({ body: { instances: true } })),
-        unwrap(systemHealth({ body: {} })),
-      ]);
-      if (!isInstancesOutput(inst)) throw new Error('unexpected system.list response shape');
-      if (!isHealthReport(hr)) throw new Error('unexpected system.health response shape');
-      members = inst.members;
-      candidates = inst.candidates;
-      stale = inst.stale;
-      inboundOffers = inst.inbound_offers;
-      // An `id: ''` row is orca failing to enumerate the roster, not a system.
-      health = new Map(hr.systems.filter(r => r.id).map(r => [r.id, r]));
-      healthRosterError = hr.systems.find(r => !r.id && r.error)?.error ?? null;
+      const page = await unwrap(systemsList({ query: { limit: 200 } }));
+      const systems = page.items;
+      rows = systems
+        .map(m => ({ key: m.id || m.peer_id, m }))
+        .sort((a, b) => Number(b.m.role === 'local') - Number(a.m.role === 'local'));
+      const local = systems.find(m => m.role === 'local');
+      if (local) {
+        const ref = { path: { id: local.id }, query: { id: local.id, limit: 200 } };
+        const [found, offers] = await Promise.all([
+          unwrap(systemsDiscoveredList(ref)),
+          unwrap(systemsOffersList(ref)),
+        ]);
+        candidates = found.items;
+        inboundOffers = offers.items.filter(o => o.direction === 'inbound');
+      }
       error = null;
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
@@ -269,159 +170,108 @@
     }
   }
 
-  // Stale rows that duplicate a member or each other are dropped (the most
-  // recently seen copy wins). Local system first, otherwise API order, so rows
-  // never jump between polls.
-  const unifiedRows = $derived.by((): UnifiedRow[] => {
-    const memberIds = new Set(members.map(memberId));
-    const unmatchedStale = newestPerId(stale.filter(s => !memberIds.has(s.id)));
-    const memberRows: UnifiedRow[] = members.map(m => ({
-      kind: 'member',
-      key: `member:${memberId(m)}`,
-      m,
-    }));
-    const staleRows: UnifiedRow[] = unmatchedStale.map(s => ({
-      kind: 'stale',
-      key: `stale:${s.id}`,
-      s,
-      selfIdentity: s.reason === 'stale self identity',
-    }));
-    return [...memberRows, ...staleRows].sort((a, b) => {
-      const aLocal = a.kind === 'member' && a.m.role === 'local';
-      const bLocal = b.kind === 'member' && b.m.role === 'local';
-      return aLocal === bLocal ? 0 : aLocal ? -1 : 1;
-    });
-  });
-
   const drawerCount = $derived(candidates.length + inboundOffers.length);
 
   const poller = createPoller({ fn: refresh, intervalMs: 10000 });
   onMount(poller.start);
   onDestroy(() => {
     poller.stop();
-    hwAbort?.abort();
+    detailAbort?.abort();
   });
 </script>
 
 <svelte:head><title>systems · orca</title></svelte:head>
 
-{#snippet hostnameCell(r: UnifiedRow)}
-  {#if r.kind === 'member'}
-    <button
-      type="button"
-      class="hostname-trigger"
-      aria-haspopup="dialog"
-      aria-expanded={hwOpen && hwRowKey === r.key}
-      onclick={() => openHardware(r)}
+{#snippet hostnameCell(r: Row)}
+  <button
+    type="button"
+    class="hostname-trigger"
+    aria-haspopup="dialog"
+    aria-expanded={detailOpen && detailKey === r.key}
+    onclick={() => openDetail(r)}
+  >
+    {hostnameOf(r.m)}
+  </button>
+  {#if r.m.role === 'local'}
+    <span class="this-system">(this system)</span>
+  {/if}
+  {#if r.m.error}
+    <br /><span class="dim-error" title={r.m.error}
+      ><span aria-hidden="true">⚠</span> {r.m.error}</span
     >
-      {hostnameOf(r)}
-    </button>
-    {#if r.m.role === 'local'}
-      <span class="this-system">(this system)</span>
-    {/if}
-    {#if r.m.error}
-      <br /><span class="dim-error" title={r.m.error}
-        ><span aria-hidden="true">⚠</span> {r.m.error}</span
+  {/if}
+{/snippet}
+
+{#snippet routeCell(r: Row)}
+  {@const m = r.m}
+  {@const current = currentRoute(m)}
+  {@const routes = reachableRouteList(m)}
+  {@const confirmed = routeConfirmed(m, current, routes)}
+  <Popover
+    align="start"
+    width={260}
+    ariaLabel={`Routes for ${hostnameOf(m)}`}
+    bind:open={() => openRoutePopover[r.key] ?? false, v => (openRoutePopover[r.key] = v)}
+  >
+    {#snippet trigger()}
+      <button
+        type="button"
+        class="route-trigger"
+        aria-haspopup="dialog"
+        aria-expanded={openRoutePopover[r.key] ?? false}
+        onclick={() => (openRoutePopover[r.key] = !openRoutePopover[r.key])}
       >
-    {/if}
-  {:else}
-    <span title="Hardware detail is only available for active members">{hostnameOf(r)}</span>
-    {#if r.selfIdentity}
-      <span class="this-system">(former identity of this system)</span>
-    {/if}
-  {/if}
-{/snippet}
-
-{#snippet routeCell(r: UnifiedRow)}
-  {#if r.kind === 'stale'}
-    <span class="mono">{r.s.addr}:{r.s.port}</span>
-  {:else}
-    {@const m = r.m}
-    {@const current = currentRoute(m)}
-    {@const routes = reachableRouteList(m)}
-    {@const confirmed = routeConfirmed(m, current, routes)}
-    <Popover
-      align="start"
-      width={260}
-      ariaLabel={`Routes for ${hostnameOf(r)}`}
-      bind:open={() => openRoutePopover[r.key] ?? false, v => (openRoutePopover[r.key] = v)}
-    >
-      {#snippet trigger()}
-        <button
-          type="button"
-          class="route-trigger"
-          aria-haspopup="dialog"
-          aria-expanded={openRoutePopover[r.key] ?? false}
-          onclick={() => (openRoutePopover[r.key] = !openRoutePopover[r.key])}
-        >
-          <span class="mono">{current || '—'}</span>
-          {#if !confirmed}
-            <span
-              class="route-warn"
-              role="img"
-              aria-label="current route not in the reachable set"
-              title="current route not in the reachable set">⚠</span
-            >
-          {/if}
-        </button>
-      {/snippet}
-      <div class="route-list">
-        {#if routes.length === 0}
-          <p class="dim route-note">No LAN addresses reported</p>
-        {:else}
-          {#each routes as route (route.value)}
-            <div class="route-row">
-              <span class="dim">{route.label}</span>
-              <span class="mono">{route.value}</span>
-            </div>
-          {/each}
+        <span class="mono">{current || '—'}</span>
+        {#if !confirmed}
+          <span
+            class="route-warn"
+            role="img"
+            aria-label="current route not in the reachable set"
+            title="current route not in the reachable set">⚠</span
+          >
         {/if}
-      </div>
-    </Popover>
+      </button>
+    {/snippet}
+    <div class="route-list">
+      {#if routes.length === 0}
+        <p class="dim route-note">No LAN addresses reported</p>
+      {:else}
+        {#each routes as route (route.value)}
+          <div class="route-row">
+            <span class="dim">{route.label}</span>
+            <span class="mono">{route.value}</span>
+          </div>
+        {/each}
+      {/if}
+    </div>
+  </Popover>
+{/snippet}
+
+{#snippet versionCell(r: Row)}
+  {r.m.version ?? '—'}
+  {#if r.m.update_available && r.m.update_latest}
+    <Badge tone="accent">{r.m.update_latest}</Badge>
   {/if}
 {/snippet}
 
-{#snippet versionCell(r: UnifiedRow)}
-  {#if r.kind === 'member'}
-    {r.m.version ?? '—'}
+{#snippet daemonCell(r: Row)}
+  {#if r.m.running == null}
+    <Badge tone="neutral">unknown</Badge>
+  {:else}
+    <Badge tone={r.m.running ? 'success' : 'error'}>{r.m.running ? 'running' : 'stopped'}</Badge>
+  {/if}
+{/snippet}
+
+{#snippet uptimeCell(r: Row)}
+  {#if r.m.uptime_secs != null}
+    {fmtUptime(r.m.uptime_secs)}
   {:else}
     <span class="dim">—</span>
   {/if}
 {/snippet}
 
-{#snippet daemonCell(r: UnifiedRow)}
-  {#if r.kind === 'stale'}
-    <span class="dim">—</span>
-  {:else}
-    {@const hr = healthRowFor(r.m)}
-    {#if hr?.error}
-      <span title={hr.error}><Badge tone="error">probe error</Badge></span>
-    {:else if hr?.health?.daemon}
-      <Badge tone={hr.health.daemon.running ? 'success' : 'error'}>
-        {hr.health.daemon.running ? 'running' : 'stopped'}
-      </Badge>
-    {:else}
-      <Badge tone="neutral">unknown</Badge>
-    {/if}
-  {/if}
-{/snippet}
-
-{#snippet uptimeCell(r: UnifiedRow)}
-  {#if r.kind === 'stale'}
-    <span class="dim">—</span>
-  {:else}
-    {@const hr = healthRowFor(r.m)}
-    <!-- eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- health arrives over the wire unvalidated, so daemon may be absent -->
-    {#if hr?.health?.daemon?.uptime_seconds != null}
-      {fmtUptime(hr.health.daemon.uptime_seconds)}
-    {:else}
-      <span class="dim">—</span>
-    {/if}
-  {/if}
-{/snippet}
-
-{#snippet healthCell(r: UnifiedRow)}
-  {@const h = rowHealth(r)}
+{#snippet healthCell(r: Row)}
+  {@const h = healthOf(r.m)}
   <span class="health" title={h.title}>
     <StatusDot ok={h.ok} degraded={h.degraded} />
     {h.label}
@@ -444,10 +294,7 @@
   </div>
 
   {#if error}
-    <p class="banner-error">Failed to refresh systems: {error}</p>
-  {/if}
-  {#if healthRosterError}
-    <p class="banner-error">Health is incomplete: {healthRosterError}</p>
+    <p class="banner-error" role="alert">Failed to refresh systems: {error}</p>
   {/if}
 
   <section>
@@ -455,13 +302,13 @@
       columns={tableColumns([
         { key: 'hostname', label: 'Hostname', cell: hostnameCell },
         { key: 'route', label: 'Route', cell: routeCell },
-        { key: 'version', label: 'Version', width: '90px', cell: versionCell },
+        { key: 'version', label: 'Version', width: '120px', cell: versionCell },
         { key: 'daemon', label: 'Daemon', width: '110px', cell: daemonCell },
-        { key: 'uptime', label: 'Daemon uptime', width: '120px', cell: uptimeCell },
-        { key: 'health', label: 'Health', width: '110px', cell: healthCell },
-      ] satisfies Column<UnifiedRow>[])}
-      rows={unifiedRows}
-      rowKey={(r: UnifiedRow) => r.key}
+        { key: 'uptime', label: 'Uptime', width: '120px', cell: uptimeCell },
+        { key: 'health', label: 'Health', width: '120px', cell: healthCell },
+      ] satisfies Column<Row>[])}
+      {rows}
+      rowKey={(r: Row) => r.key}
       {loading}
       emptyText="No known systems"
     />
@@ -483,7 +330,7 @@
           { key: 'addr', label: 'Address', spec: candidateSpecs.addr },
           { key: 'invite', label: 'Can invite', width: '100px', spec: candidateSpecs.invite },
           { key: 'fp', label: 'Pubkey', spec: candidateSpecs.fp },
-        ] satisfies Column<MeshCandidate>[])}
+        ] satisfies Column<MeshDiscoveryRowDto>[])}
         rows={candidates}
         {loading}
         emptyText="No discovered candidates"
@@ -498,7 +345,7 @@
           { key: 'addr', label: 'Address', spec: offerSpecs.addr },
           { key: 'inviter', label: 'Inviter', spec: offerSpecs.inviter },
           { key: 'ttl', label: 'Expires in', width: '100px', spec: offerSpecs.ttl },
-        ] satisfies Column<MeshInboundOffer>[])}
+        ] satisfies Column<MeshPendingOfferDto>[])}
         rows={inboundOffers}
         {loading}
         emptyText="No inbound offers"
@@ -508,138 +355,60 @@
 </Drawer>
 
 <Drawer
-  open={hwOpen}
-  title={hwLabel ? `Hardware · ${hwLabel}` : 'Hardware'}
+  open={detailOpen}
+  title={detail ? hostnameOf(detail) : 'System'}
   width="min(480px, 90vw)"
-  onclose={closeHardware}
+  onclose={closeDetail}
 >
   <div class="drawer-body hw-body">
-    {#if hwLoading}
-      <p class="dim">Loading hardware detail…</p>
-    {:else if hwError}
-      <p class="banner-error">Failed to load hardware detail: {hwError}</p>
-    {:else if hwReport}
-      {@const r = hwReport}
+    {#if detailError}
+      <p class="banner-error" role="alert">Failed to load system: {detailError}</p>
+    {/if}
+    {#if detailLoading && !detail}
+      <p class="dim" role="status">Loading…</p>
+    {:else if detail}
+      {@const d = detail}
+      {@const f = d.system}
       <section>
         <SectionHead title="Machine" />
         <div class="hw-grid">
-          <span class="dim">Vendor / model</span>
-          <span>{r.dmiVendor ?? '—'} {r.dmiProduct ?? ''}</span>
-          <span class="dim">OS</span>
-          <span>{r.osName ?? r.distro ?? '—'} {r.osVersion ?? ''}</span>
-          <span class="dim">Kernel / arch</span>
-          <span>{r.kernelVersion ?? '—'} / {r.arch ?? '—'}</span>
+          <span class="dim">Hostname</span>
+          <span>{f?.fqdn ?? f?.hostname ?? '—'}</span>
           <span class="dim">Type</span>
-          <span>{r.systemTypeLabel ?? '—'}</span>
+          <span>{f?.system_type_label ?? f?.system_type ?? '—'}</span>
           <span class="dim">Virtualization</span>
-          <span>{r.virtualization ?? '—'}</span>
+          <span>{f?.virtualization ?? '—'}</span>
+          <span class="dim">Cluster</span>
+          <span>{f?.cluster ?? '—'}</span>
+          <span class="dim">Address</span>
+          <span class="mono">{[f?.primary_ipv4, f?.primary_ipv6].filter(Boolean).join(', ') || '—'}</span>
+          <span class="dim">Version</span>
+          <span>{d.version ?? '—'}{d.channel ? ` (${d.channel})` : ''}</span>
           <span class="dim">Uptime</span>
-          <span>{fmtUptime(r.systemUptimeSecs)}</span>
+          <span>{d.uptime_secs != null ? fmtUptime(d.uptime_secs) : '—'}</span>
         </div>
       </section>
-
-      <section>
-        <SectionHead title="CPU" />
-        <div class="hw-grid">
-          <span class="dim">Model</span>
-          <span>{r.cpuModel ?? '—'}</span>
-          <span class="dim">Cores</span>
-          <span>{r.cpuPhysical ?? '—'} physical / {r.cpuLogical ?? '—'} logical</span>
-          <span class="dim">Usage</span>
-          <!-- `cpuUsagePercent` is `None` on the first snapshot (it needs two
-               sysinfo refreshes), so absent renders as unknown. -->
-          <span>{r.cpuUsagePercent != null ? `${r.cpuUsagePercent.toFixed(0)}%` : 'unknown'}</span>
-        </div>
-      </section>
-
-      <section>
-        <SectionHead title="Memory" />
-        <div class="hw-grid">
-          <span class="dim">Used / total</span>
-          <span>{fmtMb(r.memUsedMb)} / {fmtMb(r.memTotalMb)}</span>
-          <span class="dim">Available</span>
-          <span>{fmtMb(r.memAvailableMb)}</span>
-          <span class="dim">Usage</span>
-          <span>{r.memPercent != null ? `${r.memPercent.toFixed(0)}%` : '—'}</span>
-          <span class="dim">Swap used / total</span>
-          <span>{fmtMb(r.swapUsedMb)} / {fmtMb(r.swapTotalMb)}</span>
-        </div>
-      </section>
-
-      <section>
-        <SectionHead title="GPU" />
-        {#if !r.gpus || r.gpus.length === 0}
-          <p class="dim">No GPU detected</p>
-        {:else}
-          {#each r.gpus as gpu, i (`${gpu.name}-${i}`)}
-            <div class="hw-grid">
-              <span class="dim">{gpu.name}</span>
-              <span>{gpu.vendor}</span>
-              <span class="dim">Utilisation</span>
-              <!-- `driverStatus` (`no_driver`/`no_metrics`) explains why a
-                   reading is absent. -->
-              <span>
-                {gpu.utilizationPercent != null
-                  ? `${gpu.utilizationPercent.toFixed(0)}%`
-                  : `unknown (${gpu.driverStatus ?? 'no metrics'})`}
-              </span>
-              <span class="dim">VRAM used / total</span>
-              <span>{fmtMb(gpu.vramUsedMb)} / {fmtMb(gpu.vramTotalMb)}</span>
-              <span class="dim">Temperature</span>
-              <span>{gpu.temperatureC != null ? `${gpu.temperatureC}°C` : '—'}</span>
-            </div>
-          {/each}
-        {/if}
-      </section>
-
-      <section>
-        <SectionHead title="Network" />
-        {#if !r.interfaces || r.interfaces.length === 0}
-          <p class="dim">No interfaces reported</p>
-        {:else}
-          {#each r.interfaces as iface (iface.name)}
-            <div class="hw-grid">
-              <span class="dim">{iface.name}{iface.loopback ? ' (loopback)' : ''}</span>
-              <span class="mono"
-                >{[...(iface.ipv4 ?? []), ...(iface.ipv6 ?? [])].join(', ') || '—'}</span
-              >
-            </div>
-          {/each}
-        {/if}
-      </section>
-
-      <section>
-        <SectionHead title="Capabilities" />
-        {#if !r.detectedCapabilities || r.detectedCapabilities.length === 0}
-          <p class="dim">None detected</p>
-        {:else}
-          <div class="hw-capabilities">
-            {#each r.detectedCapabilities as cap, i (cap)}
-              <Badge tone="neutral">{r.capabilityLabels?.[i] ?? cap}</Badge>
-            {/each}
+      {#if d.disk}
+        <section>
+          <SectionHead title="Storage (orca filesystem)" />
+          <div class="hw-grid">
+            <span class="dim">Path</span>
+            <span class="mono">{d.disk.path}</span>
+            <span class="dim">Used</span>
+            <span>{d.disk.used_pct}%</span>
+            <span class="dim">Free</span>
+            <span>{d.disk.avail_gb != null ? fmtGb(d.disk.avail_gb) : '—'}</span>
           </div>
-        {/if}
-      </section>
-
-      <section>
-        <SectionHead title="Storage (orca filesystem only)" />
-        <!-- Per-disk, mount, and share inventory lives in the storage domain
-             (`storage.list`, `storage.mount.list`, `storage.share.list`); orca#703. -->
-        <div class="hw-grid">
-          <span class="dim">orca dir</span>
-          <span class="mono">{r.orcaDir ?? '—'}</span>
-          <span class="dim">Free / total</span>
-          <span>
-            {r.orcaFsAvailGb != null ? fmtGb(r.orcaFsAvailGb) : '—'} / {r.orcaFsTotalGb != null
-              ? fmtGb(r.orcaFsTotalGb)
-              : '—'}
-          </span>
-        </div>
-        <p class="dim hw-note">
-          This is headroom on the filesystem hosting <code>~/.orca</code>, not the system's disks or
-          shares — orca has no per-disk/mount/share inventory on this endpoint.
-        </p>
-      </section>
+        </section>
+      {/if}
+      {#if f?.macs?.length}
+        <section>
+          <SectionHead title="Network" />
+          <div class="hw-capabilities">
+            {#each f.macs as mac (mac)}<Badge tone="neutral">{mac}</Badge>{/each}
+          </div>
+        </section>
+      {/if}
     {/if}
   </div>
 </Drawer>

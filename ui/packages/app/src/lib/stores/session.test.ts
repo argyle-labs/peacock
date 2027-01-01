@@ -1,54 +1,64 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { authChangePassword, authMe, authSignin, authSignup } from '$lib/client/sdk.gen';
+import {
+  sessionsCreate,
+  sessionsGet,
+  sessionsPasswordCreate,
+  usersBootstrapCreate,
+} from '$lib/client/sdk.gen';
 import { changePassword, signIn, signUp } from './session.svelte';
 
 vi.mock('$lib/client/sdk.gen', () => ({
-  authChangePassword: vi.fn(),
-  authMe: vi.fn(),
-  authSignin: vi.fn(),
-  authSignout: vi.fn(),
-  authSignup: vi.fn(),
-  authSignupStatus: vi.fn(),
+  sessionsCreate: vi.fn(),
+  sessionsGet: vi.fn(),
+  sessionsDelete: vi.fn(),
+  sessionsPasswordCreate: vi.fn(),
+  signupGet: vi.fn(),
+  usersBootstrapCreate: vi.fn(),
 }));
 
-const refused = (error: string) => ({
+const refused = (message: string) => ({
   data: undefined,
-  error: { error },
+  error: { code: 'unauthorized', message },
   response: new Response(null, { status: 401 }),
 });
 
 beforeEach(() => {
-  vi.mocked(authMe).mockResolvedValue({
-    data: undefined,
-    error: undefined,
-    response: new Response(null, { status: 401 }),
-  } as never);
+  vi.mocked(sessionsGet).mockResolvedValue(refused('signed out') as never);
 });
 
-// The global client throws on non-2xx; each call opts out so the store can
-// surface the server's message instead of the thrown error body.
 describe('session store', () => {
-  it('signIn calls without throwing and surfaces the server error', async () => {
-    vi.mocked(authSignin).mockResolvedValue(refused('invalid username or password'));
+  it('signIn creates a web session and surfaces the server error', async () => {
+    vi.mocked(sessionsCreate).mockResolvedValue(refused('invalid username or password') as never);
     await expect(signIn('operator', 'wrong')).rejects.toThrow('invalid username or password');
-    expect(vi.mocked(authSignin)).toHaveBeenCalledWith(
+    expect(vi.mocked(sessionsCreate)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { kind: 'web', username: 'operator', password: 'wrong' },
+        throwOnError: false,
+      }),
+    );
+  });
+
+  it('signUp bootstraps a user and surfaces the server error', async () => {
+    vi.mocked(usersBootstrapCreate).mockResolvedValue(refused('username taken') as never);
+    await expect(signUp({ username: 'operator', password: 'secret' })).rejects.toThrow(
+      'username taken',
+    );
+    expect(vi.mocked(usersBootstrapCreate)).toHaveBeenCalledWith(
       expect.objectContaining({ throwOnError: false }),
     );
   });
 
-  it('signUp calls without throwing and surfaces the server error', async () => {
-    vi.mocked(authSignup).mockResolvedValue(refused('username taken'));
-    await expect(signUp('operator', 'secret')).rejects.toThrow('username taken');
-    expect(vi.mocked(authSignup)).toHaveBeenCalledWith(
-      expect.objectContaining({ throwOnError: false }),
+  it('changePassword posts to the current session and surfaces the server error', async () => {
+    vi.mocked(sessionsPasswordCreate).mockResolvedValue(
+      refused('current password is wrong') as never,
     );
-  });
-
-  it('changePassword calls without throwing and surfaces the server error', async () => {
-    vi.mocked(authChangePassword).mockResolvedValue(refused('current password is wrong'));
     await expect(changePassword('old', 'new')).rejects.toThrow('current password is wrong');
-    expect(vi.mocked(authChangePassword)).toHaveBeenCalledWith(
-      expect.objectContaining({ throwOnError: false }),
+    expect(vi.mocked(sessionsPasswordCreate)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: { id: 'current' },
+        body: { id: 'current', currentPassword: 'old', newPassword: 'new' },
+        throwOnError: false,
+      }),
     );
   });
 });

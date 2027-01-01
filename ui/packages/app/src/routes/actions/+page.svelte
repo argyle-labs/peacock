@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import { SectionHead, Badge, Button } from '@peacock/ui-kit';
-  import { actionList, actionComplete, actionDismiss } from '$lib/client/sdk.gen';
-  import type { ActionItem } from '$lib/client/types.gen';
+  import { activitiesList, activitiesPatch } from '$lib/client/sdk.gen';
+  import type { ActivityItem as ActionItem } from '$lib/client/types.gen';
   import { unwrap } from '$lib/stores/runTool';
   import { toast } from '$lib/stores/notifications';
   import { createPoller } from '$lib/utils/polling';
@@ -17,7 +17,7 @@
 
   async function refresh() {
     try {
-      const out = await unwrap(actionList({ body: { state: 'all' } }));
+      const out = await unwrap(activitiesList({ query: { filter: { kind: 'action' }, limit: 200 } }));
       items = out.items.filter(i => i.state === 'pending' || i.state === 'running');
       error = null;
     } catch (e) {
@@ -28,7 +28,7 @@
   }
 
   function inputsOf(item: ActionItem) {
-    return item.steps.completion?.inputs ?? [];
+    return item.steps?.completion?.inputs ?? [];
   }
 
   function valueOf(id: string, name: string): string {
@@ -64,10 +64,13 @@
       const plain = inputs.filter(i => !i.secret).map(i => pair(i.name));
       const secret = inputs.filter(i => i.secret).map(i => pair(i.name));
       const out = await unwrap(
-        actionComplete({ body: { id: item.id, values: plain, secretValues: secret } }),
+        activitiesPatch({
+          path: { id: item.id },
+          body: { state: 'completed', values: plain, secretValues: secret },
+        }),
       );
-      if (!('item' in out)) throw new Error('action.complete returned a plan instead of applying');
-      announce(out.item);
+      if (out.kind !== 'applied') throw new Error('completing returned a plan instead of applying');
+      announce(out.value);
       values = Object.fromEntries(Object.entries(values).filter(([id]) => id !== item.id));
       await refresh();
     } catch (e) {
@@ -81,7 +84,7 @@
   async function dismiss(item: ActionItem) {
     busy[item.id] = true;
     try {
-      await unwrap(actionDismiss({ body: { id: item.id } }));
+      await unwrap(activitiesPatch({ path: { id: item.id }, body: { state: 'dismissed' } }));
       items = items.filter(i => i.id !== item.id);
       await refresh();
     } catch (e) {
@@ -92,14 +95,14 @@
   }
 
   function missing(item: ActionItem): string | null {
-    const m = item.steps.missingAccess;
+    const m = item.steps?.missingAccess;
     if (!m) return null;
     if (m.type === 'permission') return `${m.principal} lacks ${m.privilege} on ${m.path}`;
     return `Only ${m.superuser} can set ${m.setting}`;
   }
 
   function calls(item: ActionItem): { label: string; tool: string; args: string }[] {
-    const c = item.steps.completion;
+    const c = item.steps?.completion;
     const shown = (label: string, call?: { tool: string; args?: unknown } | null) =>
       call ? [{ label, tool: call.tool, args: JSON.stringify(call.args ?? {}) }] : [];
     return [...shown('Checks with', c?.check), ...shown('Then retries', c?.retry)];
@@ -132,17 +135,17 @@
             <Badge tone="warning">{item.code ?? 'action'}</Badge>
           </h3>
           <Badge tone={item.state === 'running' ? 'info' : 'neutral'}>{item.state}</Badge>
-          <span class="dim">{item.tool} · {relTime(item.updatedAt, 'ms').text}</span>
+          <span class="dim">{item.tool} · {relTime(Date.parse(item.updatedAt), 'ms').text}</span>
           {#if item.principal}
-            <span class="dim">raised by {item.principal} ({item.role})</span>
+            <span class="dim">raised by {item.principal}</span>
           {/if}
         </div>
-        <p class="reason">{item.steps.reason}</p>
+        <p class="reason">{item.steps?.reason ?? item.detail}</p>
         {#if missing(item)}
           <p class="dim">{missing(item)}</p>
         {/if}
         <ol class="steps">
-          {#each item.steps.steps as step, i (i)}
+          {#each item.steps?.steps ?? [] as step, i (i)}
             <li>
               <strong>{step.title}</strong>
               <p class="detail">{step.detail}</p>
@@ -191,12 +194,12 @@
         <div class="actions">
           <Button
             variant="primary"
-            ariaLabel="{item.steps.completion?.retry ? 'Done, retry' : 'Done'} {item.code ??
+            ariaLabel="{item.steps?.completion?.retry ? 'Done, retry' : 'Done'} {item.code ??
               item.tool}"
             disabled={busy[item.id] === true || item.state === 'running' || !ready(item)}
             onclick={() => complete(item)}
           >
-            {item.steps.completion?.retry ? 'Done, retry' : 'Done'}
+            {item.steps?.completion?.retry ? 'Done, retry' : 'Done'}
           </Button>
           <Button
             ariaLabel="Dismiss {item.code ?? item.tool}"

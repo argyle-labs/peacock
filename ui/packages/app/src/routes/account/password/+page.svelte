@@ -65,13 +65,13 @@
   .wrap {
     display: flex;
     justify-content: center;
-    padding-top: 6vh;
+    padding: 6vh var(--space-4) 0;
   }
   .form {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    min-width: 360px;
+    width: min(100%, 360px);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 6px;
