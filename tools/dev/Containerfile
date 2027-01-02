@@ -3,9 +3,9 @@ ARG NODE_VERSION=26
 
 FROM docker.io/library/rust:${RUST_VERSION}-trixie AS orca
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends clang mold cmake pkg-config socat \
+  && apt-get install -y --no-install-recommends clang mold cmake pkg-config rsync socat \
   && rm -rf /var/lib/apt/lists/*
-RUN mkdir -p /cache /state /socket && chmod 1777 /cache /state /socket
+RUN mkdir -p /cache /state /socket /plugins && chmod 1777 /cache /state /socket
 COPY orca.sh /usr/local/bin/orca-dev
 ENTRYPOINT ["orca-dev"]
 

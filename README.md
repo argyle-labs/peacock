@@ -98,6 +98,11 @@ from source, in rootless Podman containers (needs `podman` and
 `devdevdev`. Changes to Peacock show up immediately; changes to orca's Rust
 rebuild and restart it; changes to its `openapi.json` regenerate the client.
 
+- `tools/dev/dev.sh up kavita mikrotik` also builds those plugins from the repos
+  beside this one, loads them into orca, and reloads them when they change.
+  They need their `feat/v1-seams` branch. `PLUGINS_DIR=<path>` looks elsewhere.
+- `ORCA_NETWORK=1` lets orca and its plugins reach the network. It is off by
+  default, so plugins load but cannot reach a real service.
 - `ORCA_CHECKOUT=<path>` picks the orca checkout (default: `../orca`).
 - `ORCA_URL=<url>` uses a running orca instead. Actions there are real.
 - `tools/dev/dev.sh down` stops it; `reset` also empties orca's state.
