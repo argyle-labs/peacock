@@ -33,6 +33,15 @@
     return open ? pushOverlay(token) : undefined;
   });
 
+  // A dropdown that would leave the window is moved back inside it.
+  const EDGE = 8;
+  $effect(() => {
+    if (!dropdownEl) return;
+    const { left, right } = dropdownEl.getBoundingClientRect();
+    const shift = Math.max(Math.min(window.innerWidth - EDGE - right, 0), EDGE - left);
+    if (shift !== 0) dropdownEl.style.translate = `${shift}px`;
+  });
+
   function handleOutside(e: MouseEvent) {
     if (!open) return;
     if (anchorEl?.contains(e.target as Node)) return;

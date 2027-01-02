@@ -13,10 +13,18 @@
     from: unknown;
     /** The path of `from` in the item, with its trailing dot. */
     prefix?: string;
+    /** The heading over the list; a lone field with the same title does not repeat it. */
+    heading?: string | undefined;
   }
-  let { document, view, fields, from, prefix = '' }: Props = $props();
+  let { document, view, fields, from, prefix = '', heading }: Props = $props();
 
-  const items = $derived(fields.map(field => ({ ...field, label: field.title })));
+  const items = $derived(
+    fields.map(field => ({
+      ...field,
+      label: field.title,
+      hideLabel: fields.length === 1 && field.title === heading,
+    })),
+  );
 
   function objectsIn(field: ViewDetail): unknown[] {
     const value = valueAt(from, field.key);

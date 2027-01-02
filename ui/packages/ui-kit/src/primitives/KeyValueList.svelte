@@ -12,8 +12,8 @@
 
 <dl class="kv">
   {#each items as item (item.key ?? item.label)}
-    <div class="kv-row">
-      <dt>{item.label}</dt>
+    <div class="kv-row" class:unlabelled={item.hideLabel}>
+      <dt class:visually-hidden={item.hideLabel}>{item.label}</dt>
       <dd>
         {#if value}{@render value(
             item,
@@ -48,8 +48,13 @@
     color: var(--color-text);
     overflow-wrap: anywhere;
   }
+  dd,
+  dd :global(:not(a, button)) {
+    cursor: text;
+    user-select: text;
+  }
   @media (min-width: 768px) {
-    .kv-row {
+    .kv-row:not(.unlabelled) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     }
   }

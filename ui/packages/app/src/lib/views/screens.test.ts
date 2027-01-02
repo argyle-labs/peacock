@@ -13,8 +13,8 @@ import { blueNotebook, library } from './fixture';
 import { forgetViews, loadViews } from './store.svelte';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn(() => Promise.resolve()) }));
+vi.mock('./access', () => ({ allowed: () => true }));
 vi.mock('$lib/client/sdk.gen', () => ({ sessionsGet: vi.fn(() => Promise.resolve({})) }));
-vi.mock('$lib/client/sortKeys.gen', () => ({ sortKeys: { '/v1/notebooks': ['name'] } }));
 vi.mock('$lib/client/client.gen', () => ({ client: { get: vi.fn() } }));
 
 const get = vi.mocked(client.get);
@@ -28,7 +28,11 @@ interface Call {
 /** Answers each GET by its path; a number is a refusal with that status. */
 function answer(routes: Record<string, unknown>) {
   get.mockImplementation(((call: Call) => {
-    const body = { '/v1/views': library, ...routes }[call.url];
+    const body = {
+      '/v1/views': library,
+      '/v1/notebooks/{id}/readings': { items: [] },
+      ...routes,
+    }[call.url];
     const found = typeof body === 'function' ? (body as (c: Call) => unknown)(call) : body;
     return Promise.resolve(
       typeof found === 'number'
@@ -122,6 +126,13 @@ describe('a list', () => {
     expect(await screen.findByRole('link', { name: 'Blue notebook' })).toBeVisible();
   });
 
+  it('shows what orca found wrong with the page', async () => {
+    const finding = { cause: 'One shelf did not answer', severity: 'warn' };
+    answer({ '/v1/notebooks': { items: [blueNotebook], findings: [finding] } });
+    await open('notebooks');
+    expect(await screen.findByText('One shelf did not answer')).toBeVisible();
+  });
+
   it('says when the caller has no access', async () => {
     answer({ '/v1/notebooks': 403 });
     await open('notebooks');
@@ -148,6 +159,28 @@ describe('an item', () => {
     expect(get).toHaveBeenCalledWith(
       expect.objectContaining({ url: '/v1/notebooks/{id}', path: { id: 'n 1' } }),
     );
+  });
+
+  it('lists what belongs to it below its sections', async () => {
+    answer({
+      '/v1/notebooks/{id}': blueNotebook,
+      '/v1/notebooks/{id}/readings': { items: [{ reader: 'Edsger' }] },
+    });
+    await open('notebooks', 'n 1');
+    expect(await screen.findByRole('cell', { name: 'Edsger' })).toBeVisible();
+    expect(screen.getByRole('table', { name: 'Readings' })).toBeVisible();
+    expect(get).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/v1/notebooks/{id}/readings', path: { id: 'n 1' } }),
+    );
+  });
+
+  it('does not repeat the heading of a section that holds one field', async () => {
+    answer({ '/v1/notebooks/{id}': blueNotebook });
+    await open('notebooks', 'n 1');
+    const notes = within(await screen.findByRole('article', { name: 'Size' }));
+    expect(notes.getByText('1.5 MB')).toBeVisible();
+    expect(notes.getByText('Size', { selector: 'dt' })).toHaveClass('visually-hidden');
+    expect(screen.getByText('Tags', { selector: 'dt' })).not.toHaveClass('visually-hidden');
   });
 
   it('draws a singleton at its own page', async () => {

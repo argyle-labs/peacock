@@ -1,12 +1,19 @@
 <script lang="ts">
   import { Card, Link, PageHeader, Spinner, type Row } from '@peacock/ui-kit';
   import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import { allowed } from './access';
   import AnswerNotice from './AnswerNotice.svelte';
   import type { ResourceView, ViewsDocument } from './document';
   import { resourceHref } from './links';
+  import { itemOperations } from './operations';
+  import Operations from './Operations.svelte';
   import { read, type Answer } from './read';
+  import RelatedSection from './RelatedSection.svelte';
   import { nameOf } from './value';
   import ViewDetails from './ViewDetails.svelte';
+  import type { Operation } from './write';
 
   interface Props {
     document: ViewsDocument;
@@ -31,6 +38,17 @@
   }
 
   onMount(load);
+
+  const operations = $derived(
+    answer?.kind === 'ok' ? itemOperations(view, answer.data, id) : undefined,
+  );
+  const related = $derived(id === undefined ? [] : view.related.filter(one => allowed(one.access)));
+
+  async function refresh(operation: Operation) {
+    if (operation.destructive)
+      await goto(resolve('/[resource]', { resource: view.resource }), { replaceState: true });
+    else await load();
+  }
 </script>
 
 <svelte:head><title>{title} · orca</title></svelte:head>
@@ -39,7 +57,11 @@
   {#if id !== undefined}
     <div><Link href={resourceHref(view.resource)}>{view.plural}</Link></div>
   {/if}
-  <PageHeader {title} description={view.description} />
+  <PageHeader {title} description={view.description}>
+    {#snippet trailing()}
+      {#if operations}<Operations {document} {view} {...operations} onapplied={refresh} />{/if}
+    {/snippet}
+  </PageHeader>
 
   {#if !answer}
     <Spinner size={24} />
@@ -48,9 +70,20 @@
   {:else}
     {#each view.sections as section (section.name)}
       <Card title={section.title} headingLevel={2}>
-        <ViewDetails {document} {view} fields={section.fields} from={answer.data} />
+        <ViewDetails
+          {document}
+          {view}
+          fields={section.fields}
+          from={answer.data}
+          heading={section.title}
+        />
       </Card>
     {/each}
+    {#if id !== undefined}
+      {#each related as one (one.name)}
+        <RelatedSection {document} {view} related={one} {id} />
+      {/each}
+    {/if}
   {/if}
 </div>
 

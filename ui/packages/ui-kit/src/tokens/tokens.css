@@ -98,7 +98,7 @@
   --color-text-dim: #8f929a;
   --color-text-faint: #5c5f66;
   --color-accent: oklch(0.72 var(--accent-c) var(--accent-h));
-  --color-accent-dim: oklch(0.58 var(--accent-c) var(--accent-h));
+  --color-accent-dim: oklch(0.64 var(--accent-c) var(--accent-h));
   --color-on-accent: #0f1012;
   --color-focus: oklch(0.78 var(--accent-c) var(--accent-h));
   --color-scrim: rgba(0, 0, 0, 0.55);

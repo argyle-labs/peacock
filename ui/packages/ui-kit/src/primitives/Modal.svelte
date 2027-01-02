@@ -99,6 +99,8 @@
     color: var(--color-text);
     padding: var(--space-6);
     width: min(var(--_mw, 600px), 92vw);
+    max-height: 88dvh;
+    overflow-y: auto;
     box-shadow: var(--shadow-lg);
     overflow-wrap: anywhere;
   }

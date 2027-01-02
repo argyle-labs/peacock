@@ -22,6 +22,11 @@
   }}
 />
 
+<Story
+  name="Hidden label"
+  args={{ items: [{ label: 'Notes', hideLabel: true, value: 'The heading above says Notes' }] }}
+/>
+
 <Story name="Snippet value">
   {#snippet template()}
     {#snippet owner()}<Button size="sm">Choose an owner</Button>{/snippet}

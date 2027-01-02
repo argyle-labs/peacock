@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import DateTimeField from './DateTimeField.svelte';
+import ItemsField from './ItemsField.svelte';
 import ListField from './ListField.svelte';
 import NumberField from './NumberField.svelte';
+import PickerField from './PickerField.svelte';
 import SearchField from './SearchField.svelte';
 import SecretField from './SecretField.svelte';
 import SelectField from './SelectField.svelte';
@@ -200,5 +203,79 @@ describe('SearchField', () => {
     unmount();
     vi.runAllTimers();
     expect(onchange).not.toHaveBeenCalled();
+  });
+});
+
+describe('ListField rows', () => {
+  it('offers only the options it is given', async () => {
+    const props = reactiveProps({ label: 'Sizes', value: ['small'], options });
+    render(ListField, { props });
+    await userEvent.selectOptions(screen.getByLabelText('Sizes 1'), 'Large');
+    expect(props.value).toEqual(['large']);
+  });
+});
+
+describe('ItemsField', () => {
+  it('adds a blank item and removes the chosen one', async () => {
+    const props = reactiveProps({
+      label: 'Loans',
+      value: [{ to: 'Ada' }, { to: 'Grace' }],
+      blank: () => ({ to: '' }),
+      children: createRawSnippet<[number]>(i => ({
+        render: () => `<input aria-label="To ${i()}" />`,
+      })),
+    });
+    render(ItemsField<{ to: string }>, { props });
+    await userEvent.click(screen.getByRole('button', { name: 'Add to Loans' }));
+    expect(props.value).toHaveLength(3);
+    expect(screen.getByLabelText('To 2')).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Loans 1' }));
+    expect(props.value).toEqual([{ to: 'Grace' }, { to: '' }]);
+    expect(screen.getByRole('button', { name: 'Add to Loans' })).toHaveFocus();
+  });
+});
+
+describe('PickerField', () => {
+  const shelves = [
+    { value: 's1', label: 'By the window' },
+    { value: 's2', label: 'In the hall' },
+  ];
+
+  it('searches, chooses with the keyboard, and clears', async () => {
+    const onsearch = vi.fn();
+    const props = reactiveProps<{
+      label: string;
+      value: string | null;
+      options: typeof shelves;
+      onsearch: (text: string) => void;
+      delay: number;
+    }>({ label: 'Shelf', value: null, options: shelves, onsearch, delay: 0 });
+    render(PickerField, { props });
+    const input = screen.getByRole('combobox', { name: 'Shelf' });
+    await userEvent.type(input, 'in');
+    await vi.waitFor(() => {
+      expect(onsearch).toHaveBeenLastCalledWith('in');
+    });
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(props.value).toBe('s2');
+    expect(input).toHaveValue('In the hall');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear Shelf' }));
+    expect(props.value).toBeNull();
+    expect(input).toHaveValue('');
+  });
+
+  it('puts the chosen name back when a search is left unfinished', async () => {
+    render(PickerField, {
+      label: 'Shelf',
+      value: 's9',
+      valueLabel: 'In the attic',
+      options: shelves,
+      onsearch: () => undefined,
+    });
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, 'zzz');
+    await userEvent.tab();
+    expect(input).toHaveValue('In the attic');
   });
 });

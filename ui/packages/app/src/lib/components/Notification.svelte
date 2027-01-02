@@ -8,7 +8,7 @@
   };
 </script>
 
-<div class="toast-container">
+<div class="toast-container" role="status">
   {#each $notifications as n (n.id)}
     <div class="toast" style="--toast-color:{colors[n.type]}">
       <span class="toast-msg">{n.message}</span>

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import type { DataTableColumn } from '../types';
+import Bytes from './Bytes.svelte';
 import DataTable from './DataTable.svelte';
 import KeyValueList from './KeyValueList.svelte';
 
@@ -62,5 +63,17 @@ describe('KeyValueList', () => {
     });
     expect(screen.getAllByText('Size')).toHaveLength(2);
     expect(screen.getByText('second')).toBeVisible();
+  });
+});
+
+describe('Bytes', () => {
+  it.each([
+    [0, '0 byte'],
+    [999, '999 byte'],
+    [1_500_000, '1.5 MB'],
+    [18_000_000_000_000, '18 TB'],
+  ])('shows %i as %s', (value, text) => {
+    render(Bytes, { value });
+    expect(screen.getByText(text)).toBeVisible();
   });
 });

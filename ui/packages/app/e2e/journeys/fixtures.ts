@@ -94,10 +94,16 @@ export const views: ViewsDocument = {
       singleton: false,
       primary: 'label',
       columns: [
-        { key: 'label', title: 'Label', widget: 'text', priority: 0 },
-        { key: 'state', title: 'State', widget: 'select', priority: 1 },
-        { key: 'version', title: 'Version', widget: 'text', priority: 2 },
-        { key: 'last_seen_at', title: 'Last Seen At', widget: 'timestamp', priority: 3 },
+        { key: 'label', title: 'Label', widget: 'text', priority: 0, sortable: false },
+        { key: 'state', title: 'State', widget: 'select', priority: 1, sortable: false },
+        { key: 'version', title: 'Version', widget: 'text', priority: 2, sortable: false },
+        {
+          key: 'last_seen_at',
+          title: 'Last Seen At',
+          widget: 'timestamp',
+          priority: 3,
+          sortable: false,
+        },
       ],
       sections: [
         {

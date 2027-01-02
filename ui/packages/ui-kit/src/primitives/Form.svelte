@@ -9,11 +9,21 @@
     ariaLabel?: string | undefined;
     busy?: boolean | undefined;
     error?: string | undefined;
+    /** Turns the browser's own checks off, for a form that checks its fields itself. */
+    novalidate?: boolean;
     children: Snippet;
     /** Actions row; receives whether a submit is running. */
     footer?: Snippet<[boolean]>;
   }
-  let { onsubmit, ariaLabel, busy = false, error, children, footer }: Props = $props();
+  let {
+    onsubmit,
+    ariaLabel,
+    busy = false,
+    error,
+    novalidate = false,
+    children,
+    footer,
+  }: Props = $props();
 
   let pending = $state(false);
   const working = $derived(busy || pending);
@@ -33,6 +43,7 @@
   class="form"
   aria-label={ariaLabel}
   aria-busy={working}
+  {novalidate}
   onsubmit={e => {
     e.preventDefault();
     void submit();

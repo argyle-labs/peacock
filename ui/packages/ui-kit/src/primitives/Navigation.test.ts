@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ActionMenu from './ActionMenu.svelte';
 import CommandMenu from './CommandMenu.svelte';
 import Icon from './Icon.svelte';
 import { glyphOf, iconNames } from './icons/glyphs';
@@ -90,5 +91,18 @@ describe('Link and PageHeader', () => {
     render(PageHeader, { title: 'Notebooks', description: 'On the shelf' });
     expect(screen.getByRole('heading', { level: 1, name: 'Notebooks' })).toBeVisible();
     expect(screen.getByText('On the shelf')).toBeVisible();
+  });
+});
+
+describe('ActionMenu', () => {
+  it('opens, reports the choice and closes', async () => {
+    const onselect = vi.fn();
+    render(ActionMenu, { label: 'Actions', actions: [{ key: 'lend', label: 'Lend' }], onselect });
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Lend' }));
+    expect(onselect).toHaveBeenCalledWith('lend');
+    expect(screen.queryByRole('button', { name: 'Lend' })).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import type { ResourceView, ViewsDocument } from './document';
+import type { ResourceView, ViewField, ViewsDocument } from './document';
 
 /** A made-up library, in the shape of orca's views document. */
 const view = (over: Partial<ResourceView> & Pick<ResourceView, 'resource'>): ResourceView => ({
@@ -11,13 +11,25 @@ const view = (over: Partial<ResourceView> & Pick<ResourceView, 'resource'>): Res
   order: 1,
   singleton: false,
   primary: 'id',
-  columns: [{ key: 'id', title: 'ID', widget: 'text', priority: 0 }],
+  columns: [{ key: 'id', title: 'ID', widget: 'text', priority: 0, sortable: false }],
   sections: [],
   verbs: { list: { role: 'any' }, get: { role: 'any' } },
   actions: [],
   related: [],
   ...over,
 });
+
+const field = (key: string, title: string, over: Partial<ViewField> = {}): ViewField => ({
+  key,
+  title,
+  widget: 'text',
+  required: false,
+  constraints: {},
+  ...over,
+});
+
+const name = field('name', 'Name', { required: true, constraints: { maxLength: 20 } });
+const shelf = field('shelfId', 'Shelf', { reference: 'shelves' });
 
 export const notebooks = view({
   resource: 'notebooks',
@@ -26,11 +38,25 @@ export const notebooks = view({
   description: 'Every notebook in the library.',
   primary: 'name',
   columns: [
-    { key: 'shelfId', title: 'Shelf', widget: 'text', priority: 2, reference: 'shelves' },
-    { key: 'wear.state', title: 'State', widget: 'select', priority: 1 },
-    { key: 'name', title: 'Name', widget: 'text', priority: 0 },
-    { key: 'ownerId', title: 'Owner', widget: 'text', priority: 3, reference: 'readers' },
-    { key: 'lent', title: 'Lent', widget: 'toggle', priority: 4 },
+    {
+      key: 'shelfId',
+      title: 'Shelf',
+      widget: 'text',
+      priority: 2,
+      sortable: false,
+      reference: 'shelves',
+    },
+    { key: 'wear.state', title: 'State', widget: 'select', priority: 1, sortable: false },
+    { key: 'name', title: 'Name', widget: 'text', priority: 0, sortable: true },
+    {
+      key: 'ownerId',
+      title: 'Owner',
+      widget: 'text',
+      priority: 3,
+      sortable: false,
+      reference: 'readers',
+    },
+    { key: 'lent', title: 'Lent', widget: 'toggle', priority: 4, sortable: false },
   ],
   sections: [
     {
@@ -54,8 +80,72 @@ export const notebooks = view({
         { key: 'pin', title: 'Pin', widget: 'secret' },
       ],
     },
+    {
+      name: 'size',
+      title: 'Size',
+      fields: [{ key: 'scan.sizeBytes', title: 'Size', widget: 'bytes' }],
+    },
   ],
   status: { field: 'wear.state', severities: { good: 'ok', torn: 'critical' } },
+  verbs: {
+    list: { role: 'any' },
+    get: { role: 'any' },
+    create: { role: 'user' },
+    patch: { role: 'user' },
+    delete: { role: 'admin' },
+  },
+  forms: {
+    create: [
+      name,
+      shelf,
+      field('pages', 'Pages', { widget: 'number', constraints: { minimum: 1, format: 'uint32' } }),
+      field('wear', 'Wear', {
+        widget: 'object',
+        fields: [
+          field('state', 'State', {
+            widget: 'select',
+            constraints: { options: ['good', 'torn'] },
+          }),
+        ],
+      }),
+      field('loans', 'Loans', {
+        widget: 'list',
+        fields: [field('to', 'To', { required: true })],
+      }),
+      field('tags', 'Tags', { widget: 'list', item: 'text' }),
+      field('notes', 'Notes', { widget: 'object' }),
+    ],
+    patch: [name, shelf, field('tags', 'Tags', { widget: 'list', item: 'text' })],
+  },
+  actions: [
+    {
+      name: 'lend',
+      title: 'Lend',
+      path: '/v1/notebooks/{id}/lend',
+      access: { role: 'user', stepUp: true },
+      plannable: true,
+      form: [field('to', 'To', { required: true })],
+    },
+    {
+      name: 'burn',
+      title: 'Burn',
+      path: '/v1/notebooks/{id}/burn',
+      access: { role: 'super-admin' },
+      plannable: false,
+      form: [],
+    },
+  ],
+  related: [
+    {
+      name: 'readings',
+      title: 'Readings',
+      path: '/v1/notebooks/{id}/readings',
+      access: { role: 'any' },
+      many: true,
+      columns: [{ key: 'reader', title: 'Reader', widget: 'text', priority: 0, sortable: false }],
+      sections: [],
+    },
+  ],
 });
 
 export const library: ViewsDocument = {
@@ -94,4 +184,5 @@ export const blueNotebook = {
   loans: [{ to: 'Ada' }, { to: 'Grace' }],
   tags: ['lined', 'A5'],
   pin: '1234',
+  scan: { sizeBytes: 1_500_000 },
 };

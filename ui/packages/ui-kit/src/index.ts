@@ -38,6 +38,7 @@
 
 // ── Actions ──────────────────────────────────────────────────────────────────
 export { default as Button } from './primitives/Button.svelte';
+export { default as ActionMenu } from './primitives/ActionMenu.svelte';
 export { default as IconButton } from './primitives/IconButton.svelte';
 export { default as ToggleSwitch } from './primitives/ToggleSwitch.svelte';
 export { default as SegmentedControl } from './primitives/SegmentedControl.svelte';
@@ -52,11 +53,14 @@ export { default as ToggleField } from './primitives/ToggleField.svelte';
 export { default as SecretField } from './primitives/SecretField.svelte';
 export { default as DateTimeField } from './primitives/DateTimeField.svelte';
 export { default as ListField } from './primitives/ListField.svelte';
+export { default as ItemsField } from './primitives/ItemsField.svelte';
+export { default as PickerField } from './primitives/PickerField.svelte';
 export { default as ObjectField } from './primitives/ObjectField.svelte';
 export { default as SearchField } from './primitives/SearchField.svelte';
 
 // ── Status & display ─────────────────────────────────────────────────────────
 export { default as Badge } from './primitives/Badge.svelte';
+export { default as Bytes } from './primitives/Bytes.svelte';
 export { default as StatusDot } from './primitives/StatusDot.svelte';
 export { default as MetricRow } from './primitives/MetricRow.svelte';
 export { default as ProgressBar } from './primitives/ProgressBar.svelte';
@@ -90,6 +94,7 @@ export type {
 export { resolvePath } from './types';
 export { relTime, fmtUptime } from './utils/format';
 export { pushOverlay } from './utils/overlayFocus';
+export { focusableWhenScrolling } from './utils/scrollFocus';
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 export { default as Link } from './primitives/Link.svelte';

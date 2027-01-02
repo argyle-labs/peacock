@@ -51,6 +51,8 @@ export interface KeyValueItem {
   /** Identity in the list; the label when absent. */
   key?: string;
   label: string;
+  /** Keeps the label for screen readers only, when a heading already shows it. */
+  hideLabel?: boolean;
   value?: string | null | Snippet;
 }
 
@@ -69,6 +71,8 @@ export interface DataTableColumn<T> {
   cell?: Snippet<[T]>;
   spec?: CellSpec;
   sortable?: boolean;
+  /** `end` lines numbers up; cards on a narrow screen ignore it. */
+  align?: 'start' | 'end';
   /** This column names the row; on a narrow screen it heads the card. */
   rowHeader?: boolean;
 }

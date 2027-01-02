@@ -1,30 +1,31 @@
 import type { Row, SortOrder } from '@peacock/ui-kit';
-import { sortKeys } from '$lib/client/sortKeys.gen';
-import type { ResourceView } from './document';
+import type { Finding } from '$lib/client/types.gen';
 import { read, type Answer } from './read';
 
 interface Page {
   items: Row[];
   nextCursor?: string | null;
+  findings?: Finding[];
 }
 
-/** One resource's list: its search, order and place in the pages, and the rows they give. */
+/** One list: its search, order and place in the pages, and the rows they give. */
 export class ResourceList {
   search = $state('');
   sort = $state.raw<SortOrder | null>(null);
   busy = $state(false);
   answer = $state.raw<Answer<Page> | null>(null);
 
-  readonly sortable: readonly string[];
   readonly #path: string;
+  readonly #id: string | undefined;
   /** The cursors of the pages already passed; the first page has none. */
   #passed = $state.raw<(string | undefined)[]>([]);
   #cursor: string | undefined;
   #latest = 0;
 
-  constructor(view: ResourceView) {
-    this.#path = view.path;
-    this.sortable = sortKeys[view.path] ?? [];
+  /** `id` fills the `{id}` of a list that belongs to one item. */
+  constructor(path: string, id?: string) {
+    this.#path = path;
+    this.#id = id;
   }
 
   get hasPrevious(): boolean {
@@ -42,7 +43,10 @@ export class ResourceList {
   async reload(): Promise<void> {
     const load = ++this.#latest;
     this.busy = true;
-    const answer = await read<Page>(this.#path, { query: this.#query() });
+    const answer = await read<Page>(this.#path, {
+      query: this.#query(),
+      ...(this.#id !== undefined && { path: { id: this.#id } }),
+    });
     if (load !== this.#latest) return;
     this.answer = answer;
     this.busy = false;

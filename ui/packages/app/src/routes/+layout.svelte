@@ -1,6 +1,7 @@
 <script lang="ts">
   import '@peacock/ui-kit/tokens.css';
   import '$lib/clientConfig';
+  import { focusableWhenScrolling } from '@peacock/ui-kit';
   import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { serverHealth } from '$lib/stores/serverHealth';
@@ -90,7 +91,7 @@
     {#if session.kind === 'signed-in'}
       <Sidebar />
     {/if}
-    <main class="content">{@render children()}</main>
+    <main class="content" {@attach focusableWhenScrolling}>{@render children()}</main>
   </div>
 </div>
 

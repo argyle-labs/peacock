@@ -67,6 +67,7 @@
           <th
             scope="col"
             class:sortable={col.sortable}
+            class:end={col.align === 'end'}
             style={col.width ? `width:${col.width}` : ''}
             aria-sort={dir && directions[dir]}
           >
@@ -97,9 +98,9 @@
             {:else}
               {#each columns as col (keyOf(col))}
                 {#if col.rowHeader}
-                  <th scope="row">{@render value(item, col)}</th>
+                  <th scope="row"><div class="cell-value">{@render value(item, col)}</div></th>
                 {:else}
-                  <td data-label={col.label}>
+                  <td data-label={col.label} class:end={col.align === 'end'}>
                     <div class="cell-value">{@render value(item, col)}</div>
                   </td>
                 {/if}
@@ -133,7 +134,6 @@
     border-bottom: 1px solid var(--color-border);
     text-align: left;
     vertical-align: middle;
-    overflow-wrap: anywhere;
   }
   .data-table thead th {
     color: var(--color-text-dim);
@@ -142,6 +142,11 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     white-space: nowrap;
+  }
+  /* Only a word wider than this breaks; every other one sets its column's width. */
+  .cell-value {
+    max-width: 20rem;
+    overflow-wrap: break-word;
   }
   .data-table tbody th {
     font-weight: var(--weight-semibold);
@@ -170,6 +175,12 @@
     color: var(--color-text-dim);
     text-align: center;
     padding: var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .data-table .end {
+      text-align: right;
+    }
   }
 
   @media (max-width: 767px) {
@@ -223,6 +234,10 @@
       padding: 0;
       border: none;
       font-size: var(--text-base);
+    }
+    .cards .cell-value {
+      min-width: 0;
+      max-width: none;
     }
     .cards tbody td[data-label] {
       display: grid;

@@ -37,7 +37,7 @@ export function isTopOverlay(token: object): boolean {
   return openOverlays[openOverlays.length - 1] === token;
 }
 
-const FOCUSABLE =
+export const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Keeps Tab / Shift+Tab cycling inside `panel` (a modal focus trap). */

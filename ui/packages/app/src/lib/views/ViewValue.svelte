@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge, Link } from '@peacock/ui-kit';
+  import { Badge, Bytes, Link } from '@peacock/ui-kit';
   import type { FieldWidget } from '$lib/client/types.gen';
   import type { ResourceView, ViewsDocument } from './document';
   import { referenceHref } from './links';
@@ -25,6 +25,8 @@
   {@const target = href ?? referenceHref(document, reference, one)}
   {#if isBlank(one)}
     {formatValue(one, widget)}
+  {:else if widget === 'bytes' && typeof one === 'number'}
+    <Bytes value={one} />
   {:else if target}
     <Link href={target}>{formatValue(one, widget)}</Link>
   {:else if path === view.status?.field}

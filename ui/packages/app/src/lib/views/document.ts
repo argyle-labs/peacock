@@ -1,6 +1,14 @@
 import type { ResourceView, ViewColumn, ViewsDocument } from '$lib/client/types.gen';
 
-export type { ResourceView, ViewColumn, ViewDetail, ViewsDocument } from '$lib/client/types.gen';
+export type {
+  ResourceView,
+  VerbAccess,
+  ViewColumn,
+  ViewDetail,
+  ViewField,
+  ViewRelated,
+  ViewsDocument,
+} from '$lib/client/types.gen';
 
 export function viewOf(document: ViewsDocument, resource: string): ResourceView | undefined {
   return Object.hasOwn(document.views, resource) ? document.views[resource] : undefined;

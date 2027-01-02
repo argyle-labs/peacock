@@ -13,9 +13,7 @@ import { errorMessage } from '$lib/utils/error';
 import { uuid7 } from '$lib/utils/uuid7';
 
 const CURRENT = 'current';
-// orca's spec asks for `id` in the query too, and orca refuses it there, so the
-// query is given for the type and never sent.
-const current = { path: { id: CURRENT }, query: { id: CURRENT }, querySerializer: () => '' };
+const current = { path: { id: CURRENT } };
 
 type State = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'signed-in'; user: OrcaSession };
 

@@ -5,8 +5,15 @@
   interface Props extends FieldProps {
     value?: string | null;
     options: Option<string>[];
+    emptyLabel?: string;
   }
-  let { value = $bindable(null), options, required = false, ...field }: Props = $props();
+  let {
+    value = $bindable(null),
+    options,
+    emptyLabel = 'None',
+    required = false,
+    ...field
+  }: Props = $props();
 </script>
 
 <Field {...field} {required}>
@@ -18,7 +25,7 @@
       bind:value={() => value ?? '', next => (value = next === '' ? null : next)}
     >
       {#if !required}
-        <option value="">None</option>
+        <option value="">{emptyLabel}</option>
       {:else if value === null}
         <option value="" disabled hidden>Choose an option</option>
       {/if}
