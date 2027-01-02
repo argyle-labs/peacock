@@ -13,6 +13,8 @@
 # PLUGINS_DIR    where the plugin repos are (default: beside this repo)
 # ORCA_NETWORK=1 let orca and its plugins reach the network; off by default
 # ORCA_URL       use a running orca instead, e.g. https://orca.example:12443
+# PEACOCK_DEV_NAME, PEACOCK_DEV_PORT
+#                run a second copy beside the first (default: peacock-dev, 12004)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -22,6 +24,7 @@ export ORCA_CHECKOUT
 command="${1:-up}"
 [ $# -eq 0 ] || shift
 plugins_dir="${PLUGINS_DIR:-../../..}"
+name="${PEACOCK_DEV_NAME:-peacock-dev}"
 [ -z "${PLUGINS_DIR:-}" ] || plugins_dir="$(cd "$OLDPWD" && cd "$PLUGINS_DIR" && pwd)"
 
 # Compose cannot list mounts from a variable, so they go in a generated file.
@@ -41,7 +44,7 @@ plugins_dir="${PLUGINS_DIR:-../../..}"
 
 # podman-compose ignores cgroup_parent, so the machine's build limit is passed here.
 compose() {
-  podman-compose --podman-run-args=--cgroup-parent=builds.slice -f compose.yaml -f .generated.yaml "$@"
+  podman-compose -p "$name" --podman-run-args=--cgroup-parent=builds.slice -f compose.yaml -f .generated.yaml "$@"
 }
 
 case "$command" in
@@ -53,7 +56,7 @@ case "$command" in
   down) compose down ;;
   reset)
     compose down
-    podman volume rm --force peacock-dev_orca-state
+    podman volume rm --force "${name}_orca-state"
     ;;
   *) echo "usage: tools/dev/dev.sh [up [plugin...]|down|reset]" >&2; exit 2 ;;
 esac

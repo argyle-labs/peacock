@@ -105,7 +105,8 @@ plugin_state() { if [ -d /plugins ]; then fingerprint /plugins; fi; }
 
 trap 'stop; exit 0' INT TERM
 rm -f "$socket"
-socat "UNIX-LISTEN:$socket,fork,mode=0600" "TCP:127.0.0.1:$port" 2>/dev/null &
+# While orca restarts, requests wait for it instead of failing.
+socat "UNIX-LISTEN:$socket,fork,mode=0600" "TCP:127.0.0.1:$port,retry=60,interval=0.5" 2>/dev/null &
 
 orca_seen="$(orca_state)" plugins_seen="$(plugin_state)"
 say "building (the first build takes several minutes)"
