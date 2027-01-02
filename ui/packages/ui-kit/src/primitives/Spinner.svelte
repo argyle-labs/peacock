@@ -2,7 +2,7 @@
   let { size = 16 }: { size?: number } = $props();
 </script>
 
-<span class="spinner" style="width:{size}px;height:{size}px" aria-label="Loading"></span>
+<span class="spinner" style="width:{size}px;height:{size}px" role="img" aria-label="Loading"></span>
 
 <style>
   .spinner {

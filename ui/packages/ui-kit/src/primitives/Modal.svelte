@@ -6,10 +6,21 @@
     title?: string;
     size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
     align?: 'center' | 'top';
+    dismissible?: boolean;
     onclose: () => void;
     children: Snippet;
   }
-  let { open, title, size = 'md', align = 'center', onclose, children }: Props = $props();
+  let {
+    open,
+    title,
+    size = 'md',
+    align = 'center',
+    dismissible = true,
+    onclose,
+    children,
+  }: Props = $props();
+
+  const headingId = $props.id();
 
   const maxWidths: Record<string, string> = {
     sm: '400px',
@@ -27,21 +38,36 @@
     if (open) dialog.showModal();
     else if (dialog.open) dialog.close();
   });
+
+  function handleClose() {
+    if (open && !dismissible) dialog?.showModal();
+    else onclose();
+  }
 </script>
 
 <dialog
   class="modal modal-{align}"
   bind:this={dialog}
-  {onclose}
+  aria-labelledby={title ? headingId : undefined}
+  onclose={handleClose}
+  oncancel={e => {
+    if (e.target === dialog && !dismissible) e.preventDefault();
+  }}
   onclick={e => {
-    if (e.target === dialog) onclose();
+    if (e.target === dialog && dismissible) onclose();
   }}
 >
   <div class="modal-inner" class:modal-full={isFull} style="--_mw:{maxWidths[size] ?? '600px'}">
     {#if title}
       <div class="modal-header">
-        <h3>{title}</h3>
-        <button class="modal-close" onclick={onclose} aria-label="Close">✕</button>
+        <h3 id={headingId}>{title}</h3>
+        <button
+          type="button"
+          class="modal-close"
+          onclick={onclose}
+          disabled={!dismissible}
+          aria-label="Close">✕</button
+        >
       </div>
     {/if}
     <div class="modal-body" class:modal-body-full={isFull}>{@render children()}</div>
@@ -58,7 +84,7 @@
     overflow: visible;
   }
   .modal::backdrop {
-    background: rgba(0, 0, 0, 0.65);
+    background: var(--color-scrim);
   }
   .modal-center {
     margin: auto;
@@ -74,6 +100,7 @@
     padding: var(--space-6);
     width: min(var(--_mw, 600px), 92vw);
     box-shadow: var(--shadow-lg);
+    overflow-wrap: anywhere;
   }
   .modal-full {
     max-height: 88vh;
@@ -82,12 +109,13 @@
   }
   .modal-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     margin-bottom: var(--space-4);
     flex-shrink: 0;
   }
   .modal-header h3 {
+    min-width: 0;
     margin: 0;
     font-size: var(--text-lg);
   }
@@ -98,6 +126,8 @@
     cursor: pointer;
     font-size: var(--text-base);
     padding: var(--space-1);
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
   }
   .modal-body-full {
     flex: 1;

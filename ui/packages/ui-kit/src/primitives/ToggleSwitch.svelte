@@ -1,14 +1,16 @@
 <script lang="ts">
-  interface Props {
+  import type { FieldControl } from '../types';
+
+  interface Props extends Partial<FieldControl> {
     checked: boolean;
     onchange: () => void;
-    disabled?: boolean;
     ariaLabel?: string;
   }
-  let { checked, onchange, disabled = false, ariaLabel }: Props = $props();
+  let { checked, onchange, disabled = false, ariaLabel, ...control }: Props = $props();
 </script>
 
 <button
+  {...control}
   type="button"
   class="toggle-switch"
   class:on={checked}
@@ -32,6 +34,15 @@
     padding: 0;
     transition: background 0.15s;
   }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--tap-min));
+    height: max(100%, var(--tap-min));
+    transform: translate(-50%, -50%);
+  }
   .toggle-switch:hover:not(:disabled) {
     border-color: var(--color-text-dim);
   }
@@ -53,11 +64,12 @@
     left: 1px;
     width: 16px;
     height: 16px;
-    background: white;
+    background: var(--color-text-dim);
     border-radius: 50%;
     transition: transform 0.15s;
   }
   .toggle-switch.on .toggle-thumb {
+    background: var(--color-on-accent);
     transform: translateX(16px);
   }
 </style>

@@ -22,6 +22,8 @@
     border-radius: var(--radius-sm);
     width: 24px;
     height: 22px;
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
     display: inline-flex;
     align-items: center;
     justify-content: center;

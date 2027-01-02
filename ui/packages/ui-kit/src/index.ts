@@ -42,27 +42,57 @@ export { default as IconButton } from './primitives/IconButton.svelte';
 export { default as ToggleSwitch } from './primitives/ToggleSwitch.svelte';
 export { default as SegmentedControl } from './primitives/SegmentedControl.svelte';
 
+// ── Forms ────────────────────────────────────────────────────────────────────
+export { default as Form } from './primitives/Form.svelte';
+export { default as Field } from './primitives/Field.svelte';
+export { default as TextField } from './primitives/TextField.svelte';
+export { default as NumberField } from './primitives/NumberField.svelte';
+export { default as SelectField } from './primitives/SelectField.svelte';
+export { default as ToggleField } from './primitives/ToggleField.svelte';
+export { default as SecretField } from './primitives/SecretField.svelte';
+export { default as DateTimeField } from './primitives/DateTimeField.svelte';
+export { default as ListField } from './primitives/ListField.svelte';
+export { default as ObjectField } from './primitives/ObjectField.svelte';
+export { default as SearchField } from './primitives/SearchField.svelte';
+
 // ── Status & display ─────────────────────────────────────────────────────────
 export { default as Badge } from './primitives/Badge.svelte';
 export { default as StatusDot } from './primitives/StatusDot.svelte';
 export { default as MetricRow } from './primitives/MetricRow.svelte';
 export { default as ProgressBar } from './primitives/ProgressBar.svelte';
 export { default as Spinner } from './primitives/Spinner.svelte';
+export { default as Notice } from './primitives/Notice.svelte';
+export { default as EmptyState } from './primitives/EmptyState.svelte';
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 export { default as DataTable } from './primitives/DataTable.svelte';
 export { default as Cell } from './primitives/Cell.svelte';
+export { default as KeyValueList } from './primitives/KeyValueList.svelte';
 export { default as Chart } from './primitives/Chart.svelte';
+export { default as Pagination } from './primitives/Pagination.svelte';
 
 // ── Types ────────────────────────────────────────────────────────────────────
-export type { Tone, CellSpec, ChartPoint, Row, PathResult } from './types';
+export type {
+  Tone,
+  CellSpec,
+  ChartPoint,
+  Row,
+  PathResult,
+  FieldProps,
+  FieldControl,
+  KeyValueItem,
+  Option,
+} from './types';
 export { resolvePath } from './types';
 export { relTime, fmtUptime } from './utils/format';
 export { pushOverlay } from './utils/overlayFocus';
 
 // ── Structure & overlays ─────────────────────────────────────────────────────
 export { default as SectionHead } from './primitives/SectionHead.svelte';
+export { default as Card } from './primitives/Card.svelte';
+export { default as TabBar } from './primitives/TabBar.svelte';
 export { default as Modal } from './primitives/Modal.svelte';
+export { default as ConfirmDialog } from './primitives/ConfirmDialog.svelte';
 export { default as Drawer } from './primitives/Drawer.svelte';
 export { default as Popover } from './primitives/Popover.svelte';
 

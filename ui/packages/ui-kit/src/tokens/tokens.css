@@ -20,6 +20,7 @@
   --radius-md: 6px;
   --radius-lg: 10px;
 
+  --tap-min: 0px;
   --nav-height: 44px;
   --sidebar-width: 220px;
   --sidebar-width-collapsed: 44px;
@@ -46,6 +47,12 @@
   --opacity-muted: 0.6;
 
   --gutter: var(--space-4);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --tap-min: 44px;
+  }
 }
 
 /* Semantic tokens are the contract; the named ramp is an escape hatch for
@@ -363,6 +370,18 @@ h4 {
 }
 
 /* ── Layout helpers ─────────────────────────────────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .page {
   padding: var(--gutter);
   max-width: 1200px;

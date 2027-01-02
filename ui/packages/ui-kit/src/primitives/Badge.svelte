@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Tone } from '../types';
+  import { toneColors } from '../utils/tone';
 
   type NamedColor =
     | 'red'
@@ -30,14 +31,6 @@
   }
   let { tone = 'neutral', color, children }: Props = $props();
 
-  const tones: Record<Tone, string> = {
-    neutral: 'var(--color-text-dim)',
-    success: 'var(--color-success)',
-    warning: 'var(--color-warning)',
-    error: 'var(--color-error)',
-    info: 'var(--color-info)',
-    accent: 'var(--color-accent)',
-  };
   const namedColors: Record<NamedColor, string> = {
     red: 'var(--color-red)',
     orange: 'var(--color-orange)',
@@ -54,7 +47,7 @@
   };
 
   // `color` (escape hatch) wins over `tone` (default) when both are given.
-  const resolved = $derived(color !== undefined ? namedColors[color] : tones[tone]);
+  const resolved = $derived(color !== undefined ? namedColors[color] : toneColors[tone]);
 </script>
 
 <span class="badge" style="--badge-color: {resolved}">

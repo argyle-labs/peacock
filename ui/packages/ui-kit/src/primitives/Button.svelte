@@ -42,7 +42,10 @@
   .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     cursor: pointer;
@@ -74,7 +77,7 @@
   .btn--primary {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: white;
+    color: var(--color-on-accent);
   }
   .btn--primary:hover:not(:disabled) {
     background: var(--color-accent-dim);
@@ -105,6 +108,6 @@
   }
   .btn--danger:hover:not(:disabled) {
     background: var(--color-error);
-    color: white;
+    color: var(--color-on-accent);
   }
 </style>

@@ -13,6 +13,8 @@
  * generated `ChartPoint`) satisfies them without conversion or casting.
  */
 
+import type { Snippet } from 'svelte';
+
 /** One plotted point, pre-scaled by the producer to the chart's own space. */
 export interface ChartPoint {
   x: number;
@@ -25,6 +27,36 @@ export type Row = Record<string, unknown>;
 /** Semantic intent shared by `Badge` and anything that renders tone-coloured
  * state (e.g. `Cell`'s `badge` kind). Shared here so the two never drift. */
 export type Tone = 'neutral' | 'success' | 'warning' | 'error' | 'info' | 'accent';
+
+/** Props every form field accepts beside its bindable `value`. */
+export interface FieldProps {
+  label: string;
+  required?: boolean | undefined;
+  description?: string | undefined;
+  error?: string | undefined;
+  disabled?: boolean | undefined;
+}
+
+/** Attributes `Field` hands to the control it wraps. */
+export interface FieldControl {
+  id: string;
+  disabled: boolean;
+  'aria-describedby': string | undefined;
+  'aria-invalid': true | undefined;
+  'aria-required': true | undefined;
+}
+
+/** One labelled detail in a `KeyValueList`. */
+export interface KeyValueItem {
+  label: string;
+  value: string | null | Snippet;
+}
+
+/** One choice in a list of named values (`SelectField`, `TabBar`). */
+export interface Option<T extends string> {
+  value: T;
+  label: string;
+}
 
 /**
  * A `CellSpec` describes one table cell as DATA, not markup. It is the
