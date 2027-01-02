@@ -15,6 +15,7 @@
   import { sessionSnapshot, refreshSession } from '$lib/stores/session.svelte';
   import { applyAuthRedirect } from '$lib/stores/authRedirect.svelte';
   import { applyThemeToDocument } from '$lib/stores/themeApply.svelte';
+  import { forgetViews, loadViews } from '$lib/views/store.svelte';
   import { paletteLoader } from '$lib/stores/paletteLoader.svelte';
   import Notification from '$lib/components/Notification.svelte';
   import Sidebar from '$lib/components/Sidebar.svelte';
@@ -28,6 +29,15 @@
 
   $effect(() => {
     applyAuthRedirect(page.url.pathname);
+  });
+
+  // orca filters the views document by role, so each signed-in session loads its own.
+  const signedInAs = $derived(
+    session.kind === 'signed-in' ? `${session.user.userId} ${session.user.role}` : null,
+  );
+  $effect(() => {
+    if (signedInAs === null) forgetViews();
+    else void loadViews();
   });
 
   $effect(() => {

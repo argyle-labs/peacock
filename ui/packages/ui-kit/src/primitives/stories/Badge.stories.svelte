@@ -40,7 +40,7 @@
   {/snippet}
 </Story>
 
-<Story name="Tones (semantic, default path)">
+<Story name="Tones (semantic, default path)" parameters={{ a11y: { test: 'error' } }}>
   {#snippet template()}
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
       <Badge tone="neutral">neutral</Badge>

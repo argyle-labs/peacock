@@ -10,9 +10,12 @@ import {
 } from '$lib/client/sdk.gen';
 import type { OrcaSession, OrcaUser, SignupStatus } from '$lib/client/types.gen';
 import { errorMessage } from '$lib/utils/error';
+import { uuid7 } from '$lib/utils/uuid7';
 
 const CURRENT = 'current';
-const current = { path: { id: CURRENT }, query: { id: CURRENT } };
+// orca's spec asks for `id` in the query too, and orca refuses it there, so the
+// query is given for the type and never sent.
+const current = { path: { id: CURRENT }, query: { id: CURRENT }, querySerializer: () => '' };
 
 type State = { kind: 'loading' } | { kind: 'anonymous' } | { kind: 'signed-in'; user: OrcaSession };
 
@@ -29,7 +32,8 @@ function refusal(res: { error?: unknown }, fallback: string): Error {
 export async function refreshSession(): Promise<State> {
   try {
     const res = await sessionsGet({ ...current, throwOnError: false });
-    state = res.response?.ok && res.data ? { kind: 'signed-in', user: res.data } : { kind: 'anonymous' };
+    state =
+      res.response?.ok && res.data ? { kind: 'signed-in', user: res.data } : { kind: 'anonymous' };
   } catch (e) {
     console.error('[session] sessionsGet threw', e);
     state = { kind: 'anonymous' };
@@ -59,7 +63,7 @@ export interface SignUpDraft {
 }
 
 export async function signUp(draft: SignUpDraft): Promise<OrcaUser> {
-  const id = crypto.randomUUID();
+  const id = uuid7();
   const res = await usersBootstrapCreate({
     path: { id },
     body: { id, ...draft },

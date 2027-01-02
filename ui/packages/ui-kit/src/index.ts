@@ -82,12 +82,22 @@ export type {
   FieldControl,
   KeyValueItem,
   Option,
+  SortOrder,
+  DataTableColumn,
+  NavListGroup,
+  CommandEntry,
 } from './types';
 export { resolvePath } from './types';
 export { relTime, fmtUptime } from './utils/format';
 export { pushOverlay } from './utils/overlayFocus';
 
+// ── Navigation ───────────────────────────────────────────────────────────────
+export { default as Link } from './primitives/Link.svelte';
+export { default as NavList } from './primitives/NavList.svelte';
+export { default as CommandMenu } from './primitives/CommandMenu.svelte';
+
 // ── Structure & overlays ─────────────────────────────────────────────────────
+export { default as PageHeader } from './primitives/PageHeader.svelte';
 export { default as SectionHead } from './primitives/SectionHead.svelte';
 export { default as Card } from './primitives/Card.svelte';
 export { default as TabBar } from './primitives/TabBar.svelte';
@@ -97,6 +107,7 @@ export { default as Drawer } from './primitives/Drawer.svelte';
 export { default as Popover } from './primitives/Popover.svelte';
 
 // ── Icons ────────────────────────────────────────────────────────────────────
+export { default as Icon } from './primitives/Icon.svelte';
 export { default as CheckIcon } from './primitives/icons/CheckIcon.svelte';
 export { default as ChevronDownIcon } from './primitives/icons/ChevronDownIcon.svelte';
 export { default as MoonIcon } from './primitives/icons/MoonIcon.svelte';

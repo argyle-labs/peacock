@@ -1,23 +1,10 @@
-import type { RouteId } from '$app/types';
 import type { Accent, FontSize, ModePreference } from '$lib/stores/theme.svelte';
-
-export interface NavItem {
-  label: string;
-  href: RouteId;
-  icon: string;
-  enabled?: boolean;
-}
-
-export interface NavSection {
-  label: string;
-  items: NavItem[];
-}
 
 export interface ShellText {
   openNav: string;
   closeNav: string;
   toggleNavHint: string;
-  comingSoon: string;
+  navigation: string;
   themeSettings: string;
   accent: string;
   mode: string;
@@ -28,29 +15,14 @@ export interface ShellText {
 }
 
 export interface ShellSource {
-  sections(): NavSection[];
   text(): ShellText;
 }
-
-const STATIC_SECTIONS: NavSection[] = [
-  {
-    label: 'Fleet',
-    items: [
-      { label: 'Systems', href: '/systems', icon: '🖧', enabled: true },
-      { label: 'Actions', href: '/actions', icon: '✋', enabled: true },
-    ],
-  },
-  {
-    label: 'Delivery',
-    items: [{ label: 'Releases', href: '/releases', icon: '🚀', enabled: true }],
-  },
-];
 
 const STATIC_TEXT: ShellText = {
   openNav: 'Open navigation',
   closeNav: 'Close navigation',
   toggleNavHint: 'Toggle navigation (⌘\\)',
-  comingSoon: 'soon',
+  navigation: 'Main',
   themeSettings: 'Theme settings',
   accent: 'Accent',
   mode: 'Mode',
@@ -69,7 +41,6 @@ const STATIC_TEXT: ShellText = {
 };
 
 export const staticShellSource: ShellSource = {
-  sections: () => STATIC_SECTIONS,
   text: () => STATIC_TEXT,
 };
 

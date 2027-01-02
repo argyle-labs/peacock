@@ -46,6 +46,8 @@ describe('session store', () => {
     expect(vi.mocked(usersBootstrapCreate)).toHaveBeenCalledWith(
       expect.objectContaining({ throwOnError: false }),
     );
+    const id = vi.mocked(usersBootstrapCreate).mock.lastCall?.[0].path.id;
+    expect(id?.charAt(14)).toBe('7');
   });
 
   it('changePassword posts to the current session and surfaces the server error', async () => {

@@ -1,9 +1,9 @@
-<script lang="ts" generics="T">
+<script lang="ts" generics="T, C extends DataTableColumn<T> = DataTableColumn<T>">
   import type { Snippet } from 'svelte';
-  import type { CellSpec } from '../types';
+  import type { DataTableColumn, SortOrder } from '../types';
   import Cell from './Cell.svelte';
 
-  /* Three rendering paths per column, in precedence order:
+  /* Rendering paths per column, in precedence order:
      - `row`: a single snippet given the whole row item, rendering all <td>s itself.
      - `cell` (on a column): a per-column snippet given the row item — the
        documented web-only escape hatch for genuinely bespoke cells. Wins over
@@ -12,63 +12,116 @@
        portable default.
      - `spec` (on a column): a portable `CellSpec` rendered by `Cell` — the
        preferred, cross-platform way to describe a column.
-     If a column defines `cell`, it is used for that column regardless of whether `row`
-     is also supplied. If NEITHER `row` nor a column's `cell`/`spec` is supplied, the
-     column's raw label is rendered as a fallback (no-op display). Mixing modes across
-     different columns is not supported — pick one style per table. */
+     - `cell` (on the table): one snippet given the row item and the column, for
+       tables whose columns are only known at run time.
+     Except with `row`, each row becomes a card on a narrow screen: the row
+     header on top, then one labelled line per column. */
   let {
     columns,
     rows,
     emptyText = 'No items',
     row: rowSnippet,
+    cell: cellSnippet,
     loading = false,
     rowKey,
+    ariaLabel,
+    sort = null,
+    onsort,
   }: {
-    columns: { label: string; width?: string; cell?: Snippet<[T]>; spec?: CellSpec }[];
+    columns: C[];
     rows: T[];
     emptyText?: string;
     row?: Snippet<[T]>;
+    cell?: Snippet<[T, C]>;
     loading?: boolean;
     /** Stable, unique identity per row; without it rows are keyed by index. */
     rowKey?: (item: T) => string | number;
+    ariaLabel?: string;
+    sort?: SortOrder | null;
+    /** Called with the key of a `sortable` column when its header is activated. */
+    onsort?: (key: string) => void;
   } = $props();
+
+  const directions = { asc: 'ascending', desc: 'descending' } as const;
+  const arrows = { asc: '↑', desc: '↓', none: '↕' } as const;
+  const keyOf = (col: C) => col.key ?? col.label;
+  const sorted = (col: C) => (sort?.key === keyOf(col) ? sort.dir : undefined);
 </script>
 
-<table class="data-table">
-  <thead>
-    <tr>
-      {#each columns as col (col.label)}
-        <th style={col.width ? `width:${col.width}` : ''}>{col.label}</th>
-      {/each}
-    </tr>
-  </thead>
-  <tbody>
-    {#if loading}
-      <tr><td colspan={columns.length} class="empty">Loading…</td></tr>
-    {:else}
-      {#each rows as item, i (rowKey ? rowKey(item) : i)}
-        {#if rowSnippet}
-          <tr>{@render rowSnippet(item)}</tr>
-        {:else}
-          <tr>
-            {#each columns as col (col.label)}
-              <td
-                >{#if col.cell}{@render col.cell(item)}{:else if col.spec}<Cell
-                    spec={col.spec}
-                    row={item}
-                  />{/if}</td
+{#snippet value(item: T, col: C)}
+  {#if col.cell}
+    {@render col.cell(item)}
+  {:else if col.spec}
+    <Cell spec={col.spec} row={item} />
+  {:else}
+    {@render cellSnippet?.(item, col)}
+  {/if}
+{/snippet}
+
+<div class="table-frame" class:cards={!rowSnippet}>
+  <table class="data-table" aria-label={ariaLabel} aria-busy={loading}>
+    <thead>
+      <tr>
+        {#each columns as col (keyOf(col))}
+          {@const dir = sorted(col)}
+          <th
+            scope="col"
+            class:sortable={col.sortable}
+            style={col.width ? `width:${col.width}` : ''}
+            aria-sort={dir && directions[dir]}
+          >
+            {#if col.sortable}
+              <button
+                type="button"
+                class="sort"
+                onclick={() => {
+                  onsort?.(keyOf(col));
+                }}
               >
-            {/each}
-          </tr>
-        {/if}
+                {col.label}
+                <span aria-hidden="true">{arrows[dir ?? 'none']}</span>
+              </button>
+            {:else}{col.label}{/if}
+          </th>
+        {/each}
+      </tr>
+    </thead>
+    <tbody>
+      {#if loading}
+        <tr><td colspan={columns.length} class="empty">Loading…</td></tr>
       {:else}
-        <tr><td colspan={columns.length} class="empty">{emptyText}</td></tr>
-      {/each}
-    {/if}
-  </tbody>
-</table>
+        {#each rows as item, i (rowKey ? rowKey(item) : i)}
+          <tr>
+            {#if rowSnippet}
+              {@render rowSnippet(item)}
+            {:else}
+              {#each columns as col (keyOf(col))}
+                {#if col.rowHeader}
+                  <th scope="row">{@render value(item, col)}</th>
+                {:else}
+                  <td data-label={col.label}>
+                    <div class="cell-value">{@render value(item, col)}</div>
+                  </td>
+                {/if}
+              {/each}
+            {/if}
+          </tr>
+        {:else}
+          <tr><td colspan={columns.length} class="empty">{emptyText}</td></tr>
+        {/each}
+      {/if}
+    </tbody>
+  </table>
+</div>
 
 <style>
+  .table-frame {
+    min-width: 0;
+    overflow-x: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
   .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -76,25 +129,112 @@
   }
   .data-table th,
   .data-table td {
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-4);
     border-bottom: 1px solid var(--color-border);
     text-align: left;
     vertical-align: middle;
+    overflow-wrap: anywhere;
   }
-  .data-table th {
+  .data-table thead th {
     color: var(--color-text-dim);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-semibold);
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    white-space: nowrap;
   }
-  .data-table tr:last-child td {
+  .data-table tbody th {
+    font-weight: var(--weight-semibold);
+  }
+  .data-table tbody tr:last-child > :global(*) {
     border-bottom: none;
   }
-  .empty {
-    color: var(--color-text-faint);
-    font-style: italic;
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+  .sort:hover {
+    color: var(--color-text);
+  }
+  .data-table .empty {
+    color: var(--color-text-dim);
     text-align: center;
-    padding: var(--space-6) !important;
+    padding: var(--space-6);
+  }
+
+  @media (max-width: 767px) {
+    .cards {
+      overflow: visible;
+      background: none;
+      border: none;
+    }
+    .cards :is(.data-table, th, td) {
+      display: block;
+    }
+    .cards thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      padding-bottom: var(--space-3);
+    }
+    .cards thead tr:not(:has(.sortable)),
+    .cards thead th:not(.sortable) {
+      display: none;
+    }
+    .cards thead th {
+      padding: 0;
+      border: none;
+    }
+    .cards .sort {
+      padding: 0 var(--space-3);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .cards [aria-sort] .sort {
+      border-color: var(--color-accent);
+      color: var(--color-text);
+    }
+    .cards tbody {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .cards tbody tr {
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+    .cards tbody th {
+      order: -1;
+      padding: 0;
+      border: none;
+      font-size: var(--text-base);
+    }
+    .cards tbody td[data-label] {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--space-3);
+      align-items: baseline;
+      padding: var(--space-1) 0;
+      border: none;
+    }
+    .cards tbody td[data-label]::before {
+      content: attr(data-label);
+      color: var(--color-text-dim);
+    }
   }
 </style>

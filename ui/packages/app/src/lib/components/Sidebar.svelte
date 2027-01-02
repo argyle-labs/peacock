@@ -4,17 +4,21 @@
 </script>
 
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { NavList } from '@peacock/ui-kit';
+  import { page } from '$app/state';
   import { afterNavigate } from '$app/navigation';
-  import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { getSidebarOpen, isMobileViewport, closeSidebar } from '$lib/stores/sidebar.svelte';
   import { shell } from '$lib/nav';
+  import { navigation, resourceHref } from '$lib/views/links';
+  import { viewsDocument } from '$lib/views/store.svelte';
 
   const open = $derived(getSidebarOpen());
   const mobile = $derived(isMobileViewport());
-  const pathname = $derived($page.url.pathname);
-  const sections = $derived(shell().sections());
+  const views = $derived(viewsDocument());
+  const groups = $derived(views ? navigation(views) : []);
+  const resource = $derived(page.params.resource);
+  const current = $derived(resource === undefined ? undefined : resourceHref(resource));
   const text = $derived(shell().text());
 
   let asideEl: HTMLElement | null = $state(null);
@@ -45,11 +49,7 @@
     restore();
   });
 
-  function handleNav(item: { href: string; enabled?: boolean }, e: MouseEvent) {
-    if (item.enabled === false) {
-      e.preventDefault();
-      return;
-    }
+  function handleNav() {
     // Capture scroll before SvelteKit takes over the navigation, in case the
     // user clicked without scrolling first (cachedScroll might be stale).
     if (asideEl) cachedScroll = asideEl.scrollTop;
@@ -68,39 +68,7 @@
 {/if}
 
 <aside class="sidebar" aria-hidden={!open} inert={!open} bind:this={asideEl} onscroll={onScroll}>
-  <nav>
-    {#each sections as section (section.label)}
-      <div class="section">
-        <div class="section-label">{section.label}</div>
-        <ul>
-          {#each section.items as item (item.href)}
-            <li>
-              {#if item.enabled !== true}
-                <button class="nav-item disabled" type="button" disabled>
-                  <span class="icon">{item.icon}</span>
-                  <span class="label">{item.label}</span>
-                  <span class="badge">{text.comingSoon}</span>
-                </button>
-              {:else}
-                <a
-                  class="nav-item"
-                  class:active={pathname === resolve(item.href)}
-                  href={resolve(item.href)}
-                  onclick={e => {
-                    handleNav(item, e);
-                  }}
-                  data-sveltekit-noscroll
-                >
-                  <span class="icon">{item.icon}</span>
-                  <span class="label">{item.label}</span>
-                </a>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      </div>
-    {/each}
-  </nav>
+  <NavList {groups} {current} ariaLabel={text.navigation} onnavigate={handleNav} />
 </aside>
 
 <style>
@@ -201,85 +169,5 @@
     border: none;
     cursor: pointer;
     padding: 0;
-  }
-
-  nav {
-    padding: var(--space-3) 0;
-  }
-  .section {
-    margin-bottom: var(--space-4);
-  }
-  .section-label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--color-text-dim);
-    padding: 0 var(--space-4);
-    margin-bottom: var(--space-1);
-  }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .nav-item {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 40px;
-    padding: 6px var(--space-4);
-    color: var(--color-text-muted);
-    background: transparent;
-    border: none;
-    border-left: 2px solid transparent;
-    text-decoration: none;
-    font-size: var(--text-sm);
-    font-family: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-  .nav-item:hover {
-    background: var(--color-surface-2);
-    color: var(--color-text);
-  }
-  .nav-item.active {
-    background: var(--color-surface-2);
-    color: var(--color-text);
-    border-left-color: var(--color-accent);
-  }
-  .nav-item.disabled,
-  .nav-item:disabled {
-    opacity: var(--opacity-disabled);
-    cursor: not-allowed;
-  }
-  .nav-item.disabled:hover,
-  .nav-item:disabled:hover {
-    background: transparent;
-    color: var(--color-text-muted);
-  }
-
-  .icon {
-    width: 16px;
-    text-align: center;
-    color: var(--color-text-dim);
-    font-size: 13px;
-  }
-  .nav-item.active .icon {
-    color: var(--color-accent);
-  }
-  .label {
-    flex: 1;
-  }
-  .badge {
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-dim);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 3px;
-    padding: 1px 5px;
   }
 </style>

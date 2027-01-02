@@ -29,7 +29,7 @@ const server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }
       send(res, 404, { error: `no journey mock for ${path}` });
       return;
     }
-    const { status = 200, json } = handler(body);
+    const { status = 200, json } = handler(body, req.method ?? 'GET');
     send(res, status, json);
   });
 });

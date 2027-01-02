@@ -1,15 +1,23 @@
-<script lang="ts">
+<script lang="ts" generics="T extends KeyValueItem">
+  import type { Snippet } from 'svelte';
   import type { KeyValueItem } from '../types';
 
-  let { items }: { items: KeyValueItem[] } = $props();
+  interface Props {
+    items: T[];
+    /** Draws every item's value from the item, in place of its `value`. */
+    value?: Snippet<[T]>;
+  }
+  let { items, value }: Props = $props();
 </script>
 
 <dl class="kv">
-  {#each items as item (item.label)}
+  {#each items as item (item.key ?? item.label)}
     <div class="kv-row">
       <dt>{item.label}</dt>
       <dd>
-        {#if typeof item.value === 'function'}{@render item.value()}{:else if item.value}{item.value}{:else}—{/if}
+        {#if value}{@render value(
+            item,
+          )}{:else if typeof item.value === 'function'}{@render item.value()}{:else if item.value}{item.value}{:else}—{/if}
       </dd>
     </div>
   {/each}

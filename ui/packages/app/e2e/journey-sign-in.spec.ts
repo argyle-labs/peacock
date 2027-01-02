@@ -44,7 +44,7 @@ test.describe('Sign in', () => {
     await test.step('criterion 3: the right password lands signed in on the home screen', async () => {
       await password.fill(operatorPassword);
       await signIn.click();
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(/\/systems$/);
       await expect(
         page.getByRole('banner').getByRole('button', { name: operator.username }),
       ).toBeVisible();

@@ -1,5 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import Icon from '../Icon.svelte';
+  import { iconNames } from '../icons/glyphs';
   import CheckIcon from '../icons/CheckIcon.svelte';
   import ChevronDownIcon from '../icons/ChevronDownIcon.svelte';
   import MoonIcon from '../icons/MoonIcon.svelte';
@@ -33,6 +35,21 @@
         >
           <C size={24} />
           <code style="font-size:0.75rem; color:var(--color-text-dim);">{name}</code>
+        </div>
+      {/each}
+    </div>
+  {/snippet}
+</Story>
+
+<Story name="Named">
+  {#snippet template()}
+    <div
+      style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:1rem; color:var(--color-text);"
+    >
+      {#each [...iconNames, 'any other name'] as name (name)}
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <Icon {name} size={24} />
+          <code style="font-size:0.75rem;">{name}</code>
         </div>
       {/each}
     </div>

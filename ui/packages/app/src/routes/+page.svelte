@@ -1,17 +1,24 @@
 <script lang="ts">
-  import { SectionHead } from '@peacock/ui-kit';
+  import { EmptyState } from '@peacock/ui-kit';
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import { viewsDocument } from '$lib/views/store.svelte';
+  import ViewsGate from '$lib/views/ViewsGate.svelte';
+
+  const first = $derived(viewsDocument()?.nav.flatMap(group => group.resources)[0]);
+
+  $effect(() => {
+    if (first) void goto(resolve('/[resource]', { resource: first }), { replaceState: true });
+  });
 </script>
 
 <svelte:head><title>orca</title></svelte:head>
 
-<SectionHead title="orca" />
-
-<p class="note">The domain views are being rebuilt. Navigation fills in as each one lands.</p>
-
-<style>
-  .note {
-    margin: var(--space-4) 0 0;
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-  }
-</style>
+<ViewsGate>
+  {#if !first}
+    <EmptyState
+      title="Nothing to show"
+      description="Your account has no access to any page yet. Ask an admin for a role."
+    />
+  {/if}
+</ViewsGate>

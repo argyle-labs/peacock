@@ -14,7 +14,8 @@ export default defineConfig(
     ],
   }),
   {
-    files: ['**/src/lib/screens/**/*.svelte'],
+    // These take finished hrefs as props; the route that builds one calls resolve().
+    files: ['**/src/lib/screens/**/*.svelte', '**/ui-kit/src/primitives/*.svelte'],
     rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] },
   },
   storybook.configs['flat/recommended'],

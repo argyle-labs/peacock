@@ -44,7 +44,7 @@ export default defineConfig({
         './src/routes/+layout.svelte',
         './src/routes/+layout.ts',
         './src/routes/+page.svelte',
-        './src/lib/stores/runTool.ts',
+        './src/routes/[resource]/+page.svelte',
         './src/lib/stores/session.svelte.ts',
         './src/lib/stores/theme.svelte.ts',
       ],

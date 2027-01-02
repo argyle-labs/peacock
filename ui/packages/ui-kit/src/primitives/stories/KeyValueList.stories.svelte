@@ -34,6 +34,19 @@
   {/snippet}
 </Story>
 
+<Story name="Shared value snippet">
+  {#snippet template()}
+    <KeyValueList
+      items={[
+        { key: 'name', label: 'Name', text: 'Blue notebook' },
+        { key: 'alias', label: 'Name', text: 'Same label, its own key' },
+      ]}
+    >
+      {#snippet value(item: { text: string })}<strong>{item.text}</strong>{/snippet}
+    </KeyValueList>
+  {/snippet}
+</Story>
+
 <Story
   name="Long content"
   args={{

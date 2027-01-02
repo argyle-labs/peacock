@@ -48,8 +48,44 @@ export interface FieldControl {
 
 /** One labelled detail in a `KeyValueList`. */
 export interface KeyValueItem {
+  /** Identity in the list; the label when absent. */
+  key?: string;
   label: string;
-  value: string | null | Snippet;
+  value?: string | null | Snippet;
+}
+
+/** The column a list is sorted by, and which way. */
+export interface SortOrder {
+  key: string;
+  dir: 'asc' | 'desc';
+}
+
+/** One column of a `DataTable`; see that component for how a cell is drawn. */
+export interface DataTableColumn<T> {
+  /** Identity in the table; the label when absent. */
+  key?: string;
+  label: string;
+  width?: string;
+  cell?: Snippet<[T]>;
+  spec?: CellSpec;
+  sortable?: boolean;
+  /** This column names the row; on a narrow screen it heads the card. */
+  rowHeader?: boolean;
+}
+
+/** One titled group of links in a `NavList`. */
+export interface NavListGroup {
+  key: string;
+  title: string;
+  items: { key: string; label: string; href: string; icon?: string | null | undefined }[];
+}
+
+/** One result in a `CommandMenu`. */
+export interface CommandEntry {
+  key: string;
+  label: string;
+  group: string;
+  icon?: string | null | undefined;
 }
 
 /** One choice in a list of named values (`SelectField`, `TabBar`). */
@@ -60,8 +96,8 @@ export interface Option<T extends string> {
 
 /**
  * A `CellSpec` describes one table cell as DATA, not markup. It is the
- * portable half of `Column<T>`'s rendering (the other half is the Svelte
- * `cell` snippet escape hatch — see `@peacock/app/lib/pages/descriptor`).
+ * portable half of a `DataTable` column's rendering (the other half is the
+ * Svelte `cell` snippet escape hatch).
  *
  * THE HARD INVARIANT: a `CellSpec` must contain no functions and must
  * survive `JSON.parse(JSON.stringify(spec))` unchanged. If a cell needs a

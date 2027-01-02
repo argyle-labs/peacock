@@ -7,6 +7,7 @@
     title: 'Primitives/DataTable',
     component: DataTable,
     tags: ['autodocs'],
+    parameters: { a11y: { test: 'error' } },
   });
 
   interface PeerRow {
@@ -95,5 +96,44 @@
         rows={peers}
       />
     </div>
+  {/snippet}
+</Story>
+
+<Story name="Sortable, with a shared cell">
+  {#snippet template()}
+    <DataTable
+      ariaLabel="Peers"
+      columns={[
+        { key: 'hostname', label: 'Host', rowHeader: true, sortable: true },
+        { key: 'addr', label: 'Address' },
+        { key: 'version', label: 'Version', sortable: true },
+      ]}
+      rows={peers}
+      sort={{ key: 'hostname', dir: 'asc' }}
+      onsort={() => undefined}
+    >
+      {#snippet cell(p: PeerRow, column: { key?: string })}
+        {p[column.key as keyof PeerRow]}
+      {/snippet}
+    </DataTable>
+  {/snippet}
+</Story>
+
+<Story name="Cards on a phone" globals={{ viewport: { value: 'mobile1' } }}>
+  {#snippet template()}
+    <DataTable
+      ariaLabel="Peers"
+      columns={[
+        {
+          label: 'Host',
+          rowHeader: true,
+          sortable: true,
+          spec: { kind: 'text', field: 'hostname' },
+        },
+        { label: 'Address', spec: { kind: 'mono', field: 'addr' } },
+        { label: 'Health', spec: { kind: 'status', field: 'health' } },
+      ]}
+      rows={peers}
+    />
   {/snippet}
 </Story>

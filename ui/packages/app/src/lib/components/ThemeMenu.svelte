@@ -104,7 +104,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 32px;
+    min-height: max(32px, var(--tap-min));
     padding: 0 8px;
     background: var(--color-surface);
     color: var(--color-text);
@@ -155,7 +155,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 36px;
+    min-height: max(36px, var(--tap-min));
     padding: 0 8px;
     background: transparent;
     border: 1px solid transparent;
@@ -205,7 +205,7 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    min-height: 30px;
+    min-height: max(30px, var(--tap-min));
     padding: 0 8px;
     background: transparent;
     color: var(--color-text-muted);

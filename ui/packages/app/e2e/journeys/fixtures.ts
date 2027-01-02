@@ -3,11 +3,15 @@
 // handlers over HTTPS to the iOS and Android apps. Type-only imports keep this
 // file runnable by Node with --experimental-strip-types.
 import type {
-  MeOk,
-  MeshHealthReport,
-  MeshInstancesOutput,
+  Error as OrcaError,
+  OrcaSession,
+  PageForTaggedForMeshInstance,
+  SessionsCreateResponse,
+  SessionsDeleteResponse,
   SignupStatus,
+  TaggedForMeshInstance,
 } from '../../src/lib/client/types.gen';
+import type { ViewsDocument } from '../../src/lib/views/document';
 
 // The web journeys freeze the browser clock at `now`; the mock server passes
 // the real time instead, so relative times ("last seen 3h ago") read the same
@@ -18,127 +22,133 @@ export interface Reply {
   status?: number;
   json: unknown;
 }
-export type OrcaMock = Record<string, (body: unknown) => Reply>;
+export type OrcaMock = Record<string, (body: unknown, method: string) => Reply>;
 
 export interface Session {
-  user: MeOk | null;
+  user: OrcaSession | null;
 }
 
-export const operator: MeOk = { role: 'admin', user_id: 'user-1', username: 'operator' };
+export const operator: OrcaSession = {
+  kind: 'web',
+  role: 'admin',
+  userId: 'user-1',
+  username: 'operator',
+};
 export const operatorPassword = 'correct horse battery staple';
 
 const signupStatus: SignupStatus = { allowed: false, reason: 'closed' };
 
-const FRIGG_ID = '0193a6f0-0000-7000-8000-000000000001';
-const THOR_ID = '0193a6f0-0000-7000-8000-000000000002';
-const LOKI_ID = '0193a6f0-0000-7000-8000-000000000003';
+const refusal = (message: string): OrcaError => ({ code: 'unauthorized', message });
 
-export const fleetAt = (at: Date): MeshInstancesOutput => ({
-  candidates: [],
-  inbound_offers: [],
-  members: [
-    {
-      addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.10:12000' }],
-      available_versions: [],
+const member = (
+  host: number,
+  label: string,
+  row: Partial<TaggedForMeshInstance>,
+): TaggedForMeshInstance => ({
+  addresses: [{ kind: 'lan', kind_label: 'LAN', value: `192.0.2.${host}:12000` }],
+  available_versions: [],
+  health: 'up',
+  id: `0193a6f0-0000-7000-8000-0000000000${host}`,
+  label,
+  mesh: '0193a6f0-0000-7000-8000-000000000001',
+  origin: `http://192.0.2.${host}:12000`,
+  peer_id: `peer-${label}`,
+  port: 12000,
+  reachable_addrs: [`192.0.2.${host}:12000`],
+  role: 'system',
+  state: 'up',
+  update_available: false,
+  version: '0.2.6-rc.3',
+  ...row,
+});
+
+export const fleetAt = (at: Date): PageForTaggedForMeshInstance => ({
+  items: [
+    member(10, 'frigg', { origin: '', role: 'local' }),
+    member(11, 'thor', { update_available: true, update_latest: '0.2.6-rc.3', version: '0.2.5' }),
+    member(12, 'loki', { error: 'connection refused', health: 'down', state: 'unreachable' }),
+    member(13, 'freyr', {
       health: 'unknown',
-      id: FRIGG_ID,
-      label: 'frigg',
-      origin: '',
-      peer_id: 'peer-frigg',
-      port: 12000,
-      reachable_addrs: ['192.0.2.10:12000'],
-      role: 'local',
-      update_available: false,
-      version: '0.2.6-rc.3',
-    },
-    {
-      addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.11:12000' }],
-      available_versions: [],
-      health: 'up',
-      id: THOR_ID,
-      label: 'thor',
-      origin: 'http://192.0.2.11:12000',
-      peer_id: 'peer-thor',
-      port: 12000,
-      reachable_addrs: ['192.0.2.11:12000'],
-      role: 'remote',
-      update_available: true,
-      update_latest: '0.2.6-rc.3',
-      version: '0.2.5',
-    },
-    {
-      addresses: [{ kind: 'lan', kind_label: 'LAN', value: '192.0.2.12:12000' }],
-      available_versions: [],
-      health: 'up',
-      id: LOKI_ID,
-      label: 'loki',
-      origin: 'http://192.0.2.12:12000',
-      peer_id: 'peer-loki',
-      port: 12000,
-      reachable_addrs: ['192.0.2.12:12000'],
-      role: 'remote',
-      update_available: false,
-      version: '0.2.6-rc.3',
-    },
-  ],
-  stale: [
-    {
-      addr: '192.0.2.13',
-      hostname: 'freyr',
-      id: '0193a6f0-0000-7000-8000-000000000004',
-      last_seen_at: Math.floor(at.getTime() / 1000) - 3 * 3600,
-      peer_id: 'peer-freyr',
-      port: 12000,
-      reason: 'unreachable',
-    },
+      last_seen_at: new Date(at.getTime() - 3 * 3600 * 1000).toISOString(),
+      state: 'stale',
+      version: null,
+    }),
   ],
 });
 
-export const fleet = fleetAt(now);
-
-const healthOf = (at: Date, id: string, host: string, usedPct: number) => ({
-  id,
-  host,
-  health: {
-    checkedAtMs: at.getTime() - 5000,
-    daemon: { running: true },
-    disk: { availGb: 100 - usedPct, path: '/', totalGb: 100, usedPct },
-    displayName: host,
-    healthy: true,
-    machineId: id,
-    version: '0.2.6-rc.3',
+export const views: ViewsDocument = {
+  version: 1,
+  nav: [{ name: 'systems', title: 'Systems', resources: ['systems'] }],
+  views: {
+    systems: {
+      version: 1,
+      resource: 'systems',
+      path: '/v1/systems',
+      label: 'System',
+      plural: 'Systems',
+      description: 'Every orca system in this mesh.',
+      icon: 'systems',
+      nav: true,
+      group: 'systems',
+      order: 1,
+      singleton: false,
+      primary: 'label',
+      columns: [
+        { key: 'label', title: 'Label', widget: 'text', priority: 0 },
+        { key: 'state', title: 'State', widget: 'select', priority: 1 },
+        { key: 'version', title: 'Version', widget: 'text', priority: 2 },
+        { key: 'last_seen_at', title: 'Last Seen At', widget: 'timestamp', priority: 3 },
+      ],
+      sections: [
+        {
+          name: 'summary',
+          title: 'Summary',
+          fields: [
+            { key: 'label', title: 'Label', widget: 'text' },
+            { key: 'state', title: 'State', widget: 'select' },
+            { key: 'version', title: 'Version', widget: 'text' },
+          ],
+        },
+      ],
+      verbs: { list: { role: 'any' }, get: { role: 'any' } },
+      actions: [],
+      related: [],
+      status: {
+        field: 'state',
+        severities: {
+          up: 'ok',
+          asleep: 'info',
+          busy: 'info',
+          unreachable: 'critical',
+          stale: 'warning',
+        },
+      },
+    },
   },
-});
-
-export const fleetHealthAt = (at: Date): MeshHealthReport => ({
-  systems: [
-    healthOf(at, FRIGG_ID, 'frigg', 41),
-    healthOf(at, THOR_ID, 'thor', 91),
-    { id: LOKI_ID, host: 'loki', error: 'connection refused' },
-  ],
-});
-
-export const fleetHealth = fleetHealthAt(now);
+};
 
 export function orcaHandlers(session: Session, clock: () => Date = () => now): OrcaMock {
   return {
     '/api/health': () => ({ json: { ok: true } }),
-    '/api/auth/web/me': () =>
-      session.user ? { json: session.user } : { status: 401, json: { error: 'not signed in' } },
-    '/api/auth/web/signup_status': () => ({ json: signupStatus }),
-    '/api/auth/web/signin': body => {
+    '/v1/sessions/current': (_, method) => {
+      if (method === 'DELETE') {
+        session.user = null;
+        return { json: { kind: 'applied', value: operator } satisfies SessionsDeleteResponse };
+      }
+      return session.user
+        ? { json: session.user }
+        : { status: 401, json: refusal('not signed in') };
+    },
+    '/v1/sessions': body => {
       const { username, password } = body as { username: string; password: string };
       if (username === operator.username && password === operatorPassword) {
         session.user = operator;
-        return { json: operator };
+        return { json: { kind: 'applied', value: operator } satisfies SessionsCreateResponse };
       }
-      return { status: 401, json: { error: 'invalid username or password' } };
+      return { status: 401, json: refusal('invalid username or password') };
     },
-    '/api/auth/web/signout': () => {
-      session.user = null;
-      return { json: {} };
-    },
-    '/api/v1/system.list': () => ({ json: fleetAt(clock()) }),
-    '/api/v1/system.health': () => ({ json: fleetHealthAt(clock()) }),
+    '/v1/signup': () => ({ json: signupStatus }),
+    '/v1/views': () => ({ json: views }),
+    '/v1/systems': () => ({ json: fleetAt(clock()) }),
   };
 }

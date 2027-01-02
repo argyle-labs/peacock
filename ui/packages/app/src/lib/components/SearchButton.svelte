@@ -20,7 +20,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 26px;
+    justify-content: center;
+    min-width: var(--tap-min);
+    min-height: max(26px, var(--tap-min));
     padding: 0 10px;
     background: var(--color-bg);
     color: var(--color-text-muted);

@@ -17,7 +17,7 @@
     "journeys:capture": "JOURNEYS_CAPTURE=\"${JOURNEYS_CAPTURE:-$(cd ../../.. && pwd)/journey-captures}\" playwright test --project='journeys-*' --workers=1",
     "gen": "npm run gen:spec && npm run gen:client",
     "gen:spec": "node --experimental-strip-types --no-warnings scripts/fetch-spec.ts",
-    "gen:client": "openapi-ts"
+    "gen:client": "openapi-ts && node --experimental-strip-types --no-warnings scripts/sort-keys.ts"
   },
   "dependencies": {
     "@peacock/ui-kit": "*",

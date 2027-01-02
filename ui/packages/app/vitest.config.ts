@@ -12,6 +12,7 @@ export default defineConfig({
       '$app/environment': '/src/mocks/app-environment.ts',
       '$app/navigation': '/src/mocks/app-navigation.ts',
       '$app/paths': '/src/mocks/app-paths.ts',
+      '$app/state': '/src/mocks/app-state.ts',
     },
   },
   test: {

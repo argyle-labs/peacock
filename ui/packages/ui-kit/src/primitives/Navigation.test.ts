@@ -1,0 +1,94 @@
+import { render, screen } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { createRawSnippet } from 'svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import CommandMenu from './CommandMenu.svelte';
+import Icon from './Icon.svelte';
+import { glyphOf, iconNames } from './icons/glyphs';
+import Link from './Link.svelte';
+import NavList from './NavList.svelte';
+import PageHeader from './PageHeader.svelte';
+
+const text = (value: string) => createRawSnippet(() => ({ render: () => `<span>${value}</span>` }));
+
+describe('NavList', () => {
+  it('lists each group by title and marks the current page', () => {
+    render(NavList, {
+      ariaLabel: 'Main',
+      current: '/b',
+      groups: [
+        { key: 'one', title: 'One', items: [{ key: 'a', label: 'Alpha', href: '/a' }] },
+        { key: 'two', title: 'Two', items: [{ key: 'b', label: 'Beta', href: '/b' }] },
+      ],
+    });
+    expect(screen.getByRole('list', { name: 'Two' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Alpha' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Beta' })).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('CommandMenu', () => {
+  const entries = [
+    { key: 'a', label: 'Alpha', group: 'One' },
+    { key: 'b', label: 'Beta', group: 'Two' },
+    { key: 'c', label: 'Better', group: 'Two' },
+  ];
+  const props = { open: true, ariaLabel: 'Go to', placeholder: 'Search', emptyText: 'Nothing' };
+
+  beforeEach(() => {
+    // jsdom has no layout, so it leaves this out.
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  it('filters, moves with the arrow keys and selects with Enter', async () => {
+    const onselect = vi.fn();
+    const onclose = vi.fn();
+    render(CommandMenu, { ...props, entries, onselect, onclose });
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, 'bet{ArrowDown}');
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    const active = screen.getByRole('option', { selected: true });
+    expect(active).toHaveTextContent('Better');
+    expect(input).toHaveAttribute('aria-activedescendant', active.id);
+    await userEvent.keyboard('{Enter}');
+    expect(onselect).toHaveBeenCalledWith(entries[2]);
+    expect(onclose).toHaveBeenCalled();
+  });
+
+  it('says when nothing matches and closes on Escape', async () => {
+    const onclose = vi.fn();
+    render(CommandMenu, { ...props, entries, onselect: vi.fn(), onclose });
+    await userEvent.type(screen.getByRole('combobox'), 'zzz');
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing');
+    await userEvent.keyboard('{Escape}');
+    expect(onclose).toHaveBeenCalled();
+  });
+});
+
+describe('Icon', () => {
+  it('draws one picture per name and the generic one for any other', () => {
+    const pictures = iconNames.map(glyphOf);
+    expect(new Set(pictures).size).toBe(iconNames.length);
+    expect(pictures).not.toContain(glyphOf('no such icon'));
+    for (const name of [undefined, null, '', 'constructor'])
+      expect(glyphOf(name)).toBe(glyphOf('no such icon'));
+  });
+
+  it('is hidden from assistive technology', () => {
+    const { container } = render(Icon, { name: 'storage' });
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('Link and PageHeader', () => {
+  it('renders a link to its href', () => {
+    render(Link, { href: '/a', children: text('Alpha') });
+    expect(screen.getByRole('link', { name: 'Alpha' })).toHaveAttribute('href', '/a');
+  });
+
+  it('titles the page with its level one heading', () => {
+    render(PageHeader, { title: 'Notebooks', description: 'On the shelf' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Notebooks' })).toBeVisible();
+    expect(screen.getByText('On the shelf')).toBeVisible();
+  });
+});

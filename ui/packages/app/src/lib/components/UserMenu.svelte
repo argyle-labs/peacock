@@ -65,7 +65,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 26px;
+    min-height: max(26px, var(--tap-min));
     padding: 0 8px;
     background: transparent;
     color: var(--color-text-muted);
@@ -119,6 +119,7 @@
   .item {
     display: block;
     width: 100%;
+    min-height: var(--tap-min);
     text-align: left;
     background: transparent;
     border: none;

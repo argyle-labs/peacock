@@ -62,6 +62,7 @@
     border-radius: 100px;
     font-size: var(--text-xs);
     font-weight: 500;
+    white-space: nowrap;
     border: 1px solid color-mix(in srgb, var(--badge-color) 40%, transparent);
     background: color-mix(in srgb, var(--badge-color) 15%, transparent);
     color: var(--badge-color);
