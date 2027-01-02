@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ActionMenu, Button } from '@peacock/ui-kit';
+  import { ActionMenu, Button, type Row } from '@peacock/ui-kit';
   import type { ResourceView, ViewsDocument } from './document';
   import OperationFlow from './OperationFlow.svelte';
   import type { Operation } from './write';
@@ -10,10 +10,14 @@
     /** Shown as a button each, by the first word of their title. */
     verbs: Operation[];
     actions?: Operation[];
+    /** The item as it is now, which may have changed since a form opened on it. */
+    latest?: Row;
+    /** The item has been deleted. */
+    gone?: boolean;
     /** Runs once a write has been applied. */
     onapplied: (operation: Operation, value: unknown) => void | Promise<void>;
   }
-  let { document, view, verbs, actions = [], onapplied }: Props = $props();
+  let { document, view, verbs, actions = [], latest, gone = false, onapplied }: Props = $props();
 
   let running = $state.raw<Operation | null>(null);
 
@@ -40,6 +44,8 @@
     {document}
     {view}
     operation={running}
+    {latest}
+    {gone}
     {onapplied}
     onclose={() => (running = null)}
   />

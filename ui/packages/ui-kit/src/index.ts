@@ -66,6 +66,7 @@ export { default as MetricRow } from './primitives/MetricRow.svelte';
 export { default as ProgressBar } from './primitives/ProgressBar.svelte';
 export { default as Spinner } from './primitives/Spinner.svelte';
 export { default as Notice } from './primitives/Notice.svelte';
+export { default as LiveStatus } from './primitives/LiveStatus.svelte';
 export { default as EmptyState } from './primitives/EmptyState.svelte';
 
 // ── Data ─────────────────────────────────────────────────────────────────────

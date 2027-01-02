@@ -19,7 +19,7 @@
   // The status a view declares is its own item's, not that of what belongs to it.
   const plain = $derived({ ...view, status: null });
   const columns = $derived(related.columns.toSorted((a, b) => a.priority - b.priority));
-  const list = untrack(() => new ResourceList(related.path, id));
+  const list = untrack(() => new ResourceList(view, related.path, id));
   let answer = $state.raw<Answer<Row> | null>(null);
 
   async function load() {

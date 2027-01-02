@@ -1,6 +1,9 @@
 import type { Row, SortOrder } from '@peacock/ui-kit';
 import type { Finding } from '$lib/client/types.gen';
+import type { ResourceView } from './document';
+import { newsOf, sameRow, type News } from './news';
 import { read, type Answer } from './read';
+import { idOf } from './value';
 
 interface Page {
   items: Row[];
@@ -14,7 +17,11 @@ export class ResourceList {
   sort = $state.raw<SortOrder | null>(null);
   busy = $state(false);
   answer = $state.raw<Answer<Page> | null>(null);
+  /** There are changes that showing would move the rows around. */
+  updated = $state(false);
+  news = $state.raw<News | null>(null);
 
+  readonly #view: ResourceView;
   readonly #path: string;
   readonly #id: string | undefined;
   /** The cursors of the pages already passed; the first page has none. */
@@ -22,8 +29,9 @@ export class ResourceList {
   #cursor: string | undefined;
   #latest = 0;
 
-  /** `id` fills the `{id}` of a list that belongs to one item. */
-  constructor(path: string, id?: string) {
+  /** `path` and its `{id}` are for a list that belongs to one item. */
+  constructor(view: ResourceView, path = view.path, id?: string) {
+    this.#view = view;
     this.#path = path;
     this.#id = id;
   }
@@ -43,13 +51,56 @@ export class ResourceList {
   async reload(): Promise<void> {
     const load = ++this.#latest;
     this.busy = true;
-    const answer = await read<Page>(this.#path, {
+    const answer = await this.#read();
+    if (load !== this.#latest) return;
+    this.answer = answer;
+    this.updated = false;
+    this.busy = false;
+  }
+
+  /** Puts a changed row where it was. Only a list in orca's own order can take
+   * one; elsewhere the change may move the row or remove it. */
+  accept(row: Row): boolean {
+    if (this.answer?.kind !== 'ok' || this.busy || !this.#inOrder) return false;
+    const { items } = this.answer.data;
+    const at = items.findIndex(item => idOf(this.#view, item) === idOf(this.#view, row));
+    if (at < 0) return false;
+    if (!sameRow(items[at], row)) this.#show({ ...this.answer.data, items: items.with(at, row) });
+    return true;
+  }
+
+  /** Reads the same page again, and shows it unless that would move rows the
+   * caller has searched, sorted or paged to. */
+  async reread(): Promise<void> {
+    if (this.updated) return;
+    const load = this.#latest;
+    const answer = await this.#read();
+    if (load !== this.#latest) return;
+    if (answer.kind !== 'ok' || this.answer?.kind !== 'ok') {
+      if (answer.kind === 'failed') this.updated = true;
+      else this.answer = answer;
+      return;
+    }
+    const ids = (page: Page) => page.items.map(row => idOf(this.#view, row));
+    if (this.#inOrder || sameRow(ids(answer.data), ids(this.answer.data))) this.#show(answer.data);
+    else this.updated = true;
+  }
+
+  #show(page: Page) {
+    const before = this.answer?.kind === 'ok' ? this.answer.data.items : [];
+    this.answer = { kind: 'ok', data: page };
+    this.news = newsOf(this.#view, before, page.items) ?? this.news;
+  }
+
+  #read(): Promise<Answer<Page>> {
+    return read<Page>(this.#path, {
       query: this.#query(),
       ...(this.#id !== undefined && { path: { id: this.#id } }),
     });
-    if (load !== this.#latest) return;
-    this.answer = answer;
-    this.busy = false;
+  }
+
+  get #inOrder(): boolean {
+    return !this.search && !this.sort && !this.hasPrevious;
   }
 
   searchFor(text: string): Promise<void> {

@@ -1,14 +1,16 @@
 <script lang="ts">
-  import { PageHeader, SearchField, Spinner, type Row } from '@peacock/ui-kit';
-  import { untrack } from 'svelte';
+  import { LiveStatus, PageHeader, SearchField, Spinner, type Row } from '@peacock/ui-kit';
+  import { onMount, untrack } from 'svelte';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
+  import { allowed } from './access';
   import AnswerNotice from './AnswerNotice.svelte';
   import { columnsOf, namingColumn, type ResourceView, type ViewsDocument } from './document';
   import { itemHref } from './links';
   import { ResourceList } from './list.svelte';
   import ListSection from './ListSection.svelte';
   import { collectionOperations } from './operations';
+  import { Live } from './live.svelte';
   import Operations from './Operations.svelte';
   import { idOf } from './value';
   import type { Operation } from './write';
@@ -16,7 +18,11 @@
   /** Draws one resource for its whole life: key it by resource. */
   let { document, view }: { document: ViewsDocument; view: ResourceView } = $props();
 
-  const list = untrack(() => new ResourceList(view.path));
+  const list = untrack(() => new ResourceList(view));
+  const live = untrack(
+    () => new Live(view.path, { accept: row => list.accept(row), reread: () => list.reread() }),
+  );
+  onMount(() => (allowed(view.verbs.watch) ? live.start() : undefined));
   const verbs = $derived(collectionOperations(view));
 
   function hrefOf(row: Row): string | undefined {
@@ -68,6 +74,13 @@
     <AnswerNotice answer={{ kind: 'forbidden' }} onretry={() => list.reload()} />
   {/if}
 </div>
+
+<LiveStatus
+  offline={live.offline}
+  updated={list.updated}
+  news={list.news}
+  onshow={() => void list.reload()}
+/>
 
 <style>
   .list-screen,

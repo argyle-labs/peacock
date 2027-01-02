@@ -7,6 +7,7 @@ import CommandMenu from './CommandMenu.svelte';
 import Icon from './Icon.svelte';
 import { glyphOf, iconNames } from './icons/glyphs';
 import Link from './Link.svelte';
+import LiveStatus from './LiveStatus.svelte';
 import NavList from './NavList.svelte';
 import PageHeader from './PageHeader.svelte';
 
@@ -104,5 +105,22 @@ describe('ActionMenu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lend' }));
     expect(onselect).toHaveBeenCalledWith('lend');
     expect(screen.queryByRole('button', { name: 'Lend' })).toBeNull();
+  });
+});
+
+describe('LiveStatus', () => {
+  it('is quiet while all is well', () => {
+    render(LiveStatus, { onshow: vi.fn() });
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('says it is not live, and keeps the focus when changes are shown', async () => {
+    const onshow = vi.fn();
+    render(LiveStatus, { offline: true, updated: true, onshow });
+    expect(screen.getByText('Not live')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Updated, show changes' }));
+    expect(onshow).toHaveBeenCalledOnce();
+    expect(screen.getByRole('status')).toHaveFocus();
   });
 });

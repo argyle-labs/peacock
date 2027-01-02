@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, ConfirmDialog, Form, Modal, Notice, TextField } from '@peacock/ui-kit';
+  import { Button, ConfirmDialog, Form, Modal, Notice, TextField, type Row } from '@peacock/ui-kit';
   import { onMount, untrack } from 'svelte';
   import { toast } from '$lib/stores/notifications';
   import type { ResourceView, ViewsDocument } from './document';
@@ -12,6 +12,7 @@
     type Problems,
   } from './form';
   import FormFields from './FormFields.svelte';
+  import { sameRow } from './news';
   import PlanDetails from './PlanDetails.svelte';
   import RefusalNotice from './RefusalNotice.svelte';
   import ResultDetails from './ResultDetails.svelte';
@@ -30,10 +31,14 @@
     document: ViewsDocument;
     view: ResourceView;
     operation: Operation;
+    latest: Row | undefined;
+    gone: boolean;
     onapplied: (operation: Operation, value: unknown) => void | Promise<void>;
     onclose: () => void;
   }
-  let { document, view, operation, onapplied, onclose }: Props = $props();
+  let { document, view, operation: opened, latest, gone, onapplied, onclose }: Props = $props();
+
+  let operation = $state.raw(untrack(() => opened));
 
   const hasForm = untrack(() => operation.fields.length > 0);
   let step = $state<'form' | 'asking' | 'confirm' | 'refused' | 'result'>(
@@ -48,12 +53,31 @@
   let result = $state.raw<unknown>(null);
   let phrase = $state('');
   let form = $state<HTMLElement>();
+  let applying = $state(false);
 
   const plan = $derived(preview?.kind === 'plan' ? preview.plan : null);
   const typed = $derived(plan?.confirmation?.kind === 'typed' ? plan.confirmation : null);
   // orca checks a typed phrase only on a plan it kept.
   const unchecked = $derived(typed !== null && !plan?.planId);
   const blocked = $derived(unchecked || (plan?.refusals ?? []).length > 0);
+
+  const valuesOf = (item: Row | undefined) => startingValues(operation.fields, item);
+  /** The item changed in something this form edits, other than by this form. */
+  const overtaken = $derived(
+    !applying &&
+      operation.from !== undefined &&
+      latest !== undefined &&
+      !sameRow(valuesOf(latest), valuesOf(operation.from)),
+  );
+
+  function startAgain() {
+    operation = { ...operation, from: latest };
+    values = valuesOf(latest);
+    problems = {};
+    refusal = null;
+    notice = undefined;
+    step = 'form';
+  }
 
   onMount(() => {
     if (!hasForm) void prepare();
@@ -93,6 +117,12 @@
   }
 
   async function apply() {
+    applying = true;
+    await write();
+    applying = false;
+  }
+
+  async function write() {
     refusal = null;
     const outcome: Outcome = plan?.planId
       ? await applyPlan(plan.planId, typed ? phrase : undefined)
@@ -144,10 +174,33 @@
   };
 </script>
 
+{#snippet changes()}
+  <div role="status">
+    {#if gone && !applying}
+      <Notice
+        tone="warning"
+        title="This was deleted while you had it open"
+        description="What you entered is still here."
+      />
+    {:else if overtaken}
+      <Notice
+        tone="warning"
+        title="This changed while you had it open"
+        description="What you entered is still here."
+      >
+        {#snippet actions()}
+          <Button onclick={startAgain}>Discard my input and reload</Button>
+        {/snippet}
+      </Notice>
+    {/if}
+  </div>
+{/snippet}
+
 <Modal open={step === 'form'} title={operation.title} onclose={closeFrom('form')}>
   <div bind:this={form}>
     <Form onsubmit={submit} ariaLabel={operation.title} novalidate error={notice}>
       {#if operation.description}<p>{operation.description}</p>{/if}
+      {#if step === 'form'}{@render changes()}{/if}
       {#if refusal}<RefusalNotice {refusal} access={operation.access} />{/if}
       <FormFields {document} fields={operation.fields} bind:values {problems} />
       {#snippet footer(working: boolean)}
@@ -167,6 +220,7 @@
   onconfirm={apply}
   oncancel={back}
 >
+  {#if step === 'confirm'}{@render changes()}{/if}
   {#if plan}
     <PlanDetails {plan} />
   {:else if preview?.kind === 'applied'}

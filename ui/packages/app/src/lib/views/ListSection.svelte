@@ -5,7 +5,7 @@
   import type { ResourceView, ViewColumn, ViewsDocument } from './document';
   import Findings from './Findings.svelte';
   import type { ResourceList } from './list.svelte';
-  import { valueAt } from './value';
+  import { idOf, valueAt } from './value';
   import ViewValue from './ViewValue.svelte';
 
   interface Props {
@@ -31,6 +31,13 @@
   const page = $derived(list.answer?.kind === 'ok' ? list.answer.data : undefined);
   const rows = $derived(page?.items ?? []);
 
+  /** Keeps each row, and the focus in it, when rows come and go around it. */
+  const rowKey = $derived(
+    rows.every(row => idOf(view, row) !== undefined)
+      ? (row: Row) => idOf(view, row) ?? ''
+      : undefined,
+  );
+
   onMount(() => void list.reload());
 </script>
 
@@ -50,6 +57,7 @@
     ariaLabel={title}
     columns={shown}
     {rows}
+    {...rowKey && { rowKey }}
     loading={!list.answer}
     sort={list.sort}
     onsort={(key: string) => void list.sortBy(key)}
