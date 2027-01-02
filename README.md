@@ -89,3 +89,15 @@ orca spawns it on next startup.
 - `src/render.rs` — the one tool, `peacock.render`: serves embedded `ui/build/`
   assets as typed base64 `WebResponse`s.
 - `assets/` — plugin icon.
+
+## Local development
+
+`tools/dev/dev.sh` runs Peacock with hot reload against a throwaway orca built
+from source, in rootless Podman containers (needs `podman` and
+`podman-compose`). Open <http://localhost:12004> and sign in as `dev` /
+`devdevdev`. Changes to Peacock show up immediately; changes to orca's Rust
+rebuild and restart it; changes to its `openapi.json` regenerate the client.
+
+- `ORCA_CHECKOUT=<path>` picks the orca checkout (default: `../orca`).
+- `ORCA_URL=<url>` uses a running orca instead. Actions there are real.
+- `tools/dev/dev.sh down` stops it; `reset` also empties orca's state.

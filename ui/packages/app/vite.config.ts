@@ -3,30 +3,31 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { journeys } from './src/dev/journeys';
 
+// tools/dev/compose.yaml sets ORCA_SOCKET to its throwaway orca; ORCA_URL
+// picks a running orca instead. With neither, this is the local daemon.
+const ORCA_URL = process.env['ORCA_URL'] ?? '';
+const ORCA_SOCKET = process.env['ORCA_SOCKET'] ?? '';
+const sandbox = { socketPath: ORCA_SOCKET, host: 'localhost', port: 80 };
+const localOrca = ORCA_SOCKET === '' ? 'http://127.0.0.1:12000' : sandbox;
+const orca = ORCA_URL === '' ? localOrca : ORCA_URL;
+
 export default defineConfig({
   plugins: [journeys(path.resolve(import.meta.dirname, '../../../site-dist')), sveltekit()],
   server: {
     port: 12004,
     host: '127.0.0.1',
-    // Two supported dev topologies:
-    //
-    //  1. Direct (default, no daemon surgery): open http://localhost:12004.
-    //     Vite serves the UI with HMR and proxies /api to the real local orca
-    //     daemon on :12000, so you develop against live fleet data. Cookies
-    //     ignore port, so the daemon's `orca_session` cookie set on
-    //     localhost:12000 is still sent to localhost:12004 — no auth dance.
-    //
-    //  2. Through orca's dev proxy: with the daemon in dev mode it forwards
-    //     its `/` route to the `dev_upstream` peacock registers (see
-    //     src/main.rs) and the browser uses :12000 for everything.
+    // tools/dev/dev.sh runs this server and a throwaway orca in containers.
+    // Outside them, this proxies to the local daemon, or to ORCA_URL. Cookies
+    // ignore the port, so a session from the daemon's own port works here too.
     //
     // Matches DEV_UPSTREAM in src/main.rs. /storybook proxies to Storybook's
     // own dev server (`npm run storybook`) and /journeys serves the built docs
     // site; neither ships in a release binary.
     proxy: {
-      '/api': { target: 'http://127.0.0.1:12000', changeOrigin: false, ws: true },
+      '^/v1/': { target: orca, changeOrigin: false, ws: true },
+      '/api': { target: orca, changeOrigin: false, ws: true },
       // orca's API reference page, linked from the journey docs nav.
-      '^/docs(/|$)': { target: 'http://127.0.0.1:12000', changeOrigin: false },
+      '^/docs(/|$)': { target: orca, changeOrigin: false },
       '^/storybook(/|$)': {
         target: 'http://127.0.0.1:6006',
         ws: true,

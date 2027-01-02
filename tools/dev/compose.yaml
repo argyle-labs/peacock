@@ -1,0 +1,64 @@
+# Started by dev.sh, which explains how to use it.
+name: peacock-dev
+
+# A pod would ignore the cgroup parent dev.sh sets, and with it the build limit.
+x-podman: { in_pod: false }
+
+x-hardened: &hardened
+  userns_mode: keep-id
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges]
+  init: true
+
+services:
+  # The only step with network access to fetch Rust crates.
+  orca-crates:
+    <<: *hardened
+    build: { context: ., target: orca }
+    image: localhost/peacock-dev-orca
+    command: [fetch]
+    volumes:
+      - ${ORCA_CHECKOUT:-../../../orca}:/src:ro
+      - orca-cargo:/cache:U
+
+  # Builds and runs orca with no network at all. Peacock reaches it through a
+  # unix socket in the shared volume.
+  orca:
+    <<: *hardened
+    image: localhost/peacock-dev-orca
+    command: [serve]
+    network_mode: none
+    cpus: ${PEACOCK_DEV_CPUS:-6}
+    depends_on:
+      orca-crates: { condition: service_completed_successfully }
+    volumes:
+      - ${ORCA_CHECKOUT:-../../../orca}:/src:ro
+      - orca-cargo:/cache:U
+      - orca-state:/state:U
+      - orca-socket:/socket:U
+
+  peacock:
+    <<: *hardened
+    build: { context: ., target: peacock }
+    image: localhost/peacock-dev-ui
+    cpus: 2
+    ports: ['127.0.0.1:12004:12004']
+    environment:
+      ORCA_SOCKET: /socket/orca.sock
+      ORCA_SPEC_FILE: /orca/openapi.json
+      ORCA_URL: ${ORCA_URL:-}
+    volumes:
+      - ../..:/peacock
+      - ${ORCA_CHECKOUT:-../../../orca}:/orca:ro
+      - orca-socket:/socket
+      - ui-modules:/peacock/ui/node_modules:U
+      - app-modules:/peacock/ui/packages/app/node_modules:U
+      - kit-modules:/peacock/ui/packages/ui-kit/node_modules:U
+
+volumes:
+  orca-cargo:
+  orca-state:
+  orca-socket:
+  ui-modules:
+  app-modules:
+  kit-modules:
