@@ -23,4 +23,10 @@ generate
   done
 ) &
 
-exec npm run dev -w @peacock/app -- --host 0.0.0.0
+trap 'kill 0' INT TERM
+while :; do
+  npm run dev -w @peacock/app -- --host 0.0.0.0 &
+  wait "$!" || true
+  echo "[peacock dev] the dev server stopped; restarting it"
+  sleep 1
+done
